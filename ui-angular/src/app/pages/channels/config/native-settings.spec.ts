@@ -96,31 +96,35 @@ async function fixture(options: Options = {}) {
     },
     acquireChannels: () => channels,
     runtimeConfig: {},
-    plugins: {
-      reportError,
-      async loadSettingsView(_placement: unknown, signal: AbortSignal) {
-        if (options.loadFails) {
-          throw new TypeError("Synthetic plugin load failure");
-        }
-        return {
-          signal,
-          settings: {},
-          dispose() {},
-          view: {
-            mount(container: HTMLElement, context: ControlUiChannelSettingsContext) {
-              contexts.push(context);
-              containers.push(container);
-              options.mount?.(container, context);
-              return {
-                update: (next: ControlUiChannelSettingsSnapshot) => void updates.push(next),
-                dispose,
-              };
-            },
-          },
-        };
-      },
+    get plugins() {
+      throw new Error("The settings pages do not provide ApplicationContext.plugins.");
     },
   } as unknown as ApplicationContext;
+  const plugins = {
+    reportError,
+    async loadSettingsView(_placement: unknown, signal: AbortSignal) {
+      if (options.loadFails) {
+        throw new TypeError("Synthetic plugin load failure");
+      }
+      return {
+        signal,
+        settings: {},
+        dispose() {},
+        view: {
+          mount(container: HTMLElement, context: ControlUiChannelSettingsContext) {
+            contexts.push(context);
+            containers.push(container);
+            options.mount?.(container, context);
+            return {
+              update: (next: ControlUiChannelSettingsSnapshot) => void updates.push(next),
+              dispose,
+            };
+          },
+        },
+      };
+    },
+  };
+  TestBed.overrideProvider(APPLICATION_CONTEXT, { useValue: { plugins } });
   let props = createChannelsViewProps(null, null, options.props);
   const binding = new GatewayPageBinding(() => presentation.sync(), {
     getGateway: () => application.gateway,

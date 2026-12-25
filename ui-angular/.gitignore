@@ -44,3 +44,10 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 /builders/schemas
+
+# The rules of the repository root would leave these out ("Core/" also matches src/app/core).
+!/src/app/core/
+!pnpm-lock.yaml
+
+# Reference pictures
+/out

@@ -181,7 +181,9 @@ export function createChannelSettingsPresentation(
       return existing;
     }
     const application = hooks.getContext();
-    const { gateway, plugins, runtimeConfig } = application;
+    const { gateway, runtimeConfig } = application;
+    // The context of a settings page has no plugins.
+    const { plugins } = injector.get(APPLICATION_CONTEXT);
     const channels = application.acquireChannels(createChannelCapability);
     const { client } = gateway.snapshot;
     const { canAdmin } = hooks.getProps();
@@ -196,7 +198,6 @@ export function createChannelSettingsPresentation(
           !disposed &&
           current === application &&
           current.gateway === gateway &&
-          current.plugins === plugins &&
           current.runtimeConfig === runtimeConfig &&
           gateway.snapshot.client === client &&
           hooks.getProps().canAdmin === canAdmin
