@@ -1,0 +1,21 @@
+{
+  "id": "googlechat",
+  "categories": ["channels"],
+  "doctorContract": {
+    "configRepair": true
+  },
+  "name": "Google Chat",
+  "description": "OpenClaw Google Chat channel plugin for spaces and direct messages.",
+  "homepage": "https://workspace.google.com/products/chat/",
+  "privacyPolicyUrl": "https://policies.google.com/privacy?hl=en",
+  "termsOfServiceUrl": "https://developers.google.com/workspace/terms",
+  "activation": {
+    "onStartup": false
+  },
+  "channels": ["googlechat"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

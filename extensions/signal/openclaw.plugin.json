@@ -1,0 +1,24 @@
+{
+  "id": "signal",
+  "categories": ["channels"],
+  "name": "Signal",
+  "description": "OpenClaw Signal channel plugin.",
+  "homepage": "https://signal.org/",
+  "privacyPolicyUrl": "https://signal.org/legal/#privacy-policy",
+  "termsOfServiceUrl": "https://signal.org/legal/#terms-of-service",
+  "doctorContract": {
+    "configRepair": true
+  },
+  "activation": {
+    "onStartup": false
+  },
+  "channels": ["signal"],
+  "channelAccountKeyPolicies": {
+    "signal": { "canonicalAliasesRequireOwnField": "account" }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

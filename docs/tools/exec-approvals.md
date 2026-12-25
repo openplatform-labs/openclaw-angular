@@ -1,0 +1,765 @@
+---
+summary: "Host exec approvals: policy knobs, allowlists, safe bins, interpreter binding, and approval forwarding to chat"
+read_when:
+  - Configuring exec approvals or allowlists
+  - Configuring safe bins or custom safe-bin profiles
+  - Forwarding approvals to Slack/Discord/Telegram or other chat channels
+  - Implementing a native approval client for a channel
+  - Inspecting or revoking durable MCP tool grants
+  - Implementing exec approval UX in the macOS app
+  - Reviewing host-execution approval prompts from a sandboxed agent and their implications
+title: "Exec approvals"
+sidebarTitle: "Exec approvals"
+---
+
+Exec approvals control which shell commands an agent may run on a real host: the Gateway or a node. A
+command runs only when your policy, the allowlist, and (if needed) your approval agree. Tool policy and
+[elevated mode](/tools/elevated) apply in addition.
+
+For an overview of the modes, see [Permission modes](/tools/permission-modes).
+
+<Note>
+There are two policies: `tools.exec.*` in the OpenClaw config, and the approvals document on the host that
+runs the command. The **stricter** one wins. For example, `ask: "always"` on the host keeps prompting even if
+the config says `ask: "on-miss"`. The one exception is a full-permission Gateway session; see
+[Permission modes](/tools/permission-modes).
+</Note>
+
+## Who can review session approvals
+
+Gateway clients need the `operator.approvals` scope to resolve approvals. A collaborator whose role has
+`sessions.others: "invited"` can see and resolve only approvals from their own turns. Session creators,
+administrators, and teammates with role-wide access can review all of them. This access never lets an agent
+approve its own action.
+
+## Where it applies
+
+The host running the command checks approvals: the Gateway or a node (the macOS app or a headless node).
+
+### Trust model
+
+- Authenticated Gateway callers are trusted operators. Paired nodes extend that trust to the node host.
+- Approvals reduce accidental damage. They are **not** a per-user security boundary, and an approved command can
+  still change files.
+- Approval covers the command, working directory and environment. OpenClaw blocks changes to
+  the [selected script](/tools/exec-approvals#interpreter%2Fruntime-commands), writable executables
+  and launcher paths (including earlier `PATH` matches) before launch.
+
+### macOS split
+
+The macOS app handles approvals and execution for its built-in node. A separate headless node does this itself, unless
+you route it through the app with `OPENCLAW_NODE_EXEC_HOST=app`; see [macOS IPC](/platforms/mac/xpc).
+
+While an approval is pending, the agent cannot click on the approval panel with native computer use. This does not
+cover browser automation or other automation tools, so do not combine ask mode with unrestricted computer use for a
+model that you do not trust.
+
+<a id="macos-ipc-flow" />
+
+## Inspecting the effective policy
+
+| Command                                                          | Shows                                                                                    |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `openclaw approvals get` / `--gateway` / `--node <id\|name\|ip>` | Requested policy, host policy sources, and effective result.                             |
+| `openclaw exec-policy show`                                      | Tool policies and local command approvals; `--session <key>` previews a session's tools. |
+| `openclaw exec-policy set` / `preset`                            | Syncs local requested policy and the local host approvals document.                      |
+
+These commands do not show per-session `/exec` overrides. Run `/exec` in that session to see them.
+
+An approval policy does not make the `exec` tool available. For example, the `messaging` tool profile excludes
+`exec`; `exec-policy show` explains this. Use `--agent <id>` to select an agent and `--verbose` for all scopes. See
+[Approvals CLI](/cli/approvals).
+
+If a prompt is needed but no approval UI is available, `askFallback` decides (default: `deny`).
+
+## Settings and storage
+
+The approvals document is stored in the state database on the host that runs the commands, by default
+`~/.openclaw/state/openclaw.sqlite`. `OPENCLAW_STATE_DIR` and `OPENCLAW_PROFILE` change the location. Each state
+directory has its own approvals. If you use PostgreSQL, the document is stored there.
+
+Edit it with the CLI, the Control UI, or the macOS app, not directly in the database.
+
+- **`Exec policy unavailable`**: OpenClaw cannot read the policy, so commands are denied. Check
+  `openclaw gateway status` and the database. If you use the macOS app, update the app and the CLI together.
+- **Old `exec-approvals.json` or `plugin-binding-approvals.json` file**: stop the Gateway and run
+  `openclaw doctor --fix` once to import it. Then check with `openclaw approvals get`.
+- **Restoring an old policy** also restores old permissions. Do not use it to roll back an update.
+
+Example policy:
+
+```json
+{
+  "version": 1,
+  "defaults": {
+    "security": "deny",
+    "ask": "on-miss",
+    "askFallback": "deny",
+    "autoAllowSkills": false
+  },
+  "agents": {
+    "main": {
+      "security": "allowlist",
+      "ask": "on-miss",
+      "askFallback": "deny",
+      "autoAllowSkills": true,
+      "allowlist": [
+        {
+          "id": "B0C8C0B3-2C2D-4F8A-9A3C-5A4B3C2D1E0F",
+          "pattern": "~/path/to/**/bin/rg",
+          "argPattern": "sha256:argv:...",
+          "source": "allow-always",
+          "lastUsedAt": 1737150000000,
+          "lastResolvedPath": "/Users/user/Projects/.../bin/rg"
+        },
+        { "pattern": "~/path/to/**/bin/ls" }
+      ],
+      "mcpTools": [
+        {
+          "server": "project-docs",
+          "tool": "publish_page",
+          "source": "allow-always",
+          "addedAt": 1737150000000
+        }
+      ]
+    }
+  }
+}
+```
+
+## Policy knobs
+
+### `tools.exec.mode`
+
+`tools.exec.mode` is the main setting for commands on a host:
+
+| Value       | Behavior                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `deny`      | Block host exec.                                                                           |
+| `allowlist` | Run only allowlisted commands without asking.                                              |
+| `ask`       | Use allowlist policy and ask on misses.                                                    |
+| `auto`      | Run allowlist matches; a reviewer model decides on the rest: allow once, deny, or ask you. |
+| `full`      | No prompts, except with strict inline eval (below).                                        |
+
+If you still have the old `tools.exec.security` and `tools.exec.ask` fields, run `openclaw doctor --fix`. You cannot
+mix them with `mode` in one exec object: config writes are rejected. In a deploy script, replace
+`security: "full", ask: "off"` with `mode: "full"`, for example. These pairs have no matching mode: any pair with
+`ask: "always"`, and `security: "full", ask: "on-miss"`. For them, keep both old fields and remove `mode`.
+
+### `exec.security`
+
+<ParamField path="security" type='"deny" | "allowlist" | "full"'>
+  `deny` blocks all host exec; `allowlist` allows only allowlisted commands;
+  `full` needs no allowlist match. Defaults
+  to `full` for gateway/node hosts and `deny` for a `sandbox` host.
+</ParamField>
+
+### Permanent exec grants (`allowAlways`)
+
+Set `allowAlways: false` in the approvals document to offer only **Allow once** and **Deny**:
+
+```json
+{ "defaults": { "allowAlways": false } }
+```
+
+Merge this into your existing approvals document. `openclaw approvals set` replaces the whole document.
+
+The default is `true`. OpenClaw uses the first of `agents.<id>.allowAlways`, `agents["*"].allowAlways`, and
+`defaults.allowAlways`. The setting also covers automation grants, but not MCP tool grants. Existing grants stay until
+you revoke them. The Windows companion's own rules are separate.
+
+### `exec.ask`
+
+<ParamField path="ask" type='"off" | "on-miss" | "always"'>
+  When to prompt. Default `off`. The per-call `ask` parameter (see [Exec tool](/tools/exec#parameters))
+  can only make this stricter. Calls from channels ignore it when the effective host ask is `off`.
+
+- `off` - no prompts, except with strict inline eval.
+- `on-miss` - prompt only on allowlist misses.
+- `always` - prompt on every command; `allow-always` trust does **not** suppress it.
+
+</ParamField>
+
+### `askFallback`
+
+<ParamField path="askFallback" type='"deny" | "allowlist" | "full"'>
+  What to do when a prompt is needed but nobody can answer or it times out. Defaults to `deny`.
+  `allowlist` allows only allowlist matches. `full` allows the command, unless the allowlist or strict
+  inline eval still requires approval.
+</ParamField>
+
+### `tools.exec.strictInlineEval`
+
+<ParamField path="strictInlineEval" type="boolean" default="false">
+  `true` requires approval for code passed on the command line, even under `full`/`off` or for an
+  allowlisted interpreter.
+</ParamField>
+
+This covers `python -c`, `node -e`/`--eval`/`-p`, `ruby -e`, `perl -e`/`-E`, `php -r`, `lua -e`, `osascript -e`, and
+inline forms of `awk`, `sed`, `make`, `find -exec`, and `xargs`. With `mode: "auto"`, the reviewer can decide.
+`allow-always` never saves these commands. Full-permission sessions skip this check; see
+[Inline eval](/tools/exec#inline-eval-strictinlineeval).
+
+### `tools.exec.commandHighlighting`
+
+<ParamField path="commandHighlighting" type="boolean" default="false">
+  Highlight parts of the command in Web approval prompts. Set it globally or under
+  `agents.entries.*.tools.exec.commandHighlighting`. It does not change policy.
+</ParamField>
+
+## YOLO mode (no-approval)
+
+To run host commands without prompts, open **both** policies: set `tools.exec.mode` to `full`, and set
+`security: "full"`, `ask: "off"`, and `askFallback: "full"` in the approvals document. Leave `strictInlineEval` off.
+
+<Warning>
+In this mode, the agent can run any command on the host without asking you. To be safer, use `allowlist` or `ask`.
+</Warning>
+
+`tools.exec.host` is a separate setting. It decides **where** commands run. While a sandbox is active, `auto` keeps them
+in the sandbox and does not allow `host=node` or `host=gateway` per call. Set `tools.exec.host` or `/exec host=...` to
+change this.
+
+OpenClaw's exec policy also applies to managed Claude sessions, even if their backend arguments request
+`bypassPermissions`.
+
+### Persistent gateway-host "never prompt" setup
+
+<Steps>
+  <Step title="Set the requested config policy">
+    ```bash
+    openclaw config set tools.exec.host gateway
+    openclaw config set tools.exec.mode full
+    openclaw config set tools.exec.strictInlineEval false
+    openclaw gateway restart
+    ```
+  </Step>
+  <Step title="Match the host approvals document">
+    ```bash
+    openclaw approvals set --stdin <<'EOF'
+    {
+      version: 1,
+      defaults: {
+        security: "full",
+        ask: "off",
+        askFallback: "full"
+      }
+    }
+    EOF
+    ```
+  </Step>
+</Steps>
+
+### Local shortcut
+
+`openclaw exec-policy preset yolo` changes both policies on this machine. Stop the Gateway first: the command refuses to
+run while a Gateway uses the same state. For remote hosts, use `openclaw approvals set --gateway` or
+`--node <id|name|ip>`.
+
+| Preset     | `host`    | `security`  | `ask`     | `askFallback` |
+| ---------- | --------- | ----------- | --------- | ------------- |
+| `yolo`     | `gateway` | `full`      | `off`     | `full`        |
+| `cautious` | `gateway` | `allowlist` | `on-miss` | `deny`        |
+| `deny-all` | `gateway` | `deny`      | `off`     | `deny`        |
+
+To set fields one by one, use
+`openclaw exec-policy set --host <auto|sandbox|gateway|node> --security <deny|allowlist|full> --ask <off|on-miss|always> --ask-fallback <deny|allowlist|full>`
+with any of these flags.
+
+### Node host
+
+Apply the same document with `openclaw approvals set --node <id|name|ip> --stdin` (or `--file <path>`), and inspect it
+with `openclaw approvals get --node <id|name|ip>`. `openclaw exec-policy` does not change node approvals, and
+`exec-policy set --host node` is rejected.
+
+### Session and turn shortcuts
+
+- `/exec security=full ask=off <task>` applies to that message only.
+- `/elevated full` skips approvals only when both policies are `security: "full"` and `ask: "off"`.
+
+A stricter approvals document on the host still wins, except in a full-permission Gateway session.
+
+## Allowlist (per agent)
+
+Each agent has its own allowlist. A pattern is one of these:
+
+- A path, with globs: `/opt/homebrew/bin/rg`, `~/.local/bin/*`, `~/path/to/**/bin/peekaboo`.
+- A bare command name: `rg` matches only when the command is started through `PATH`, not as `./rg` or `/tmp/rg`.
+
+For `host=node`, bare names do not match, because the Gateway does not know the node's `PATH`. Use the full path, such as
+`/opt/homebrew/bin/git push`, or choose **Always allow here**.
+
+Use the agent id `main`; writes with `agents.default` are rejected. `openclaw doctor --fix` migrates older policies. See
+[Exec approval policy](/gateway/doctor/config-migrations#exec-approval-policy).
+
+Commands that OpenClaw cannot analyze never match automatically. Some are rejected in every mode; see
+[Commands exec rejects](/tools/exec#commands-exec-rejects).
+
+### Restricting arguments with argPattern
+
+`argPattern` tests a JavaScript regular expression against arguments joined with single spaces.
+Use `^` and `$` for an exact match.
+
+```json
+{
+  "version": 1,
+  "agents": {
+    "main": {
+      "allowlist": [{ "pattern": "python3", "argPattern": "^safe\\.py$" }]
+    }
+  }
+}
+```
+
+This allows only `python3 safe.py`. Replace any path-only entry for `python3`, which still allows all arguments.
+
+**Always allow here** requires the same arguments and working directory. Edit entries in the UI.
+Reapprove entries saved before 2026.8.1. They are inactive and `openclaw update` or
+`openclaw doctor --fix` removes them.
+
+| Field              | Meaning                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| `pattern`          | Resolved binary path glob or bare command-name glob                  |
+| `argPattern`       | ECMAScript argv regex or generated exact-argv hash; omit = path-only |
+| `id`               | Stable opaque ID; UUID generated when absent                         |
+| `source`           | Generated source such as `allow-always`; omit for manual entries     |
+| `commandText`      | Legacy plaintext input; needs `openclaw doctor --fix`                |
+| `lastUsedAt`       | Last-used timestamp                                                  |
+| `lastUsedCommand`  | Last matching command; omitted for hashed argv entries               |
+| `lastResolvedPath` | Last resolved binary path                                            |
+
+### Shell chaining, wrappers, and multiplexers
+
+In allowlist mode:
+
+- Chains (`&&`, `||`, `;`) are allowed when every part is allowed.
+- Redirections and command substitution (`$()` and backticks) are not supported. For literal text, use single quotes.
+- `NAME=value cmd` never passes on the allowlist alone. Standalone assignments such as `NAME=value; cmd` also fail allowlist analysis, even when the value is literal or single-quoted.
+- Arithmetic loops (`for ((…))`) also fail allowlist analysis. If OpenClaw cannot bind an approval to the command, it denies the request before prompting.
+- The macOS app treats any command with shell syntax as not allowed, unless the shell itself is allowlisted.
+- Shell wrappers such as `bash -c` keep only these environment overrides: `TERM`, `LANG`, `LC_*`, `COLORTERM`,
+  `NO_COLOR`, and `FORCE_COLOR`.
+
+`allow-always` can unwrap `env`, `flock`, `nice`, `nohup`, `stdbuf`, `timeout` and
+BusyBox/Toybox shell applets. Approve non-system wrappers by exact path.
+After `-` or `--`, only the selected script counts. Commands like `sh - -x report`
+or those with blank arguments may offer only **Allow once** or **Deny**.
+
+Upgrades can stop unattended jobs without deleting rules. For an unverified
+interpreter such as a private Bash installation, separately approve the exact
+executable, arguments and working directory.
+
+Linux node login startup can change directories, affecting relative launchers,
+`PATH` lookups, scripts after `-` or `--` and `./-x`. Even absolute paths can fail
+preparation through `exec` with `host=node`, which sends shell text.
+
+For direct integrations, verify both paths. Send `command: ["/bin/sh", "-", "/work/-x", "report"]`
+and `cwd: "/work"` to `system.run.prepare`. Follow normal approval and pass the
+returned plan to `system.run`. Direct invocation skips login startup.
+Absolute script paths can change `$0`.
+
+Entries for `npx`, `npm exec`, `pnpm exec|dlx|node`, `yarn exec|dlx`, and `bunx` cover the package manager.
+**Always allow here** saves all arguments. A path-only `npx` entry allows any package.
+
+If you allowlist interpreters such as `python3` or `node`, also set `tools.exec.strictInlineEval=true`.
+
+## Safe bins (stdin-only)
+
+`tools.exec.safeBins` lists small filter programs that may run in allowlist mode **without** an allowlist entry. They can
+only read from stdin: file arguments and path-like arguments are rejected.
+
+<Warning>
+Do **not** add interpreters or runtimes (`python3`, `node`, `ruby`, `bash`,
+`sh`, `zsh`) to `safeBins`. Anything that can evaluate code, run subcommands,
+or read files belongs in the allowlist with prompts. Custom safe bins need an
+explicit profile in `tools.exec.safeBinProfiles.<bin>`.
+</Warning>
+
+Default safe bins:
+
+[//]: # "SAFE_BIN_DEFAULTS:START"
+
+`cut`, `uniq`, `head`, `tail`, `tr`, `wc`
+
+[//]: # "SAFE_BIN_DEFAULTS:END"
+
+`grep` and `sort` are opt-in; keep allowlist entries for their non-stdin uses.
+Safe-bin `grep` needs the pattern via `-e`/`--regexp`; positional patterns are
+rejected.
+
+### Argv validation and denied flags
+
+Options that read or write files are denied. Unknown or shortened long options are denied too. Common flags such as `wc -l`,
+`tr -d`, and `uniq -c` work. A rejected command goes to the normal approval policy.
+
+Denied flags by safe-bin profile:
+
+[//]: # "SAFE_BIN_DENIED_FLAGS:START"
+
+- `grep`: `--dereference-recursive`, `--directories`, `--exclude-from`, `--file`, `--recursive`, `-R`, `-d`, `-f`, `-r`
+- `jq`: `--argfile`, `--from-file`, `--library-path`, `--rawfile`, `--slurpfile`, `-L`, `-f`
+- `sort`: `--compress-program`, `--files0-from`, `--output`, `--random-source`, `--temporary-directory`, `-T`, `-o`
+- `tail`: `--follow`, `--retry`, `-F`, `-f`
+- `wc`: `--files0-from`
+
+[//]: # "SAFE_BIN_DENIED_FLAGS:END"
+
+Arguments are used literally: `*` and `$HOME` are not expanded. `awk`, `sed`, and `jq` are always denied as safe bins. Use the
+allowlist for them.
+
+### Trusted binary directories
+
+Safe bins must be in `/bin` or `/usr/bin`, or in a directory listed in `tools.exec.safeBinTrustedDirs`. Add others explicitly,
+such as `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/bin`, or `/snap/bin`. Directories on `PATH` are not trusted
+automatically.
+
+### Safe bins versus allowlist
+
+| Topic     | `tools.exec.safeBins`                    | Allowlist (host approvals document)               |
+| --------- | ---------------------------------------- | ------------------------------------------------- |
+| Goal      | Auto-allow narrow stdin filters          | Trust specific executables                        |
+| Match     | Executable name + safe-bin argv policy   | Resolved path glob, or bare name for PATH-invoked |
+| Arguments | Safe-bin profile and literal-token rules | Path match; optional `argPattern`                 |
+| Examples  | `head`, `tail`, `tr`, `wc`               | `jq`, `python3`, `node`, `ffmpeg`, custom CLIs    |
+
+Set `safeBins`, `safeBinTrustedDirs`, and `safeBinProfiles` under `tools.exec.*`, or per agent under
+`agents.entries.*.tools.exec.*`. Edit the allowlist in the Control UI or with `openclaw approvals allowlist ...`.
+
+`openclaw security audit` warns about risky safe bins:
+
+- `tools.exec.safe_bins_interpreter_unprofiled`: an interpreter without a profile.
+- `tools.exec.safe_bin_profiles_unbounded`: a custom profile without `maxPositional`.
+
+`openclaw doctor --fix` adds missing custom profiles as `{ maxPositional: 0 }`.
+
+```json5
+{
+  tools: {
+    exec: {
+      safeBins: ["myfilter"],
+      safeBinProfiles: {
+        myfilter: {
+          minPositional: 0,
+          maxPositional: 0,
+          allowedValueFlags: ["-n", "--limit"],
+          deniedFlags: ["-f", "--file", "-c", "--command"],
+        },
+      },
+    },
+  },
+}
+```
+
+## Interpreter/runtime commands
+
+Script approvals require one verifiable local file, including for `python3 script.py`, `pnpm exec`,
+`pnpm node`, `npm exec`, and `npx`. For multiple files, use an explicit allowlist or sandbox.
+The Gateway can approve supported inline code by command text. After changing `PATH`, use absolute
+executable paths.
+
+In `mode=auto`, some commands always go to a human instead of the reviewer:
+
+- Shell wrappers such as `bash -c`, `env` with assignments, `xcrun`, BusyBox and Toybox applets, and
+  `builtin`/`command`/`exec`. The message is `Exec auto-review skipped: dispatch chain cannot be bound`.
+- Login shells such as `bash -lc`, because startup files can change what runs.
+- On nodes: bare command names, unquoted globs, and your own wrappers. Use the full path.
+
+Interactive shells (`-i`, `--interactive`, `-ic`) are rejected.
+
+Nodes check the executable and script for changes. If a wrapper hides the script, a node can refuse before prompting.
+
+## MCP tool grants
+
+For Codex runs on the Gateway, **Allow Always** can save a grant for one tool on a server in `mcp.servers`. The grant covers
+that agent, server, and tool **with any arguments**. Codex apps, native plugin servers, and computer-use servers get no
+grants, and neither does an agent named `default`.
+
+Grants apply when the server's `codex.defaultToolsApprovalMode` is `auto` or unset. `prompt` keeps asking, and `approve` never
+asks. See [Codex tool approvals](/cli/mcp#codex-tool-approvals).
+
+To see grants, run `openclaw approvals get --gateway`. To revoke one, remove it from `agents.<agentId>.mcpTools`:
+
+```bash
+openclaw approvals get --gateway --json | jq '.file' > approvals.json
+# Edit approvals.json, preserving other settings, allowlists, and grants.
+openclaw approvals set --gateway --file approvals.json
+```
+
+Omit `--gateway` for local approvals. Changes take effect in a new session or after a restart. Codex may also have saved its own
+grant in its native config; remove that separately.
+
+## Standing grants for automations
+
+When an automation (cron job) on the Gateway needs approval, the request goes to the Control UI, the macOS, iOS, and Android
+apps, and API clients with the `approvals` or `exec-approvals` capability. It does not go to the TUI or chat channels. If
+no reviewer is connected, the request is denied, and the run error explains what to do. Automations on nodes cannot ask.
+
+**Always allow** on such a request creates a standing grant for that automation and that exact command. Later runs do not ask
+again.
+
+### What a grant covers, and when it stops
+
+A grant stops working when:
+
+- the job is deleted or its definition changes, even if you change it back
+- the command, working directory, or environment changes in any way
+- you revoke it, or it expires
+
+Pausing and resuming an unchanged job keeps the grant. Commands that use changing files, heredocs, or strict inline eval ask
+every time.
+
+For a script started through a shell, such as `bash -lc ./report.sh`, you can only allow once or deny. Older grants for this form
+still work, but they do not notice changes to the script. Revoke them if you want to review it.
+
+### Grant lifetime
+
+Grants last **until you revoke them** by default.
+
+- `tools.exec.grantExpiryDays` (unset) sets the lifetime of **future** grants.
+- To set it for one grant, use `openclaw approvals resolve <id> allow-always --expires-in-days <n>`, or `grantExpiresInDays`
+  on `approval.resolve` / `exec.approval.resolve`.
+
+### Listing and revoking
+
+- **Control UI**: Settings → Approvals lists grants. Choose Revoke.
+- **CLI**: `openclaw approvals grants list` and `openclaw approvals grants revoke <grant-id>`. A run that is already starting
+  may still finish.
+
+## Auto-allow skill CLIs
+
+With **Auto-allow skill CLIs** (`autoAllowSkills`), programs that installed skills use count as allowlisted on nodes.
+
+<Warning>
+This assumes that you trust the Gateway and the node equally. For strict control, keep `autoAllowSkills: false`.
+</Warning>
+
+## Control UI editing
+
+**Control UI → Devices → Command approvals** edits defaults, per-agent overrides, and allowlists. Choose **Gateway** or a
+**Node** at the top. If a node does not support remote editing, use `openclaw approvals` on that host. The Windows companion's
+rules are read-only here; edit them in the companion or with `openclaw approvals set --node <id|name|ip>`.
+
+A **Full** setting on the host does not allow what the Gateway config denies.
+
+## Approval flow
+
+1. The Gateway sends `exec.approval.requested` to connected operators.
+2. You choose **Allow once**, **Deny**, or, if offered, an always option.
+3. OpenClaw checks the policy again just before the command starts. A change or revocation in the meantime denies it.
+4. The agent gets the result, or the denial, in the same turn.
+
+Approvals expire after 30 minutes by default. If the turn ends first, a late approval does not start the command.
+`SYSTEM_RUN_DENIED` means the node refused, and the command did not run. **Request details** shows only the names of environment
+variables.
+
+In the macOS panel, **Allow Once** or **Command-Return** approves, and **Escape** denies or closes. Check the host in the summary:
+it can be another machine.
+
+For `host=node`, the approval covers the prepared command. Later changes to `command`, `rawCommand`, `cwd`, `agentId`, or
+`sessionKey` are ignored, and a changed `env` is rejected.
+
+## Approval scope summaries
+
+Some approvals show a summary of what they affect: a message (`message-send`), a payment (`payment`), or a public post
+(`external-post`). For example: `Send to 3 recipients via email (external): alice@example.com, bob@example.com, +1 more`. The
+summary is information only.
+
+## System events and denials
+
+Commands that continue asynchronously, such as diagnostics and exports, return an approval id at once. The session then gets
+these messages:
+
+- `Exec running`, if the command runs longer than `tools.exec.approvalRunningNoticeMs` (default `10000`; `0` turns it off)
+- `Exec finished (gateway id=...)`
+- `Exec denied (gateway id=...)`. Denied and timed-out commands do not run.
+
+Denials for sub-agents and cron jobs are not posted back to the chat.
+
+### Followup delivery behavior
+
+After an approved asynchronous command, the agent continues in the same session and replies to the original chat if it has one. If a
+client requires external delivery and no channel can be found, the request fails with `INVALID_REQUEST`. Set
+`bestEffortDeliver` to keep the reply in the session instead.
+
+## Minimal scopes for third-party clients
+
+A client that resolves approvals needs the `operator.approvals` scope, for both `exec.approval.resolve` and `approval.resolve`.
+`operator.write` does not include it. Treat this scope like remote command execution, and grant it with care.
+
+## Approval forwarding to chat channels
+
+You can send approval prompts to any chat channel and answer them there:
+
+```json5
+{
+  approvals: {
+    exec: {
+      enabled: true,
+      mode: "session", // "session" | "targets" | "both"
+      agentFilter: ["main"],
+      sessionFilter: ["discord"], // substring or regex
+      targets: [
+        { channel: "slack", to: "U12345678" },
+        { channel: "telegram", to: "123456789" },
+      ],
+    },
+  },
+}
+```
+
+Reply with `/approve <id> allow-once`, `/approve <id> allow-always`, or `/approve <id> deny`. The ID must belong to a pending
+request.
+
+### Plugin approval forwarding
+
+Plugin approvals use the same fields under `approvals.plugin`. See
+[Plugin permission requests](/plugins/plugin-permission-requests).
+
+```json5
+{
+  approvals: {
+    plugin: {
+      enabled: true,
+      mode: "targets",
+      agentFilter: ["main"],
+      targets: [{ channel: "slack", to: "U12345678" }],
+    },
+  },
+}
+```
+
+Channels with buttons show them for both kinds. Others show text with `/approve` instructions.
+
+### Same-chat approvals on any channel
+
+You can approve a request from a chat such as Slack, Matrix, or Microsoft Teams in that same chat with `/approve`. The channel's own
+rules decide who may approve. Discord, Telegram, and QQ bot always use their approver list. The terminal UI supports plugin
+approvals only.
+
+### Native approval delivery
+
+Discord, Slack, Telegram, Matrix, and QQ bot can also send approvals to approvers by direct message, with buttons or, on Matrix,
+reactions (`✅` allow once, `♾️` allow always, `❌` deny). `/approve` always works as a fallback.
+
+Set this up under `channels.<channel>.execApprovals`:
+
+| Key         | Effect                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `enabled`   | `true` or `"auto"` turns it on, `false` turns it off. Discord and Slack need it set. Telegram uses `"auto"` when unset. |
+| `approvers` | Who may decide. If unset, OpenClaw uses owner config such as `commands.ownerAllowFrom`.                                 |
+| `target`    | `dm`, `channel`, or `both`. `channel` and `both` also show the prompt, with the command text, in the original chat.     |
+
+This is separate from `approvals.exec`, which forwards prompts to other chats. See
+[Why are there two exec approval configs?](/help/faq-first-run)
+
+| Channel     | Native approval config                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| Discord     | `channels.discord.execApprovals.*`                                                          |
+| Slack       | `channels.slack.execApprovals.*`                                                            |
+| Telegram    | `channels.telegram.execApprovals.*`                                                         |
+| QQ bot      | `channels.qqbot.execApprovals.*`                                                            |
+| Google Chat | Stable approvers from `channels.googlechat.dm.allowFrom` or `channels.googlechat.defaultTo` |
+| WhatsApp    | Route prompts with `approvals.exec` and `approvals.plugin`                                  |
+| Signal      | Route prompts with `approvals.exec` and `approvals.plugin`                                  |
+
+- **Telegram** sends approver DMs by default (`target: "dm"`) and keeps forum topics.
+- **Slack** plugin approvals use approvers from `allowFrom` and the account's default routing. They work even with Slack exec approvals
+  turned off.
+- **Google Chat** needs stable `users/<id>` approvers.
+- **WhatsApp** and **Signal** accept reactions only when `approvals.exec` or `approvals.plugin` sends prompts there. Signal reactions need
+  approvers from `channels.signal.allowFrom` or `defaultTo`.
+- **Matrix** plugin approvers come from `channels.matrix.dm.allowFrom`.
+
+The person who made the request does not have to be an approver. If no chat or UI can accept the approval, `askFallback` decides.
+
+For owner-only group commands such as `/diagnostics` and `/export-trajectory`, the prompt and result go privately to the owner, through
+the first route in `commands.ownerAllowFrom` if needed. See [Discord](/channels/discord), [Telegram](/channels/telegram), and
+[QQ bot](/channels/qqbot).
+
+### Official mobile operator apps
+
+The iOS and Android apps can review pending exec approvals with an `operator.admin` connection, or when the request was sent to that
+paired `operator.approvals` device. Apple Watch shows prompts through the paired iPhone, with allow once and deny. It cannot review when
+it connects directly to the Gateway.
+
+## FAQ
+
+### When would `accountId` and `threadId` be used on an approval target?
+
+Use `accountId` to send through one of several channel identities, and
+`threadId` to keep the prompt in a topic or thread. For example, with two
+Telegram bot accounts and a forum supergroup:
+
+```json5
+{
+  approvals: {
+    exec: {
+      enabled: true,
+      mode: "targets",
+      targets: [
+        {
+          channel: "telegram",
+          to: "-1001234567890",
+          accountId: "ops-bot",
+          threadId: "77",
+        },
+      ],
+    },
+  },
+  channels: {
+    telegram: {
+      accounts: {
+        default: {
+          name: "Primary bot",
+          botToken: "env:TELEGRAM_PRIMARY_BOT_TOKEN",
+        },
+        "ops-bot": {
+          name: "Operations bot",
+          botToken: "env:TELEGRAM_OPS_BOT_TOKEN",
+        },
+      },
+    },
+  },
+}
+```
+
+Prompts are posted by `ops-bot` into topic `77`. Without `accountId` the default
+account is used; without `threadId` the prompt goes to the top level.
+
+### When approvals are sent to a session, can anyone in that session approve them?
+
+No. A visible prompt does not give everyone the right to approve it.
+
+- On channels with approver lists, such as Discord, Telegram, Matrix, and Slack DMs, only approvers can decide. In a Telegram topic,
+  for example, these are the user IDs in `channels.telegram.execApprovals.approvers` or `commands.ownerAllowFrom`.
+- On other channels, such as LINE, the sender must be a command owner.
+- Gateway clients need the approval scope.
+
+## Implications
+
+- Prefer allowlists. `full` gives the agent complete command access, and `ask` keeps you in the loop.
+- Only **authorized senders** can use `/exec`. See [session overrides](/tools/exec#session-overrides-%2Fexec).
+- To block commands completely, deny the `exec` tool.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Exec tool" href="/tools/exec" icon="terminal">
+    Shell command execution tool.
+  </Card>
+  <Card title="Elevated mode" href="/tools/elevated" icon="shield-exclamation">
+    Break-glass path that also skips approvals.
+  </Card>
+  <Card title="Sandboxing" href="/gateway/sandboxing" icon="box">
+    Sandbox modes and workspace access.
+  </Card>
+  <Card title="Security" href="/gateway/security" icon="lock">
+    Security model and hardening.
+  </Card>
+  <Card title="Sandbox vs tool policy vs elevated" href="/gateway/sandbox-vs-tool-policy-vs-elevated" icon="sliders">
+    When to reach for each control.
+  </Card>
+  <Card title="Skills" href="/tools/skills" icon="sparkles">
+    Skill-backed auto-allow behavior.
+  </Card>
+</CardGroup>

@@ -1,0 +1,22 @@
+{
+  "id": "imessage",
+  "categories": ["channels"],
+  "name": "iMessage",
+  "description": "OpenClaw iMessage channel plugin using imsg on a signed-in Mac.",
+  "homepage": "https://support.apple.com/messages",
+  "privacyPolicyUrl": "https://www.apple.com/legal/privacy/data/en/messages/",
+  "doctorContract": {
+    "configRepair": true,
+    "stateMigrations": [{ "id": "imessage-retired-state" }]
+  },
+  "activation": {
+    "onStartup": false
+  },
+  "skills": ["./skills"],
+  "channels": ["imessage"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

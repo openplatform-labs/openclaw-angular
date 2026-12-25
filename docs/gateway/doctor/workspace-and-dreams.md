@@ -1,0 +1,38 @@
+---
+summary: "Workspace backup tips, memory file merges, and moved workspace folders (checks 18-20)"
+title: "Workspace tips"
+read_when:
+  - Doctor reports a repointed workspace alias or a workspace tip
+---
+
+## Checks 18-20
+
+<AccordionGroup>
+  <Accordion title="18. Config write + wizard metadata">
+    Doctor saves its config changes and records in the config that it ran.
+  </Accordion>
+  <Accordion title="19. Workspace tips (backup + memory system)">
+    Doctor suggests a memory setup when the workspace has none, and a backup when the workspace is not in git. See [Agent workspace](/concepts/agent-workspace).
+
+    When both `MEMORY.md` and the older `memory.md` exist, `openclaw doctor --fix` can merge them. It first saves the originals under `.openclaw-repair/root-memory/`. If the merge fails, `MEMORY.md` stays unchanged. Restore the archived `memory.md` before you retry.
+
+    Doctor does not merge files that contain invalid UTF-8. Keep the original, convert a copy to UTF-8, and retry.
+
+  </Accordion>
+  <Accordion title="20. Repointed workspace aliases">
+    If you move a workspace folder and update its symlink, OpenClaw refuses to use the new target until you confirm the move. People who message the agent get a repair notice.
+
+    1. If the new folder is a different workspace, stop here. Restore the old link, or set the new workspace path in config.
+    2. Stop a Gateway that runs in the foreground or under another supervisor. Doctor handles a managed Gateway itself.
+    3. Run `openclaw doctor --fix` and confirm the move. In a script, use `openclaw doctor --fix --force --non-interactive`.
+    4. Start any Gateway you stopped, then send a message to check.
+
+    Doctor changes no workspace files. It refuses the move if the old folder still exists, the new folder is missing or already has its own records, or another workspace still uses the old path. Follow the steps it prints. Do not delete workspace records to force the move.
+
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+- [Doctor](/gateway/doctor)
+- [Agent workspace](/concepts/agent-workspace)

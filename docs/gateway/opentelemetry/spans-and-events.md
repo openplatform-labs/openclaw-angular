@@ -1,0 +1,199 @@
+---
+summary: "The exported span catalog with its attributes, and the diagnostic event catalog behind the metrics and spans"
+title: "Exported spans and diagnostic events"
+sidebarTitle: "Spans and events"
+read_when:
+  - You need the exact span names or attribute shapes to build dashboards or alerts
+  - You are subscribing a plugin to public diagnostic events
+  - You need session-correlated usage that the exported metrics intentionally omit
+---
+
+## Exported spans
+
+Attributes marked "optional" are missing when unknown. Content attributes appear only with `diagnostics.otel.captureContent: true`; see [Privacy and content capture](/gateway/opentelemetry/privacy-and-trace-context#privacy-and-content-capture). With that setting, run-scoped spans also carry the [session ID](/gateway/opentelemetry/privacy-and-trace-context#session-identity).
+
+### Gateway spans
+
+- `openclaw.gateway.rpc.dispatch`, `openclaw.gateway.rpc.handler`, `openclaw.gateway.rpc.response`
+  - `openclaw.gateway.rpc.method`, `openclaw.gateway.rpc.phase`, `openclaw.gateway.rpc.outcome`
+  - Handler spans add `openclaw.gateway.rpc.admission_ms`. Dispatch spans add `openclaw.gateway.rpc.response`.
+  - `chat.history` handler spans add optional `openclaw.gateway.rpc.reply_type` (`page`, `delta`, `reset` or `error`) and `openclaw.gateway.rpc.reply_bytes`
+  - The dispatch span covers the whole request and is the parent of its phase and SQLite spans.
+- `openclaw.diagnostic.phase`
+  - `openclaw.phase` (for example `chat.send.persist`), optional `openclaw.phase.cpu_*`, and `openclaw.phase.detail.*`
+  - `chat.send` phases carry `openclaw.phase.detail.stage`: `request`, `startup`, `steer` or `queued`. The last three belong to the run's trace.
+  - `session.history.wait_before`, `session.history.read` and `session.history.wait_after` split a traced history read into the wait for the worker, the worker's own time and the wait for the Gateway to pick up the result. `openclaw.phase.detail.read` is `rpc` (a page), `delta` (changes since the last read) or `transcript-binding` (the ownership check before an older page). `openclaw.phase.detail.outcome` is `ok`, `error` or `unanswered`; an unanswered read has only the `wait_before` span.
+  - `openclaw.phase.detail.intervalsTruncated=true` marks one total span for a phase that ran too many times to export each
+  - `gateway.startup`: one per Gateway start, with `openclaw.phase.detail.restartKind` (`first_start`, `crash`, `update`, `config` or `manual`), `previousExit` and `restartReason` (same prefix). The Gateway log has the same facts in `gateway boot: kind=… previousExit=… reason=…`.
+  - `gateway.plugin_reload`: one per plugin hot reload, with `trigger`, `outcome`, `pluginIds`, `generation` and `interruptedCalls` under the same prefix. `gateway.plugin_reload.interrupted_call` marks a plugin call that the reload stopped.
+- `openclaw.sqlite.request`
+  - `db.system.name` (`sqlite`), `openclaw.sqlite.kind` (`read` or `writer`), `openclaw.sqlite.request_class`
+  - Times in milliseconds: `openclaw.sqlite.queue_wait_ms`, `delivery_ms`, `admission_wait_ms`, `lock_wait_ms`, `execute_ms`, `commit_ms`, `native_commit_ms`, `wal_checkpoint_ms`, `wal_checkpoint_overlap_ms`
+  - `openclaw.sqlite.lock_holder_operation` names the operation this request waited for
+  - Requests shorter than 1 ms are not exported. SQL text is never exported.
+
+### Agent and model spans
+
+- `openclaw.message.processed`
+  - `openclaw.channel`, `openclaw.outcome`, `openclaw.reason`, optional `openclaw.agent`
+  - Content: `input.value`, `output.value`
+- `openclaw.harness.run`
+  - `openclaw.harness.id`, `openclaw.harness.plugin`, `openclaw.outcome`, `openclaw.provider`, `openclaw.model`, `openclaw.channel`, optional `openclaw.agent`
+  - On completion: `openclaw.harness.result_classification`, `openclaw.harness.yield_detected`, `openclaw.harness.items.started`, `openclaw.harness.items.completed`, `openclaw.harness.items.active`
+  - On error: `openclaw.harness.phase`, `openclaw.errorCategory`, optional `openclaw.harness.cleanup_failed`
+  - Content: `input.value`, `output.value`. Not recorded for the Gemini CLI backend; use `openclaw.message.processed`.
+  - Span event `openclaw.agent.commentary` for text the agent writes between tool calls: `openclaw.commentary.sequence`, `openclaw.commentary.text_length`, `openclaw.commentary.content_truncated`
+- `openclaw.run`
+  - `openclaw.outcome`, `openclaw.channel`, `openclaw.provider`, `openclaw.model`, `openclaw.errorCategory`, optional `openclaw.agent`
+- `openclaw.model.usage`
+  - Token and cost accounting for the run. Use this span, not `openclaw.model.call`, for totals.
+  - `openclaw.channel`, `openclaw.provider`, `openclaw.model`, optional `openclaw.agent`, optional `openclaw.plugin` (for completions a plugin requested)
+  - `openclaw.tokens.*` (input/output/cache_read/cache_write/total)
+  - `gen_ai.system` by default, or `gen_ai.provider.name` when the latest GenAI semantic conventions are opted in
+  - `gen_ai.request.model`, `gen_ai.operation.name`, `gen_ai.usage.*`
+- `openclaw.model.call`
+  - `gen_ai.system` by default, or `gen_ai.provider.name` when the latest GenAI semantic conventions are opted in
+  - `gen_ai.request.model`, `gen_ai.operation.name`, `openclaw.provider`, `openclaw.model`, `openclaw.api`, `openclaw.transport`, `openclaw.model_call.observation_unit` (`request` or `turn`), optional `openclaw.agent`
+  - `gen_ai.response.model`: the model that actually answered, when the provider reports it. Useful for routed models such as `openrouter/auto`.
+  - `openclaw.errorCategory`, `error.type`, and optional `openclaw.failureKind` on errors
+  - `openclaw.model_call.request_bytes`, `openclaw.model_call.response_bytes`, `openclaw.model_call.time_to_first_byte_ms`
+  - `openclaw.model_call.prompt.input_messages_count`, `openclaw.model_call.prompt.input_messages_chars`, `openclaw.model_call.prompt.system_prompt_chars`, `openclaw.model_call.prompt.tool_definitions_count`, `openclaw.model_call.prompt.tool_definitions_chars`, `openclaw.model_call.prompt.total_chars` (safe component sizes only, no prompt text)
+  - `openclaw.model_call.usage.*` and `gen_ai.usage.*` when usage is known
+  - `openclaw.model_call.usage.cache_creation_input_tokens_1h` and `openclaw.model_call.usage.cache_creation_input_tokens_5m`: parts of the cache-write total, when the provider reports them. Do not add them to the total.
+  - Span event `openclaw.provider.request` with `openclaw.upstreamRequestIdHash` when the provider returns a request ID
+  - Codex span event `openclaw.model.response.observed` for each provider response in the turn: `openclaw.upstreamRequestIdHash`, `openclaw.model_response.timestamp_source`, `openclaw.model_response.usage_source`, `openclaw.model_response.usage_scope` and known usage fields. Do not add these to usage totals.
+  - With `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, the span name is `{gen_ai.operation.name} {gen_ai.request.model}`, or `invoke_agent` for turns, with `CLIENT` span kind
+- `openclaw.context.assembled`
+  - `openclaw.prompt.size`, `openclaw.history.size`, `openclaw.context.tokens`, `openclaw.errorCategory`
+
+### Tool and exec spans
+
+- `openclaw.tool.execution`
+  - `gen_ai.tool.name`, `gen_ai.operation.name` (`execute_tool`), `openclaw.toolName`, `openclaw.tool.source`, optional `gen_ai.tool.call.id`, `openclaw.tool.owner`, `openclaw.tool.params.*`, optional `openclaw.agent`
+  - On error: optional `openclaw.errorCategory` and `openclaw.errorCode`. When blocked by policy or sandbox: `openclaw.deniedReason` and `openclaw.outcome=blocked`.
+- `openclaw.tool.loop`
+  - `openclaw.toolName`, `openclaw.loop.level`, `openclaw.loop.action`, `openclaw.loop.detector`, `openclaw.loop.count`, optional `openclaw.loop.paired_tool`, optional `openclaw.agent`
+- `openclaw.skill.used`
+  - `openclaw.skill.name`, `openclaw.skill.source`, `openclaw.skill.activation`, optional `openclaw.agent` and `openclaw.toolName`
+  - Optional `openclaw.skill.fingerprint`: SHA-256 of the skill instructions the agent read
+- `openclaw.exec`
+  - `openclaw.exec.target`, `openclaw.exec.mode`, `openclaw.outcome`, `openclaw.failureKind`, `openclaw.exec.command_length`, `openclaw.exec.exit_code`, `openclaw.exec.exit_signal`, `openclaw.exec.timed_out`
+
+### Channel and health spans
+
+- `openclaw.webhook.processed`
+  - `openclaw.channel`, `openclaw.webhook`
+- `openclaw.webhook.error`
+  - `openclaw.channel`, `openclaw.webhook`, `openclaw.error`
+- `openclaw.message.delivery`
+  - `openclaw.channel`, `openclaw.delivery.kind`, `openclaw.outcome`, `openclaw.errorCategory`, `openclaw.delivery.result_count`
+- `openclaw.session.stuck`
+  - `openclaw.state`, `openclaw.ageMs`, `openclaw.queueDepth`
+- `openclaw.memory.pressure`
+  - `openclaw.memory.level`, `openclaw.memory.reason`, `openclaw.memory.rss_bytes`, `openclaw.memory.heap_used_bytes`, `openclaw.memory.heap_total_bytes`, `openclaw.memory.external_bytes`, `openclaw.memory.array_buffers_bytes`, optional `openclaw.memory.threshold_bytes`/`openclaw.memory.rss_growth_bytes`/`openclaw.memory.window_ms`
+
+### What `output.value` holds
+
+`output.value` is the text of the model's final message, limited to 128 KiB. It is not a record of what was delivered:
+
+- Replies such as `NO_REPLY` appear as written.
+- Text the model sent with the `message` tool is a tool argument, not `output.value`. Look in the model-call output messages or, for the built-in runtime, in the tool span.
+- Text that OpenClaw or a plugin wrote, such as failure notices, is never included.
+
+## Diagnostic event catalog
+
+Plugins can subscribe to public events directly. Events marked "internal" reach only trusted consumers such as the exporters. New event kinds and phase values can be added, so keep a default branch in your code. Events are not stored for later subscribers and can be dropped under heavy load.
+
+`agent.commentary` records each completed text the agent writes between tool calls.
+
+**Model usage** (internal)
+
+```json
+{
+  "type": "model.usage",
+  "ts": 1735689600000,
+  "seq": 42,
+  "provider": "openai",
+  "model": "gpt-5.4",
+  "channel": "webchat",
+  "agentId": "main",
+  "sessionId": "session-123",
+  "sessionKey": "agent:main:main",
+  "usage": {
+    "input": 120,
+    "output": 40,
+    "cacheRead": 30,
+    "cacheWrite": 10,
+    "promptTokens": 160,
+    "total": 200
+  },
+  "lastCallUsage": {
+    "input": 120,
+    "output": 40,
+    "cacheRead": 30,
+    "cacheWrite": 10,
+    "total": 200
+  },
+  "context": { "limit": 128000, "used": 160 },
+  "costUsd": 0.0012,
+  "durationMs": 850,
+  "trace": {
+    "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "spanId": "00f067aa0ba902b7",
+    "traceFlags": "01"
+  }
+}
+```
+
+- `ts` is a Unix timestamp in milliseconds. `seq` counts within one process.
+- `usage` covers the turn. `promptTokens` is `input` plus `cacheRead` plus `cacheWrite`. `lastCallUsage` covers the final model call.
+- `context.used` is the current prompt size and can be lower than `usage.total`.
+- `costUsd` is an estimate, not a bill. It is missing when model pricing is unknown.
+- Provider, model, session, usage, cost, duration and `trace` fields are optional.
+
+This event is not written to log files. Exported usage metrics have no session IDs. To get usage per session, query the Gateway with `operator.read`:
+
+```bash
+openclaw gateway call sessions.usage --params '{"range":"30d","agentScope":"all"}' --json
+openclaw gateway usage-cost --days 30 --all-agents --json
+```
+
+Omit `agentScope` or `--all-agents` to report only the default agent. Usage for a session can be `null` for a short time while its cache refreshes. For clients that update continuously, [subscribe to session changes](/gateway/clients#subscribe-instead-of-polling-usage). See [RPC methods](/gateway/protocol/rpc-methods#rpc-method-families) for request options.
+
+**Message flow**
+
+- `webhook.received` / `webhook.processed` / `webhook.error`
+- `message.queued` / `message.processed`
+- `message.delivery.started` / `message.delivery.completed` / `message.delivery.error`
+
+**Gateway RPC**
+
+- `gateway.rpc` (internal), with these phases:
+
+| Phase      | Outcomes                                     |
+| ---------- | -------------------------------------------- |
+| `received` |                                              |
+| `response` | `ok`, `error`, `unavailable`, `suppressed`   |
+| `handler`  | `returned`, `threw`                          |
+| `dispatch` | `returned`, `threw`, `rejected`, `cancelled` |
+
+**Queue and session**
+
+- `queue.lane.enqueue` / `queue.lane.dequeue`
+- `session.state` / `session.long_running` / `session.stalled` / `session.stuck`
+- `run.attempt`
+- `run.progress`, `run.execution_phase` (run progress and startup steps; not exported by `diagnostics-otel`)
+- `diagnostic.heartbeat` (totals for webhooks, queue and sessions)
+- `gateway.event_loop.sample` (internal; `intervalMs`, `delayMaxMs`)
+
+**Harness lifecycle**
+
+- `harness.run.started`, `harness.run.completed`, `harness.run.error`
+  - All: `harnessId`, optional `pluginId`, provider, model, channel and run ID
+  - Completed: `durationMs`, `outcome`, optional `resultClassification`, `yieldDetected`, `itemLifecycle` counts
+  - Error: `phase` (`prepare`, `start`, `send`, `resolve` or `cleanup`), `errorCategory`, optional `cleanupFailed`
+
+**Exec**
+
+- `exec.process.completed`: outcome, duration, target, mode, exit code and failure kind, without the command text or working directory
+- `exec.approval.followup_suppressed`: an approval follow-up was dropped because the session changed. Includes `approvalId`, `reason` (`session_rebound`) and `phase` (`direct_delivery` or `gateway_preflight`).

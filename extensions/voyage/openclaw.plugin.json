@@ -1,0 +1,27 @@
+{
+  "id": "voyage",
+  "categories": ["memory"],
+  "homepage": "https://www.voyageai.com/",
+  "privacyPolicyUrl": "https://www.voyageai.com/privacy",
+  "termsOfServiceUrl": "https://www.voyageai.com/tos",
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "embeddingProviders": ["voyage"]
+  },
+  "setup": {
+    "providers": [
+      {
+        "id": "voyage",
+        "envVars": ["VOYAGE_API_KEY"]
+      }
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

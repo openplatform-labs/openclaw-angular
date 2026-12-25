@@ -1,0 +1,30 @@
+{
+  "id": "fish-audio-speech",
+  "categories": ["voice"],
+  "capabilityCatalogEntry": "./capability-catalog.ts",
+  "legacyPluginIds": ["fish-audio"],
+  "activation": {
+    "onStartup": false
+  },
+  "name": "Fish Audio",
+  "description": "Fish Audio hosted text-to-speech with streaming, voice notes, and telephony output.",
+  "homepage": "https://fish.audio/",
+  "privacyPolicyUrl": "https://fish.audio/privacy/",
+  "termsOfServiceUrl": "https://fish.audio/enterprise-terms/",
+  "setup": {
+    "providers": [
+      {
+        "id": "fish-audio",
+        "envVars": ["FISH_API_KEY", "FISH_AUDIO_API_KEY"]
+      }
+    ]
+  },
+  "contracts": {
+    "speechProviders": ["fish-audio"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

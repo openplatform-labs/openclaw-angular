@@ -1,0 +1,248 @@
+import type { IncomingMessage } from "node:http";
+import type { Duplex } from "node:stream";
+import { createSubsystemLogger } from "openclaw/plugin-sdk/logging-core";
+import { readRuntimeConfig as getRuntimeConfig } from "openclaw/plugin-sdk/runtime-config-snapshot";
+import { safeEqualSecret } from "openclaw/plugin-sdk/security-runtime";
+import { resolveRequestClientIp } from "openclaw/plugin-sdk/webhook-ingress";
+import {
+  rejectWebSocketUpgrade,
+  WebSocketServer,
+  type WebSocket,
+} from "openclaw/plugin-sdk/websocket-runtime";
+import { relayListenerAudience } from "../../../chrome-extension/modules/relay-auth-v2-crypto.js";
+import {
+  getBrowserControlState,
+  startBrowserControlServiceFromConfig,
+} from "../../control-service.js";
+import { describeBrowserControlUnavailable } from "../../plugin-enabled.js";
+import { resolveFirstExtensionProfileName, resolveProfile } from "../config.js";
+import { getProfileLifecycle } from "../server-context.lifecycle.js";
+import { admitRelayProtocol, trackAuthenticatedRelaySocket } from "./auth-v2-websocket.js";
+import {
+  getBrowserRelayAuthAuthority,
+  invalidateBrowserRelayAuthAuthority,
+  parseExtensionRelayResource,
+  type BrowserRelayAuthAuthority,
+} from "./auth-v2.js";
+import { handlePreAuthWebSocketUpgrade } from "./preauth-websocket-guard.js";
+import { readExtensionRelayToken } from "./relay-auth.js";
+import { ensureExtensionRelayForProfile } from "./relay-lifecycle.js";
+import {
+  isAllowedExtensionOrigin,
+  LEGACY_EXTENSION_RELAY_PROTOCOL,
+  requestExtensionProtocolToken,
+  requestProtocols,
+} from "./relay-request.js";
+import {
+  attachExtensionWebSocket,
+  authenticateExtensionWebSocket,
+  EXTENSION_RELAY_MAX_PAYLOAD_BYTES,
+} from "./relay-server.js";
+
+const log = createSubsystemLogger("browser").child("extension-relay-gateway");
+const GATEWAY_EXTENSION_RELAY_PATH = "/browser/extension";
+
+let wss: WebSocketServer | null = null;
+function getWss(): WebSocketServer {
+  wss ??= new WebSocketServer({ noServer: true, maxPayload: EXTENSION_RELAY_MAX_PAYLOAD_BYTES });
+  return wss;
+}
+
+function requestedProfileName(resource: string, fallback: string): string {
+  return new URL(resource, "http://127.0.0.1").searchParams.get("profile") ?? fallback;
+}
+
+async function resolveGatewayRelay(resource: string) {
+  let state = getBrowserControlState();
+  if (!state) {
+    state = await startBrowserControlServiceFromConfig();
+    if (!state) {
+      throw new Error(await describeBrowserControlUnavailable());
+    }
+  }
+  const profileName = requestedProfileName(
+    resource,
+    resolveFirstExtensionProfileName(state.resolved) ?? "chrome",
+  );
+  const resolved = resolveProfile(state.resolved, profileName);
+  if (!resolved || resolved.driver !== "extension") {
+    throw new Error(`Extension browser profile "${profileName}" was not found`);
+  }
+  const relay = await ensureExtensionRelayForProfile(state, resolved);
+  const runtime = state.profiles.get(profileName);
+  if (!runtime) {
+    throw new Error("Gateway relay profile is unavailable");
+  }
+  const lifecycle = getProfileLifecycle(runtime);
+  const profileSignal = lifecycle.controller.signal;
+  return {
+    relay,
+    profileName,
+    assertCurrent: () => {
+      if (
+        profileSignal.aborted ||
+        lifecycle.transitionReason ||
+        lifecycle.terminal ||
+        getBrowserControlState() !== state ||
+        state.extensionRelays?.get(profileName) !== relay ||
+        state.profiles.get(profileName) !== runtime ||
+        readExtensionRelayToken() !== relay.token ||
+        resolveProfile(state.resolved, profileName)?.cdpPort !== relay.port
+      ) {
+        throw new Error("Gateway relay ingress was superseded");
+      }
+    },
+  };
+}
+
+async function prepareGatewayIngress(
+  access: Awaited<ReturnType<typeof resolveGatewayRelay>>,
+  ws: WebSocket,
+  authority: BrowserRelayAuthAuthority,
+  assertAuthenticated: () => void,
+): Promise<() => void> {
+  assertAuthenticated();
+  access.assertCurrent();
+  const relay = access.relay;
+  const attach =
+    relay.ownership === "borrowed"
+      ? await relay.client.prepareIngress(ws)
+      : () => attachExtensionWebSocket(relay.bridge, ws, authority);
+  return () => {
+    assertAuthenticated();
+    access.assertCurrent();
+    attach();
+    log.info(`extension connected over gateway for profile "${access.profileName}"`);
+  };
+}
+
+export async function handleGatewayExtensionUpgrade(
+  req: IncomingMessage,
+  socket: Duplex,
+  head: Buffer,
+): Promise<boolean> {
+  const resource = parseExtensionRelayResource(req.url ?? "/", GATEWAY_EXTENSION_RELAY_PATH);
+  if (!resource) {
+    return (req.url ?? "/").split("?")[0] === GATEWAY_EXTENSION_RELAY_PATH
+      ? (rejectWebSocketUpgrade(socket, { status: 400 }), true)
+      : false;
+  }
+  if (!isAllowedExtensionOrigin(req)) {
+    rejectWebSocketUpgrade(socket, { status: 403 });
+    return true;
+  }
+
+  const protocols = requestProtocols(req);
+  const version = admitRelayProtocol(protocols, socket);
+  if (version === "rejected") {
+    return true;
+  }
+  const source = resolveRequestClientIp(req) ?? "unknown";
+  const token = readExtensionRelayToken();
+  if (!token) {
+    invalidateBrowserRelayAuthAuthority();
+    rejectWebSocketUpgrade(socket, { status: 401 });
+    return true;
+  }
+  const assertAuthenticated = () => {
+    if (
+      readExtensionRelayToken() !== token ||
+      (version === "legacy" &&
+        getRuntimeConfig().browser?.extensionRelay?.allowLegacyAuth === false)
+    ) {
+      throw new Error("browser relay authentication changed");
+    }
+  };
+
+  if (version !== "legacy") {
+    const port = req.socket.localPort;
+    if (!port) {
+      rejectWebSocketUpgrade(socket, { status: 503 });
+      return true;
+    }
+    const authority = getBrowserRelayAuthAuthority(token);
+    if (
+      !handlePreAuthWebSocketUpgrade({
+        wss: getWss(),
+        req,
+        socket,
+        head,
+        onUpgrade: (ws, removePreAuthGuard) => {
+          authenticateExtensionWebSocket({
+            ws,
+            authority,
+            source,
+            authVersion: version,
+            audience: relayListenerAudience("gateway", port),
+            resource,
+            removePreAuthGuard,
+            prepareAuthenticated: async () => {
+              assertAuthenticated();
+              return await prepareGatewayIngress(
+                await resolveGatewayRelay(resource),
+                ws,
+                authority,
+                assertAuthenticated,
+              );
+            },
+          });
+        },
+      })
+    ) {
+      rejectWebSocketUpgrade(socket, { status: 400 });
+    }
+    return true;
+  }
+
+  const config = getRuntimeConfig();
+  const allowLegacyAuth = config.browser?.extensionRelay?.allowLegacyAuth !== false;
+  const legacyToken = requestExtensionProtocolToken(req);
+  if (
+    !allowLegacyAuth ||
+    !protocols.includes(LEGACY_EXTENSION_RELAY_PROTOCOL) ||
+    legacyToken.length === 0 ||
+    !safeEqualSecret(token, legacyToken)
+  ) {
+    rejectWebSocketUpgrade(socket, { status: 401 });
+    return true;
+  }
+
+  let resolved;
+  try {
+    resolved = await resolveGatewayRelay(resource);
+    assertAuthenticated();
+  } catch (err) {
+    log.warn(`failed to start Browser control for legacy extension relay: ${String(err)}`);
+    rejectWebSocketUpgrade(socket, { status: 503 });
+    return true;
+  }
+  const authority = getBrowserRelayAuthAuthority(token);
+  getWss().handleUpgrade(req, socket, head, (ws) => {
+    ws.pause();
+    ws.on("error", (err) => log.warn(`relay socket error: ${String(err)}`));
+    if (!trackAuthenticatedRelaySocket(authority, ws)) {
+      return;
+    }
+    void prepareGatewayIngress(resolved, ws, authority, assertAuthenticated)
+      .then((attach) => {
+        if (ws.readyState === 1) {
+          attach();
+        }
+      })
+      .catch(() => ws.close(1011, "Relay ingress unavailable"))
+      .finally(() => ws.resume());
+    log.warn(`legacy extension authentication accepted for profile "${resolved.profileName}"`);
+  });
+  return true;
+}
+
+export function disposeGatewayExtensionRelay(): void {
+  if (!wss) {
+    return;
+  }
+  for (const client of wss.clients) {
+    client.terminate();
+  }
+  wss.close();
+  wss = null;
+}

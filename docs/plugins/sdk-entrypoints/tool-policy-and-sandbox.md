@@ -1,0 +1,87 @@
+---
+summary: "toolPolicy matchers, tool-group expansion, and splitSandboxBindSpec"
+title: "Plugin SDK tool policy and sandbox helpers"
+sidebarTitle: "Policy and sandbox"
+read_when:
+  - You are expanding tool groups or building a tool policy matcher
+  - You are parsing a sandbox bind specification
+---
+
+Part of the [Plugin entry points](/plugins/sdk-entrypoints) reference.
+
+## Tool policy vocabulary
+
+`openclaw/plugin-sdk/agent-harness-runtime` exposes these synchronous helpers
+through `toolPolicy`:
+
+- `toolPolicy.expandToolGroups(list?)` normalizes tool aliases, drops blank
+  entries, expands core groups, and returns unique tool ids in first-seen order.
+- `toolPolicy.createToolPolicyMatcher(policy?, writeAllowsApplyPatch = true)`
+  returns a matcher for tool names. Deny entries win, an empty allow list is
+  unrestricted, and `*` patterns and aliases work. By default, allowing `write`
+  also allows `apply_patch`; pass `false` to turn that off.
+
+Create a matcher for each operation. Do not reuse a decision after an `await`. To
+test whether a list covers a tool, negate a matcher built with
+`{ deny: entries }`, so an empty list covers nothing.
+
+## Runtime tool allowlists
+
+`applyEmbeddedAttemptToolsAllow(tools, toolsAllow?, options?)` filters concrete
+runtime tools using the shared aliases, groups, and wildcard matching. An
+undefined allowlist keeps all tools; an explicit empty list disables them.
+Independent restrictions must each permit a tool.
+
+`options.toolMeta(tool)` supplies the owning `pluginId` for plugin-group matching.
+If a harness exposes a tool under another name, return its accepted policy names
+from `options.toolAliases(tool)`. A restriction can match the original name or an
+alias. The result keeps the original tool objects.
+
+## Exec policy layering
+
+`openclaw/plugin-sdk/agent-harness-runtime` exposes
+`execPolicy.resolveExecModePolicy({ mode?, security, ask })` to resolve an exec
+policy before projecting it into a backend's permission flags.
+
+Layer global and per-agent policy before you call it. An explicit `mode` sets both
+security and approval. Otherwise, an explicit `security` or `ask` replaces that
+field and clears the inherited mode, and the other field keeps its inherited
+value. An empty or absent layer changes nothing.
+
+## Sandbox bind parsing
+
+`openclaw/plugin-sdk/agent-harness-runtime` exports
+`splitSandboxBindSpec(spec, options?)`. It returns raw
+`{ host, container, options }` segments, or `null` when there is no host/container
+separator. Windows host drive prefixes are preserved. Pass
+`{ allowWindowsContainerPath: true }` to preserve them in container paths too.
+This helper splits text; it does not validate or authorize a mount.
+
+## Sandbox filesystem mappings
+
+`SandboxContext`, exported by `openclaw/plugin-sdk/agent-harness-runtime`, exposes
+its filesystem bridge through `fsBridge`. Supply readonly `pathMappings` on the
+bridge: `{ hostRoot, containerRoot }` pairs for the backend's mounts, including
+workspace, agent-workspace, and protected-resource mounts.
+
+- The container root sets the path syntax. POSIX roots keep literal backslashes;
+  Windows drive and UNC roots use Windows rules.
+- The deepest matching root wins. Equal roots use the supplied order.
+- An empty list admits no paths, and an unmatched path is refused. Bridges that
+  omit the property still use the host root.
+- The bridge must still enforce physical boundaries, mount visibility, and
+  read-only policy.
+
+Host-backed bridges can also expose `resolveReadPolicyPath()` to map an existing
+read target into the container namespace. If you do, `readFile()` and `stat()`
+must reject an `expectedPolicyPath` that no longer names the file they opened.
+
+## Directory listing metadata
+
+`SandboxContext.fsBridge.readDirectory` returns directory entries. Include
+`isFile`, `size`, and `mtimeMs` when your listing has them, without following
+symlinks. File browsers then skip a stat request per entry; if any field is
+missing, they stat each entry. `isFile: false` with `isDirectory: false` marks an
+entry such as a symlink that is not a regular file.
+
+Listing metadata never grants permission to read an entry.

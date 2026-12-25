@@ -1,0 +1,953 @@
+import path from "node:path";
+import { splitShellArgs } from "../utils/shell-argv.js";
+import { segmentsForInspection } from "./command-analysis/risks.js";
+import { isEnvAssignmentToken } from "./command-carriers.js";
+import { sha256Hex } from "./crypto-digest.js";
+import type { ExecCommandSegment } from "./exec-approvals-analysis.js";
+import type {
+  SystemRunApprovalBinding,
+  SystemRunApprovalFileOperand,
+} from "./exec-approvals-core.js";
+import { planShellAuthorization, resolveShellScriptPath } from "./exec-authorization-plan.js";
+import { hasUnquotedShellExpansionSource } from "./exec-authorization-risks.js";
+import {
+  isPosixScriptShell,
+  realpathForExec,
+  resolveExternalLauncher,
+  resolveExternalLaunchers,
+  resolveCommandResolutionFromArgv,
+} from "./exec-command-resolution.js";
+import { resolveExecWrapperTrustPlan } from "./exec-wrapper-trust-plan.js";
+import { normalizeHostOverrideEnvVarKey } from "./host-env-security.js";
+import { resolveEnvironmentValue } from "./process-env.js";
+import {
+  extractShellWrapperInlineCommand,
+  hasPosixShellStartupBeforeInlineCommand,
+} from "./shell-wrapper-resolution.js";
+import { extractShellCommandFromArgv } from "./system-run-command.js";
+import { snapshotFileOperandAtPath } from "./system-run-file-snapshot.js";
+import {
+  APPROVAL_UNBOUND_LAUNCHER_MESSAGE,
+  isSystemRunCommandTextBoundInterpreterInvocation,
+  PROGRAM_SEARCH_DENIED,
+  UNBOUND_INTERPRETER,
+  resolveMutableShellStep,
+  resolveSystemRunMutableFileOperandTarget,
+  unwrapArgvForMutableOperand,
+  type SystemRunBindingFailure,
+} from "./system-run-mutable-file-operand.js";
+import {
+  looksLikeExplicitPathToken,
+  pathLooksMutableForShellPayload,
+} from "./system-run-mutable-file-policy.js";
+import {
+  normalizeNonEmptyString,
+  normalizeStringArray,
+  readNonBlankString,
+} from "./system-run-normalize.js";
+import {
+  hasLiteralShellWords,
+  hasPosixShellStartupEnvironment,
+  isAmbiguousShellScriptPath,
+} from "./system-run-shell-file-operand.js";
+import { analyzeWindowsShellCommand } from "./windows-shell-command.js";
+
+export const APPROVAL_SCRIPT_OPERAND_DRIFT_DENIED_MESSAGE =
+  "SYSTEM_RUN_DENIED: approval script operand changed before execution";
+export const APPROVAL_CWD_CHANGE_DENIED_MESSAGE =
+  "SYSTEM_RUN_DENIED: approval cannot safely bind commands after cwd changes";
+export const APPROVAL_EXECUTABLE_LOOKUP_DENIED_MESSAGE =
+  "approval cannot safely bind executable lookup after PATH changes. Remove the PATH change or use absolute paths for every executable in the chain.";
+const UNBOUND_LOOKUP = {
+  ok: false,
+  message: "SYSTEM_RUN_DENIED: " + APPROVAL_EXECUTABLE_LOOKUP_DENIED_MESSAGE,
+} as const;
+const APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE =
+  "SYSTEM_RUN_DENIED: approval cannot safely bind this command";
+const APPROVAL_SHELL_PIPELINE_DENIED_MESSAGE =
+  "SYSTEM_RUN_DENIED: approval cannot safely bind shell pipelines";
+
+export function formatSystemRunBindingRecovery(message: string): string | undefined {
+  if (message === APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE) {
+    return "Approval can bind only simple commands. Retry as separate simple commands, one call each if needed, without loops, conditionals, subshells, background jobs, `$VAR`, `$(...)` or backtick expansion, redirects or heredocs.";
+  }
+  if (message === APPROVAL_SHELL_PIPELINE_DENIED_MESSAGE) {
+    return "Retry as separate simple commands without pipes; run a script file directly instead of piping it into a shell.";
+  }
+  return undefined;
+}
+
+type NormalizedSystemRunEnvEntry = [key: string, value: string];
+
+function normalizeSystemRunEnvEntries(env: unknown): NormalizedSystemRunEnvEntry[] {
+  if (!env || typeof env !== "object" || Array.isArray(env)) {
+    return [];
+  }
+  const entries: NormalizedSystemRunEnvEntry[] = [];
+  for (const [rawKey, rawValue] of Object.entries(env)) {
+    if (typeof rawValue !== "string") {
+      continue;
+    }
+    const key = normalizeHostOverrideEnvVarKey(rawKey);
+    if (!key) {
+      continue;
+    }
+    entries.push([key, rawValue]);
+  }
+  entries.sort((a, b) => a[0].localeCompare(b[0]));
+  return entries;
+}
+
+export function buildSystemRunApprovalEnvBinding(env: unknown): {
+  envHash: string | null;
+  envKeys: string[];
+} {
+  const entries = normalizeSystemRunEnvEntries(env);
+  return {
+    envHash: entries.length === 0 ? null : sha256Hex(JSON.stringify(entries)),
+    envKeys: entries.map(([key]) => key),
+  };
+}
+
+export function buildSystemRunApprovalBinding(params: {
+  argv: unknown;
+  cwd?: unknown;
+  agentId?: unknown;
+  sessionKey?: unknown;
+  env?: unknown;
+}): { binding: SystemRunApprovalBinding; envKeys: string[] } {
+  const envBinding = buildSystemRunApprovalEnvBinding(params.env);
+  return {
+    binding: {
+      argv: normalizeStringArray(params.argv),
+      cwd: readNonBlankString(params.cwd) ?? null,
+      agentId: normalizeNonEmptyString(params.agentId),
+      sessionKey: normalizeNonEmptyString(params.sessionKey),
+      envHash: envBinding.envHash,
+    },
+    envKeys: envBinding.envKeys,
+  };
+}
+
+function argvMatches(expectedArgv: string[], actualArgv: string[]): boolean {
+  if (expectedArgv.length === 0 || expectedArgv.length !== actualArgv.length) {
+    return false;
+  }
+  for (let i = 0; i < expectedArgv.length; i += 1) {
+    if (expectedArgv[i] !== actualArgv[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export type SystemRunApprovalMatchResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: "APPROVAL_REQUEST_MISMATCH" | "APPROVAL_ENV_BINDING_MISSING" | "APPROVAL_ENV_MISMATCH";
+      message: string;
+      details?: Record<string, unknown>;
+    };
+
+type SystemRunApprovalMismatch = Extract<SystemRunApprovalMatchResult, { ok: false }>;
+
+const APPROVAL_REQUEST_MISMATCH_MESSAGE = "approval id does not match request";
+
+function requestMismatch(details?: Record<string, unknown>): SystemRunApprovalMatchResult {
+  return {
+    ok: false,
+    code: "APPROVAL_REQUEST_MISMATCH",
+    message: APPROVAL_REQUEST_MISMATCH_MESSAGE,
+    details,
+  };
+}
+
+export function matchSystemRunApprovalBinding(params: {
+  expected: SystemRunApprovalBinding;
+  actual: SystemRunApprovalBinding;
+  actualEnvKeys: string[];
+}): SystemRunApprovalMatchResult {
+  if (
+    !argvMatches(params.expected.argv, params.actual.argv) ||
+    params.expected.cwd !== params.actual.cwd ||
+    params.expected.agentId !== params.actual.agentId ||
+    params.expected.sessionKey !== params.actual.sessionKey
+  ) {
+    return requestMismatch();
+  }
+  if (!params.expected.envHash) {
+    if (params.actual.envHash || params.actualEnvKeys.length > 0) {
+      return {
+        ok: false,
+        code: "APPROVAL_ENV_BINDING_MISSING",
+        message: "approval id missing env binding for requested env overrides",
+        details: { envKeys: params.actualEnvKeys },
+      };
+    }
+    return { ok: true };
+  }
+  if (params.expected.envHash !== params.actual.envHash) {
+    return {
+      ok: false,
+      code: "APPROVAL_ENV_MISMATCH",
+      message: "approval id env binding mismatch",
+      details: {
+        envKeys: params.actualEnvKeys,
+        expectedEnvHash: params.expected.envHash,
+        actualEnvHash: params.actual.envHash,
+      },
+    };
+  }
+  return { ok: true };
+}
+
+export function missingSystemRunApprovalBinding(params: {
+  actualEnvKeys: string[];
+}): SystemRunApprovalMatchResult {
+  return requestMismatch({
+    envKeys: params.actualEnvKeys,
+  });
+}
+
+export function toSystemRunApprovalMismatchError(params: {
+  runId: string;
+  match: SystemRunApprovalMismatch;
+}): { ok: false; message: string; details: Record<string, unknown> } {
+  return {
+    ok: false,
+    message: params.match.message,
+    details: Object.assign({ code: params.match.code, runId: params.runId }, params.match.details),
+  };
+}
+
+export async function resolveMutableFileOperandSnapshot(params: {
+  argv: string[];
+  env?: NodeJS.ProcessEnv;
+  cwd: string | undefined;
+  shellCommand: string | null;
+  expansions?: ReadonlySet<number>;
+}): Promise<{ ok: true; snapshot: SystemRunApprovalFileOperand | null } | SystemRunBindingFailure> {
+  const target = await resolveSystemRunMutableFileOperandTarget(params);
+  if (!target.ok || target.argvIndex === null) {
+    if (
+      params.shellCommand?.includes("\n") &&
+      (target.ok || target.reason === "unsupported-command-shape")
+    ) {
+      const plan = await planShellAuthorization({
+        command: params.shellCommand,
+        shellArgv: params.argv,
+        cwd: params.cwd,
+        env: params.env,
+      });
+      const commands = plan.ok
+        ? plan.groups.flatMap((group) =>
+            group.candidates.map((candidate) => candidate.sourceSegment),
+          )
+        : plan.inspection;
+      const segments = Array.isArray(commands) ? segmentsForInspection(commands) : [];
+      if (segments.some((segment) => segment.shellBinding === "changed-path")) {
+        return UNBOUND_LOOKUP;
+      }
+      if (!target.ok || segments.length === 0) {
+        return target.ok ? UNBOUND_INTERPRETER : target;
+      }
+      for (const segment of segments) {
+        const nested = await resolveSystemRunMutableFileOperandTarget({
+          argv: segment.resolution?.effectiveArgv ?? segment.argv,
+          env: params.env,
+          cwd: params.cwd,
+          shellCommand: null,
+        });
+        if (!nested.ok || nested.argvIndex !== null) {
+          return UNBOUND_INTERPRETER;
+        }
+      }
+    }
+    return target.ok ? { ok: true, snapshot: null } : target;
+  }
+  const filePath =
+    (params.expansions?.values().next().value ?? Infinity) <= target.argvIndex
+      ? undefined
+      : await resolveShellScriptPath(
+          target.programFile ?? params.argv[target.argvIndex],
+          params.cwd,
+        );
+  if (!filePath) {
+    return {
+      ok: false,
+      message: "SYSTEM_RUN_DENIED: approval requires a stable script operand",
+    };
+  }
+  return await snapshotFileOperandAtPath({
+    argvIndex: target.argvIndex,
+    filePath,
+  });
+}
+
+export async function revalidateApprovedMutableFileOperand(params: {
+  snapshot: SystemRunApprovalFileOperand;
+  env?: NodeJS.ProcessEnv;
+  argv: string[];
+  cwd: string | undefined;
+}): Promise<boolean> {
+  const current = await resolveMutableFileOperandSnapshot({
+    env: params.env,
+    argv: params.argv,
+    cwd: params.cwd,
+    shellCommand: null,
+  });
+  return (
+    current.ok &&
+    current.snapshot?.argvIndex === params.snapshot.argvIndex &&
+    current.snapshot.path === params.snapshot.path &&
+    current.snapshot.sha256 === params.snapshot.sha256
+  );
+}
+
+export type SystemRunMutableFileBinding = {
+  commands: string[][];
+  operands: Array<
+    { argv: string[]; pathSearch?: { path?: string; pathExt?: string } } & (
+      | {
+          kind: "mutable";
+          snapshot: SystemRunApprovalFileOperand;
+          executable?: never;
+          /** Script named by a login-shell payload; new prompts pin it, saved grants predate it. */
+          loginShellPayload?: true;
+        }
+      | {
+          kind: "mutable";
+          snapshot: SystemRunApprovalFileOperand;
+          executable: true;
+          literalArgv: boolean;
+          invocationPath: string;
+        }
+      | {
+          kind: "identity";
+          snapshot: { argvIndex: number; path: string; sha256?: never };
+          executable: true;
+          literalArgv: boolean;
+          invocationPath: string;
+        }
+    )
+  >;
+};
+
+type SystemRunMutableFileBindingCommand =
+  | { kind: "argv"; argv: string[]; shellCommand?: string | null }
+  | { kind: "segments"; segments: ExecCommandSegment[]; shellCommand?: boolean }
+  | { kind: "shell"; text: string };
+
+type SystemRunMutableFileBindingResult =
+  | { ok: true; binding: SystemRunMutableFileBinding }
+  | SystemRunBindingFailure;
+
+const SHELL_CWD_MUTATORS = new Set(["cd", "chdir", "popd", "pushd"]);
+const SHELL_BUILTIN_DISPATCHERS = new Set(["builtin", "command"]);
+
+function bindingCommand(segment: ExecCommandSegment): BindingCommand {
+  const argv = segment.resolution?.effectiveArgv;
+  if (segment.shellBinding !== "dispatch" || !argv) {
+    return segment;
+  }
+  const offset = segment.argv.length - argv.length;
+  return {
+    argv,
+    firstExpansion:
+      segment.firstExpansion === undefined ? undefined : segment.firstExpansion - offset,
+  };
+}
+
+async function resolveCompoundLoginPayload(
+  command: string,
+  shellArgv: string[],
+  zsh: boolean,
+  cwd?: string,
+  env?: NodeJS.ProcessEnv,
+): Promise<string[] | null> {
+  const expanded = hasUnquotedShellExpansionSource(command, zsh);
+  if (!expanded && !command.includes("=")) {
+    return [];
+  }
+  const plan = await planShellAuthorization({ command, shellArgv, cwd, env });
+  if (!plan.ok) {
+    if (plan.reason !== "dynamic-assignment") {
+      return expanded ? null : [];
+    }
+    if (!plan.loginOperand || expanded) {
+      return null;
+    }
+    const operand = bindingCommand(plan.loginOperand);
+    return operand.shellBinding ? null : operand.argv;
+  }
+  const candidates = plan.groups.flatMap((group) => group.candidates);
+  for (const { sourceSegment, sourceStep } of candidates) {
+    const { argv, firstExpansion, shellBinding } = bindingCommand(sourceSegment);
+    const expands = hasUnquotedShellExpansionSource(sourceSegment.raw, zsh);
+    if (!expands && !sourceStep.assignmentContext) {
+      continue;
+    }
+    if (
+      expands &&
+      (shellBinding ||
+        hasUnquotedShellExpansionSource(argv[0] ?? "", zsh) ||
+        resolveExecWrapperTrustPlan(argv).dispatchChain?.length !== 1)
+    ) {
+      return null;
+    }
+    const target = await resolveSystemRunMutableFileOperandTarget({
+      argv,
+      cwd,
+      env,
+      shellCommand: null,
+    });
+    if (!target.ok) {
+      if (
+        !expands &&
+        target.reason === "unsupported-command-shape" &&
+        isSystemRunCommandTextBoundInterpreterInvocation(argv)
+      ) {
+        continue;
+      }
+      return null;
+    }
+    if (target.argvIndex !== null) {
+      if (expands && (firstExpansion ?? 0) <= target.argvIndex) {
+        return null;
+      }
+      return candidates.length === 1 && !shellBinding ? argv : null;
+    }
+  }
+  return [];
+}
+
+type BindingCommand = Pick<ExecCommandSegment, "argv" | "firstExpansion" | "shellBinding">;
+
+async function prepareMutableFileBindingsForArgv(params: {
+  commands: readonly BindingCommand[];
+  env?: NodeJS.ProcessEnv;
+  cwd?: string;
+  shellCommand?: string | null;
+  allowCommandTextBinding?: boolean;
+}): Promise<SystemRunMutableFileBindingResult> {
+  const operands: SystemRunMutableFileBinding["operands"] = [];
+  const commands: string[][] = [];
+  const unique = new Map<string, BindingCommand>();
+  for (const command of params.commands) {
+    const key = JSON.stringify(command.argv);
+    const previous = unique.get(key);
+    if (!previous || (command.firstExpansion ?? Infinity) < (previous.firstExpansion ?? Infinity)) {
+      unique.set(key, command);
+    }
+  }
+  for (const { argv, firstExpansion } of unique.values()) {
+    commands.push([...argv]);
+    const shellCommand = params.shellCommand ?? extractShellCommandFromArgv(argv);
+    const prepared = await resolveMutableFileOperandSnapshot({
+      argv,
+      expansions: firstExpansion === undefined ? undefined : new Set([firstExpansion]),
+      env: params.env,
+      cwd: params.cwd,
+      shellCommand,
+    });
+    if (!prepared.ok) {
+      if (
+        params.allowCommandTextBinding !== false &&
+        prepared.reason === "unsupported-command-shape" &&
+        isSystemRunCommandTextBoundInterpreterInvocation(argv)
+      ) {
+        continue;
+      }
+      return prepared;
+    }
+    if (prepared.snapshot) {
+      operands.push({ kind: "mutable", argv: [...argv], snapshot: prepared.snapshot });
+    } else if (shellCommand === null && hasPosixShellStartupBeforeInlineCommand(argv)) {
+      const text = extractShellWrapperInlineCommand(argv) ?? "";
+      const zsh =
+        /[=#^]/u.test(text) &&
+        path.basename(resolveExecWrapperTrustPlan(argv).argv[0] ?? "") === "zsh";
+      const expansions = new Set<number>();
+      const expanded = (index: number) => {
+        expansions.add(index);
+      };
+      const payloadArgv =
+        splitShellArgs(text, {
+          rejectShellSyntax: true,
+          onUnquotedTilde: expanded,
+          onUnquotedZshExpansion: zsh ? expanded : undefined,
+          onUnquotedGlob: expanded,
+        }) ?? (await resolveCompoundLoginPayload(text, argv, zsh, params.cwd, params.env));
+      if (!payloadArgv) {
+        return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+      }
+      if (payloadArgv.length && expansions.size) {
+        const payloadExpansion = expansions.values().next().value ?? Infinity;
+        const plan = resolveExecWrapperTrustPlan(payloadArgv);
+        if (
+          isEnvAssignmentToken(payloadArgv[0] ?? "") ||
+          !plan.dispatchChain?.every(
+            (args) => payloadExpansion > payloadArgv.length - args.length,
+          ) ||
+          plan.argv.length !== unwrapArgvForMutableOperand(payloadArgv).argv.length
+        ) {
+          return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+        }
+      }
+      let bindingArgv = payloadArgv;
+      if (SHELL_BUILTIN_DISPATCHERS.has(payloadArgv[0] ?? "") || payloadArgv[0] === "exec") {
+        const plan = resolveExecWrapperTrustPlan(payloadArgv);
+        if (
+          plan.policyBlocked ||
+          !plan.wrapperChain.every((name) => SHELL_BUILTIN_DISPATCHERS.has(name) || name === "exec")
+        ) {
+          return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+        }
+        bindingArgv = plan.argv;
+      }
+      const payload = bindingArgv.length
+        ? await resolveMutableFileOperandSnapshot({
+            argv: bindingArgv,
+            env: params.env,
+            cwd: params.cwd,
+            shellCommand: null,
+            expansions,
+          })
+        : null;
+      if (payload && !payload.ok && payload.reason !== "unsupported-command-shape") {
+        return payload;
+      }
+      if (payload?.ok && payload.snapshot) {
+        operands.push({
+          kind: "mutable",
+          argv: bindingArgv,
+          snapshot: payload.snapshot,
+          loginShellPayload: true,
+        });
+      }
+    }
+  }
+  return {
+    ok: true,
+    binding: { commands, operands },
+  };
+}
+
+async function prepareMutableFileBindingsForSegments(params: {
+  segments: ExecCommandSegment[];
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
+  shellCommand?: boolean;
+}): Promise<SystemRunMutableFileBindingResult> {
+  if (params.segments.length === 0) {
+    return {
+      ok: false,
+      message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE,
+    };
+  }
+  const ordinaryCommands: BindingCommand[] = [];
+  const segments = segmentsForInspection(params.segments);
+  if (segments.some((segment) => segment.shellBinding === "changed-path")) {
+    return UNBOUND_LOOKUP;
+  }
+  for (const [index, segment] of segments.entries()) {
+    const step = params.shellCommand === false ? undefined : resolveMutableShellStep(segment.argv);
+    const shell = step && isPosixScriptShell(step.executable) ? step : undefined;
+    const effectiveArgv =
+      step && (shell || step.policyArgv === segment.argv)
+        ? step.argv
+        : unwrapArgvForMutableOperand(segment.argv).argv;
+    if (step?.blockedCommand === "unbound") {
+      return {
+        ok: false,
+        message:
+          "SYSTEM_RUN_DENIED: approval cannot safely bind command dispatch. Retry the intended executable directly by absolute path with an explicit working directory. No approval request was created.",
+      };
+    }
+    if (shell && !hasLiteralShellWords(segment, shell)) {
+      return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+    }
+    const executableIndex = SHELL_BUILTIN_DISPATCHERS.has(effectiveArgv[0]?.trim() ?? "") ? 1 : 0;
+    const executable = effectiveArgv[executableIndex]?.trim() ?? "";
+    if (
+      hasPosixShellStartupEnvironment({
+        argv: segment.argv,
+        executable,
+        env: params.env,
+        parsedPayload: segment.shellBinding === "parsed",
+      })
+    ) {
+      return {
+        ok: false,
+        message: "SYSTEM_RUN_DENIED: approval cannot safely bind shell startup environment",
+      };
+    }
+    if (executable === "." || executable === "source") {
+      return {
+        ok: false,
+        message: "SYSTEM_RUN_DENIED: approval cannot safely bind shell source operands",
+      };
+    }
+    if (SHELL_CWD_MUTATORS.has(executable) && index < segments.length - 1) {
+      return {
+        ok: false,
+        message: APPROVAL_CWD_CHANGE_DENIED_MESSAGE,
+      };
+    }
+    const resolvedExecutable =
+      segment.resolution?.execution.resolvedRealPath ?? segment.resolution?.execution.resolvedPath;
+    if (
+      executable &&
+      step?.blockedCommand !== "lookup" &&
+      !looksLikeExplicitPathToken(executable) &&
+      segment.resolution &&
+      !resolvedExecutable
+    ) {
+      return {
+        ok: false,
+        message: "SYSTEM_RUN_DENIED: approval requires a resolved executable",
+      };
+    }
+    if (segment.shellBinding === "program-search") {
+      return PROGRAM_SEARCH_DENIED;
+    }
+    if (segment.shellBinding === "unverified") {
+      return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+    }
+    if (segment.shellBinding === "parsed") {
+      const payload = await resolveSystemRunMutableFileOperandTarget({
+        argv: segment.argv,
+        cwd: params.cwd,
+        shellCommand: null,
+        parsedPayload: true,
+      });
+      if (!payload.ok) {
+        return payload;
+      }
+      if (payload.argvIndex !== null) {
+        return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+      }
+    } else {
+      ordinaryCommands.push(shell ? { argv: shell.policyArgv } : bindingCommand(segment));
+    }
+  }
+  const ordinary = await prepareMutableFileBindingsForArgv({
+    commands: ordinaryCommands,
+    env: params.env,
+    cwd: params.cwd,
+  });
+  if (!ordinary.ok) {
+    return ordinary;
+  }
+  const executables = await prepareSystemRunExecutableIdentityBinding({
+    ...params,
+    segments,
+    shellCommand: params.shellCommand ?? true,
+  });
+  if (!executables.ok) {
+    return executables;
+  }
+  return {
+    ok: true,
+    binding: {
+      commands: ordinary.binding.commands,
+      operands: [...ordinary.binding.operands, ...executables.binding.operands],
+    },
+  };
+}
+
+export async function prepareSystemRunExecutableIdentityBinding(params: {
+  segments: readonly ExecCommandSegment[];
+  env?: NodeJS.ProcessEnv;
+  cwd?: string;
+  shellCommand: boolean;
+}): Promise<SystemRunMutableFileBindingResult> {
+  const operands: SystemRunMutableFileBinding["operands"] = [];
+  for (const segment of params.segments) {
+    if (segment.shellBinding === "changed-path") {
+      return UNBOUND_LOOKUP;
+    }
+    const { launchers } =
+      segment.resolution?.shellLaunch ??
+      (await resolveExternalLaunchers({
+        ...params,
+        argv: segment.sourceArgv ?? segment.argv,
+        wrapperArgv: segment.shellWrapper?.argv,
+      }));
+    const external = [...launchers];
+    const effective = segment.resolution?.blockedWrapper && segment.resolution.effectiveArgv;
+    const invocation = effective ? unwrapArgvForMutableOperand(effective) : undefined;
+    if (invocation?.uncertainCwd) {
+      return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+    }
+    if (invocation?.unboundLauncher) {
+      return { ok: false, message: APPROVAL_UNBOUND_LAUNCHER_MESSAGE };
+    }
+    if (invocation && isPosixScriptShell(invocation.argv[0] ?? "")) {
+      const innerLaunchers = invocation.launchers.slice(1);
+      if (
+        segment.resolution?.blockedWrapper !== "env" ||
+        (params.shellCommand && innerLaunchers.length > 0)
+      ) {
+        return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+      }
+      for (const name of [...innerLaunchers, invocation.argv[0] ?? ""]) {
+        external.push(await resolveExternalLauncher([name], params));
+      }
+    }
+    const primary = segment.resolution?.execution;
+    for (const execution of [...external, primary]) {
+      if (!execution) {
+        continue;
+      }
+      const resolvedExecutable = execution.resolvedRealPath ?? execution.resolvedPath;
+      if (!resolvedExecutable) {
+        if (execution === primary && !isPosixScriptShell(execution.rawExecutable)) {
+          continue;
+        }
+        return {
+          ok: false,
+          message:
+            execution === primary || execution.rawExecutable.startsWith("~")
+              ? "SYSTEM_RUN_DENIED: the launcher path is ambiguous or unresolved. Retry with the intended absolute executable path and an explicit working directory. No approval request was created."
+              : "SYSTEM_RUN_DENIED: approval requires a resolved executable",
+        };
+      }
+      if (await isAmbiguousShellScriptPath(execution.rawExecutable, params.cwd)) {
+        return { ok: false, message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE };
+      }
+      const invocationPath = path.resolve(
+        params.cwd ?? process.cwd(),
+        execution.resolvedPath ?? resolvedExecutable,
+      );
+      let realPath: string;
+      try {
+        realPath = execution.resolvedRealPath ?? (await realpathForExec(resolvedExecutable));
+      } catch {
+        return { ok: false, message: APPROVAL_SCRIPT_OPERAND_DRIFT_DENIED_MESSAGE };
+      }
+      const pathSearch = !looksLikeExplicitPathToken(execution.rawExecutable)
+        ? {
+            path:
+              resolveEnvironmentValue(params.env, "PATH") ??
+              resolveEnvironmentValue(process.env, "PATH") ??
+              "",
+            pathExt:
+              resolveEnvironmentValue(params.env, "PATHEXT") ??
+              resolveEnvironmentValue(process.env, "PATHEXT") ??
+              ".EXE;.CMD;.BAT;.COM",
+          }
+        : undefined;
+      const identity = {
+        executable: true as const,
+        literalArgv: !params.shellCommand,
+        argv: execution === primary ? [...segment.argv] : [execution.rawExecutable],
+        invocationPath,
+        pathSearch,
+      };
+      if (await pathLooksMutableForShellPayload(resolvedExecutable)) {
+        const snapshot = await snapshotFileOperandAtPath({ argvIndex: 0, filePath: realPath });
+        if (!snapshot.ok) {
+          return snapshot;
+        }
+        operands.push({ ...identity, kind: "mutable", snapshot: snapshot.snapshot });
+      } else {
+        operands.push({
+          ...identity,
+          kind: "identity",
+          snapshot: { argvIndex: 0, path: realPath },
+        });
+      }
+    }
+  }
+  return { ok: true, binding: { commands: [], operands } };
+}
+
+export async function prepareSystemRunMutableFileBinding(params: {
+  command: SystemRunMutableFileBindingCommand;
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
+  platform?: NodeJS.Platform;
+}): Promise<SystemRunMutableFileBindingResult> {
+  if (params.command.kind === "argv") {
+    return await prepareMutableFileBindingsForArgv({
+      commands: [params.command],
+      env: params.env,
+      cwd: params.cwd,
+      shellCommand: params.command.shellCommand,
+      allowCommandTextBinding: false,
+    });
+  }
+  if (params.command.kind === "segments") {
+    return await prepareMutableFileBindingsForSegments({
+      segments: params.command.segments,
+      cwd: params.cwd,
+      env: params.env,
+      shellCommand: params.command.shellCommand,
+    });
+  }
+
+  const commandText = params.command.text.trim();
+  if (!commandText) {
+    return {
+      ok: false,
+      message: "SYSTEM_RUN_DENIED: approval requires a command binding",
+    };
+  }
+  if (params.env?.BASH_ENV?.trim() || params.env?.ENV?.trim()) {
+    return {
+      ok: false,
+      message: "SYSTEM_RUN_DENIED: approval cannot safely bind shell startup environment",
+    };
+  }
+  if ((params.platform ?? process.platform) === "win32") {
+    const analysis = await analyzeWindowsShellCommand({
+      command: commandText,
+      cwd: params.cwd,
+      env: params.env,
+      platform: "win32",
+    });
+    if (!analysis.ok || analysis.segments.length === 0) {
+      return {
+        ok: false,
+        message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE,
+      };
+    }
+    return await prepareMutableFileBindingsForSegments({
+      segments: analysis.segments,
+      cwd: params.cwd,
+      env: params.env,
+    });
+  }
+
+  const plan = await planShellAuthorization({
+    command: commandText,
+    unknownInheritedEnv: params.env === undefined,
+    localFileBinding: true,
+    cwd: params.cwd,
+    env: params.env,
+    platform: params.platform,
+  });
+  if (!plan.ok) {
+    return {
+      ok: false,
+      message: APPROVAL_UNBINDABLE_COMMAND_DENIED_MESSAGE,
+    };
+  }
+  if (plan.groups.some((group) => group.candidates.length > 1)) {
+    return {
+      ok: false,
+      message: APPROVAL_SHELL_PIPELINE_DENIED_MESSAGE,
+    };
+  }
+  const segments = plan.groups.flatMap((group) =>
+    group.candidates.map((candidate) => candidate.sourceSegment),
+  );
+  return await prepareMutableFileBindingsForSegments({
+    segments,
+    cwd: params.cwd,
+    env: params.env,
+  });
+}
+
+export async function revalidateSystemRunMutableFileBinding(params: {
+  binding: SystemRunMutableFileBinding;
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const current = await prepareMutableFileBindingsForArgv({
+    commands: params.binding.commands.map((argv) => ({ argv })),
+    cwd: params.cwd,
+    env: params.env,
+  });
+  if (!current.ok) {
+    return { ok: false, message: APPROVAL_SCRIPT_OPERAND_DRIFT_DENIED_MESSAGE };
+  }
+  const signature = (binding: SystemRunMutableFileBinding) =>
+    binding.operands
+      .filter((operand) => !operand.executable)
+      .map(({ argv, snapshot }) =>
+        JSON.stringify([argv, snapshot.argvIndex, snapshot.path, snapshot.sha256]),
+      )
+      .toSorted();
+  const expected = signature(params.binding);
+  const actual = signature(current.binding);
+  if (
+    expected.length !== actual.length ||
+    expected.some((value, index) => value !== actual[index])
+  ) {
+    return { ok: false, message: APPROVAL_SCRIPT_OPERAND_DRIFT_DENIED_MESSAGE };
+  }
+  for (const operand of params.binding.operands) {
+    if (!operand.executable) {
+      continue;
+    }
+    const env = operand.pathSearch
+      ? {
+          ...process.env,
+          ...(operand.pathSearch.path !== undefined ? { PATH: operand.pathSearch.path } : {}),
+          ...(operand.pathSearch.pathExt !== undefined
+            ? { PATHEXT: operand.pathSearch.pathExt }
+            : {}),
+        }
+      : undefined;
+    const resolution = await resolveCommandResolutionFromArgv(
+      operand.argv,
+      params.cwd,
+      env,
+      process.platform,
+      {
+        useCache: false,
+        ...(operand.literalArgv ? { literalArgv: true } : {}),
+      },
+    );
+    const resolvedPath =
+      resolution?.execution.resolvedRealPath ?? resolution?.execution.resolvedPath;
+    if (
+      !resolvedPath ||
+      (await isAmbiguousShellScriptPath(resolution?.execution.rawExecutable ?? "", params.cwd)) ||
+      resolvedPath !== operand.snapshot.path ||
+      path.resolve(
+        params.cwd ?? process.cwd(),
+        resolution?.execution.resolvedPath ?? resolvedPath,
+      ) !== operand.invocationPath
+    ) {
+      return { ok: false, message: APPROVAL_SCRIPT_OPERAND_DRIFT_DENIED_MESSAGE };
+    }
+    if (operand.kind === "mutable") {
+      const snapshot = await snapshotFileOperandAtPath({ argvIndex: 0, filePath: resolvedPath });
+      if (!snapshot.ok || snapshot.snapshot.sha256 !== operand.snapshot.sha256) {
+        return { ok: false, message: APPROVAL_SCRIPT_OPERAND_DRIFT_DENIED_MESSAGE };
+      }
+    }
+  }
+  return { ok: true };
+}
+
+export async function prepareSystemRunMutableFileApproval(params: {
+  command: string;
+  cwd?: string;
+}): Promise<
+  | {
+      ok: true;
+      requiresOneShot: boolean;
+      revalidate: () => Promise<{ ok: true } | { ok: false; message: string }>;
+    }
+  | { ok: false; message: string }
+> {
+  const prepared = await prepareSystemRunMutableFileBinding({
+    command: { kind: "shell", text: params.command },
+    cwd: params.cwd,
+  });
+  if (!prepared.ok) {
+    return { ok: false, message: prepared.message };
+  }
+  const binding = prepared.binding;
+  return {
+    ok: true,
+    requiresOneShot: binding.operands.some((operand) => operand.kind === "mutable"),
+    revalidate: async () =>
+      await revalidateSystemRunMutableFileBinding({ binding, cwd: params.cwd }),
+  };
+}

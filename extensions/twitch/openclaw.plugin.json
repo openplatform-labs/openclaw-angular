@@ -1,0 +1,18 @@
+{
+  "id": "twitch",
+  "categories": ["channels"],
+  "name": "Twitch",
+  "description": "OpenClaw Twitch channel plugin for chat and moderation workflows.",
+  "homepage": "https://www.twitch.tv/",
+  "privacyPolicyUrl": "https://legal.twitch.com/en/legal/privacy-notice/",
+  "termsOfServiceUrl": "https://legal.twitch.com/en/legal/developer-agreement/",
+  "activation": {
+    "onStartup": false
+  },
+  "channels": ["twitch"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}
