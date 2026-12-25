@@ -1,0 +1,115 @@
+@let picker = view();
+<details
+  #details
+  class="chat-controls__inline-select chat-controls__effort-picker"
+  [class.chat-controls__effort-picker--reserved]="picker.reserved"
+  data-chat-native-picker
+  [attr.aria-hidden]="picker.reserved"
+  [inert]="picker.reserved"
+  (click)="overlay.activate($event)"
+  (toggle)="overlay.toggled()"
+>
+  <summary
+    #trigger
+    class="chat-controls__inline-select-trigger chat-controls__effort-trigger"
+    [class.chat-controls__effort-trigger--ultrafast]="picker.speed === 'ultrafast'"
+    [id]="overlay.triggerId"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    [attr.aria-controls]="overlay.id"
+    data-chat-thinking-select="true"
+    [attr.data-chat-thinking-value]="savedLevel()"
+    [attr.data-chat-thinking-disabled]="options().thinkingDisabled"
+    [attr.data-chat-fast-mode]="picker.speed !== null"
+    [attr.aria-label]="picker.label"
+    [attr.aria-disabled]="picker.disabled"
+    [attr.aria-description]="picker.disabledReason"
+    [title]="picker.title"
+  >
+    @if (picker.gauge; as gauge) {
+      <span
+        class="chat-controls__effort-gauge"
+        [class.chat-controls__effort-gauge--off]="gauge.off"
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <linearGradient
+              [id]="gradient"
+              x1="2"
+              y1="12"
+              x2="22"
+              y2="12"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0" stop-color="color-mix(in oklab, var(--accent) 45%, white)" />
+              <stop offset="1" stop-color="var(--accent)" />
+            </linearGradient>
+          </defs>
+          <path class="chat-controls__effort-gauge-dial" [attr.d]="gaugePath" />
+          <path
+            class="chat-controls__effort-gauge-progress"
+            [attr.d]="gaugePath"
+            pathLength="1"
+            [attr.stroke]="gauge.ultra ? 'url(#' + gradient + ')' : 'var(--muted)'"
+            [attr.stroke-dasharray]="gauge.fraction + ' 1'"
+            [attr.stroke-opacity]="gauge.fraction > 0 ? 1 : 0"
+          />
+          @if (picker.speed === null) {
+            <path
+              class="chat-controls__effort-gauge-needle"
+              d="M12 12V6"
+              [style.transform]="'rotate(' + gauge.angle + 'deg)'"
+            />
+            <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+          } @else if (gauge.fraction === 0) {
+            <circle cx="3.34" cy="17" r="1" fill="var(--muted)" stroke="none" />
+          }
+        </svg>
+        @if (picker.speed; as speed) {
+          <span
+            class="chat-controls__effort-fast-badge"
+            [class.chat-controls__effort-zap--ultrafast]="speed === 'ultrafast'"
+            ><svg [appIcon]="icons[speed]"></svg
+          ></span>
+        }
+      </span>
+    } @else {
+      <span class="chat-controls__effort-speed" aria-hidden="true"
+        ><svg [appIcon]="icons.fast"></svg
+      ></span>
+    }
+    @if (picker.speed; as speed) {
+      <span
+        class="chat-controls__effort-zap"
+        [class.chat-controls__effort-zap--ultrafast]="speed === 'ultrafast'"
+        aria-hidden="true"
+        ><svg [appIcon]="icons[speed]"></svg
+      ></span>
+    }
+    <span class="chat-controls__inline-select-label">{{ picker.text }}</span>
+    <span class="chat-controls__inline-select-chevron" aria-hidden="true"
+      ><svg [appIcon]="icons.chevron"></svg
+    ></span>
+  </summary>
+  <div
+    #surface
+    class="oc-overlay chat-picker-overlay"
+    data-anchored-overlay
+    popover="manual"
+    role="dialog"
+    [id]="overlay.id"
+    [attr.aria-labelledby]="overlay.triggerId"
+  >
+    @if (overlay.mounted()) {
+      <app-chat-import-boundary inline [source]="panel" [inputs]="panelInputs()" />
+    }
+  </div>
+</details>

@@ -1,0 +1,68 @@
+/* From ui/src/styles/chat/conversation-notices.css and layout.css. */
+.chat-history-error {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+
+  &:not(.chat-history-error--inline) {
+    display: block;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.chat-history-error--inline {
+  flex: 0 0 auto;
+  flex-direction: row;
+  gap: 10px;
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--border);
+}
+
+.chat-history-error__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--chat-history-resting-height, 100%);
+  min-height: 260px;
+  padding: 24px;
+  color: var(--muted);
+  font: 14px/21px var(--font-body);
+  text-align: center;
+
+  & h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: -0.3px;
+  }
+
+  & p {
+    max-width: 280px;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.chat-history-error__art {
+  flex: none;
+  width: 112px;
+  height: 88px;
+  margin-bottom: 22px;
+}
+
+button.chat-history-error__retry {
+  margin-top: 22px;
+}

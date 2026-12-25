@@ -1,0 +1,232 @@
+.settings-input,
+.cfg-stepper {
+  --cfg-field-height: 32px;
+
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+  background:
+    linear-gradient(var(--cds-field), var(--cds-field)) padding-box,
+    linear-gradient(
+        to bottom,
+        var(--cds-border-subtle) calc(100% - 4px),
+        var(--cds-border-strong) 100%
+      )
+      border-box;
+}
+
+.settings-input {
+  --control-ui-touch-input-size: var(--control-ui-input-text-size);
+
+  width: 100%;
+  min-width: 0;
+  height: var(--cfg-field-height);
+  margin: 0;
+  padding: 0 var(--field-padding-inline);
+  color: var(--cds-text-primary);
+  font: inherit;
+  font-size: var(--field-font-size);
+
+  &::placeholder {
+    color: var(--cds-text-placeholder);
+    opacity: 1;
+  }
+
+  &:disabled {
+    background: var(--cds-field);
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+
+    &::placeholder {
+      color: var(--cds-text-disabled);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &[aria-invalid="true"]:not(:focus-visible) {
+    outline: 2px solid var(--cds-support-error);
+    outline-offset: -2px;
+  }
+}
+
+textarea.settings-input {
+  height: auto;
+  min-height: 88px;
+  padding-block: 7px;
+  font-family: var(--mono);
+  line-height: 1.5;
+  resize: vertical;
+
+  &.settings-input--prose {
+    font-family: inherit;
+  }
+}
+
+.cfg-redacted {
+  opacity: 0.7;
+}
+
+.cfg-field__error {
+  color: var(--cds-text-error);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  /* The line is always there, partly in the padding of the row, so that an error moves nothing. */
+  &[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+
+  &::before {
+    content: "\200b";
+  }
+}
+
+.cfg-json-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+
+  > .cfg-field__error {
+    margin-block: 2px -14px;
+  }
+}
+
+.cfg-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+  height: var(--cfg-field-height);
+
+  &:has(> .settings-input:disabled) {
+    background: var(--cds-field);
+  }
+
+  &:has(> .settings-input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &:has(> .settings-input[aria-invalid="true"]:not(:focus-visible)) {
+    outline: 2px solid var(--cds-support-error);
+    outline-offset: -2px;
+  }
+
+  > .settings-input {
+    flex: 0 1 104px;
+    width: 104px;
+    height: auto;
+    padding-inline: var(--space-1);
+    border: 0;
+    background: transparent;
+    text-align: center;
+    text-overflow: ellipsis;
+    appearance: textfield;
+
+    &:is(:focus-visible, [aria-invalid="true"]) {
+      outline: none;
+    }
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+  }
+}
+
+.cfg-stepper__button {
+  flex: 0 0 auto;
+  width: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--field-radius) - 1px);
+  background: transparent;
+  color: var(--cds-text-secondary);
+  font: inherit;
+  cursor: var(--cursor-action);
+
+  &:hover:not(:disabled) {
+    background: var(--cds-background-hover);
+    color: var(--cds-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.settings-phone-presentation {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  > .cfg-secret {
+    width: 100%;
+  }
+}
+
+.settings-phone-presentation__value {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .settings-input,
+  .cfg-stepper {
+    --cfg-field-height: 40px;
+  }
+
+  .cfg-stepper__button {
+    width: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cfg-stepper {
+    width: 100%;
+
+    > .settings-input {
+      flex: 1 1 auto;
+      width: auto;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .settings-input,
+  .cfg-stepper {
+    border-color: FieldText;
+  }
+
+  .cfg-stepper > .settings-input {
+    border: 0;
+  }
+
+  .cfg-redacted {
+    opacity: 1;
+  }
+}
+
+/* Smaller text makes iOS zoom in. The fields of Carbon change at the same point. */
+@media (pointer: coarse) {
+  .settings-input {
+    font-size: max(16px, var(--control-ui-touch-input-size, 1em));
+  }
+}

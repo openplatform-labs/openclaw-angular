@@ -1,0 +1,49 @@
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-8);
+}
+
+.settings-page--wide {
+  max-width: 1120px;
+}
+
+/* A text about the whole page, outside the cards. */
+.settings-page__intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.5;
+}
+
+.settings-workspace,
+.settings-workspace__body {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.content-header + .settings-workspace,
+.settings-workspace__body > :where(:not(:first-child)) {
+  margin-top: var(--space-5);
+}
+
+.settings-workspace--fill-height,
+.settings-workspace--fill-height > .settings-workspace__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media (max-width: 640px) {
+  /* The page itself has the margin. */
+  .content.content--settings-page .settings-page {
+    padding-inline: 0;
+  }
+}

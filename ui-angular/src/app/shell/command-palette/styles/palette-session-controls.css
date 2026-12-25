@@ -1,0 +1,25 @@
+/* The palette keeps its own look, although it gives its buttons the sizes of a composer. */
+:root .cmd-palette-overlay .cmd-palette.agent-chat__input {
+  --chat-composer-min-height: 0px;
+
+  z-index: auto;
+  flex-shrink: 1;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: calc(20px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text-strong) 6%, transparent),
+    0 1px 2px rgb(0 0 0 / 4%),
+    0 3px 8px rgb(0 0 0 / 4%);
+}
+
+:root .cmd-palette-overlay .cmd-palette--prompt.agent-chat__input {
+  min-height: 112px;
+}
+
+:root .cmd-palette-overlay .cmd-palette[data-attachment-drop-active].agent-chat__input {
+  background: color-mix(in srgb, var(--accent) 10%, var(--chat-composer-surface));
+}

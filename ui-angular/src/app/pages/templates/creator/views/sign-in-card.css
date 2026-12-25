@@ -1,0 +1,34 @@
+app-template-sign-in-card {
+  display: block;
+  width: 100%;
+}
+
+.template-creator__sign-in {
+  .chat-clawhub-card__listing {
+    cursor: default;
+  }
+
+  [data-approval-code] {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    user-select: all;
+  }
+
+  [role="alert"] {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+/* Both labels take their place, so that the button keeps its width. */
+.template-creator__sign-in-labels {
+  display: grid;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+
+  > [aria-hidden="true"] {
+    visibility: hidden;
+  }
+}

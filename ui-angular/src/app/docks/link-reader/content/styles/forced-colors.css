@@ -1,0 +1,21 @@
+/* Shadows and other backgrounds are not drawn then, but these show a state. */
+@media (forced-colors: active) {
+  .lr-section-nav button {
+    border-block: 2px solid transparent;
+    border-color: Canvas;
+  }
+  .lr-section-nav button[aria-current] {
+    border-block-end-color: Highlight;
+  }
+  .lr-state-dot,
+  .lr-nav-status,
+  .lr-checks-count::before,
+  .lr-markdown summary::before {
+    background: CanvasText;
+  }
+  .lr-nav-status--loading,
+  .lr-checks-count--missing::before {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+}

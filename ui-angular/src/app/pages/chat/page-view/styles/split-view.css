@@ -1,0 +1,139 @@
+/* From startup-layout.css, layout.css and split-view.css of ui/src/styles/chat. */
+openclaw-chat-page,
+openclaw-pending-session-create {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat-split-view__drop-container,
+.chat-split-view {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat-split-view__drop-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.chat-split-view {
+  overflow: auto;
+}
+
+.chat-split-view__column {
+  display: flex;
+  flex-direction: column;
+  min-width: min(320px, 100%);
+  min-height: 0;
+}
+
+.chat-split-view__cell {
+  --chat-surface: var(--bg-content, var(--bg));
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 200px;
+  overflow: hidden;
+}
+
+.chat-split-view__pane {
+  overflow: hidden;
+}
+
+.chat-split-view--narrow {
+  .chat-split-view__cell {
+    min-height: 0;
+  }
+
+  .chat-split-view__cell--narrow-hidden,
+  .chat-split-view__column--narrow-hidden {
+    display: none;
+  }
+}
+
+html:is(.openclaw-native-macos, .openclaw-native-desktop)
+  .shell--nav-collapsed:not(.shell--mobile-nav)
+  .chat-split-view__column:first-child {
+  min-width: calc(308px + var(--shell-titlebar-inset));
+}
+
+/* Only the active pane keeps its colours and the controls of its header. */
+.chat-split-view--active-cell
+  > .chat-split-view__column
+  > .chat-split-view__cell:not(.chat-split-view__cell--active) {
+  filter: saturate(0.45);
+
+  .chat-pane__header
+    :is(
+      .chat-pane__nav-toggle,
+      openclaw-session-owner-chip,
+      .chat-pane__participants,
+      .chat-pane__presence,
+      .chat-pane__sharing-menu,
+      .chat-pane__draft-indicator
+    ) {
+    display: none;
+  }
+}
+
+.chat-pane-cache {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat-split-view__unbound {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  color: var(--muted);
+  text-align: center;
+
+  strong {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* The sessions of a pane lie on one another. The hidden ones keep their size and their place. */
+.chat-pane-cache__pane {
+  grid-area: 1 / 1;
+  opacity: 0;
+  content-visibility: hidden;
+}
+
+.chat-pane-cache__pane--visible {
+  z-index: 1;
+  opacity: 1;
+  content-visibility: visible;
+
+  &:has(.agent-chat__input[data-incognito="true"]) {
+    --chat-header-tint: var(--text-strong);
+    --chat-header-tint-strength: 7%;
+
+    background: linear-gradient(
+      color-mix(in srgb, var(--chat-header-tint) var(--chat-header-tint-strength), transparent)
+        44px,
+      transparent 240px
+    );
+  }
+}
+
+:root[data-theme-mode="dark"]
+  .chat-pane-cache__pane--visible:has(.agent-chat__input[data-incognito="true"]) {
+  --chat-header-tint: black;
+  --chat-header-tint-strength: 32%;
+}

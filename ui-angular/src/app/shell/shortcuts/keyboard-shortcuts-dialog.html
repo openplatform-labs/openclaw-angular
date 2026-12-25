@@ -1,0 +1,32 @@
+@if (isOpen()) {
+  <openclaw-modal-dialog
+    width="560px"
+    [label]="'shortcutsOverlay.title' | t"
+    (modalCancel)="cancel($event)"
+    (keydown)="handleKeydown($event)"
+  >
+    <div class="oc-dialog">
+      <openclaw-dialog-header
+        [title]="'shortcutsOverlay.title' | t"
+        (closeRequest)="isOpen.set(false)"
+      />
+      <div class="oc-dialog__body">
+        @for (section of sections(); track section.id) {
+          <section>
+            <h3>{{ "shortcutsOverlay.sections." + section.id | t }}</h3>
+            @for (entry of section.entries; track entry.id) {
+              <div class="shortcut-row">
+                <span>{{ "shortcutsOverlay.labels." + entry.id | t }}</span>
+                <span class="combos">
+                  @for (combo of entry.combos; track $index) {
+                    <app-shortcut-keys always [combo]="combo" />
+                  }
+                </span>
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  </openclaw-modal-dialog>
+}

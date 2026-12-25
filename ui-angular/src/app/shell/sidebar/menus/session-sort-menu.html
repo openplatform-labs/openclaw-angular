@@ -1,0 +1,94 @@
+<openclaw-sidebar-session-filter-popover
+  class="sidebar-session-sort-menu"
+  [anchor]="menus().trigger('sessionSort')"
+  [label]="'chat.sidebar.sortSessions' | t"
+  [initialFocus]="initialFocus"
+  (close)="menus().closePositionedMenu('sessionSort', { restoreFocus: $event })"
+>
+  <section class="sidebar-session-menu-section" aria-labelledby="sidebar-sessions-filters-label">
+    <app-menu-heading
+      heading
+      labelId="sidebar-sessions-filters-label"
+      [label]="'chat.sidebar.menuFilters' | t"
+    >
+      @if (changed()) {
+        <button
+          type="button"
+          id="sidebar-sessions-reset"
+          class="oc-menu-heading__action"
+          (click)="reset()"
+        >
+          {{ "common.reset" | t }}
+        </button>
+      }
+    </app-menu-heading>
+    <div
+      id="sidebar-sessions-status"
+      class="sidebar-session-menu-row sidebar-session-menu-row--segmented"
+    >
+      <span aria-hidden="true">{{ "sessionsView.status" | t }}</span>
+      <app-settings-segmented-buttons
+        #status
+        class="sidebar-session-menu-segmented"
+        size="xs"
+        [label]="'sessionsView.status' | t"
+        [options]="statusOptions()"
+        [value]="view().status"
+        (valueChange)="setStatus($event)"
+      />
+    </div>
+    @for (row of filterRows(); track row.id) {
+      <button
+        appSidebarMenuSwitch
+        [id]="row.id"
+        [label]="row.label"
+        [checked]="row.checked"
+        (checkedChange)="row.change($event)"
+      ></button>
+    }
+  </section>
+  <section class="sidebar-session-menu-section" aria-labelledby="sidebar-sessions-display-label">
+    <app-menu-heading
+      heading
+      labelId="sidebar-sessions-display-label"
+      [label]="'chat.sidebar.menuDisplay' | t"
+    />
+    @for (row of displayRows(); track row.id) {
+      @if (row.kind === "switch") {
+        <button
+          appSidebarMenuSwitch
+          [id]="row.id"
+          [label]="row.label"
+          [checked]="row.checked"
+          (checkedChange)="row.change($event)"
+        ></button>
+      } @else {
+        <openclaw-select-picker
+          variant="submenu"
+          [sheet]="sheet"
+          [showOptionTooltips]="false"
+          [triggerId]="row.id"
+          [label]="row.label"
+          [value]="row.value"
+          [options]="row.options"
+          (valueChange)="row.change($event)"
+        />
+      }
+    }
+  </section>
+  <footer class="sidebar-session-menu-footer">
+    <a class="sidebar-session-filter-footer" [href]="links().sessions" (click)="openSessions($event)">
+      <span aria-hidden="true"><svg [appIcon]="icons.sessions"></svg></span>
+      {{ "chat.sidebar.viewAllSessions" | t }}
+    </a>
+    <a
+      id="sidebar-sessions-sources"
+      class="sidebar-session-filter-footer"
+      [href]="links().sources"
+      (click)="openSources($event)"
+    >
+      <span aria-hidden="true"><svg [appIcon]="icons.sources"></svg></span>
+      {{ "chat.sidebar.sessionSources" | t }}
+    </a>
+  </footer>
+</openclaw-sidebar-session-filter-popover>

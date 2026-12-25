@@ -1,0 +1,42 @@
+/* From ui/src/styles/layout.css. */
+.theme-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  transition:
+    color var(--duration-fast) ease,
+    background var(--duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--bg-hover) 84%, transparent);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: var(--control-ui-focus-ring);
+    outline-offset: var(--control-ui-focus-ring-offset);
+  }
+
+  > svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.75px;
+  }
+
+  @media (pointer: coarse) {
+    width: 36px;
+    height: 36px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

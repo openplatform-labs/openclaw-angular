@@ -1,0 +1,60 @@
+.oc-menu-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  margin: 0;
+  padding-inline: var(--oc-menu-item-padding-inline, 8px);
+}
+
+.oc-menu-heading__label {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--control-ui-text-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.oc-menu-heading__action,
+.oc-menu-heading__value {
+  flex: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--control-ui-text-sm);
+  font-weight: var(--control-ui-font-weight-semibold);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.oc-menu-heading__action {
+  width: auto;
+  min-height: 0;
+  margin-inline-end: -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--menu-item-radius);
+  background: transparent;
+  color: var(--muted);
+  font-weight: var(--control-ui-font-weight-normal);
+  text-decoration: none;
+  cursor: var(--cursor-action);
+
+  &:is(:hover, :focus-visible) {
+    background: var(--menu-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: var(--control-ui-focus-ring);
+    outline-offset: var(--control-ui-focus-ring-offset);
+  }
+}

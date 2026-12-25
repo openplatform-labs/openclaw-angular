@@ -1,0 +1,54 @@
+<section class="login-gate__body" aria-live="polite">
+  <div>
+    <cds-button class="login-gate__browser-pair-back" kind="ghost" size="sm" (click)="back()"
+      ><span class="back"
+        ><svg [appIcon]="chevronLeft"></svg>{{ "login.browserPair.back" | t }}</span
+      ></cds-button
+    >
+  </div>
+  <div class="login-gate__status-text">
+    <h1 #heading class="login-gate__heading" tabindex="-1">{{ "login.browserPair.action" | t }}</h1>
+    <p class="login-gate__lede">{{ "login.browserPair.intro" | t }}</p>
+  </div>
+  @if (state().kind === "cancelled") {
+    <p class="note" role="status">{{ "login.browserPair.cancelled" | t }}</p>
+  }
+  @if (request(); as request) {
+    <div class="login-gate__hero">
+      <span class="login-gate__hero-label">{{ "login.browserPair.runOnGatewayHost" | t }}</span>
+      <app-connect-command variant="hero" [command]="request.command" />
+    </div>
+    <p class="login-gate__lede login-gate__progress" role="status">
+      @if (request.kind !== "cancelFailed" && request.kind !== "alreadyApproved") {
+        <app-spinner />
+      }
+      <span>{{ "login.browserPair." + request.kind | t }}</span>
+    </p>
+    @if (request.kind === "alreadyApproved") {
+      <cds-button (click)="session.continueAfterApproval()">{{
+        "login.browserPair.continue" | t
+      }}</cds-button>
+    } @else {
+      <cds-button
+        kind="tertiary"
+        [disabled]="request.kind === 'cancelling'"
+        (click)="session.cancel()"
+        >{{
+          (request.kind === "cancelFailed" ? "login.browserPair.retryCancel" : "common.cancel") | t
+        }}</cds-button
+      >
+    }
+  } @else {
+    @if (failure(); as reason) {
+      <p class="login-gate__failure-summary" role="status">
+        {{ "login.browserPair.failure." + reason | t }}
+      </p>
+    }
+    <cds-button
+      class="login-gate__connect login-gate__browser-pair-get"
+      [disabled]="state().kind === 'starting'"
+      (click)="start()"
+      >{{ startLabel() | t }}</cds-button
+    >
+  }
+</section>

@@ -1,0 +1,294 @@
+<gallery-state label="Select: with a value, a placeholder, nothing, and an unknown value">
+  <div class="fields">
+    <openclaw-select-picker id="plain" label="Model" [options]="few" [(value)]="model" />
+    <openclaw-select-picker
+      label="Model"
+      placeholder="Choose a model"
+      [options]="few"
+      [(value)]="other"
+    />
+    <openclaw-select-picker label="Model" [options]="few" />
+    <openclaw-select-picker label="Model" value="retired/model-2" [options]="few" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Select: disabled, invalid, busy, badge with description">
+  <div class="fields">
+    <openclaw-select-picker label="Model" value="opus" disabled [options]="few" />
+    <div>
+      <openclaw-select-picker
+        label="Model"
+        value="opus"
+        invalid
+        describedBy="model-error"
+        [options]="few"
+      />
+      <small id="model-error">This model is not available here.</small>
+    </div>
+    <openclaw-select-picker label="Model" value="opus" loading [options]="few" />
+    <openclaw-select-picker
+      id="described"
+      label="Session"
+      value="desk"
+      showSelectedDescription
+      [options]="sessions"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Select: can be cleared (the text keeps its place)">
+  <div class="fields">
+    <openclaw-select-picker
+      id="clearable"
+      label="Fallback"
+      placeholder="No fallback"
+      clearable
+      [options]="few"
+      [(value)]="fallback"
+      (cleared)="fallback.set(null)"
+    />
+    <openclaw-select-picker
+      label="Fallback"
+      placeholder="No fallback"
+      clearable
+      [options]="few"
+      [value]="null"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Select: search, artwork, descriptions, reasons why an option is disabled">
+  <div class="fields">
+    <openclaw-select-picker
+      id="search"
+      label="Model"
+      searchable
+      searchPlaceholder="Search models"
+      [options]="models"
+      [(value)]="model"
+    >
+      <ng-template [appPickerLeading]="models" let-option>
+        @if (option.maker) {
+          <span class="mark">{{ option.maker[0] }}</span>
+        }
+      </ng-template>
+    </openclaw-select-picker>
+    <openclaw-select-picker
+      id="groups"
+      label="Model by provider"
+      searchable
+      [options]="models"
+      [groupBy]="byMaker"
+      [(value)]="model"
+    >
+      <ng-template appPickerGroupLeading let-group>
+        <span class="mark small">{{ group.label[0] }}</span>
+      </ng-template>
+    </openclaw-select-picker>
+    <openclaw-select-picker
+      id="thousand"
+      label="1,000 options"
+      searchable
+      [options]="thousand"
+      [(value)]="oneOfMany"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Select: the list is loading, failed, or is empty">
+  <div class="fields">
+    <openclaw-select-picker id="loading" label="Loading" loading [options]="[]" />
+    <openclaw-select-picker id="more" label="Loading more" loading [options]="few" value="opus" />
+    <openclaw-select-picker
+      id="failed"
+      label="Failed"
+      [error]="failed() ? 'The models could not be loaded.' : undefined"
+      [loading]="retrying()"
+      [options]="failed() || retrying() ? [] : few"
+      (retry)="retry()"
+    />
+    <openclaw-select-picker id="empty" label="Empty" emptyText="No models yet" [options]="[]" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Select: rows of a panel with the list at the side, own trigger, fonts">
+  <div class="fields">
+    <div class="panel">
+      <openclaw-select-picker
+        id="submenu"
+        variant="submenu"
+        label="Sort by"
+        [options]="sorts"
+        [(value)]="sort"
+      />
+      <openclaw-select-picker variant="submenu" label="Group" value="agent" [options]="sorts" />
+    </div>
+    <div>
+      <openclaw-select-picker
+        id="own"
+        variant="plain"
+        label="Agent"
+        phoneSheet
+        [showOptionTooltips]="false"
+        [options]="agents"
+        [(value)]="agent"
+      >
+        <ng-template [appPickerTrigger]="agents" let-option let-open="open">
+          <span class="agent" [class.open]="open">
+            <span class="mark">{{ option?.label?.[0] }}</span>
+            {{ option?.label }}
+          </span>
+        </ng-template>
+        <ng-template appPickerHeader><p class="heading">Agents</p></ng-template>
+        <ng-template [appPickerRow]="agents" let-option let-selected="selected">
+          <span class="mark">{{ option.label[0] }}</span>
+          <span class="grow">{{ option.label }}</span>
+          <small>{{ selected ? "current" : option.description }}</small>
+        </ng-template>
+      </openclaw-select-picker>
+    </div>
+    <openclaw-select-picker id="fonts" label="Font" [options]="fonts" [(value)]="font" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Select: a page inside a sheet">
+  <div class="phone">
+    <p class="heading">Filters</p>
+    <openclaw-select-picker id="page" sheet label="Owner" [options]="sorts" [(value)]="sort" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Multi-select: empty, chips, own values, disabled, invalid, busy">
+  <div class="wide-fields">
+    <openclaw-multi-select
+      id="multi"
+      label="Fallback models"
+      placeholder="Add a fallback…"
+      allowCustom
+      [options]="named"
+      [(value)]="fallbacks"
+    >
+      <ng-template [appPickerLeading]="models" let-option>
+        @if (option.maker) {
+          <span class="mark chip-mark">{{ option.maker[0] }}</span>
+        }
+      </ng-template>
+    </openclaw-multi-select>
+    <openclaw-multi-select
+      id="multi-empty"
+      label="Fallback models"
+      placeholder="Add a fallback…"
+      [options]="named"
+      [(value)]="none"
+    />
+    <openclaw-multi-select
+      label="Fallback models"
+      disabled
+      [options]="named"
+      [value]="['haiku', 'gpt']"
+    />
+    <openclaw-multi-select label="Fallback models" invalid [options]="named" [value]="['haiku']" />
+    <openclaw-multi-select
+      id="multi-loading"
+      label="Fallback models"
+      loading
+      [options]="[]"
+      [value]="[
+        'provider/a-model-with-a-very-long-name-that-does-not-fit-into-a-narrow-field-2026',
+      ]"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Channels: pictures, a choice that is no channel, a channel that is gone">
+  <div class="fields">
+    <openclaw-channel-picker
+      id="channel"
+      label="Channel"
+      [options]="channels"
+      [(value)]="channel"
+    />
+    <openclaw-channel-picker label="Channel" value="retired-channel" [options]="channels" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Sheet of a phone page">
+  <button id="open-sheet" class="button" type="button" [appPhoneSheetTrigger]="filters">
+    Filters
+  </button>
+  <app-phone-sheet #filters label="Filters">
+    <div class="wide-fields">
+      <openclaw-select-picker label="Model" searchable [options]="named" [(value)]="model" />
+      <openclaw-multi-select
+        label="Fallback models"
+        placeholder="Add a fallback…"
+        [options]="named"
+        [(value)]="fallbacks"
+      />
+      <button class="button" type="button" (click)="filters.hide()">Show results</button>
+    </div>
+  </app-phone-sheet>
+</gallery-state>
+
+<gallery-state label="Emoji: button with a popover, panel on its own, nothing found">
+  <div class="row">
+    <openclaw-emoji-picker
+      id="emoji"
+      label="Choose an emoji"
+      searchLabel="Search emoji"
+      gridLabel="Emoji"
+      emptyLabel="No emoji match"
+      placement="bottom-start"
+      [favorites]="favorites"
+      [value]="emoji()"
+      (picked)="emoji.set($event)"
+    />
+    <openclaw-emoji-picker
+      label="Choose an emoji"
+      searchLabel="Search emoji"
+      gridLabel="Emoji"
+      emptyLabel="No emoji match"
+      showValue
+      [favorites]="favorites"
+      [value]="emoji()"
+      (picked)="emoji.set($event)"
+    />
+  </div>
+  <div class="panels">
+    <app-emoji-search-panel
+      searchLabel="Search emoji"
+      gridLabel="Emoji"
+      emptyLabel="No emoji match"
+      [defaults]="favorites"
+      [selected]="[emoji()]"
+      (picked)="emoji.set($event)"
+    />
+    <app-emoji-search-panel
+      searchLabel="Search emoji"
+      gridLabel="Emoji"
+      emptyLabel="No emoji match"
+      query="nothing like it"
+      [defaults]="favorites"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Icon and color of a session: in a menu, on a page of a phone">
+  <div class="panels">
+    <openclaw-session-icon-picker
+      [icon]="icon()"
+      [color]="color()"
+      (appearanceChange)="icon.set($event.icon); color.set($event.color)"
+    />
+    <div class="page">
+      <openclaw-session-icon-picker
+        layout="page"
+        sessionLabel="Weekly report"
+        colorDisabled="Only the owner can change the color."
+        [icon]="icon()"
+        [color]="color()"
+        (appearanceChange)="icon.set($event.icon); color.set($event.color)"
+      />
+    </div>
+  </div>
+</gallery-state>

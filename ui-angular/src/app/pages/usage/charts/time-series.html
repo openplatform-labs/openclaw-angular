@@ -1,0 +1,138 @@
+@if (chart(); as chart) {
+  <div class="timeseries-header-row">
+    <h3 class="card-title">{{ "usage.details.usageOverTime" | t }}</h3>
+    <div class="timeseries-controls">
+      @if (chart.selection) {
+        <cds-button kind="tertiary" size="sm" (click)="reset()">{{
+          "usage.details.reset" | t
+        }}</cds-button>
+      }
+      <app-settings-segmented-buttons
+        size="xs"
+        [label]="'usage.details.usageOverTime' | t"
+        [options]="modes()"
+        [value]="mode()"
+        (valueChange)="modeChange.emit($event)"
+      />
+      @if (mode() === "per-turn") {
+        <app-settings-segmented-buttons
+          size="xs"
+          [label]="'usage.breakdown.tokensByType' | t"
+          [options]="breakdowns()"
+          [value]="breakdown()"
+          (valueChange)="breakdownChange.emit($event)"
+        />
+      }
+    </div>
+  </div>
+  <app-panel-refresh-status
+    class="usage-detail-error--timeline"
+    [status]="status()"
+    [errorMessage]="errorMessage()"
+  />
+  <div class="timeseries-chart-wrapper">
+    <div class="ts-axis-label ts-axis-label--tokens">
+      <span>{{ chart.maxLabel }}</span>
+      <span>0</span>
+    </div>
+    <div class="ts-plot">
+      <svg
+        #svg
+        class="timeseries-svg"
+        role="group"
+        preserveAspectRatio="none"
+        [attr.viewBox]="'0 0 ' + frame.width + ' ' + frame.height"
+        [attr.aria-label]="'usage.details.usageOverTime' | t"
+      >
+        @for (bar of chart.bars; track $index) {
+          @for (segment of bar.segments; track segment.className) {
+            <rect
+              class="ts-bar"
+              role="img"
+              [class]="segment.className"
+              [class.dimmed]="bar.dimmed"
+              [attr.x]="bar.x"
+              [attr.y]="segment.y"
+              [attr.width]="bar.width"
+              [attr.height]="segment.height"
+              [attr.data-tooltip]="bar.label"
+              [attr.aria-label]="bar.label"
+            />
+          }
+        }
+        <rect
+          class="ts-selection"
+          [attr.x]="chart.fromX"
+          [attr.width]="chart.toX > chart.fromX + 1 ? chart.toX - chart.fromX : 1"
+          [attr.height]="frame.height"
+        />
+      </svg>
+      @for (entry of handles(); track entry.side) {
+        <div
+          #zone
+          class="chart-handle-zone"
+          role="slider"
+          tabindex="0"
+          [class]="'chart-handle-' + entry.side"
+          [style.left]="entry.position"
+          [attr.aria-label]="entry.labelKey | t"
+          [attr.aria-valuemin]="entry.min"
+          [attr.aria-valuemax]="entry.max"
+          [attr.aria-valuenow]="entry.value"
+          [attr.aria-valuetext]="entry.text"
+          (keydown)="keydown($event, entry.side)"
+          (pointerdown)="startDrag($event, entry.side)"
+          (pointermove)="moveDrag($event)"
+          (pointerup)="endDrag($event)"
+          (pointercancel)="endDrag($event)"
+          (lostpointercapture)="endDrag($event)"
+        ></div>
+      }
+    </div>
+    <div class="ts-axis-label ts-axis-label--time">
+      <span>{{ chart.formatAxis(chart.first) }}</span>
+      <span>{{ chart.formatAxis(chart.last) }}</span>
+    </div>
+  </div>
+  @if (summary(); as summary) {
+    <div class="timeseries-summary">
+      @if (summary.range) {
+        <span class="timeseries-summary__range">{{ summary.range }}</span> ·
+      }
+      {{ summary.facts }}
+    </div>
+  }
+  @if (types(); as types) {
+    <div class="timeseries-breakdown">
+      <h4 class="card-title">{{ "usage.breakdown.tokensByType" | t }}</h4>
+      <div class="cost-breakdown-bar">
+        @for (part of types.parts; track part.className) {
+          <div class="cost-segment" [class]="part.className" [style.width]="part.width"></div>
+        }
+      </div>
+      <div class="cost-breakdown-legend">
+        @for (part of types.parts; track part.className) {
+          <div class="legend-item" [attr.title]="part.hint">
+            <span class="legend-dot" [class]="part.className"></span>{{ part.label }}
+            {{ part.value }}
+          </div>
+        }
+      </div>
+      <div class="cost-breakdown-total">{{ "usage.breakdown.total" | t }}: {{ types.total }}</div>
+    </div>
+  }
+} @else {
+  <h3 class="card-title">{{ "usage.details.usageOverTime" | t }}</h3>
+  @if (loading()) {
+    <div class="usage-empty-block" role="status">{{ "usage.loading.badge" | t }}</div>
+  } @else {
+    <app-panel-refresh-status
+      class="usage-detail-error--timeline"
+      [status]="status()"
+      [errorMessage]="errorMessage()"
+    />
+    @if (view().emptyKey; as emptyKey) {
+      <div class="usage-empty-block">{{ emptyKey | t }}</div>
+    }
+  }
+}

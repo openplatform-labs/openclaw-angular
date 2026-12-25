@@ -1,0 +1,60 @@
+/* From ui/src/styles/config.css. */
+.settings-theme-import {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+}
+
+.settings-theme-import__head,
+.settings-theme-import__field,
+.settings-theme-import__meta {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.settings-theme-import__head {
+  align-items: flex-start;
+}
+
+.settings-theme-import__external {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: var(--space-1);
+  vertical-align: -2px;
+}
+
+.settings-theme-import__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-theme-import__meta-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-theme-import__message {
+  color: var(--cds-text-error);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .settings-theme-import__head,
+  .settings-theme-import__field,
+  .settings-theme-import__meta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-theme-import__head > .settings-row__text,
+  .settings-theme-import__input {
+    flex: none;
+  }
+}

@@ -1,0 +1,96 @@
+@if (store.phase() !== "hidden") {
+  <div [id]="targetId">
+    <app-settings-section
+      [heading]="'profilePage.personalInstructions.title' | t"
+      [description]="'profilePage.personalInstructions.description' | t"
+    >
+      @if (store.phase() === "unavailable") {
+        <app-settings-empty [message]="store.unavailableMessage()" />
+      } @else {
+        @if (store.rosterError(); as error) {
+          <app-settings-empty>
+            <span class="roster-error" role="alert"
+              >{{ error }} <app-retry-action (retry)="store.retryRoster()"
+            /></span>
+          </app-settings-empty>
+        }
+        @switch (store.phase()) {
+          @case ("roster-loading") {
+            <app-settings-skeleton [rows]="1" />
+          }
+          @case ("no-agents") {
+            <app-settings-empty [message]="'profilePage.personalInstructions.noAgents' | t" />
+          }
+          @case ("editor") {
+            <div
+              class="personal-instructions"
+              [attr.aria-busy]="store.pending() ? 'true' : 'false'"
+            >
+              @if (store.hasFile()) {
+                <textarea
+                  #content
+                  id="personal-instructions-content"
+                  class="settings-input"
+                  rows="7"
+                  aria-describedby="personal-instructions-guidance"
+                  [attr.aria-label]="'profilePage.personalInstructions.title' | t"
+                  [value]="store.draft()"
+                  [disabled]="store.pending() !== null"
+                  (input)="store.setDraft(content.value)"
+                ></textarea>
+                <div id="personal-instructions-guidance" class="status">
+                  {{ guidance() }}
+                </div>
+                @if (store.tooLong()) {
+                  <div class="failure" role="alert">
+                    {{ "profilePage.personalInstructions.tooLong" | t }}
+                  </div>
+                }
+              }
+              @if (store.error(); as error) {
+                <div class="failure" role="alert">
+                  {{ error }}
+                  @if (store.dirty()) {
+                    {{ "profilePage.personalInstructions.failureHint" | t }}
+                  }
+                </div>
+              }
+              <div class="personal-instructions__actions">
+                <button
+                  appButton
+                  type="button"
+                  [busy]="store.pending() === 'save'"
+                  [disabled]="!store.hasFile()"
+                  [attr.aria-disabled]="store.canSave() ? null : 'true'"
+                  [attr.aria-label]="store.pending() === 'save' ? ('common.saving' | t) : null"
+                  [attr.tabindex]="store.canSave() ? null : -1"
+                  (click)="store.save()"
+                >
+                  {{ "common.save" | t }}
+                </button>
+                @if (store.error()) {
+                  <button
+                    appButton
+                    type="button"
+                    kind="tertiary"
+                    [disabled]="store.pending() !== null"
+                    (click)="store.reload()"
+                  >
+                    {{ "profilePage.personalInstructions.reload" | t }}
+                  </button>
+                }
+                <span class="status" role="status">
+                  @if (store.dirty()) {
+                    {{ "profilePage.personalInstructions.dirty" | t }}
+                  } @else if (store.saved()) {
+                    {{ "profilePage.personalInstructions.saved" | t }}
+                  }
+                </span>
+              </div>
+            </div>
+          }
+        }
+      }
+    </app-settings-section>
+  </div>
+}

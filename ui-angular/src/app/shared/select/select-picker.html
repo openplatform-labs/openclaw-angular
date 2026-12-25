@@ -1,0 +1,327 @@
+<button
+  #trigger
+  type="button"
+  class="picker-select__trigger"
+  [class]="partClasses().trigger"
+  aria-haspopup="listbox"
+  [id]="triggerId() ?? baseId + '-trigger'"
+  [class.picker-select__trigger--readonly]="readOnly()"
+  [disabled]="disabled()"
+  [attr.aria-disabled]="readOnly() ? 'true' : null"
+  [attr.title]="triggerTitle()"
+  [attr.aria-label]="name()"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-controls]="isOpen() ? controls() : null"
+  [attr.aria-invalid]="invalid() ? 'true' : null"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+  (click)="toggle()"
+  (keydown)="keydown($event)"
+>
+  @if (triggerContent(); as content) {
+    <ng-container
+      [ngTemplateOutlet]="content.template"
+      [ngTemplateOutletContext]="{ $implicit: selected(), open: isOpen() }"
+    />
+  } @else {
+    @if (variant() === "submenu") {
+      <span class="picker-select__name">{{ label() }}</span>
+    }
+    @if (selected(); as option) {
+      <ng-container
+        [ngTemplateOutlet]="artwork"
+        [ngTemplateOutletContext]="{ $implicit: option }"
+      />
+      <span class="picker-select__copy">
+        <span class="picker-select__label" [class]="partClasses().label">
+          <ng-container
+            [ngTemplateOutlet]="text"
+            [ngTemplateOutletContext]="{ $implicit: option }"
+          />
+        </span>
+        @if (showSelectedDescription() && option.description) {
+          <span class="picker-select__description">{{ option.description }}</span>
+        }
+      </span>
+      @if (option.badgeText) {
+        <span class="picker-select__badge" [class]="partClasses().badge">{{
+          option.badgeText
+        }}</span>
+      }
+    } @else {
+      <span class="picker-select__copy">
+        <span
+          class="picker-select__label"
+          [class]="partClasses().label"
+          [class.picker-select__placeholder]="placeholder()"
+          >{{ placeholder() || label() }}</span
+        >
+      </span>
+    }
+    @if (clearable()) {
+      <span class="picker-select__clear-space"></span>
+    }
+    <span class="picker-select__chevron" [class]="partClasses().chevron" aria-hidden="true">
+      @if (loading()) {
+        <app-spinner />
+      } @else {
+        <svg [appIcon]="chevron()"></svg>
+      }
+    </span>
+  }
+</button>
+@if (clearable() && !locked() && selected(); as option) {
+  <button
+    type="button"
+    class="picker-select__clear"
+    [attr.aria-label]="'common.multiSelect.remove' | t: { value: option.label }"
+    (click)="clear($event)"
+  >
+    <svg [appIcon]="icons.x"></svg>
+  </button>
+}
+
+<div
+  #surface
+  class="picker-select__menu"
+  [class]="menuClass()"
+  [class.oc-overlay]="!sheet()"
+  [class.picker-select__menu--grouped]="groupBy()"
+  [id]="baseId + '-content'"
+  [attr.popover]="sheet() ? null : 'manual'"
+  [attr.hidden]="sheet() ? '' : null"
+  [attr.data-picker-phone-sheet]="asSheet() ? '' : null"
+  (keydown)="keydown($event)"
+>
+  @if (controller.mounted()) {
+    @if (asSheet()) {
+      <app-phone-sheet-chrome [label]="label()" [surface]="surface" (dismiss)="close()" />
+    }
+    @if (sheet()) {
+      <div class="picker-select__page-header">
+        <button
+          #back
+          appIconButton
+          class="picker-select__back"
+          [label]="'common.back' | t"
+          [icon]="icons.chevronLeft"
+          [tooltip]="false"
+          (click)="close()"
+        ></button>
+        <span>{{ label() }}</span>
+      </div>
+    }
+    @if (searching()) {
+      <app-header-search
+        [label]="'common.search' | t"
+        [placeholder]="searchPlaceholder() ?? ('common.search' | t)"
+        [(query)]="query"
+      >
+        <input
+          appHeaderSearchField
+          class="picker-select__search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="true"
+          [attr.aria-controls]="controls()"
+          [attr.aria-invalid]="invalid() ? 'true' : null"
+          [attr.aria-describedby]="describedBy()"
+          [attr.aria-activedescendant]="activeId()"
+        />
+      </app-header-search>
+    } @else if (header()) {
+      <ng-container [ngTemplateOutlet]="header()!.template" />
+    }
+    @if (windowed()) {
+      <div class="picker-select__sizer" aria-hidden="true" inert>
+        <div class="picker-select__option">
+          @if (leading()) {
+            <span class="picker-select__leading picker-select__leading--space"></span>
+          }
+          <span class="picker-select__copy">
+            <span class="picker-select__label">{{ widest().labels }}</span>
+            <span class="picker-select__description">{{ widest().descriptions }}</span>
+          </span>
+          @if (widest().badge; as badge) {
+            <span class="picker-select__badge">{{ badge }}</span>
+          }
+          <span class="picker-select__check"></span>
+        </div>
+      </div>
+    }
+    <div
+      #list="pickerList"
+      class="picker-select__options"
+      [appPickerList]="navigation"
+      [open]="isOpen()"
+      [windowed]="windowed()"
+      [id]="groupBy() ? baseId + '-groups' : baseId"
+      [attr.role]="groupBy() ? 'group' : 'listbox'"
+      [attr.aria-label]="label()"
+      [attr.aria-busy]="loading() ? 'true' : null"
+      [attr.tabindex]="searching() ? -1 : 0"
+      [attr.aria-activedescendant]="activeId()"
+      (pointed)="keyboard.set(false)"
+    >
+      @if (windowed()) {
+        @defer (on immediate) {
+          <app-picker-window
+            [options]="rows()"
+            [active]="highlighted()"
+            [list]="list"
+            [row]="optionRow"
+          />
+        } @error {
+          <app-picker-load-error />
+        }
+      } @else {
+        @for (section of sections(); track section.group?.id ?? ""; let index = $index) {
+          @if (section.group; as group) {
+            <div class="picker-select__group" role="group" [attr.aria-label]="group.label">
+              <button
+                type="button"
+                class="picker-select__group-toggle"
+                [attr.aria-expanded]="section.expanded"
+                [attr.aria-controls]="groupId(index)"
+                [disabled]="!!query().trim()"
+                (click)="toggleGroup(group.id)"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="groupLeading()?.template"
+                  [ngTemplateOutletContext]="{ $implicit: group }"
+                />
+                <span class="picker-select__group-label">{{ group.label }}</span>
+                <span>{{ section.options.length }}</span>
+                <span class="picker-select__chevron" aria-hidden="true">
+                  <svg [appIcon]="icons.chevronDown"></svg>
+                </span>
+              </button>
+              <div
+                class="picker-select__group-options"
+                role="listbox"
+                [id]="groupId(index)"
+                [attr.aria-label]="group.label"
+              >
+                @if (section.expanded) {
+                  @for (option of section.options; track option.value) {
+                    <ng-container
+                      [ngTemplateOutlet]="optionRow"
+                      [ngTemplateOutletContext]="{ $implicit: option, grouped: true }"
+                    />
+                  }
+                }
+              </div>
+            </div>
+          } @else {
+            <div
+              [attr.id]="groupBy() ? groupId(index) : null"
+              [attr.role]="groupBy() ? 'listbox' : 'presentation'"
+              [attr.aria-label]="groupBy() ? label() : null"
+            >
+              @for (option of section.options; track option.value) {
+                <ng-container
+                  [ngTemplateOutlet]="optionRow"
+                  [ngTemplateOutletContext]="{ $implicit: option }"
+                />
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+    <app-picker-state
+      [state]="state()"
+      [error]="error()"
+      [emptyText]="emptyText()"
+      (retry)="retryLoading()"
+    />
+  }
+</div>
+
+<ng-template #text let-option>
+  @if (option.labelSuffix; as suffix) {
+    <span class="picker-select__split-label" [title]="option.label">
+      <span>{{ option.label.slice(0, -suffix.length) }}</span>
+      <span>{{ suffix }}</span>
+    </span>
+  } @else {
+    {{ option.label }}
+  }
+</ng-template>
+
+<ng-template #artwork let-option>
+  @if (leading(); as content) {
+    <span class="picker-select__leading">
+      <ng-container
+        [ngTemplateOutlet]="content.template"
+        [ngTemplateOutletContext]="{ $implicit: option }"
+      />
+    </span>
+  }
+</ng-template>
+
+<ng-template
+  #optionRow
+  [appPickerOptionRow]="options()"
+  let-option
+  let-position="window"
+  let-grouped="grouped"
+>
+  <div
+    class="picker-select__option"
+    role="option"
+    [class.picker-select__option--windowed]="position"
+    [id]="optionId(option.value)"
+    [style.transform]="position ? 'translateY(' + position.start + 'px)' : null"
+    [attr.data-index]="position?.index"
+    [attr.data-value]="option.value"
+    [attr.data-active]="option.value === highlighted() ? '' : null"
+    [attr.title]="showOptionTooltips() ? option.value : null"
+    [attr.aria-selected]="option.value === value()"
+    [attr.aria-disabled]="option.disabled ?? false"
+    [attr.aria-posinset]="position ? position.index + 1 : null"
+    [attr.aria-setsize]="position?.count"
+    (mousedown)="$event.preventDefault()"
+    (click)="choose($event, option)"
+  >
+    @if (rowContent(); as content) {
+      <ng-container
+        [ngTemplateOutlet]="content.template"
+        [ngTemplateOutletContext]="{
+          $implicit: option,
+          selected: option.value === value(),
+          active: option.value === highlighted(),
+        }"
+      />
+    } @else {
+      @if (!grouped) {
+        <ng-container
+          [ngTemplateOutlet]="artwork"
+          [ngTemplateOutletContext]="{ $implicit: option }"
+        />
+      }
+      <span class="picker-select__copy">
+        <span class="picker-select__label" [style]="option.labelStyle">
+          <ng-container
+            [ngTemplateOutlet]="text"
+            [ngTemplateOutletContext]="{ $implicit: option }"
+          />
+        </span>
+        @if (option.description) {
+          <span class="picker-select__description">{{ option.description }}</span>
+        }
+        @if (option.disabled && option.disabledReason) {
+          <span class="picker-select__reason">{{ option.disabledReason }}</span>
+        }
+      </span>
+      @if (option.badgeText) {
+        <span class="picker-select__badge">{{ option.badgeText }}</span>
+      }
+      <span class="picker-select__check" aria-hidden="true">
+        @if (option.value === value()) {
+          <svg [appIcon]="icons.check"></svg>
+        }
+      </span>
+    }
+  </div>
+</ng-template>

@@ -1,0 +1,32 @@
+/* The preview is from ui/src/styles/settings.css. */
+.typeface-picker {
+  min-width: min(138px, 100%);
+}
+
+@media (max-width: 640px) {
+  .typeface-picker {
+    width: 100%;
+  }
+}
+
+.preview__caption {
+  color: var(--muted);
+  font: 600 var(--control-ui-text-sm) / 1.5 var(--font-body);
+}
+
+.preview__prose {
+  min-height: calc(2 * 1.65em);
+  margin: 0;
+  font: 400 var(--chat-text-size) / 1.65 var(--font-chat);
+}
+
+@media (max-width: 768px) {
+  .preview__prose {
+    min-height: calc(4 * 1.65em);
+  }
+}
+
+.preview__code {
+  color: var(--muted);
+  font: 400 var(--control-ui-text-sm) / 1.5 var(--mono);
+}

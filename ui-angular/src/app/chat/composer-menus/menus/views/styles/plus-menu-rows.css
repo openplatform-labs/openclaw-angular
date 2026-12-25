@@ -1,0 +1,132 @@
+/* The rows of the plus menu. From .agent-chat__capability-menu-item in ui/src/styles/chat/composer.css. */
+.agent-chat__capability-menu-panel .agent-chat__capability-menu-item {
+  gap: 10px;
+  min-height: max(36px, var(--menu-item-height));
+  padding: 6px 10px;
+  font-size: 13px;
+
+  &:not([data-variant="danger"]) {
+    color: var(--text);
+  }
+}
+
+.agent-chat__capability-menu-item > .oc-menu-item__icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+
+  .oc-menu-item:not([data-variant="danger"]) > & {
+    color: var(--muted);
+  }
+}
+
+.agent-chat__capability-menu-item > .oc-menu-item__icon :is(svg, img) {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  stroke-width: 1.75px;
+}
+
+.agent-chat__capability-menu-header > .oc-menu-item__label {
+  display: flex;
+  min-width: 0;
+}
+
+.agent-chat__capability-menu-item > .oc-menu-item__details {
+  gap: 6px;
+  align-items: center;
+
+  /* Not the picture of a switch, which has a size of its own. */
+  & > svg,
+  & > span > svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.75px;
+  }
+}
+
+.agent-chat__capability-menu-item .agent-chat__capability-menu-chevron {
+  display: inline-flex;
+  color: var(--muted);
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:dir(rtl) > svg {
+    transform: scaleX(-1);
+  }
+}
+
+.agent-chat__capability-menu-label {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.agent-chat__capability-menu-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.agent-chat__capability-menu-item[data-value^="library-"]
+  .agent-chat__capability-menu-label
+  > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What a library offers. A row that the session has already is not for use, but not faded either. */
+.agent-chat__capability-menu-library-add {
+  align-items: flex-start;
+
+  .agent-chat__capability-menu-panel &[data-selected="true"] {
+    opacity: 1;
+  }
+
+  .agent-chat__capability-menu-note {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+}
+
+.agent-chat__capability-menu-switch {
+  pointer-events: none;
+}
+
+.agent-chat__capability-menu-toggle--switch[aria-checked="false"] > .oc-menu-item__label {
+  color: var(--muted);
+}
+
+.agent-chat__capability-menu-item .agent-chat__capability-menu-switch-button {
+  min-width: 28px;
+  min-height: 24px;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.agent-chat__capability-menu-emoji {
+  font-size: 17px;
+  line-height: 20px;
+}
+
+.agent-chat__capability-menu-accent {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.agent-chat__capability-menu-tools-heading > :is(.oc-menu-item__label, .oc-menu-item__details) {
+  color: var(--muted);
+  font-size: 11px;
+}

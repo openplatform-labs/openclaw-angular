@@ -1,0 +1,325 @@
+.chat-tool-term {
+  margin-top: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.chat-tool-term__cmd {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text);
+
+  & code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+  }
+}
+
+.chat-tool-term__prompt {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--muted);
+  user-select: none;
+}
+
+.chat-tool-term__out {
+  margin: 0;
+  padding: 6px 12px 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text) 82%, var(--muted) 18%);
+  overflow: auto;
+  max-height: min(420px, 55vh);
+}
+
+.chat-tool-term__cmd:last-child {
+  padding-bottom: 10px;
+}
+
+.chat-tool-card__outcome {
+  padding: 7px 14px 9px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  text-align: end;
+}
+
+.chat-tool-row__cmd,
+.chat-tool-row__cmd code,
+.chat-tool-row__cmd span,
+.chat-tool-term__cmd code,
+.chat-tool-term__out code {
+  /* Not the shorthand: it would remove the gradient that paints a shimmering text. */
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.chat-tool-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.6;
+}
+
+.chat-tool-kv__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chat-tool-kv__key {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: calc(var(--control-ui-text-sm) - 1px);
+  color: color-mix(in srgb, var(--muted) 90%, var(--text) 10%);
+}
+
+.chat-tool-kv__value {
+  min-width: 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-tool-msg-body {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 0;
+  overflow: auto;
+  max-height: min(520px, 60vh);
+  border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+  background: transparent;
+  border-radius: var(--composer-radius);
+  corner-shape: var(--chat-composer-corner-shape);
+}
+
+.row.chat-inspection {
+  display: flex;
+  width: fit-content;
+  align-items: start;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-activity-group__body .chat-tool-msg-collapse.is-open {
+  margin-bottom: 8px;
+}
+
+.chat-tool-children {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 4px 0 8px 8px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
+
+.chat-tool-wrapper-details > summary {
+  padding: 8px 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  cursor: default;
+}
+
+.chat-tool-msg-body .chat-diff {
+  margin-top: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.chat-bubble--tool-shell .chat-tool-msg-body > .chat-text {
+  max-height: min(46vh, 540px);
+  padding: 12px 14px 14px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.chat-tools-inline {
+  display: grid;
+  gap: 4px;
+}
+
+.chat-tool-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chat-tool-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 8px 4px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-tool-card--flush {
+  position: relative;
+
+  & > .chat-tool-card__actions {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 6px;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+}
+
+.chat-tool-card__header > .chat-tool-card__actions,
+.chat-tool-card--flush:is(:hover, :focus-within) > .chat-tool-card__actions {
+  opacity: 1;
+}
+
+.chat-tool-card__modes app-tabs {
+  padding-inline: 8px;
+}
+
+.chat-tool-card--flush:has(> .chat-tool-card__actions) .chat-tool-term__cmd {
+  padding-inline-end: calc(36px + 18px);
+}
+
+@media (pointer: coarse) {
+  .chat-tool-card--flush > .chat-tool-card__actions {
+    opacity: 1;
+  }
+}
+
+.chat-tool-card__actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.chat-tool-card__detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 11px/1.4 var(--mono);
+  color: var(--muted);
+}
+
+.chat-tool-card__detail-link {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 11px/1.4 var(--mono);
+  text-align: start;
+  cursor: var(--cursor-action);
+}
+
+.chat-tool-card__block {
+  margin: 0;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.chat-tool-card__block-header {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.chat-tool-card__block-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.chat-tool-card__block-content {
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow: auto;
+  max-height: min(520px, 60vh);
+
+  & code {
+    white-space: inherit;
+    overflow-wrap: anywhere;
+    word-break: inherit;
+  }
+
+  &:has(> code.markdown-block-art) {
+    background: var(--bg);
+  }
+}
+
+.chat-tool-card__raw-toggle {
+  font-size: 12px;
+}
+
+.chat-tool-card__raw-body {
+  margin-top: 4px;
+}
+
+.chat-tool-card__input > summary {
+  margin-inline: 12px;
+  padding-block: 6px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  cursor: default;
+}
+
+.chat-tool-card--flush > openclaw-chat-tool-raw > .chat-tool-card__raw {
+  margin-inline: 12px;
+}
+
+.chat-tool-card__raw {
+  margin-top: 8px;
+}
+
+.chat-tool-card > :is(p, .chat-tool-card__full-output) {
+  margin: 8px 12px;
+}
+
+.chat-tool-execution {
+  justify-self: start;
+  margin-block: 4px;
+}
+
+.chat-tool-card__block-content code.markdown-block-art {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  line-height: 0.86;
+  overflow-wrap: normal;
+  white-space: pre;
+  word-break: normal;
+}
+
+@media (max-width: 560px) {
+  .chat-tool-card__block-content {
+    max-height: min(360px, 55vh);
+  }
+}

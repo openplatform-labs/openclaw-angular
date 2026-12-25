@@ -1,0 +1,55 @@
+/* The machines of a cloud profile, in a card beside its row. From ui/src/styles/new-session.css. */
+.new-session-page__cloud-config-card {
+  --openclaw-tooltip-max-width: min(510px, calc(100vw - 24px));
+}
+
+.new-session-page__cloud-configuration {
+  width: min(300px, calc(100vw - 48px));
+  max-height: min(560px, calc(var(--auto-size-available-height, 70vh) - 2px));
+  padding: 0;
+  overflow-y: auto;
+
+  .oc-menu-heading:not(:first-child) {
+    margin-top: var(--space-2);
+  }
+}
+
+.new-session-page__cloud-choice-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+
+  app-session-menu-item + app-session-menu-item {
+    margin-block-start: 0;
+  }
+
+  .session-menu__check {
+    margin-inline-start: auto;
+  }
+
+  .session-menu__sub {
+    min-width: max-content;
+  }
+}
+
+.new-session-page__fixed-os,
+.new-session-page__fixed-machine {
+  padding: 7px 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.new-session-page__fixed-machine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+
+  span {
+    white-space: nowrap;
+  }
+
+  span:last-child {
+    color: var(--muted);
+  }
+}

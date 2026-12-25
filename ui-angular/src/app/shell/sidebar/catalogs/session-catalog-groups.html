@@ -1,0 +1,103 @@
+<app-session-section-header
+  [sectionId]="catalog().sectionId"
+  [organizer]="host().owner.sessionOrganizer"
+  [draggable]="catalog().draggable"
+  [status]="status()"
+  (statusToggle)="toggle()"
+  (contextmenu)="openViewMenu($event, viewOptions)"
+>
+  <button
+    type="button"
+    class="sidebar-session-group-toggle"
+    [attr.aria-expanded]="!catalog().collapsed"
+    [attr.aria-label]="status()?.label ?? catalog().label"
+    [attr.title]="catalog().error"
+    (click)="toggle()"
+  >
+    <span
+      class="sidebar-session-group-toggle__lead"
+      aria-hidden="true"
+      [class.sidebar-session-group-toggle__lead--branded]="branded()"
+    >
+      @if (branded()) {
+        <app-provider-icon
+          class="sidebar-session-catalog-provider-icon"
+          [provider]="catalog().id"
+          [presentation]="null"
+          [size]="14"
+        />
+      }
+      <span class="sidebar-session-group-toggle__icon">
+        <svg [appIcon]="catalog().collapsed ? icons.chevronRight : icons.chevronDown"></svg>
+      </span>
+    </span>
+    <app-hover-marquee class="sidebar-recent-sessions__label-text">{{
+      catalog().label
+    }}</app-hover-marquee>
+    @if (catalog().collapsed && catalog().running) {
+      <span
+        class="session-run-spinner"
+        role="img"
+        [attr.aria-label]="'sessionsView.activeRun' | t"
+        [attr.title]="'sessionsView.activeRun' | t"
+      ></span>
+    } @else if (catalog().unread) {
+      <span class="session-unread-dot"></span>
+    }
+  </button>
+  <button
+    #viewOptions
+    type="button"
+    class="sidebar-session-group-actions sidebar-session-sort sidebar-session-catalog-grouping"
+    aria-haspopup="menu"
+    [class.sidebar-session-sort--filtered]="filtered()"
+    [attr.data-session-catalog-view-menu]="catalog().id"
+    [attr.title]="'chat.sidebar.catalogViewOptions' | t"
+    [attr.aria-label]="'chat.sidebar.catalogViewOptions' | t"
+    [attr.aria-expanded]="viewMenuOpen()"
+    (click)="
+      $event.stopPropagation(); host().menus.toggleCatalogViewMenu(catalog().id, viewOptions)
+    "
+  >
+    <svg [appIcon]="icons.listFilter"></svg>
+  </button>
+  @if (newSession(); as link) {
+    <app-new-session-link
+      linkClass="sidebar-session-group-actions sidebar-session-new sidebar-session-catalog-new"
+      [basePath]="link.basePath"
+      [agentId]="link.agentId"
+      [target]="link.target"
+      [label]="link.label"
+      [disabledReason]="link.disabledReason"
+      (open)="openNewSession($event)"
+    />
+  }
+  <span
+    sectionStatus
+    class="sidebar-session-group-count sidebar-session-group-count--error"
+    aria-hidden="true"
+    [attr.data-session-catalog-error]="catalog().id"
+  >
+    <svg [appIcon]="icons.alertTriangle"></svg>
+  </span>
+</app-session-section-header>
+
+@if (!catalog().collapsed) {
+  <div class="sidebar-recent-sessions__list">
+    @for (source of catalog().hosts; track source.hostId) {
+      <app-catalog-host-group [host]="host()" [source]="source" />
+    }
+  </div>
+  @if (catalog().loadMoreLabel; as label) {
+    <button
+      type="button"
+      class="sidebar-session-catalog-load-more"
+      [disabled]="catalog().loadingMore"
+      [attr.data-session-catalog-load-more]="catalog().id"
+      [attr.aria-busy]="catalog().loadingMore"
+      (click)="loadMore()"
+    >
+      {{ label }}
+    </button>
+  }
+}

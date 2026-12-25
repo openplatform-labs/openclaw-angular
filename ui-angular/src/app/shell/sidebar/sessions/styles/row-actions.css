@@ -1,0 +1,113 @@
+/* The actions of a session row in ui/src/styles/components.css. */
+.session-row-host {
+  --session-row-actions-reserve: 52px;
+
+  position: relative;
+
+  &[data-session-row-action-count="1"] {
+    --session-row-actions-reserve: 28px;
+  }
+}
+
+.session-row-aside {
+  display: grid;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-items: end;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.session-row-actions {
+  display: inline-flex;
+  align-items: center;
+}
+
+.session-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 82%, var(--sidebar-bg, var(--bg)));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.6px;
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--text-strong);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  .session-row-host:is(:hover, :focus-within) & {
+    opacity: 1;
+    pointer-events: auto;
+
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+}
+
+.session-action--touch-menu {
+  display: none;
+}
+
+.session-row-host--pinned .session-action--pin svg {
+  fill: currentColor;
+}
+
+/* The name makes room for them. */
+.sidebar-recent-session:not(.sidebar-recent-session--single-line):where(:hover, :focus-within)
+  .sidebar-recent-session__title-row,
+.sidebar-recent-session--single-line:not(.sidebar-recent-session--team):is(:hover, :focus-within)
+  .sidebar-recent-session__text,
+.sidebar-recent-session--team:is(:hover, :focus-within) .sidebar-recent-session__title-row {
+  padding-inline-end: var(--session-row-actions-reserve);
+}
+
+.sidebar-recent-session--team.sidebar-recent-session.session-row-host
+  > .sidebar-recent-session__aside {
+  inset-inline-end: 8px;
+  padding-inline-end: 0;
+}
+
+.sidebar-recent-session--team.sidebar-recent-session.session-row-host:has(
+    > .sidebar-child-session-toggle
+  )
+  > .sidebar-recent-session__aside {
+  inset-inline-end: 36px;
+}
+
+.shell:not(.shell--mobile-nav)
+  .sidebar-recent-session--single-line:is(:hover, :focus-within)
+  :is(
+    .session-row-badge--pull-request,
+    .session-row-badges:has(> .session-row-badge--pull-request:only-child)
+  ) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-action {
+    transition: none;
+  }
+}

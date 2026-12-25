@@ -1,0 +1,155 @@
+/* From ui/src/styles/components.css. What only a rail or a roster changes stays with it. */
+.session-glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.session-glyph__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.session-glyph--circular .session-glyph__content {
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar-recent-session .session-glyph--circular .session-glyph__content,
+.sidebar-recent-session .session-glyph__content:has(> .identity-avatar--agent) {
+  width: 18px;
+  height: 18px;
+}
+
+.session-glyph__ring {
+  --spinner-art: var(--spinner-mask-avatar);
+
+  position: absolute;
+  inset: -2px;
+  color: var(--accent);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  animation: session-glyph-spin 1.6s linear infinite;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: currentColor;
+    mask: var(--spinner-art, var(--spinner-mask));
+  }
+}
+
+.session-glyph--bare .session-glyph__ring {
+  --spinner-art: initial;
+
+  inset: 4px;
+}
+
+.session-glyph__trace {
+  position: absolute;
+  top: -1px;
+  left: -6px;
+  width: 32px;
+  height: 22px;
+  overflow: hidden;
+  transform: translateZ(0);
+  pointer-events: none;
+}
+
+.session-glyph__trace path {
+  fill: none;
+  stroke-width: var(--spinner-trace-stroke);
+}
+
+.session-glyph__trace-track {
+  stroke: var(--accent);
+  opacity: 0.2;
+}
+
+.session-glyph__trace-run {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: var(--spinner-trace-dash);
+  animation: session-run-trace 2s steps(60, end) infinite;
+}
+
+.session-glyph__ring--queued,
+.session-glyph__trace--queued .session-glyph__trace-run {
+  animation-play-state: paused;
+}
+
+.session-run-indicator--offscreen {
+  animation: none;
+}
+
+.session-glyph__badge {
+  position: absolute;
+  z-index: 1;
+  top: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+  box-shadow:
+    0 0 0 1.5px var(--session-row-bg, transparent),
+    0 0 0 1.5px var(--sidebar-bg, var(--bg));
+}
+
+.session-glyph__badge--unread {
+  color: var(--accent);
+}
+
+@keyframes session-glyph-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes session-run-trace {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (forced-colors: active) {
+  .session-glyph__ring {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  .session-glyph__trace-track,
+  .session-glyph__trace-run {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+  }
+
+  .session-glyph__badge--unread {
+    forced-color-adjust: none;
+    color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-glyph__ring {
+    animation: none;
+  }
+
+  .session-glyph__trace-run {
+    display: none;
+  }
+
+  .session-glyph__trace-track {
+    opacity: 1;
+  }
+}

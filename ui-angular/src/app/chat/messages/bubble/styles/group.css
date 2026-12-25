@@ -1,0 +1,206 @@
+/* A run of messages by one author. From ui/src/styles/chat/startup-layout.css and grouped.css. */
+.chat-group {
+  --chat-turn-gap: 16px;
+  --chat-footer-offset: 2px;
+  --chat-footer-row: 24px;
+  --chat-avatar-column: 36px;
+  --chat-avatar-gap: 10px;
+  --chat-avatar-gutter: calc(var(--chat-avatar-column) + var(--chat-avatar-gap));
+  --chat-message-column-max: min(var(--chat-message-max-width, 100%), 900px, 68%);
+  --chat-run-block-gap: 8px;
+  --chat-group-inset: 4px;
+  --chat-reply-attribution-gap: 6px;
+  display: flex;
+  gap: var(--chat-avatar-gap);
+  align-items: flex-start;
+  margin-block: 0 var(--chat-turn-gap);
+  margin-inline: 0;
+  padding-inline: var(--chat-group-inset);
+}
+
+@media (hover: none),
+  (max-width: 768px),
+  (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .chat-group {
+    --chat-turn-gap: 12px;
+  }
+}
+
+.chat-group:where(:not(.user), .chat-group--peer) {
+  padding-inline-end: calc(var(--chat-group-inset) + var(--chat-avatar-gutter));
+}
+
+.chat-group.user {
+  --chat-user-content-align: end;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+.chat-group-messages {
+  --chat-message-gap: 2px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--chat-message-gap);
+  flex: 1 1 auto;
+  align-items: flex-start;
+  width: 100%;
+  max-width: var(--chat-message-column-max);
+  min-width: 0;
+}
+
+.chat-group.user .chat-group-messages {
+  align-items: var(--chat-user-content-align);
+}
+
+.chat-group.assistant {
+  --chat-message-column-max: var(
+    --chat-message-max-width,
+    min(980px, calc(100% - var(--chat-avatar-gutter)))
+  );
+}
+
+.chat-thread--direct :where(.chat-group:not(.chat-group--inter-session)) .chat-avatar,
+.chat-thread--direct :where(.chat-group:not(.chat-group--inter-session)) .chat-avatar-slot {
+  display: none;
+}
+
+.chat-thread--direct .chat-group:not(.chat-group--inter-session) {
+  --chat-avatar-column: 0px;
+  --chat-avatar-gap: 0px;
+  --chat-group-inset: 0px;
+}
+
+.chat-group.user.chat-group--peer {
+  --chat-user-content-align: start;
+  --chat-footer-detail-position: static;
+  flex-direction: row;
+}
+
+.chat-group.chat-group--with-footer {
+  display: grid;
+  grid-template-columns:
+    [avatar] var(--chat-avatar-column)
+    [message] minmax(0, var(--chat-message-column-max));
+  grid-template-rows: auto auto;
+  gap: 0 var(--chat-avatar-gap);
+  justify-content: start;
+}
+
+.chat-group.user.chat-group--with-footer:not(:where(.chat-group--peer)) {
+  grid-template-columns:
+    [message] minmax(0, var(--chat-message-column-max))
+    [avatar] var(--chat-avatar-column);
+  justify-content: end;
+}
+
+.chat-group.chat-group--with-footer > :is(.chat-avatar, .chat-avatar-slot) {
+  grid-column: avatar;
+  grid-row: 1 / span 2;
+}
+
+.chat-group.user.chat-group--with-footer:has(
+    > .chat-group-messages > app-framed-message .chat-bubble--preview-chips-only
+  ) {
+  position: relative;
+
+  > :is(.chat-avatar, .chat-avatar-slot) {
+    position: absolute;
+    align-self: start;
+  }
+}
+
+.chat-group.chat-group--with-footer > .chat-group-messages {
+  grid-column: message;
+  grid-row: 1;
+  max-width: none;
+}
+
+.chat-group.chat-group--with-footer > .chat-group-footer {
+  grid-column: message;
+  grid-row: 2;
+  max-width: none;
+}
+
+.chat-group.tool {
+  --chat-message-column-max: var(--chat-message-max-width, min(980px, 100%));
+  display: block;
+  padding-inline-start: calc(var(--chat-group-inset) + var(--chat-avatar-gutter));
+}
+
+/* One class, so that the margins of compact rows and of fragments win in any order. */
+.chat-group--turn-block {
+  margin-block-end: var(--chat-run-block-gap);
+}
+
+.chat-group.tool.chat-group--with-footer > .chat-group-messages {
+  max-width: var(--chat-message-column-max);
+}
+
+.chat-group.workspace-conflict .chat-group-messages {
+  max-width: min(760px, calc(100% - var(--chat-avatar-gutter)));
+}
+
+.chat-message--reply {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* The panel beside the conversation leaves no place for pictures. */
+@container chat-conversation (max-width: 768px) {
+  .sidebar-region__primary[data-region="side"] .chat-group {
+    --chat-group-inset: 0px;
+    --chat-avatar-column: 0px;
+    --chat-avatar-gap: 0px;
+  }
+
+  .sidebar-region__primary[data-region="side"]
+    :is(.chat-group, .chat-message--reply, .chat-message-avatar-anchor)
+    > :is(.chat-avatar, .chat-avatar-slot),
+  .sidebar-region__primary[data-region="side"] .chat-reply-connector {
+    display: none;
+  }
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .chat-group {
+    --chat-message-column-max: 82%;
+    --chat-group-inset: 0px;
+    --chat-avatar-column: 0px;
+    --chat-avatar-gap: 0px;
+    --chat-reply-attribution-gap: 8px;
+
+    & :is(.chat-avatar, .chat-avatar-slot) {
+      display: none;
+    }
+  }
+
+  .chat-group-messages > .chat-reply-attribution {
+    margin-block-end: calc(var(--chat-reply-attribution-gap) - var(--chat-message-gap));
+  }
+}
+
+@media (max-width: 400px) {
+  .chat-group {
+    --chat-message-column-max: 88%;
+  }
+}
+
+@keyframes chat-message-enter {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-bubble--enter {
+    animation: chat-message-enter 180ms var(--ease-out) backwards;
+  }
+}

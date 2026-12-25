@@ -1,0 +1,137 @@
+/* The shell, from ui/src/components/solid/modal-dialog.css and modal-scroll-lock.css. */
+openclaw-modal-dialog {
+  --openclaw-modal-height-limit: var(--openclaw-modal-max-height, calc(100dvh - 48px));
+  --openclaw-modal-show-duration: 150ms;
+  --openclaw-modal-hide-duration: 150ms;
+  display: contents;
+}
+
+.oc-modal-dialog {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  width: min(var(--openclaw-modal-width, 540px), calc(100vw - 48px));
+  max-width: var(--openclaw-modal-max-width, calc(100vw - 48px));
+  max-height: var(--openclaw-modal-height-limit);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--overlay-modal-radius);
+  background: var(--overlay-modal-surface);
+  color: var(--text);
+  font: inherit;
+  box-shadow: var(--overlay-modal-shadow);
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--openclaw-modal-hide-duration) ease,
+    scale var(--openclaw-modal-hide-duration) ease,
+    display var(--openclaw-modal-hide-duration) allow-discrete,
+    overlay var(--openclaw-modal-hide-duration) allow-discrete;
+}
+
+.oc-modal-dialog:has(
+  > .oc-modal-dialog__body > .exec-approval-modal-stack:not(.exec-approval-card)
+) {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.oc-modal-dialog[open] {
+  display: flex;
+  opacity: 1;
+  scale: none;
+  transition-duration: var(--openclaw-modal-show-duration);
+}
+
+@starting-style {
+  .oc-modal-dialog[open] {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+.oc-modal-dialog:focus {
+  outline: none;
+}
+
+.oc-modal-dialog::backdrop {
+  background: var(--openclaw-modal-backdrop-color, var(--overlay-modal-backdrop));
+  backdrop-filter: var(--openclaw-modal-backdrop-filter, blur(4px));
+  opacity: 0;
+  transition:
+    opacity var(--openclaw-modal-hide-duration) ease,
+    display var(--openclaw-modal-hide-duration) allow-discrete,
+    overlay var(--openclaw-modal-hide-duration) allow-discrete;
+}
+
+.oc-modal-dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--openclaw-modal-show-duration);
+}
+
+@starting-style {
+  .oc-modal-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.oc-modal-dialog__focus-guard {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.oc-modal-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  border-radius: inherit;
+}
+
+.oc-modal-dialog__overlay-content {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  openclaw-modal-dialog {
+    --openclaw-modal-show-duration: 0ms;
+    --openclaw-modal-hide-duration: 0ms;
+  }
+}
+
+.oc-modal-dialog,
+.oc-modal-dialog__body {
+  corner-shape: superellipse(1.5);
+}
+
+@media (forced-colors: active) {
+  .oc-modal-dialog {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (max-width: 640px) {
+  openclaw-modal-dialog {
+    --openclaw-modal-height-limit: 90dvh;
+  }
+
+  .oc-modal-dialog {
+    width: min(var(--openclaw-modal-width, 540px), calc(100vw - 24px));
+    max-width: var(--openclaw-modal-max-width, calc(100vw - 24px));
+  }
+}
+
+.oc-modal-scroll-gutter {
+  scrollbar-gutter: stable;
+}
+
+.oc-modal-scroll-lock body {
+  overflow: hidden;
+}

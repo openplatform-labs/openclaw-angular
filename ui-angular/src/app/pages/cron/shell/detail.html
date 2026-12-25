@@ -1,0 +1,94 @@
+<app-settings-page class="cron-detail-page">
+  <app-cron-back-row [props]="props()" />
+  <div class="cron-detail-header">
+    <div class="copy">
+      <h1 #heading class="cron-detail-title" tabindex="-1">{{ title() }}</h1>
+      @if (subtitle(); as subtitle) {
+        <div class="meta">
+          <span class="cron-detail-sub">{{ subtitle }}</span>
+          @if (job()?.trigger) {
+            <svg
+              class="cron-trigger-icon"
+              role="img"
+              [appIcon]="branch"
+              [attr.aria-label]="'cron.form.triggerConfigured' | t"
+            ></svg>
+          }
+        </div>
+      }
+      @if (editStatus(); as status) {
+        <div class="runtime" data-test-id="cron-schedule-runtime" role="status">{{ status }}</div>
+      }
+      @if (transfer(); as transfer) {
+        <div class="description" data-test-id="cron-transfer-pending">
+          {{ transfer.text }}
+          @if (transfer.action; as action) {
+            <cds-button
+              kind="tertiary"
+              size="sm"
+              data-test-id="cron-accept-transfer"
+              [disabled]="props().busy || !props().connected"
+              (click)="props().busy || !props().connected || action.run()"
+              >{{ action.label | t }}</cds-button
+            >
+          }
+        </div>
+      }
+      @if (description(); as description) {
+        <div class="description" data-test-id="cron-detail-description">{{ description }}</div>
+      }
+    </div>
+    @if (actionsJob(); as job) {
+      <div class="actions">
+        @if (props().canManage) {
+          <app-cron-enabled-switch [props]="props()" [job]="job" />
+        }
+        @if (editing()) {
+          <app-cron-editor-actions [props]="props()" (cancelEdit)="props().onCancelEdit()" />
+        } @else if (props().canManage && !props().transferConflict) {
+          @if (canRun()) {
+            <cds-button
+              kind="tertiary"
+              size="sm"
+              data-test-id="cron-run-now"
+              [disabled]="props().busy || !props().connected"
+              (click)="props().busy || !props().connected || props().onRun(job)"
+              ><span>{{ "cron.actions.runNow" | t }}</span
+              ><svg slot="icon" [appIcon]="play"></svg
+            ></cds-button>
+          }
+          <app-cron-job-menu [props]="props()" [job]="job" />
+        }
+      </div>
+    }
+  </div>
+  @if (!props().canManage) {
+    <app-cron-admin-note />
+  }
+  <app-cron-banners [props]="props()" [models]="editing()" />
+  @if (job()?.reauthorizationRequired && !job()?.transferBlockedBySuspension) {
+    <app-inline-alert tone="warning">{{
+      "cron.attention.reauthorizationNotice" | t
+    }}</app-inline-alert>
+  }
+  <div id="cron-detail-panel" class="cron-tab-panel">
+    @if (editing()) {
+      <app-cron-editor [props]="props()" [selectedJob]="job()" [phoneLayout]="phoneLayout()" />
+    } @else if (job(); as job) {
+      <div class="saved">
+        <app-cron-saved-prompt [props]="props()" [job]="job" />
+        @if (attention(); as attention) {
+          <app-cron-attention [facts]="attention" (reviewRun)="reviewRun($event)" />
+        }
+      </div>
+      <app-cron-run-history
+        [props]="history()"
+        [job]="job"
+        [busy]="props().busy"
+        [heading]="'cron.detail.historyTitle' | t"
+        [emptyHint]="emptyHint()"
+        [conditionActivity]="conditionActivity()"
+      />
+    }
+  </div>
+</app-settings-page>

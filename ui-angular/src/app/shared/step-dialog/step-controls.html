@@ -1,0 +1,70 @@
+<ng-template #signIn let-waiting>
+  @if (browser()) {
+    @if (presentation() === "model-setup") {
+      <app-browser-sign-in
+        [step]="step()"
+        [waiting]="waiting"
+        [icon]="signInIcon()"
+        [brandId]="brandId()"
+        [providerLabel]="providerLabel()"
+      />
+    } @else {
+      <app-embedded-sign-in />
+    }
+  }
+</ng-template>
+
+@for (current of [step()]; track current.id) {
+  @switch (control()) {
+    @case ("text") {
+      <app-text-step>
+        @if (browser() && !pasteUrl()) {
+          <ng-container
+            [ngTemplateOutlet]="signIn"
+            [ngTemplateOutletContext]="{ $implicit: false }"
+          />
+        }
+      </app-text-step>
+    }
+    @case ("select") {
+      <app-step-message />
+      <app-choice-step />
+    }
+    @case ("multiselect") {
+      <app-step-message />
+      <app-multiple-choice-step />
+    }
+    @case ("confirm") {
+      <app-step-message />
+      <app-step-status />
+      <app-step-actions>
+        <cds-button kind="secondary" size="md" [disabled]="busy()" (click)="submit(false)">{{
+          "common.no" | t
+        }}</cds-button>
+        <cds-button size="md" [disabled]="busy()" (click)="submit(true)">{{
+          confirmAffirmativeLabel() ?? ("common.yes" | t)
+        }}</cds-button>
+      </app-step-actions>
+    }
+    @case ("progress") {
+      @if (browser()) {
+        <ng-container [ngTemplateOutlet]="signIn" [ngTemplateOutletContext]="{ $implicit: true }" />
+      } @else {
+        <app-step-progress><app-step-message /></app-step-progress>
+      }
+      @if (leading()) {
+        <app-step-actions />
+      }
+    }
+    @case ("continue") {
+      @if (presentation() !== "model-setup" || !browser()) {
+        <app-step-message />
+      }
+      <ng-container [ngTemplateOutlet]="signIn" [ngTemplateOutletContext]="{ $implicit: false }" />
+      <app-step-status />
+      <app-step-actions>
+        <app-step-answer [label]="'modelSetup.wizard.continue' | t" (answer)="submit(undefined)" />
+      </app-step-actions>
+    }
+  }
+}

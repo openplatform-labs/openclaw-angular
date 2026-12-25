@@ -1,0 +1,62 @@
+/* From ui/src/styles/chat/split-view.css. */
+.oc-menu--submenu:has(.chat-pane__branch-item) {
+  --oc-overlay-max-height: 360px;
+}
+
+.chat-pane__branch-item {
+  --versions-icon-column: 28px;
+
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px;
+  border-radius: var(--menu-item-radius);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  line-height: calc(18px * var(--control-ui-text-scale));
+
+  /* The present version cannot be chosen, but it is not a dimmed row either. */
+  &[data-active="true"] {
+    margin-bottom: 4px;
+    opacity: 1;
+    cursor: default;
+  }
+}
+
+.chat-pane__branch-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.chat-pane__branch-headline {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-pane__branch-meta {
+  color: var(--muted);
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-variant-numeric: tabular-nums;
+  line-height: calc(16px * var(--control-ui-text-scale));
+}
+
+.chat-pane__branch-active,
+.chat-pane__branch-more {
+  display: inline-flex;
+  width: var(--versions-icon-column);
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-pane__branch-active {
+  color: var(--accent);
+}
+
+.chat-pane__branch-more {
+  color: var(--muted);
+}
+
+:is(.chat-pane__branch-active, .chat-pane__branch-more) svg {
+  width: 16px;
+  height: 16px;
+}

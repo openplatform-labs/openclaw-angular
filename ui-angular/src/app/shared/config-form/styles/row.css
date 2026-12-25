@@ -1,0 +1,178 @@
+app-config-field-row > .settings-row__text > .settings-row__title,
+.cfg-block .settings-row__title {
+  &:has(> .config-field-help) {
+    display: flex;
+    align-items: baseline;
+
+    > .config-field-help {
+      position: relative;
+      top: 2px;
+      flex: none;
+      vertical-align: baseline;
+    }
+  }
+}
+
+.config-field__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+/* An error takes the place of the summary. */
+@media not all and (max-width: 640px) {
+  .settings-row__notes {
+    > .cfg-field__error {
+      align-self: start;
+    }
+
+    &:has(> .cfg-field__error:not([hidden])) > .config-field__summary {
+      visibility: hidden;
+    }
+
+    &.cfg-notes--bare {
+      margin-block-end: calc(-1.45 * var(--control-ui-text-sm));
+    }
+  }
+}
+
+.config-field__raw-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cds-link-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    color: var(--cds-link-primary-hover);
+  }
+}
+
+app-config-field-row > .settings-row__control:has(> .cfg-field__error) {
+  flex-wrap: wrap;
+
+  > .cfg-field__error {
+    flex: 1 0 100%;
+    margin-block: calc(2px - var(--space-2)) -14px;
+  }
+}
+
+app-config-field-row:not(.settings-row--stacked) > .settings-row__control {
+  > .cfg-secret,
+  > .settings-phone-presentation {
+    width: 340px;
+  }
+
+  > input[type="number"].settings-input {
+    width: 110px;
+  }
+}
+
+app-config-field-row.settings-row--stacked > .settings-row__control {
+  > .cfg-secret,
+  > .settings-phone-presentation {
+    flex: 1 1 auto;
+  }
+
+  > .settings-phone-presentation {
+    width: 100%;
+  }
+
+  > .settings-input {
+    flex: 1 1 0;
+  }
+
+  > app-settings-select {
+    flex: 1 1 auto;
+  }
+}
+
+@media not all and (max-width: 640px) {
+  .settings-row--field:not(.settings-row--stacked) > .settings-row__control {
+    flex: 0 0 280px;
+    max-width: none;
+
+    > :is(.settings-input, .cfg-secret, .settings-phone-presentation, app-settings-select) {
+      width: 100%;
+    }
+  }
+
+  /* Save and Cancel need room beside the text. */
+  .settings-row--field:not(.settings-row--stacked) > .settings-row__control:has(> .cfg-secret) {
+    flex-basis: 340px;
+  }
+
+  .settings-row--field > .settings-row__control:has(> .cfg-stepper) {
+    flex-basis: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .config-field__summary {
+    -webkit-line-clamp: 2;
+  }
+
+  /* The error is below the control, partly in the space between two rows. */
+  app-config-field-row:has(> .settings-row__text > .settings-row__notes > .cfg-field__error) {
+    row-gap: 0;
+
+    > .settings-row__text,
+    > .settings-row__text > .settings-row__notes {
+      display: contents;
+    }
+
+    > .settings-row__text > .settings-row__title,
+    > .settings-row__text > .settings-row__notes > * {
+      flex: none;
+      width: 100%;
+    }
+
+    > .settings-row__text > .settings-row__notes > .cfg-field__error {
+      order: 1;
+      margin-block: 2px -14px;
+    }
+
+    > .settings-row__control {
+      margin-block-start: var(--space-3);
+    }
+
+    &.settings-row--stacked > .settings-row__control {
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  /* What it says about a number takes two lines. */
+  app-config-field-row:has(.cfg-stepper) .cfg-field__error {
+    min-height: calc(2.9 * var(--control-ui-text-sm));
+  }
+
+  app-config-field-row:not(.settings-row--stacked) > .settings-row__control {
+    justify-content: flex-start;
+
+    > :is(
+      .settings-input,
+      input[type="number"].settings-input,
+      .cfg-secret,
+      .settings-phone-presentation,
+      app-settings-select
+    ) {
+      width: 100%;
+    }
+  }
+}
+
+.cfg-toggle-label {
+  display: inline-flex;
+  align-items: baseline;
+
+  > .config-field-help {
+    position: relative;
+    top: 2px;
+    flex: none;
+    vertical-align: baseline;
+  }
+}

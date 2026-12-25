@@ -1,0 +1,100 @@
+<app-skill-library-dialog
+  [library]="library()"
+  [heading]="'skillLibrary.import' | t"
+  (send)="submit()"
+>
+  @let source = library().state.importSource;
+  @if (!source && !library().uploadsEnabled()) {
+    <p class="skill-library-dialog__state" role="status">{{ "common.uploadsDisabled" | t }}</p>
+  }
+  <p>
+    {{
+      source
+        ? ("skillLibrary.importClawHub" | t: { source: source.slug })
+        : ("skillLibrary.importHelp" | t)
+    }}
+  </p>
+  <label class="skill-library-dialog__field">
+    <span>{{ "skillLibrary.slug" | t }}</span>
+    <input
+      #slug
+      class="settings-input"
+      name="library-import-slug"
+      required
+      data-modal-primary-focus
+      autocomplete="off"
+      spellcheck="false"
+      pattern="[a-z0-9][a-z0-9\-]{0,62}"
+      [title]="'skillLibrary.slugHelp' | t"
+      [disabled]="busy()"
+      [value]="library().state.importSlug"
+      (input)="rename(slug.value)"
+    />
+  </label>
+  @if (!source && library().uploadsEnabled()) {
+    <div
+      class="skill-library-dialog__field"
+      role="group"
+      aria-labelledby="library-import-files-label"
+    >
+      <span id="library-import-files-label">{{ "skillLibrary.files" | t }}</span>
+      <p id="library-import-files-help" class="skill-library-dialog__hint">
+        {{ "skillLibrary.filesHelp" | t }}
+      </p>
+      <div class="skill-library-dialog__row">
+        @for (picker of pickers; track picker.name) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            aria-describedby="library-import-files-help library-import-selection"
+            [disabled]="busy()"
+            (click)="files.click()"
+          >
+            {{ picker.label | t }}
+          </button>
+          <input
+            #files
+            type="file"
+            hidden
+            multiple
+            [attr.webkitdirectory]="picker.folder ? '' : null"
+            [name]="picker.name"
+            [disabled]="busy()"
+            (change)="choose(files)"
+          />
+        }
+      </div>
+      <div class="skill-library-dialog__selection">
+        <p id="library-import-selection" class="skill-library-dialog__hint" aria-live="polite">
+          {{ selection() }}
+        </p>
+        @if (library().state.importSelection.length > 0) {
+          <button
+            appButton
+            type="button"
+            kind="ghost"
+            data-action="clear-selection"
+            [disabled]="busy()"
+            (click)="clear()"
+          >
+            {{ "skillLibrary.clearSelection" | t }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+  <app-skill-library-feedback data-dialog-feedback dialog="import" [library]="library()" />
+  <openclaw-modal-actions data-dialog-footer class="oc-dialog__footer">
+    <button
+      appButton
+      type="submit"
+      kind="primary"
+      size="md"
+      [busy]="busy()"
+      [disabled]="!busy() && !ready()"
+    >
+      {{ (busy() ? "common.importing" : "skillLibrary.import") | t }}
+    </button>
+  </openclaw-modal-actions>
+</app-skill-library-dialog>

@@ -1,0 +1,171 @@
+@let filters = store.filters();
+<div class="section">
+  <div class="grid">
+    @if (agentChoice(); as choice) {
+      <span class="label" aria-hidden="true">{{ "agentScope.label" | t }}</span>
+      <app-settings-select
+        id="sessions-filter-agent"
+        [label]="'agentScope.label' | t"
+        [options]="choice.options"
+        [value]="choice.selected"
+        (valueChange)="chooseAgent(choice.allowAll, $event)"
+      />
+    }
+    @if (store.groupFilterOptions().length > 1) {
+      <span class="label" aria-hidden="true">{{ "sessionsView.group" | t }}</span>
+      <app-settings-select
+        id="sessions-filter-group"
+        [label]="'sessionsView.group' | t"
+        [options]="store.groupFilterOptions()"
+        [value]="filters.groupFilter ?? ''"
+        (valueChange)="store.updateFilters({ groupFilter: $event || null })"
+      />
+    }
+    @if (store.personFilterOptions().length > 1) {
+      <span class="label" aria-hidden="true">{{ "sessionsView.person" | t }}</span>
+      <app-settings-select
+        id="sessions-filter-person"
+        [label]="'sessionsView.person' | t"
+        [options]="store.personFilterOptions()"
+        [value]="filters.ownerFilter ?? ''"
+        (valueChange)="store.updateFilters({ ownerFilter: $event || null })"
+      />
+    }
+    <span class="label" aria-hidden="true">{{ "sessionsView.device" | t }}</span>
+    <app-settings-select
+      id="sessions-filter-device"
+      [label]="'sessionsView.device' | t"
+      [options]="store.deviceFilterOptions()"
+      [value]="filters.deviceFilter ?? ''"
+      (valueChange)="store.updateFilters({ deviceFilter: $event || null })"
+    />
+    <span class="label top" id="sessions-filter-include">{{ "sessionsView.alsoShow" | t }}</span>
+    <div class="options" role="group" aria-labelledby="sessions-filter-include">
+      <app-checkbox
+        name="includeGlobal"
+        [label]="'sessionsView.globalSession' | t"
+        [helperText]="'sessionsView.globalSessionHint' | t"
+        [checked]="filters.includeGlobal"
+        (checkedChange)="store.updateFilters({ includeGlobal: $event })"
+      />
+      <app-checkbox
+        name="includeUnknown"
+        [label]="'sessionsView.unknownSender' | t"
+        [helperText]="'sessionsView.unknownSenderHint' | t"
+        [checked]="filters.includeUnknown"
+        (checkedChange)="store.updateFilters({ includeUnknown: $event })"
+      />
+    </div>
+  </div>
+  <app-settings-disclosure
+    kind="quiet"
+    [label]="'sessionsView.moreFilters' | t"
+    [(open)]="moreOpen"
+  >
+    <div class="grid">
+      <span class="label" aria-hidden="true">{{ "sessionsView.active" | t }}</span>
+      <cds-text-input
+        id="sessions-filter-minutes"
+        hideLabel
+        size="sm"
+        autocomplete="off"
+        [label]="'sessionsView.active' | t"
+        [placeholder]="'sessionsView.minutesPlaceholder' | t"
+        [disabled]="store.statusFilter() !== 'active'"
+        [value]="filters.activeMinutes"
+        (valueChange)="store.updateFilters({ activeMinutes: $event })"
+      />
+      <span class="label" aria-hidden="true">{{ "sessionsView.limit" | t }}</span>
+      <cds-text-input
+        id="sessions-filter-limit"
+        hideLabel
+        size="sm"
+        autocomplete="off"
+        [label]="'sessionsView.limit' | t"
+        [value]="filters.limit"
+        (valueChange)="store.updateFilters({ limit: $event })"
+      />
+    </div>
+  </app-settings-disclosure>
+</div>
+<div class="section">
+  <h3 class="heading">{{ "sessionsView.view" | t }}</h3>
+  <div class="grid">
+    <span class="label" aria-hidden="true">{{ "sessionsView.groupBy" | t }}</span>
+    <app-settings-select
+      id="sessions-filter-group-by"
+      [label]="'sessionsView.groupBy' | t"
+      [options]="store.groupByOptions()"
+      [value]="store.groupBy()"
+      (valueChange)="groupBy($event)"
+    />
+    <span class="label" aria-hidden="true">{{ "sessionsView.sort" | t }}</span>
+    <div class="sort">
+      <app-settings-select
+        id="sessions-filter-sort"
+        [label]="'sessionsView.sort' | t"
+        [options]="[
+          { value: 'updated', label: 'sessionsView.updated' | t },
+          { value: 'key', label: 'sessionsView.session' | t },
+        ]"
+        [value]="store.sortColumn()"
+        (valueChange)="sortBy($event)"
+      />
+      <button
+        appIconButton
+        class="direction"
+        [icon]="store.sortDir() === 'asc' ? icons.ascending : icons.descending"
+        [label]="'cron.jobs.ascending' | t"
+        [tooltip]="
+          store.sortDir() === 'asc' ? ('cron.jobs.ascending' | t) : ('cron.jobs.descending' | t)
+        "
+        [pressed]="store.sortDir() === 'asc'"
+        (click)="reverse()"
+      ></button>
+    </div>
+    @if (store.groupBy() === "category") {
+      <cds-button
+        kind="ghost"
+        size="sm"
+        class="new-group"
+        [disabled]="!!store.groupCreateDisabledReason()"
+        [attr.title]="store.groupCreateDisabledReason()"
+        (click)="store.groupCreateDisabledReason() || store.requestNewCategory()"
+        ><span>{{ "sessionsView.newGroup" | t }}</span
+        ><svg slot="icon" [appIcon]="icons.plus"></svg
+      ></cds-button>
+    }
+  </div>
+</div>
+<div class="footer">
+  <cds-button
+    kind="ghost"
+    size="sm"
+    class="sessions-toolbar__refresh"
+    [disabled]="!store.connected() || store.refreshing()"
+    [attr.aria-busy]="store.refreshing() ? 'true' : null"
+    (click)="store.connected() && !store.refreshing() && store.refresh()"
+    ><span>{{ "common.refresh" | t }}</span
+    ><svg slot="icon" [appIcon]="icons.refresh"></svg
+  ></cds-button>
+  @if (store.statusFilter() === "archived") {
+    <cds-button
+      kind="danger-ghost"
+      size="sm"
+      class="sessions-delete-archived"
+      [disabled]="
+        store.loading() || store.archivedCount() === 0 || !!store.deleteArchivedDisabledReason()
+      "
+      [attr.title]="store.deleteArchivedDisabledReason()"
+      [attr.aria-busy]="store.preparingArchivedDelete() ? 'true' : null"
+      (click)="deleteArchived()"
+    >
+      <span>{{ "sessionsView.deleteAllArchived" | t }}</span>
+      @if (store.preparingArchivedDelete()) {
+        <app-spinner slot="icon" [size]="16" />
+      } @else {
+        <svg slot="icon" [appIcon]="icons.trash"></svg>
+      }
+    </cds-button>
+  }
+</div>

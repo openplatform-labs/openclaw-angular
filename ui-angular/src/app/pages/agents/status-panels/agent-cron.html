@@ -1,0 +1,87 @@
+<app-agent-context
+  [page]="page()"
+  [facts]="context()"
+  [subtitle]="'agents.context.schedulingSubtitle' | t"
+/>
+@if (statusError(); as error) {
+  <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+}
+@if (commandError(); as error) {
+  <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+}
+@if (notice(); as notice) {
+  <app-inline-alert tone="info">{{ notice }}</app-inline-alert>
+}
+<app-settings-section
+  [heading]="'agents.cronPanel.schedulerTitle' | t"
+  [description]="'agents.cronPanel.schedulerSubtitle' | t"
+>
+  <app-refresh-button
+    data-section-action
+    [label]="'common.refresh' | t"
+    [busy]="refreshing().pending"
+    (refresh)="page().cron.onRefresh()"
+  />
+  @for (fact of scheduler(); track fact.label) {
+    <app-settings-row info stacked="narrow" [label]="fact.label | t">
+      @if (fact.loading) {
+        <span class="skeleton loading" role="status" aria-busy="true"
+          ><span class="sr-only">{{ "common.loading" | t }}</span></span
+        >
+      } @else {
+        <app-settings-value [value]="fact.value" [title]="fact.title ?? ''" />
+      }
+    </app-settings-row>
+  }
+</app-settings-section>
+<app-settings-section
+  [heading]="'agents.cronPanel.agentJobsTitle' | t"
+  [description]="'agents.cronPanel.agentJobsSubtitle' | t"
+>
+  @if (jobsError(); as error) {
+    <app-inline-alert data-section-notice tone="danger">{{ error }}</app-inline-alert>
+  }
+  @if (jobsRead().pending && !listed()) {
+    <app-settings-skeleton />
+  }
+  @if (empty()) {
+    <app-settings-empty [message]="'agents.cronPanel.noJobs' | t" />
+  } @else {
+    @for (job of jobs(); track job.id) {
+      <app-settings-row info stacked="narrow" [label]="job.name" [description]="job.description">
+        <app-settings-status
+          [kind]="job.enabled ? 'ok' : 'warn'"
+          [label]="(job.enabled ? 'common.enabled' : 'common.disabled') | t"
+        />
+        <cds-button
+          size="sm"
+          kind="tertiary"
+          [href]="cronPath() + job.search"
+          linkRole="link"
+          (click)="edit($event, job.search)"
+          ><span aria-hidden="true">{{ "agents.cronPanel.edit" | t }}</span
+          ><span class="sr-only">{{
+            "agents.cronPanel.editJob" | t: { name: job.name }
+          }}</span></cds-button
+        >
+        <cds-button
+          size="sm"
+          kind="tertiary"
+          [disabled]="runDisabled(job.id)"
+          (click)="run(job.id)"
+          >{{ "agents.cronPanel.runNow" | t }}</cds-button
+        >
+      </app-settings-row>
+    }
+    @if (listed()) {
+      <app-cron-jobs-pagination
+        [shown]="jobs().length"
+        [total]="state().cronJobsTotal"
+        [hasMore]="state().cronJobsHasMore"
+        [loading]="jobsRead().pending && !appending()"
+        [loadingMore]="jobsRead().pending && appending()"
+        (loadMore)="page().cron.onLoadMore()"
+      />
+    }
+  }
+</app-settings-section>

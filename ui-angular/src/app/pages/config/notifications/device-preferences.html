@@ -1,0 +1,96 @@
+<app-settings-section [heading]="'configView.notifications.installedApp' | t">
+  @let deliver = state().row("notifications.device.enabled");
+  <app-settings-toggle-row
+    setting="notifications.device.enabled"
+    [label]="'configView.notifications.deliverDevice' | t"
+    [checked]="preferences().enabled"
+    [status]="deliver.status"
+    [disabled]="deliver.disabled"
+    (checkedChange)="state().saveDevice('notifications.device.enabled', { enabled: $event })"
+  />
+  @let title = state().row("notifications.device.label");
+  <app-settings-row
+    setting="notifications.device.label"
+    [label]="'configView.notifications.notificationLabel' | t"
+    [status]="title.status"
+  >
+    <cds-text-input
+      #label
+      hideLabel
+      [size]="touch() ? 'md' : 'sm'"
+      autocomplete="off"
+      [label]="'configView.notifications.notificationLabel' | t"
+      [maxCount]="80"
+      [value]="preferences().label"
+      [disabled]="title.disabled"
+      [readonly]="title.status === 'saving'"
+      (change)="setLabel(label.value)"
+    />
+  </app-settings-row>
+  @let detail = state().row("notifications.device.detailLevel");
+  <app-settings-select-row
+    setting="notifications.device.detailLevel"
+    [label]="'configView.notifications.lockScreenDetail' | t"
+    [options]="detailLevels()"
+    [value]="preferences().detailLevel ?? 'inherit'"
+    [status]="detail.status"
+    [disabled]="detail.disabled"
+    (valueChange)="setDetailLevel($event)"
+  />
+  @let sessions = state().row("notifications.device.sessionScope");
+  <app-settings-select-row
+    setting="notifications.device.sessionScope"
+    [label]="'configView.notifications.sessionScope' | t"
+    [options]="sessionScopes()"
+    [value]="preferences().sessionScope ?? 'inherit'"
+    [status]="sessions.status"
+    [disabled]="sessions.disabled"
+    (valueChange)="setSessionScope($event)"
+  />
+  @let quiet = state().row("notifications.device.quietHours");
+  <app-settings-select-row
+    setting="notifications.device.quietHours"
+    [label]="'configView.notifications.quietHours' | t"
+    [options]="quietChoices()"
+    [value]="choice(preferences().quietHours?.enabled)"
+    [status]="quiet.status"
+    [disabled]="quiet.disabled"
+    (valueChange)="setQuietHours($event)"
+  />
+  @if (preferences().quietHours; as quietHours) {
+    @if (quietHours.enabled) {
+      <app-quiet-hours-rows
+        scope="device"
+        [state]="state()"
+        [quietHours]="quietHours"
+        (quietHoursChange)="state().saveDevice($event.setting, { quietHours: $event.quietHours })"
+      />
+    }
+  }
+  @let agents = state().agents();
+  <app-notification-agents-row
+    setting="notifications.device.agents"
+    [inherit]="true"
+    [agentIds]="preferences().agentIds"
+    [inheritedAgentIds]="state().inheritedAgentIds()"
+    [catalog]="agents.catalog"
+    [load]="agents.load"
+    [scope]="agents.scope"
+    [submission]="agents.submissions?.device"
+    [disabled]="state().locked()"
+    [writePending]="state().writePending()"
+    [change]="state().saveDeviceAgents"
+  />
+  @for (entry of categories; track entry.setting) {
+    @let row = state().row(entry.setting);
+    <app-settings-select-row
+      [setting]="entry.setting"
+      [label]="entry.label | t"
+      [options]="categoryChoices()"
+      [value]="choice(preferences().categories?.[entry.category])"
+      [status]="row.status"
+      [disabled]="row.disabled"
+      (valueChange)="setCategory(entry.category, entry.setting, $event)"
+    />
+  }
+</app-settings-section>

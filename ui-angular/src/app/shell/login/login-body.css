@@ -1,0 +1,68 @@
+/* What the three bodies of the card share, from ui/src/styles/connection-surfaces.css. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.login-gate__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.login-gate__status-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.login-gate__heading,
+.login-gate__failure-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.login-gate__lede,
+.login-gate__failure-summary {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.login-gate__hero {
+  display: grid;
+  gap: 6px;
+}
+
+.login-gate__hero-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.login-gate__progress {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+app-spinner {
+  translate: 0 1px;
+  color: var(--accent);
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .login-gate__heading,
+  .login-gate__failure-title {
+    font-size: 20px;
+  }
+}

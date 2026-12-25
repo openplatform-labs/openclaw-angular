@@ -1,0 +1,121 @@
+@let view = facts();
+<app-settings-group class="updates-facts">
+  <app-settings-row info stacked [label]="'updates.history.facts.running' | t">
+    <span class="updates-facts__version">
+      {{ view.version }}
+      @if (view.commit; as commit) {
+        <code [attr.title]="commit.sha">{{ commit.short }}</code>
+      }
+    </span>
+  </app-settings-row>
+  <app-settings-row info [label]="'updates.history.facts.installedAs' | t">
+    <app-settings-value [value]="view.installedAs" />
+  </app-settings-row>
+  <app-settings-row stacked [setting]="view.channel.setting" [label]="view.channel.title">
+    <app-settings-segmented
+      [options]="view.channel.options"
+      [value]="view.channel.value"
+      [disabled]="view.channel.disabled"
+      (valueChange)="view.channel.change($event)"
+    />
+  </app-settings-row>
+  <app-settings-toggle-row
+    [setting]="view.checks.setting"
+    [label]="view.checks.title"
+    [checked]="view.checks.checked"
+    [disabled]="view.checks.disabled"
+    (checkedChange)="view.checks.change($event)"
+  />
+  @if (view.automatic; as automatic) {
+    <app-settings-toggle-row
+      [setting]="automatic.setting"
+      [label]="automatic.title"
+      [description]="automatic.description"
+      [checked]="automatic.checked"
+      [disabled]="automatic.disabled"
+      (checkedChange)="automatic.change($event)"
+    />
+  } @else {
+    <app-settings-row
+      info
+      [label]="'updates.page.automaticUpdates' | t"
+      [description]="view.automaticNote"
+    />
+  }
+  @if (view.showSchedule) {
+    @let plan = schedule().view();
+    <app-settings-row
+      stacked
+      setting="update.auto.schedule"
+      [label]="'updates.page.schedule' | t"
+      [description]="'updates.page.scheduleDescription' | t"
+    >
+      <app-settings-segmented
+        orientation="vertical"
+        [options]="plan.presets"
+        [value]="plan.preset"
+        [disabled]="plan.disabled"
+        (valueChange)="schedule().choose($event)"
+      />
+    </app-settings-row>
+    @if (plan.time !== null) {
+      <app-settings-row setting="updates.scheduleTime" [label]="'updates.page.scheduleTime' | t">
+        <input
+          #time
+          type="time"
+          class="updates-input"
+          [attr.aria-label]="'updates.page.scheduleTime' | t"
+          [disabled]="plan.disabled"
+          [value]="plan.time"
+          (change)="schedule().setTime(time.value); time.value = plan.time"
+        />
+      </app-settings-row>
+    }
+    @if (plan.day !== null) {
+      <app-settings-row setting="updates.scheduleDay" [label]="'updates.page.scheduleDay' | t">
+        <app-settings-select
+          [options]="plan.days"
+          [value]="plan.day"
+          [disabled]="plan.disabled"
+          (valueChange)="schedule().setDay($event)"
+        />
+      </app-settings-row>
+    }
+    @if (plan.expression !== null) {
+      <app-settings-row
+        stacked
+        setting="updates.scheduleCron"
+        [label]="'updates.page.scheduleCron' | t"
+        [description]="'updates.page.scheduleCronHint' | t"
+      >
+        <input
+          #cron
+          type="text"
+          class="updates-input"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          [attr.aria-label]="'updates.page.scheduleCron' | t"
+          [disabled]="plan.disabled"
+          [value]="plan.expression"
+          (change)="schedule().setExpression(cron.value)"
+        />
+      </app-settings-row>
+    }
+  }
+  @if (view.typical; as typical) {
+    <app-settings-row info stacked [label]="'updates.history.facts.typical' | t">
+      <app-settings-value [value]="typical" />
+    </app-settings-row>
+  }
+</app-settings-group>
+<div class="updates-facts__links">
+  @if (view.check; as check) {
+    <app-update-buttons [buttons]="[check]" />
+  }
+  @for (link of view.links; track link.label) {
+    <cds-link target="_blank" [rel]="rel" [href]="link.href"
+      >{{ link.label }}<svg slot="icon" [appIcon]="launch"></svg
+    ></cds-link>
+  }
+</div>

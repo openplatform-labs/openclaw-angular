@@ -1,0 +1,116 @@
+.agent-chat__composer-status {
+  width: 100%;
+  border: 1px solid var(--chat-composer-hairline, var(--border));
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  overflow: hidden;
+  background: var(--composer-attached-surface, var(--chat-composer-surface));
+  color: var(--text);
+
+  &[data-tone="info"] .agent-chat__composer-status-icon {
+    color: var(--info);
+  }
+
+  &[data-tone="warn"] .agent-chat__composer-status-icon {
+    color: var(--warn);
+  }
+
+  &[data-tone="danger"] .agent-chat__composer-status-icon {
+    color: var(--danger);
+  }
+}
+
+.agent-chat__composer-status-band {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.agent-chat__composer-status-icon {
+  display: grid;
+  flex: 0 0 var(--chat-composer-footer-icon-size, 16px);
+  place-items: center;
+
+  & svg {
+    width: var(--chat-composer-footer-icon-size, 16px);
+    height: var(--chat-composer-footer-icon-size, 16px);
+  }
+}
+
+.agent-chat__composer-status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-chat__composer-task {
+  block-size: 96px;
+
+  & > :last-child {
+    margin: 0 14px;
+  }
+}
+
+.agent-chat__composer-task-meta {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+
+.agent-chat__composer-task-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-block-size: 40px;
+  color: var(--muted);
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+
+  & > span {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* The two lines of chat-queue__text. */
+.agent-chat__composer-task-text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--chat-text);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.agent-chat__composer-task-text--muted {
+  color: var(--muted);
+}
+
+.agent-chat__composer-prediction-hint {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 1px 5px;
+  border: 1px solid currentcolor;
+  border-radius: 5px;
+  font-family: var(--font-shortcut);
+  font-size: var(--control-ui-text-xs);
+  line-height: 1.4;
+  vertical-align: baseline;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}

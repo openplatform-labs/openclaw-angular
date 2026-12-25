@@ -1,0 +1,195 @@
+/* From ui/src/styles/chat/mobile-host.css and mobile-panel.css: the sheet, its backdrop and the edges
+   of what scrolls in it. */
+.sidebar-region--mobile-host {
+  --mobile-sheet-radius: 26px;
+  --mobile-panel-surface: var(--popover);
+  --mobile-panel-backdrop: color-mix(in srgb, var(--overlay-palette-backdrop) 50%, transparent);
+}
+
+.chat-mobile-host {
+  --mobile-list-surface: color-mix(in srgb, var(--popover) 95%, var(--text) 5%);
+  --mobile-list-radius: var(--radius-lg);
+  --mobile-list-lead: 18px;
+  --mobile-list-icon: 15px;
+  --mobile-list-gap: 10px;
+  --mobile-list-inset: 12px;
+}
+
+.chat-mobile-host,
+.chat-mobile-host__panels {
+  display: contents;
+}
+
+.sidebar-region.sidebar-region--mobile-host:not(.sidebar-region--expanded):not(
+    .sidebar-region--expanded-side
+  ) {
+  --chat-surface: var(--bg);
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-content-inset: 16px;
+  --mobile-dock-size: max(
+    var(--mobile-min-height, 152px),
+    min(var(--mobile-dock-height, 52%), calc(100% - 200px))
+  );
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) var(
+      --mobile-live-reserved,
+      var(--mobile-reserved-height, 0px)
+    );
+  background: var(--bg);
+  grid-template-areas: "main-header" "main" "mobile-host";
+  overflow: clip;
+  transition: grid-template-rows var(--motion-sheet);
+}
+
+.sidebar-region--mobile-host[data-mobile-open]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--mobile-live-reserved, var(--mobile-reserved-height, 0px));
+  height: var(--mobile-sheet-radius);
+  background: var(--popover);
+  pointer-events: none;
+}
+
+.sidebar-region--mobile-host[data-mobile-open] > .sidebar-region__primary {
+  position: relative;
+  z-index: 6;
+  background: var(--bg);
+  border-radius: 0 0 var(--mobile-sheet-radius) var(--mobile-sheet-radius);
+}
+
+.sidebar-region--mobile-host > .chat-mobile-host {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  height: var(--mobile-live-height, var(--mobile-dock-size));
+  min-height: 0;
+  overflow: hidden;
+  background: var(--mobile-panel-surface);
+  --rail-header-background: var(--mobile-panel-rail-background);
+  color: var(--text);
+  border-radius: 0;
+  transform: none;
+  translate: var(--mobile-live-translate, none);
+  transition:
+    height var(--motion-sheet),
+    transform var(--motion-sheet),
+    translate var(--motion-sheet),
+    border-radius var(--motion-sheet),
+    visibility 0s,
+    z-index 0s var(--motion-sheet-duration);
+
+  @starting-style {
+    transform: translateY(100%);
+  }
+
+  &[hidden] {
+    display: flex;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition-duration: var(--motion-sheet-duration);
+  }
+
+  &[data-mode="expanded"] {
+    z-index: 7;
+    transition-delay: 0s;
+    height: var(
+      --mobile-live-height,
+      var(--mobile-expanded-height, min(85%, calc(100% - max(24px, env(safe-area-inset-top)))))
+    );
+    max-height: calc(100% - env(safe-area-inset-top));
+    border-radius: var(--mobile-sheet-radius) var(--mobile-sheet-radius) 0 0;
+    border-top: 1px solid var(--border-strong);
+  }
+}
+
+.sidebar-region--mobile-host[data-mobile-dragging],
+.sidebar-region--mobile-host[data-mobile-dragging] > .chat-mobile-host {
+  transition: none;
+}
+
+.sidebar-region--mobile-host:has(:where(button, [role="button"]):focus-visible)
+  > .chat-mobile-host:not([hidden]) {
+  transition: none;
+  @starting-style {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-region.sidebar-region--mobile-host,
+  .sidebar-region--mobile-host > .chat-mobile-host,
+  .chat-mobile-host__backdrop {
+    transition: none;
+    @starting-style {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+
+.sidebar-region--mobile-host[data-mobile-dragging] > .chat-mobile-host {
+  z-index: 7;
+}
+
+.sidebar-region--mobile-host > .chat-mobile-host[data-presentation="sheet"] {
+  z-index: 7;
+  transition-delay: 0s;
+  height: var(--mobile-live-height, var(--mobile-sheet-height, auto));
+  max-height: 50%;
+  border-radius: var(--mobile-sheet-radius) var(--mobile-sheet-radius) 0 0;
+  border-top: 1px solid var(--border-strong);
+}
+
+.chat-mobile-host__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--mobile-panel-backdrop);
+  touch-action: none;
+  transition:
+    opacity var(--motion-sheet),
+    display var(--motion-sheet) allow-discrete;
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.chat-mobile-host__backdrop[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chat-mobile-host__scroll-fades {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.chat-mobile-host__scroll-edge {
+  position: absolute;
+  height: 10px;
+  pointer-events: none;
+}
+
+.chat-mobile-host__scroll-edge--top {
+  background: linear-gradient(to bottom, var(--mobile-fade-surface), transparent);
+}
+
+.chat-mobile-host__scroll-edge--bottom {
+  background: linear-gradient(to top, var(--mobile-fade-surface), transparent);
+}
+
+.chat-mobile-host__scroll-edge[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .chat-mobile-host__scroll-fades {
+    display: none;
+  }
+}

@@ -1,0 +1,91 @@
+<div class="sidebar-footer-bar sidebar-footer-bar--one-action">
+  <span class="sidebar-footer-actions">
+    <button
+      type="button"
+      class="sidebar-rail__button sidebar-brand__search sidebar-brand__desktop-control"
+      [appTooltip]="searchHint"
+      [attr.aria-label]="'chat.openCommandPalette' | t"
+      [disabled]="!paletteReady()"
+      (click)="host.owner.onOpenPalette?.()"
+    >
+      <svg [appIcon]="icons.search"></svg>
+    </button>
+    <ng-template #searchHint>
+      <app-shortcut-hint [label]="'chat.openCommandPalette' | t" [combo]="combos.commandPalette" />
+    </ng-template>
+    @if (newSession()) {
+      <app-sidebar-new-session-action linkClass="sidebar-rail__button sidebar-new-session" />
+    }
+    <button
+      type="button"
+      class="sidebar-brand__icon sidebar-footer-bar__home"
+      [appTooltip]="homeHint"
+      [attr.aria-label]="'assistantPanel.toggle' | t"
+      [attr.aria-current]="home().page ? 'page' : null"
+      [attr.aria-pressed]="homeOpen()"
+      [disabled]="!home().available"
+      (click)="toggleHome($event)"
+    >
+      <app-session-glyph [running]="home().running" [unread]="home().unread">
+        <svg [appIcon]="icons.home"></svg>
+      </app-session-glyph>
+    </button>
+    <ng-template #homeHint>
+      <app-shortcut-hint [label]="'assistantPanel.toggle' | t" [combo]="combos.homePanel" />
+    </ng-template>
+    @let inbox = attention();
+    <openclaw-sidebar-attention
+      [cachedCount]="inbox.cachedCount"
+      [activeRouteId]="inbox.activeRouteId"
+      [navigate]="inbox.navigate"
+      [watchUpdateProgress]="inbox.watchUpdateProgress"
+    />
+  </span>
+  <div
+    #anchor
+    class="sidebar-identity-anchor"
+    (pointerenter)="hovered.set(true)"
+    (pointerleave)="hovered.set(false)"
+    (focusin)="focused.set(true)"
+    (focusout)="focusLeaves($event)"
+  >
+    <button
+      #identity
+      type="button"
+      class="sidebar-identity-card"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="host.menus.identityMenuPosition !== null"
+      [attr.aria-label]="label()"
+      [attr.title]="identityTitle()"
+      [attr.data-connection-status]="dot()"
+      (click)="host.menus.toggleIdentityMenu(identity)"
+    >
+      <span class="sidebar-identity-card__avatar">
+        @if (pending()) {
+          <app-gateway-identity-placeholder kind="user" />
+        } @else {
+          <openclaw-viewer-avatar variant="footer" decorative [user]="avatar()" />
+        }
+        <span class="sidebar-identity-card__status" aria-hidden="true"></span>
+      </span>
+      <span class="sidebar-identity-card__text">
+        <app-hover-marquee class="sidebar-identity-card__name" [delay]="300" [speed]="35">{{
+          name()
+        }}</app-hover-marquee>
+        @if (nativeGateway(); as gateway) {
+          <span class="sidebar-identity-card__gateway" aria-hidden="true">
+            <span class="sidebar-gateway-name">{{ gateway.name }}</span>
+            @if (gateway.isPrimary) {
+              <span class="sidebar-gateway-primary">{{ "nav.gateway.primaryTag" | t }}</span>
+            }
+          </span>
+        }
+      </span>
+    </button>
+    @if (flagShown()) {
+      <div #flag class="sidebar-connection-flag" [attr.data-open]="flagOpen() ? '' : null">
+        <app-gateway-status row [status]="gatewayStatus()" />
+      </div>
+    }
+  </div>
+</div>

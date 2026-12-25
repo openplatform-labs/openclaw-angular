@@ -1,0 +1,228 @@
+<ng-container
+  [ngTemplateOutlet]="list"
+  [ngTemplateOutletContext]="{ $implicit: shown().entries }"
+/>
+
+<ng-template #list appPlusMenuEntries let-entries>
+  @for (entry of entries; track entry.id) {
+    @switch (entry.kind) {
+      @case ("item") {
+        @if (entry.id === "back") {
+          <div
+            class="oc-menu-item agent-chat__capability-menu-item agent-chat__capability-menu-header"
+            [appMenuRow]="row(entry)"
+          >
+            <span class="oc-menu-item__icon"><svg [appIcon]="icon('chevronLeft')"></svg></span>
+            <span class="oc-menu-item__label">
+              @if (search().open()) {
+                <input
+                  appHeaderSearchField
+                  data-search
+                  [label]="search().label()"
+                  [query]="search().query()"
+                  (queryChange)="search().setQuery($event)"
+                  (closed)="search().hide()"
+                />
+              } @else {
+                {{ entry.text ?? entry.label }}
+              }
+            </span>
+            @if (shown().view === "skills") {
+              <span class="oc-menu-item__details">
+                <app-header-search-toggle
+                  [open]="search().open()"
+                  [label]="search().label()"
+                  [closeLabel]="'chat.composer.menu.clearSearch' | t"
+                  (toggled)="toggleSearch()"
+                />
+              </span>
+            }
+          </div>
+        } @else if (entry.href !== undefined) {
+          <a
+            class="oc-menu-item agent-chat__capability-menu-item"
+            [appMenuRow]="row(entry)"
+            [attr.href]="entry.href"
+          >
+            <ng-container
+              [ngTemplateOutlet]="content"
+              [ngTemplateOutletContext]="{ $implicit: entry }"
+            />
+          </a>
+        } @else {
+          <button
+            type="button"
+            class="oc-menu-item"
+            [class]="rowClass(entry)"
+            [class.agent-chat__capability-menu-item]="!isTile(entry)"
+            [class.agent-chat__attach-menu-option]="isSource(entry.id)"
+            [appMenuRow]="row(entry)"
+            [attr.data-selected]="entry.selected && !entry.choice ? 'true' : null"
+            [disabled]="entry.disabled"
+          >
+            <ng-container
+              [ngTemplateOutlet]="content"
+              [ngTemplateOutletContext]="{ $implicit: entry }"
+            />
+          </button>
+        }
+      }
+      @case ("server") {
+        <div
+          class="oc-menu-item agent-chat__capability-menu-item agent-chat__capability-menu-server"
+          [appMenuRow]="row(entry)"
+          [attr.aria-description]="entry.attention"
+          [attr.aria-expanded]="entry.expanded"
+        >
+          <span class="oc-menu-item__icon"
+            ><svg [appIcon]="icon(entry.attention ? 'alertTriangle' : 'plug')"></svg
+          ></span>
+          <span class="oc-menu-item__label agent-chat__capability-menu-label">
+            <span>{{ entry.label }}</span>
+          </span>
+          <span class="oc-menu-item__details">
+            @if (entry.attention; as attention) {
+              <app-inline-alert compact tone="warning" role="none">{{
+                attention
+              }}</app-inline-alert>
+            }
+            <button
+              type="button"
+              role="switch"
+              data-form-control
+              class="agent-chat__capability-menu-switch-button"
+              [attr.aria-label]="entry.label"
+              [attr.aria-checked]="entry.enabled"
+              [attr.title]="entry.reason"
+              [disabled]="entry.disabled"
+              (click)="$event.stopPropagation(); entry.toggle()"
+            >
+              <app-switch-indicator [checked]="entry.enabled" />
+            </button>
+            @if (entry.expanded !== undefined) {
+              <span class="agent-chat__capability-menu-chevron" aria-hidden="true"
+                ><svg [appIcon]="icon(entry.expanded ? 'chevronDown' : 'chevronRight')"></svg
+              ></span>
+            }
+          </span>
+        </div>
+      }
+      @case ("divider") {
+        <div class="agent-chat__capability-menu-divider" role="separator"></div>
+      }
+      @case ("section") {
+        <div class="agent-chat__capability-menu-section">
+          <span>{{ entry.title }}</span>
+          @if (entry.value; as value) {
+            <span>{{ value }}</span>
+          }
+        </div>
+      }
+      @case ("message") {
+        <div class="agent-chat__capability-menu-state" [attr.role]="entry.role">
+          @if (entry.warning) {
+            <app-inline-alert compact tone="warning" role="none">{{ entry.text }}</app-inline-alert>
+          } @else if (entry.id === "library-description") {
+            <p class="agent-chat__capability-menu-description">{{ entry.text }}</p>
+          } @else {
+            {{ entry.text }}
+          }
+          @if (entry.details; as details) {
+            <app-error-details [error]="details" />
+          }
+          @if (entry.action; as action) {
+            <button
+              type="button"
+              data-form-control
+              class="agent-chat__capability-menu-text-action"
+              (click)="action.run()"
+            >
+              {{ action.label }}
+            </button>
+          }
+        </div>
+      }
+      @case ("skeleton") {
+        <div
+          class="agent-chat__capability-menu-skeleton"
+          role="status"
+          [attr.aria-label]="entry.label"
+        >
+          <span></span><span></span><span></span>
+        </div>
+      }
+      @case ("search") {
+        <app-header-search
+          initialFocus="menu"
+          [label]="entry.label"
+          [query]="entry.query"
+          (queryChange)="entry.change($event)"
+        />
+      }
+      @case ("group") {
+        <div
+          [class]="groupClass(entry)"
+          [attr.role]="entry.label ? 'region' : 'none'"
+          [attr.aria-label]="entry.label"
+          [attr.tabindex]="entry.label ? 0 : null"
+          [attr.data-form-control]="entry.label ? '' : null"
+        >
+          <ng-container
+            [ngTemplateOutlet]="list"
+            [ngTemplateOutletContext]="{ $implicit: entry.items }"
+          />
+        </div>
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #content appPlusMenuItem let-item>
+  <!-- Stays without a picture, so that the texts of all rows begin at one line. -->
+  <span class="oc-menu-item__icon">
+    @if (item.emoji; as emoji) {
+      <span class="agent-chat__capability-menu-emoji" aria-hidden="true">{{ emoji }}</span>
+    } @else if (item.pluginId; as pluginId) {
+      <app-plugin-artwork [pluginId]="pluginId"
+        ><svg [appIcon]="icon(item.icon ?? 'plug')"></svg
+      ></app-plugin-artwork>
+    } @else if (item.icon) {
+      <svg [appIcon]="icon(item.icon)"></svg>
+    }
+  </span>
+  <span class="oc-menu-item__label" [class.oc-menu-item__label--text]="!item.note">
+    @if (item.note; as note) {
+      <span class="agent-chat__capability-menu-label">
+        <span>{{ item.text ?? item.label }}</span>
+        <span class="agent-chat__capability-menu-note">{{ note }}</span>
+      </span>
+    } @else {
+      {{ item.text ?? item.label }}
+    }
+  </span>
+  @if (item.checked !== undefined) {
+    <span class="oc-menu-item__details agent-chat__capability-menu-switch"
+      ><app-switch-indicator [checked]="item.checked"
+    /></span>
+  } @else if (item.detail || item.opens || item.selected || isLibraryOffer(item.id)) {
+    <span class="oc-menu-item__details">
+      @if (item.detail; as detail) {
+        <span [class.agent-chat__capability-menu-accent]="item.id.startsWith('library-refresh:')">{{
+          detail
+        }}</span>
+      }
+      @if (item.selected) {
+        <span [class.agent-chat__capability-menu-accent]="isLibraryOffer(item.id)"
+          ><svg [appIcon]="icon('check')"></svg
+        ></span>
+      } @else if (isLibraryOffer(item.id)) {
+        <svg [appIcon]="icon('plus')"></svg>
+      }
+      @if (item.opens) {
+        <span class="agent-chat__capability-menu-chevron" aria-hidden="true"
+          ><svg [appIcon]="icon('chevronRight')"></svg
+        ></span>
+      }
+    </span>
+  }
+</ng-template>

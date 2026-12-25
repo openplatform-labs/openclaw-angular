@@ -1,0 +1,175 @@
+/* From ui/src/styles/skill-page.css. */
+:host {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+ul {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  background: var(--plugin-detail-tone, color-mix(in srgb, var(--text) 4.5%, transparent));
+  list-style: none;
+}
+
+.skill-requirement {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  min-width: 0;
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: calc(10px * var(--openclaw-corner-radius-scale));
+  background: var(--card);
+  color: var(--muted-strong);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.text {
+  display: grid;
+  flex: 1 1 0;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title {
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  &.mono {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+
+  a {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    min-height: 24px;
+    margin-block: -2px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--text);
+
+      span {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-sm);
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+.env {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.control {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  margin-inline-start: auto;
+}
+
+.met {
+  margin-inline-end: 10px;
+  color: var(--ok);
+}
+
+.field > .text {
+  flex-basis: 110px;
+}
+
+.key {
+  flex: 2 1 260px;
+  gap: 8px;
+  max-width: 340px;
+
+  .settings-input {
+    --cfg-field-height: 32px;
+
+    flex: 1 1 0;
+
+    &::placeholder {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+  }
+}
+
+@container (max-width: 560px) {
+  ul {
+    padding: 14px;
+  }
+
+  .skill-requirement {
+    gap: 10px 12px;
+  }
+
+  .field > .control {
+    flex: 1 1 calc(100% - 48px);
+    max-width: none;
+    margin-inline-start: 48px;
+
+    .settings-input {
+      --cfg-field-height: 40px;
+    }
+
+    button {
+      min-height: 40px;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  ul,
+  .tile {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+}

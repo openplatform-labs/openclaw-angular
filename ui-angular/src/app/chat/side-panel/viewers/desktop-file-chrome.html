@@ -1,0 +1,92 @@
+<div class="sidebar-file-view__path-field">
+  <app-desktop-file-navigation
+    [name]="content().name"
+    [path]="content().path"
+    [workspace]="workspace()"
+  />
+  <app-file-app-catalog [content]="content()" />
+</div>
+<div class="sidebar-file-view__actions session-panel-rail__actions">
+  <div class="session-panel-rail__group sidebar-file-view__reading-controls">
+    @if (toolbar.htmlToggle(); as toggle) {
+      <app-file-action-button [action]="toggle" />
+    } @else if (mode(); as mode) {
+      <app-file-action-menu
+        chevron
+        triggerClass="sidebar-file-view__mode session-panel-rail__button session-panel-rail__button--labelled"
+        [label]="mode.label"
+        [icon]="mode.icon"
+        [actions]="toolbar.readingModes()"
+        [disabled]="editing()"
+      />
+      <span class="session-panel-rail__separator" aria-hidden="true"></span>
+    }
+    @if (toolbar.highlight(); as highlight) {
+      <app-file-action-button
+        [action]="highlight"
+        [accent]="editing() ? null : !highlight.checked"
+      />
+    }
+    @let wrap = toolbar.wrap();
+    <app-file-action-button
+      [action]="wrap"
+      [accent]="editing() || !toolbar.highlight() ? null : !wrap.checked"
+    />
+  </div>
+  @if (toolbar.discard(); as discard) {
+    <div class="session-panel-rail__group sidebar-file-view__edit-actions">
+      <button
+        appButton
+        type="button"
+        kind="ghost"
+        class="sidebar-file-view__text-action"
+        [disabled]="discard.disabled ?? false"
+        (click)="discard.run()"
+      >
+        {{ discard.label }}
+      </button>
+      @if (toolbar.save(); as save) {
+        <button
+          appButton
+          type="button"
+          class="sidebar-file-view__text-action"
+          [disabled]="save.disabled ?? false"
+          (click)="save.run()"
+        >
+          {{ save.label }}
+        </button>
+      }
+    </div>
+  }
+  <div class="session-panel-rail__group sidebar-file-view__management">
+    @if (toolbar.edit(); as edit) {
+      <span class="sidebar-file-view__wide-action"
+        ><app-file-action-button [action]="edit"
+      /></span>
+    }
+    @if (download(); as file) {
+      <app-file-download-button
+        buttonClass="session-panel-rail__button sidebar-file-view__action"
+        [scopeKey]="file.scopeKey"
+        [download]="file.download"
+      />
+    }
+    @if (download() || toolbar.edit()) {
+      <span
+        class="session-panel-rail__separator"
+        aria-hidden="true"
+        [class.sidebar-file-view__wide-action]="!download()"
+      ></span>
+    }
+    <span class="sidebar-file-view__wide-action"
+      ><app-file-action-menu
+        [label]="'chat.detailPanel.fileActions' | t"
+        [actions]="toolbar.menu()"
+    /></span>
+    <span class="sidebar-file-view__compact-action"
+      ><app-file-action-menu
+        [label]="'chat.detailPanel.moreFileActions' | t"
+        [actions]="toolbar.compactMenu()"
+    /></span>
+  </div>
+</div>

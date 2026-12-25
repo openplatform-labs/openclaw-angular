@@ -1,0 +1,65 @@
+<button type="button" class="chat-source-card" [appPopoverTrigger]="popover">
+  <span class="chat-source-card__title">{{ source().title }}</span>
+  <span class="chat-source-card__domain">
+    <span class="chat-source-card__icon" aria-hidden="true">
+      @if (favicon.url(); as url) {
+        <img
+          [src]="url"
+          width="14"
+          height="14"
+          decoding="async"
+          alt=""
+          (error)="favicon.imageFailed(url)"
+        />
+      } @else {
+        <svg [appIcon]="icons.globe"></svg>
+      }
+    </span>
+    {{ source().domain }}
+  </span>
+</button>
+<app-popover
+  #popover
+  panelClass="chat-source-popover"
+  placement="bottom-start"
+  [label]="source().title"
+>
+  <ng-template appPopoverBody>
+    <section [attr.aria-label]="source().title">
+      <div class="chat-source-popover__header">
+        <span class="chat-source-card__domain">{{ source().domain }}</span>
+        <button
+          appIconButton
+          class="chat-source-popover__close"
+          [icon]="icons.x"
+          [label]="'common.close' | t"
+          (click)="popover.close()"
+        ></button>
+      </div>
+      @if (source().excerpt; as excerpt) {
+        <div class="chat-source-popover__kind">
+          {{
+            (source().excerptKind === "page"
+              ? "chat.messages.sourcePreviews.pageExcerpt"
+              : "chat.messages.sourcePreviews.searchSnippet"
+            ) | t
+          }}
+        </div>
+        <p class="chat-source-popover__excerpt">{{ excerpt }}</p>
+      } @else {
+        <p class="chat-source-popover__unavailable">
+          {{ "chat.messages.sourcePreviews.unavailable" | t }}
+        </p>
+      }
+      <a
+        class="chat-source-popover__open"
+        [attr.href]="source().url"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ "chat.messages.sourcePreviews.open" | t }}
+        <svg [appIcon]="icons.externalLink"></svg>
+      </a>
+    </section>
+  </ng-template>
+</app-popover>

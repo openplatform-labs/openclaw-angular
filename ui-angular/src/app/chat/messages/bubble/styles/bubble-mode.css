@@ -1,0 +1,71 @@
+/* The view in which the agent has bubbles too. From ui/src/styles/chat/grouped.css. */
+.chat--bubbles {
+  --chat-assistant-bubble-bg: light-dark(
+    oklch(from var(--bg) calc(l - 0.028) c h),
+    oklch(from var(--bg) calc(l + 0.045) c h)
+  );
+
+  .chat-group:is(.user, .assistant) {
+    --chat-message-column-max: 88%;
+  }
+
+  .chat-group-messages {
+    --chat-message-gap: 8px;
+  }
+
+  .chat-bubble {
+    --chat-bubble-top-left: 18px;
+    --chat-bubble-top-right: 18px;
+  }
+
+  .chat-bubble--first {
+    --chat-bubble-top-left: 4px;
+  }
+
+  .chat-group.user:not(.chat-group--peer) .chat-bubble--first {
+    --chat-bubble-top-left: 18px;
+    --chat-bubble-top-right: 4px;
+  }
+
+  .chat-group:is(.user, .chat-group--forwarded) .chat-bubble,
+  .chat-group.user .chat-bubble--with-images .chat-text {
+    border-radius: var(--chat-bubble-top-left, 18px) var(--chat-bubble-top-right, 18px) 18px 18px;
+  }
+}
+
+.chat.chat--bubbles
+  .chat-group.assistant:not(.chat-group--forwarded)
+  .chat-bubble:not(.chat-bubble--tool-shell) {
+  padding: 14px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--chat-bubble-top-left, 18px) var(--chat-bubble-top-right, 18px) 18px 18px;
+  background: var(--chat-assistant-bubble-bg);
+  box-shadow: none;
+}
+
+.chat.chat--bubbles .chat-group.assistant .chat-bubble--activity-only {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .chat--bubbles .chat-group:is(.user, .assistant) {
+    --chat-message-column-max: 94%;
+  }
+
+  .chat.chat--bubbles
+    .chat-group.assistant:not(.chat-group--forwarded)
+    .chat-bubble:not(.chat-bubble--tool-shell) {
+    padding: 12px 14px;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat.chat--bubbles
+    .chat-group.assistant
+    .chat-bubble:not(.chat-bubble--tool-shell, .chat-bubble--activity-only) {
+    border-color: CanvasText;
+  }
+}

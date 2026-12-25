@@ -1,0 +1,63 @@
+<div class="chat-tool-msg-collapse chat-tool-msg-collapse--lifecycle">
+  <div class="chat-inline-disclosure chat-tool-msg-summary chat-tool-row chat-tool-row--subagent">
+    <button
+      class="chat-tool-row__toggle"
+      type="button"
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-label]="label()"
+      (click)="toggle()"
+    ></button>
+    @if (showsIcon()) {
+      <span class="chat-tool-msg-summary__icon" aria-hidden="true"
+        ><svg [appIcon]="bot"></svg
+      ></span>
+    }
+    <span class="chat-tool-disclosure__content">
+      @if (plainLabel(); as plain) {
+        <span [class]="limited() ? 'chat-tool-row__limit' : 'chat-tool-row__title'">{{
+          plain
+        }}</span>
+      } @else {
+        <span class="chat-tool-row__verb">{{ verb() }}</span>&ngsp;
+        <span class="chat-tool-row__title chat-tool-row__subagent-name">
+          @for (part of parts(); track part.key) {
+            @if (part.entry; as entry) {
+              @if (entry.key && entry.open) {
+                <button
+                  type="button"
+                  class="chat-tool-row__subagent-link"
+                  [attr.title]="entry.name"
+                  (click)="entry.open(entry.key)"
+                >
+                  <app-subagent-name [name]="entry.name ?? ''" [sessionKey]="entry.key" />
+                </button>
+              } @else {
+                <span class="chat-tool-msg-summary__label"
+                  ><app-subagent-name [name]="entry.name ?? ''" [sessionKey]="entry.key"
+                /></span>
+              }
+            } @else {
+              <ng-container>{{ part.text }}</ng-container>
+            }
+          }
+        </span>
+      }
+    </span>
+    @if (interrupted()) {
+      <span class="chat-activity-group__outcome">{{ "chat.toolCards.interrupted" | t }}</span>
+    }
+    @if (showsOutcome()) {
+      <app-tool-outcome-summary [card]="first().group.card" />
+    }
+    <span class="chat-tool-row__chevron" aria-hidden="true"><svg [appIcon]="chevron"></svg></span>
+  </div>
+  @if (expanded()) {
+    @if (operations().length > 1) {
+      @for (operation of operations(); track identity(operation)) {
+        <app-activity-operation [operation]="operation" />
+      }
+    } @else {
+      <app-activity-operation [operation]="first()" [hideSummary]="true" />
+    }
+  }
+</div>

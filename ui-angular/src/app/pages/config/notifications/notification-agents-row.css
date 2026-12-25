@@ -1,0 +1,38 @@
+/* Stands among selects and looks like them, but opens a dialog. */
+.notification-agents__trigger {
+  display: flex;
+  width: 220px;
+  max-width: 100%;
+  gap: var(--space-2);
+  align-items: center;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > svg {
+    flex: none;
+  }
+
+  &:hover:where(:not(:disabled)) {
+    background-color: var(--cds-field-hover);
+  }
+
+  @media (pointer: coarse), (max-width: 640px) {
+    --cfg-field-height: 40px;
+  }
+
+  @media (max-width: 640px) {
+    width: 100%;
+  }
+
+  @media (forced-colors: active) {
+    border-color: ButtonBorder;
+  }
+}

@@ -1,0 +1,50 @@
+.ocid-access__node-info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.ocid-access__node-details {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocid-access__node-invite-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ocid-access__row--node {
+  > cds-button {
+    max-width: 100%;
+  }
+
+  > .ocid-access__confirmation {
+    flex: 1 1 100%;
+    padding-top: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ocid-access__node-remove {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .ocid-access__row:is(:hover, :focus-within) .ocid-access__node-remove {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .ocid-access__node-details {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocid-access__node-remove {
+    transition: none;
+  }
+}

@@ -1,0 +1,92 @@
+/* From ui/src/styles/layout.css. */
+.macos-titlebar-controls {
+  position: fixed;
+  top: 0;
+  left: var(--shell-native-titlebar-controls-left);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  min-width: var(--shell-native-titlebar-controls-width);
+  height: var(--openclaw-native-titlebar-height, 52px);
+}
+
+.topbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--icon-interactive, var(--muted));
+  transition:
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.topbar-icon-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.5px;
+}
+
+.topbar-icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-hover) 84%, transparent);
+  color: var(--text);
+}
+
+.topbar-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.macos-titlebar-controls--history-only {
+  min-width: 156px;
+}
+
+.macos-titlebar-controls__button.topbar-icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.macos-titlebar-controls__button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-hover) 96%, transparent);
+  color: var(--text);
+}
+
+.macos-titlebar-controls__button:disabled {
+  opacity: 0.38;
+}
+
+.macos-titlebar-sidebar-toggle {
+  --macos-titlebar-glyph-size: 18px;
+  --icon-button-glyph: var(--macos-titlebar-glyph-size);
+}
+
+.macos-titlebar-sidebar-toggle[aria-expanded="false"] .macos-sidebar-open,
+.macos-titlebar-sidebar-toggle:not([aria-expanded="false"]) .macos-sidebar-closed {
+  display: none;
+}
+
+.shell--mobile-nav .macos-titlebar-controls {
+  display: none;
+}
+
+html.openclaw-native-macos
+  .shell--settings:not(.shell--mobile-nav)
+  > openclaw-macos-titlebar-controls:has(.macos-titlebar-controls__back:enabled)
+  ~ .shell-nav
+  .settings-sidebar__back {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .topbar-icon-btn:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

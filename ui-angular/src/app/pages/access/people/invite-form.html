@@ -1,0 +1,80 @@
+<section class="ocid-access__section" aria-labelledby="ocid-access-invite">
+  <h3 id="ocid-access-invite">Invite someone</h3>
+  <p class="ocid-access__hint">
+    Choose their access, then send them the link. You approve their request here. The link expires
+    in 7 days.
+  </p>
+  <div appMotionGroup watchContent class="ocid-access__invite-card">
+    @if (created(); as created) {
+      <app-access-created-invite [invite]="created" (again)="again()" />
+    } @else {
+      <form
+        class="ocid-access__form"
+        (submit)="submit($event)"
+        (keydown)="keydown($event)"
+        (keyup)="clearCompositionEnd($event)"
+        (focusout)="clearCompositionEnd($event)"
+        (compositionend)="recordCompositionEnd($event)"
+      >
+        <div class="ocid-access__profile-select">
+          <span aria-hidden="true"
+            >Existing person on this claw <span class="ocid-access__hint">(optional)</span></span
+          >
+          <app-settings-select
+            label="Existing person on this claw"
+            [options]="profiles()"
+            [disabled]="disabled()"
+            [(value)]="profileId"
+          />
+          <span class="ocid-access__hint"
+            >They join as this person after you approve. Their existing conversations stay with
+            them.</span
+          >
+        </div>
+        <cds-text-input
+          #emailField
+          class="ocid-access__email"
+          type="email"
+          size="sm"
+          autocomplete="off"
+          hideLabel
+          label="Email address to invite"
+          placeholder="name@example.com"
+          [value]="email()"
+          [disabled]="disabled()"
+          (valueChange)="editEmail($event)"
+        />
+        <app-access-role-picker
+          [role]="role()?.name ?? ''"
+          [roles]="roles()"
+          [disabled]="disabled() || !grantable().length"
+          (roleChange)="chooseRole($event)"
+        />
+        <button appButton type="submit" [busy]="busy()" [disabled]="!ready() && !busy()">
+          Create invite link
+        </button>
+        @if (missingRoles(); as reason) {
+          <p class="ocid-access__role-notice" role="status">{{ reason }}</p>
+        }
+        @if (adminWarning(); as warning) {
+          <app-access-confirmation
+            harmless
+            class="ocid-access__role-notice"
+            [action]="'accessPage.adminInvite' | t"
+            [disabled]="disabled()"
+            (cancelled)="confirmAdmin.set(false)"
+            (confirmed)="send(true)"
+          >
+            <p>{{ warning }}</p>
+          </app-access-confirmation>
+        }
+      </form>
+      <app-access-sandbox-notice [roles]="roles()" [setup]="sandboxSetup()" />
+      <app-access-code-mode-notice [roles]="roles()" [switchToQuickjs]="switchToQuickjs()" />
+    }
+    <app-access-error [error]="error()" />
+  </div>
+  <p class="ocid-access__hint" id="ocid-access-role-hint">
+    Invites cannot grant owner access. Connected services keep their own permissions.
+  </p>
+</section>

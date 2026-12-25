@@ -1,0 +1,71 @@
+@let state = options();
+<div
+  class="chat-working-indicator"
+  [class.chat-working-indicator--continued]="continued"
+  [class.chat-working-indicator--continuation]="continuation()"
+  role="status"
+  aria-live="off"
+>
+  @if (!state.bubbleMode && !continuation() && !state.waitingSubagents && indicator() !== "none") {
+    <div class="chat-bubble chat-reading-indicator" [class]="glyphClass()" aria-hidden="true">
+      @switch (indicator()) {
+        @case ("dots") {
+          <span></span>
+          <span></span>
+          <span></span>
+        }
+        @case ("brand") {
+          <app-working-brand-glyph claw="lobster" [branding]="branding()" />
+        }
+        @default {
+          <svg [appIcon]="claw"></svg>
+        }
+      }
+    </div>
+  }
+  @if (!waitingApproval() && state.waitingSubagents) {
+    <span class="chat-working-indicator__status">{{ "sessionsView.waitingForSubagents" | t }}</span>
+  } @else {
+    <span class="chat-working-indicator__status">
+      <span [class.sr-only]="working() && !continuation() && indicator() !== 'none'">
+        @if (!waitingApproval() && state.retryAt !== undefined) {
+          <openclaw-chat-retry-status [retryAt]="state.retryAt" />
+        } @else {
+          {{ statusLabel() }}
+        }
+      </span>
+      @if (tokens(); as tokens) {
+        @if (!working() || continuation() || indicator() === "none") {
+          <span aria-hidden="true">·</span>
+        }
+        <span class="chat-working-indicator__tokens">{{ tokens }}</span>
+      }
+      @if (!waitingApproval()) {
+        @if (state.startupLabel || tokens()) {
+          <span aria-hidden="true">·</span>
+        }
+        <span class="chat-working-indicator__elapsed"
+          ><app-elapsed-time [startMs]="part().startedAt"
+        /></span>
+        @if (!tokens() && working() && !state.bubbleMode) {
+          <openclaw-working-phrase
+            aria-hidden="true"
+            [startMs]="part().startedAt"
+            [seed]="part().key"
+            [phrases]="state.workingPhrases ?? branding().workingPhrases"
+          />
+        }
+      }
+      @if (subagentsLabel(); as label) {
+        <span aria-hidden="true">·</span>
+        @if (state.onOpenSubagents; as open) {
+          <button class="chat-working-indicator__subagents" type="button" (click)="open()">
+            {{ label }}
+          </button>
+        } @else {
+          <span class="chat-working-indicator__subagents">{{ label }}</span>
+        }
+      }
+    </span>
+  }
+</div>

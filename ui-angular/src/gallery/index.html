@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Component gallery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <script src="theme-boot.js"></script>
+    <style>
+      /* The application never scrolls the page. The gallery does. */
+      html:root,
+      html > body {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+      }
+    </style>
+  </head>
+  <body>
+    <gallery-root></gallery-root>
+  </body>
+</html>

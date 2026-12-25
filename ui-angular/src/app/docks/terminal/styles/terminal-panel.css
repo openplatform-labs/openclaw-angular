@@ -1,0 +1,89 @@
+/* From ui/src/components/terminal/terminal-panel.css. */
+app-terminal-panel-view {
+  display: contents;
+
+  /* The list of sessions opens below the header and stays inside of the panel. */
+  .tp--bottom {
+    --tp-session-menu-max-height: calc(var(--dock-size) - 56px);
+  }
+
+  .tp--right,
+  .tp--main {
+    --tp-session-menu-max-height: calc(100dvh - var(--shell-topbar-height, 0px) - 56px);
+  }
+
+  .tp-header {
+    position: relative;
+  }
+
+  .tp--mobile .tp-header {
+    --rail-header-action-glyph-size: 15px;
+  }
+
+  /* At the bottom of a wide screen no line sets the buttons apart from the tabs. */
+  .tp--bottom:not(.tp--mobile) .tp-header {
+    --rail-header-height: 46px;
+    --rail-header-padding-start: 8px;
+  }
+
+  .tp-error {
+    flex: none;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--control-ui-text-sm);
+  }
+
+  .tp-content {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tp-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: var(--bg);
+  }
+
+  /* The terminal keeps its size below the list of sessions. */
+  .tp-viewport--covered {
+    visibility: hidden;
+  }
+
+  .tp-host {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    padding: 6px 8px;
+    caret-color: transparent;
+  }
+
+  .tp-viewport--replay .tp-host {
+    touch-action: pan-x pinch-zoom;
+  }
+
+  .tp-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tp-drop-overlay {
+    position: absolute;
+    z-index: 4;
+    inset: 8px;
+    display: grid;
+    place-items: center;
+    border: 1px dashed var(--accent);
+    background: color-mix(in srgb, var(--bg) 88%, var(--accent));
+    color: var(--text);
+    font-size: calc(13px * var(--control-ui-text-scale, 1));
+    pointer-events: none;
+  }
+}

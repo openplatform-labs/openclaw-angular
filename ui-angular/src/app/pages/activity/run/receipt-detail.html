@@ -1,0 +1,70 @@
+<article
+  class="run-inspector__receipt-detail"
+  aria-labelledby="run-inspector-receipt-detail"
+  [attr.data-receipt-selector-id]="receipt().selectorId"
+>
+  <h4 id="run-inspector-receipt-detail">
+    {{ "activity.runInspector.decisions.detailHeading" | t }}
+  </h4>
+  <section aria-labelledby="run-inspector-receipt-requested">
+    <h5 id="run-inspector-receipt-requested">
+      {{ "activity.runInspector.decisions.requestedHeading" | t }}
+    </h5>
+    @if (receipt().action.summary; as summary) {
+      <p>{{ summary }}</p>
+    }
+    <app-run-values [values]="action()" />
+  </section>
+  <section aria-labelledby="run-inspector-receipt-outcome">
+    <h5 id="run-inspector-receipt-outcome">
+      {{ "activity.runInspector.decisions.outcomeHeading" | t }}
+    </h5>
+    <app-receipt-badges [labelled]="true" [receipt]="receipt()" />
+    <p class="run-inspector__reason">{{ coverage() }}</p>
+    <app-run-values [values]="outcome()" />
+  </section>
+  <section aria-labelledby="run-inspector-receipt-owner">
+    <h5 id="run-inspector-receipt-owner">
+      {{ "activity.runInspector.decisions.ownerHeading" | t }}
+    </h5>
+    @if (owner(); as values) {
+      <app-run-values [values]="values" />
+    }
+    <p class="run-inspector__reason">{{ "activity.runInspector.decisions.ownerNote" | t }}</p>
+    @if (subject(); as values) {
+      <h6>{{ "activity.runInspector.decisions.representedSubjectHeading" | t }}</h6>
+      <app-run-values [values]="values" />
+      <p class="run-inspector__reason">
+        {{ "activity.runInspector.decisions.representedSubjectNote" | t }}
+      </p>
+    }
+  </section>
+  <section aria-labelledby="run-inspector-receipt-evidence">
+    <h5 id="run-inspector-receipt-evidence">
+      {{ "activity.runInspector.decisions.evidenceHeading" | t }}
+    </h5>
+    <app-run-values [values]="evidence()" />
+    <h6>{{ "activity.runInspector.decisions.contextFieldsLabel" | t }}</h6>
+    @if (receipt().enforcement.contextFieldsUsed.length > 0) {
+      <ul class="run-inspector__code-list">
+        @for (field of receipt().enforcement.contextFieldsUsed; track $index) {
+          <li><app-run-ref [mono]="true" [value]="field" /></li>
+        }
+      </ul>
+    } @else {
+      <p class="run-inspector__reason">
+        {{ "activity.runInspector.decisions.noContextFields" | t }}
+      </p>
+    }
+    <app-run-missing-evidence
+      headingId="run-inspector-receipt-missing-heading"
+      [nested]="true"
+      [values]="receipt().missingEvidence"
+    />
+  </section>
+  <app-run-remediation
+    headingId="run-inspector-receipt-remediation-heading"
+    [nested]="true"
+    [steps]="receipt().remediation"
+  />
+</article>

@@ -1,0 +1,61 @@
+<div class="activity-feed__session" [attr.data-activity-session]="row().key">
+  <span
+    class="activity-feed__lead session-row__lead"
+    [class.session-row__lead--creator]="creator() !== null"
+  >
+    @if (creator(); as actor) {
+      @if (unresolvedCreator()) {
+        <app-unknown-person-avatar />
+      } @else {
+        <openclaw-session-owner-chip attribution="created" [owner]="actor" />
+      }
+    }
+    <app-session-agent-avatar
+      class="session-row__agent"
+      [agentId]="agentId()"
+      [agents]="agents()"
+      [agentIdentityById]="agentIdentityById()"
+    />
+  </span>
+  <span class="activity-feed__session-main">
+    @if (target(); as target) {
+      <a
+        #link
+        class="session-row__title activity-feed__session-title"
+        [attr.href]="target.href"
+        (click)="follow($event)"
+        >{{ title() }}</a
+      >
+    } @else {
+      <span #link class="session-row__title activity-feed__session-title">{{ title() }}</span>
+    }
+    <span class="activity-feed__session-meta">
+      <app-activity-session-facts [facts]="groupFacts()" />
+      <openclaw-activity-session-git
+        [sessionKey]="artifactKey()"
+        [agentId]="agentId()"
+        [fallbackBranch]="branch()"
+      />
+      <app-activity-session-facts [facts]="otherFacts()">
+        @if (viewing()) {
+          <span class="session-row__fact activity-feed__session-viewing">
+            <svg [appIcon]="viewingIcon"></svg>
+            {{ "activity.profile.viewing" | t }}
+          </span>
+        }
+      </app-activity-session-facts>
+    </span>
+  </span>
+  <span class="session-row__end activity-feed__session-end">
+    <app-session-state-slot
+      [row]="row()"
+      [unread]="unread()"
+      [idle]="relativeTime()"
+      [showQueued]="true"
+    />
+  </span>
+</div>
+<app-activity-session-recap [row]="row()" [retry]="summaryRetry()" />
+@for (session of [row().sessionId ?? row().key]; track session) {
+  <app-activity-session-images [sessionKey]="row().key" [agentId]="row().agentId" />
+}

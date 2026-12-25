@@ -1,0 +1,179 @@
+<openclaw-session-background
+  class="settings-background-preview"
+  data-background-preview-canvas
+  surface="preview"
+  [presented]="preview() !== null"
+  [preferenceOverride]="preview() ?? undefined"
+/>
+
+@let shown = view();
+@let source = shown.preference.source.kind;
+<app-settings-section [id]="id" [heading]="'configView.appearance.background.title' | t">
+  <app-settings-row
+    setting="local.background.source"
+    stacked
+    [label]="'configView.appearance.background.source' | t"
+    [description]="'configView.appearance.background.formats' | t"
+  >
+    <div class="settings-background-artwork">
+      <div
+        class="settings-background-options"
+        role="group"
+        [attr.aria-label]="'configView.appearance.background.source' | t"
+      >
+        @for (option of sources; track option.kind) {
+          <button
+            type="button"
+            class="settings-background-option"
+            [class]="'settings-background-option--' + option.kind"
+            [attr.data-background-source]="option.kind"
+            [attr.aria-label]="option.name | t"
+            [attr.aria-pressed]="option.kind === source"
+            [disabled]="
+              shown.busy || (option.kind === 'custom' && !shown.hasImage && !shown.uploadAllowed)
+            "
+            (click)="state.selectSource(option.kind)"
+          >
+            <span class="settings-background-option__sample" aria-hidden="true">
+              @if (option.kind === "custom") {
+                @if (shown.imageUrl; as url) {
+                  <img alt="" [src]="url" />
+                } @else {
+                  <svg [appIcon]="image"></svg>
+                }
+              }
+              @if (option.kind === source) {
+                <span class="settings-background-option__check"
+                  ><svg [appIcon]="checkmark"></svg
+                ></span>
+              }
+            </span>
+            <span class="settings-background-option__label">{{ option.label | t }}</span>
+          </button>
+        }
+      </div>
+      <div class="settings-background-actions">
+        <cds-button
+          #upload
+          data-background-upload
+          size="sm"
+          kind="tertiary"
+          [disabled]="shown.busy || !shown.uploadAllowed"
+          (click)="state.chooseFile()"
+          >{{
+            (shown.hasImage
+              ? "configView.appearance.background.replace"
+              : "configView.appearance.background.choose"
+            ) | t
+          }}</cds-button
+        >
+        @if (shown.hasImage) {
+          <cds-button
+            data-background-remove
+            size="sm"
+            kind="tertiary"
+            [disabled]="shown.busy || !shown.uploadAllowed"
+            (click)="state.mutate()"
+            >{{ "configView.appearance.background.remove" | t }}</cds-button
+          >
+        }
+      </div>
+    </div>
+  </app-settings-row>
+  <app-settings-row
+    setting="local.background.presentation"
+    stacked="narrow"
+    [label]="'configView.appearance.background.presentation' | t"
+    [description]="
+      presentation() === 'full-bleed'
+        ? ('configView.appearance.background.full-bleedHint' | t)
+        : undefined
+    "
+  >
+    <app-settings-segmented-buttons
+      [label]="'configView.appearance.background.presentation' | t"
+      [options]="presentations()"
+      [value]="presentation()"
+      [disabled]="off()"
+      (valueChange)="state.change({ presentation: $event })"
+    />
+  </app-settings-row>
+  <app-settings-row
+    setting="local.background.visibility"
+    stacked="narrow"
+    [label]="'configView.appearance.background.visibility' | t"
+  >
+    <span data-row-description [id]="hintId">{{
+      "configView.appearance.background.visibilityHint" | t
+    }}</span>
+    <div class="settings-background-visibility" [style.--settings-range-fill]="visibility() + '%'">
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        [attr.aria-label]="'configView.appearance.background.visibility' | t"
+        [attr.aria-describedby]="hintId"
+        [attr.aria-valuetext]="visibility() + '%'"
+        [value]="visibility()"
+        [disabled]="off()"
+        (pointerdown)="state.startCanvasPreview($event)"
+        (pointerup)="state.endCanvasPreview($event)"
+        (pointercancel)="state.dismissCanvasPreview()"
+        (lostpointercapture)="state.endCanvasPreview($event)"
+        (keydown)="state.previewKey($event)"
+        (blur)="state.dismissCanvasPreview()"
+        (input)="setVisibility($event)"
+      />
+      <span class="settings-background-visibility__value" aria-hidden="true"
+        >{{ visibility() }}%</span
+      >
+    </div>
+  </app-settings-row>
+  <app-settings-toggle-row
+    setting="local.background.showOnNewSession"
+    [label]="'configView.appearance.background.newSession' | t"
+    [checked]="shown.preference.showOnNewSession"
+    [disabled]="off()"
+    (checkedChange)="state.change({ showOnNewSession: $event })"
+  />
+  <app-settings-toggle-row
+    setting="local.background.showInSessions"
+    [label]="'configView.appearance.background.sessions' | t"
+    [checked]="shown.preference.showInSessions"
+    [disabled]="off()"
+    (checkedChange)="state.change({ showInSessions: $event })"
+  />
+  <p
+    data-section-footer
+    class="settings-section__desc settings-section__scope settings-background-note"
+  >
+    @if (placementHint(); as hint) {
+      {{ hint | t }}
+    }
+    {{ shown.scopeHint }}
+  </p>
+  <div data-section-footer class="settings-background-status">
+    @if (shown.message; as message) {
+      <app-settings-status
+        [attr.role]="message.kind === 'error' ? 'alert' : 'status'"
+        [kind]="message.kind === 'error' ? 'danger' : 'muted'"
+        [dot]="false"
+        [label]="message.text"
+      />
+      @if (shown.retryable) {
+        <button appButton kind="ghost" data-background-retry type="button" (click)="retry()">
+          {{ "common.retry" | t }}
+        </button>
+      }
+    }
+  </div>
+</app-settings-section>
+<input
+  #file
+  type="file"
+  data-background-file
+  hidden
+  accept="image/jpeg,image/png,image/webp"
+  (change)="chooseImage($event)"
+/>

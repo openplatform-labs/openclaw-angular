@@ -1,0 +1,65 @@
+/* From ui/src/styles/sidebar-agent-roster.css and layout.css. */
+.sidebar-session-team-state {
+  display: flex;
+  gap: var(--team-slot-gap, 4px);
+  flex: none;
+  align-items: center;
+
+  & > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  & > .sidebar-session-team-state__counts {
+    gap: var(--team-slot-gap, 4px);
+  }
+
+  /* An icon that stands on the base line of text would hang above its neighbours. */
+  & > .sidebar-session-team-state__status > span {
+    display: flex;
+  }
+
+  & .session-css-icon,
+  & .sidebar-session-attention__icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  & .session-glyph {
+    width: 12px;
+    height: 12px;
+    flex-basis: 12px;
+  }
+
+  & .session-glyph__ring {
+    --spinner-art: initial;
+
+    inset: 0;
+  }
+}
+
+.sidebar-session-team-state__counts > .sidebar-child-session-toggle__count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--team-slot-gap, 4px);
+}
+
+.sidebar-session-team-state__failure {
+  color: var(--danger);
+}
+
+.sidebar-child-session-toggle__count {
+  min-width: 7px;
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+}
+
+.sidebar-agent-roster__unread {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums lining-nums;
+}

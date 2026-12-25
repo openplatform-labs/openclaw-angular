@@ -1,0 +1,113 @@
+@let view = update();
+@switch (view.kind) {
+  @case ("failed") {
+    <p class="updates-event__body">{{ view.summary }}</p>
+    <app-update-warnings [warnings]="view.warnings" />
+    <div class="settings-group updates-card" role="alert">
+      @if (view.next; as next) {
+        <p>{{ next }}</p>
+      }
+      <app-update-buttons [buttons]="view.actions" />
+      @if (view.report; as report) {
+        <div class="updates-report-notice" role="status">
+          <p>{{ report.text }}</p>
+          @if (report.link; as link) {
+            <app-docs-link [url]="link.href">{{ link.label }}</app-docs-link>
+          }
+          @if (report.message; as message) {
+            <p class="muted">{{ message }}</p>
+          }
+        </div>
+      }
+      <app-update-details
+        [runId]="view.runId"
+        [steps]="view.details.steps"
+        [output]="view.details.output"
+        [client]="client()"
+        [hint]="view.details.hostHint"
+      />
+    </div>
+  }
+  @case ("running") {
+    <ng-container [ngTemplateOutlet]="running" />
+  }
+  @case ("restarting") {
+    <ng-container [ngTemplateOutlet]="running" />
+  }
+  @case ("read-failed") {
+    <ng-container [ngTemplateOutlet]="unclear" />
+  }
+  @case ("recorded") {
+    <ng-container [ngTemplateOutlet]="unclear" />
+  }
+  @default {
+    @if (view.body; as body) {
+      <p class="updates-event__body" [attr.role]="body.announce ? 'status' : null">
+        {{ body.text }}
+      </p>
+      @if (body.output; as text) {
+        <app-update-output [output]="{ label: 'updates.run.details' | t, text }" />
+      }
+    }
+    @if (view.countdown; as countdown) {
+      <p class="updates-event__body updates-countdown" role="timer" aria-live="off">
+        {{ countdown }}
+      </p>
+    }
+    @if (view.offer; as offer) {
+      <div class="settings-group updates-card">
+        @if (offer.commits.length > 0) {
+          <ul class="updates-commits" [attr.aria-label]="'updates.page.commits' | t">
+            @for (commit of offer.commits; track commit.sha) {
+              <li>
+                <code [attr.title]="commit.sha">{{ commit.short }}</code>
+                <span>{{ commit.subject }}</span>
+              </li>
+            }
+          </ul>
+        }
+        @if (offer.more || offer.compare) {
+          <p class="updates-card__note">
+            {{ offer.more }}
+            @if (offer.compare; as compare) {
+              <app-docs-link [url]="compare.href">{{ compare.label }}</app-docs-link>
+            }
+          </p>
+        }
+        <app-update-buttons [buttons]="view.actions" />
+      </div>
+    } @else {
+      @for (note of view.notes; track note) {
+        <p class="updates-event__body">{{ note }}</p>
+      }
+      <app-update-buttons [buttons]="view.actions" />
+    }
+  }
+}
+
+<ng-template #running>
+  @if (view.kind === "running" || view.kind === "restarting") {
+    <div class="settings-group updates-card" role="status" aria-live="polite">
+      <ol appUpdateSteps [steps]="view.steps" [attr.aria-label]="'updates.history.steps' | t"></ol>
+      <p class="updates-card__note">{{ view.note }}</p>
+      @if (view.next; as next) {
+        <p class="updates-card__note updates-countdown" role="timer" aria-live="off">{{ next }}</p>
+      }
+      @if (view.readError; as message) {
+        <p class="updates-card__note">{{ message }}</p>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #unclear>
+  @if (view.kind === "read-failed" || view.kind === "recorded") {
+    <p class="updates-event__body" [attr.role]="view.kind === 'read-failed' ? 'alert' : null">
+      {{ view.text }}
+    </p>
+    @if (view.output; as text) {
+      <app-update-output [output]="{ label: 'updates.run.details' | t, text }" />
+    }
+    <app-update-buttons [buttons]="view.actions" />
+  }
+</ng-template>

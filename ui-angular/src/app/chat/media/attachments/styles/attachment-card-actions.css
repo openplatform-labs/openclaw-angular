@@ -1,0 +1,185 @@
+/* From ui/src/styles/chat/message-layout.css. */
+.chat-assistant-attachment-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.chat-assistant-attachment-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--chat-attachment-action-size);
+  height: var(--chat-attachment-action-size);
+  flex: none;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+  cursor: var(--cursor-action);
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+
+  &:hover {
+    color: var(--text-strong);
+    background: color-mix(in srgb, var(--media-foreground) 8%, transparent);
+  }
+}
+
+.chat-assistant-attachment-card__expand--icon svg {
+  transform: rotate(45deg);
+}
+
+.chat-assistant-attachment-card__action--labeled {
+  width: auto;
+  padding: 0 12px;
+  border: 1px solid var(--chat-attachment-border, var(--border-strong));
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:root[data-theme-mode="light"] .chat-assistant-attachment-card__action:hover {
+  background: color-mix(in srgb, var(--media-bg) 6%, transparent);
+}
+
+.chat-assistant-attachment-card__action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.chat-assistant-attachment-card__action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-assistant-attachment-card__mobile-action-icon {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chat-assistant-attachment-card__download--secondary {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chat-assistant-attachment-card:is(:hover, :focus-within)
+    .chat-assistant-attachment-card__download--secondary {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .chat-assistant-attachment-card__download--secondary {
+    transition: opacity 120ms ease;
+  }
+}
+
+.chat-assistant-attachment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 3px 8px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+:where(.chat-bubble, .chat-tool-msg-body)
+  .chat-assistant-attachment-card:not(:where(.chat-image-frame *, .chat-video-preview *)) {
+  max-width: min(100%, 400px);
+
+  .chat-assistant-attachment-card__header,
+  .chat-assistant-attachment-card__actions {
+    flex-wrap: wrap;
+  }
+
+  .chat-assistant-attachment-card__identity {
+    min-width: min(100%, 9rem);
+  }
+
+  .chat-assistant-attachment-card__actions {
+    justify-content: flex-end;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  @media (max-width: 768px),
+    (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+    max-width: 100%;
+
+    &.chat-assistant-attachment-card--compact {
+      .chat-assistant-attachment-card__header {
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding-block: 8px;
+        padding-inline: 10px 6px;
+      }
+
+      .chat-assistant-attachment-card__identity {
+        min-width: 0;
+        gap: 8px;
+      }
+
+      .chat-assistant-attachment-card__actions {
+        flex-wrap: nowrap;
+        gap: 0;
+      }
+
+      .chat-assistant-attachment-card__mobile-action-icon {
+        display: block;
+      }
+
+      .chat-assistant-attachment-card__expand:dir(rtl) svg {
+        transform: scaleX(-1);
+      }
+    }
+
+    &:where(.chat-assistant-attachment-card--compact, .chat-assistant-attachment-card--blocked)
+      .chat-assistant-attachment-card__title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    &.chat-assistant-attachment-card--compact .chat-assistant-attachment-card__action,
+    .chat-assistant-attachment-card__retry {
+      --chat-attachment-action-size: 44px;
+
+      width: var(--chat-attachment-action-size);
+      padding: 0;
+      border: 0;
+      color: var(--muted);
+
+      &:is(:focus-visible, :active) {
+        color: var(--text-strong);
+      }
+
+      &:active {
+        background: color-mix(in srgb, var(--media-foreground) 8%, transparent);
+      }
+
+      > svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      > .chat-assistant-attachment-card__action-label {
+        display: none;
+      }
+    }
+  }
+}

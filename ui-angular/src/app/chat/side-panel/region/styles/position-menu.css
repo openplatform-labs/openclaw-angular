@@ -1,0 +1,96 @@
+/* From ui/src/styles/chat/side-panel.css. */
+.side-panel-position {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0 4px 8px;
+  padding: 3px;
+  border-radius: calc(12px * var(--openclaw-corner-radius-scale));
+  background: var(--secondary);
+}
+
+.side-panel-position-menu {
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border-radius: calc(18px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  font-family: var(--font-body);
+  font-size: calc(14px * var(--control-ui-text-scale));
+  line-height: 20px;
+}
+
+.side-panel-position-menu .oc-menu-heading {
+  padding: 8px 10px 10px;
+  color: var(--muted);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  font-weight: 400;
+}
+
+.side-panel-position-menu .oc-menu-item {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: var(--menu-item-radius);
+  font: inherit;
+}
+
+.side-panel-position .side-panel-position__option {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: calc(9px * var(--openclaw-corner-radius-scale));
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+}
+
+.side-panel-position .side-panel-position__option .oc-menu-item__check {
+  display: none;
+}
+
+.side-panel-position .side-panel-position__option .oc-menu-item__label {
+  flex: none;
+}
+
+.side-panel-position .side-panel-position__option svg {
+  width: var(--rail-header-action-glyph-size);
+  height: var(--rail-header-action-glyph-size);
+  flex: none;
+}
+
+.side-panel-position .side-panel-position__option[data-dock="left"] svg {
+  transform: rotate(180deg);
+}
+
+.side-panel-position .side-panel-position__option[data-dock="bottom"] svg {
+  transform: rotate(90deg);
+}
+
+.side-panel-position .side-panel-position__option:is(:hover, :focus-visible),
+.side-panel-position .side-panel-position__option[aria-checked="true"] {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.side-panel-position .side-panel-position__option[aria-checked="true"] {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.side-panel-position-menu .oc-menu-item__icon svg {
+  width: var(--rail-header-action-glyph-size);
+  height: var(--rail-header-action-glyph-size);
+}
+
+@media (forced-colors: active) {
+  .side-panel-position .side-panel-position__option[aria-checked="true"] {
+    border-color: Highlight;
+  }
+}

@@ -1,0 +1,61 @@
+<app-role-dialog-frame
+  wide
+  [heading]="'rolesPage.permanentTitle' | t: { name: label() }"
+  [description]="description()"
+  [submitLabel]="submitLabel()"
+  [busy]="roles().busy() || clearing()"
+  [blocked]="blocked()"
+  (dismissed)="closeDialog()()"
+  (confirmed)="submit()"
+>
+  @if (loading() && !roles().loadError()) {
+    <p class="roles-hint" role="status">{{ "rolesPage.permanentLoading" | t }}</p>
+  }
+  @if (!saved() && peopleError(); as message) {
+    <app-inline-alert tone="danger"
+      >{{ "rolesPage.peopleLoadFailed" | t }} {{ message
+      }}<app-retry-action data-alert-action (retry)="roles().reloadPeople()"
+    /></app-inline-alert>
+  }
+  @if (reason(); as message) {
+    <app-inline-alert tone="warning" role="note">{{ message }}</app-inline-alert>
+  }
+  @if (!target()) {
+    <app-role-name-field
+      [problem]="problem()"
+      [disabled]="created() !== null"
+      [value]="created() ?? name()"
+      (valueChange)="name.set($event)"
+    />
+  }
+  <fieldset class="roles-fieldset">
+    <legend>{{ "rolesPage.permanentTools" | t }}</legend>
+    <ul class="roles-permanent-tools">
+      @for (tool of tools(); track tool) {
+        <li>
+          <code>{{ tool }}</code>
+        </li>
+      }
+    </ul>
+  </fieldset>
+  @if (!target() && profile()) {
+    <fieldset class="roles-fieldset">
+      <legend>{{ "rolesPage.permanentAssign" | t }}</legend>
+      <app-role-people-picker [people]="people()" [locked]="always" [detail]="change" />
+    </fieldset>
+  }
+  <p class="roles-hint">{{ "rolesPage.permanentClearsHint" | t: { name: label() } }}</p>
+  @if (unassigned(); as role) {
+    <app-inline-alert tone="warning" role="note">{{
+      "rolesPage.createdNotAssigned" | t: { role }
+    }}</app-inline-alert>
+  }
+  @if (clearFailed()) {
+    <app-inline-alert tone="warning" role="note">{{
+      "rolesPage.permanentClearFailed" | t
+    }}</app-inline-alert>
+  }
+  @if (error(); as message) {
+    <app-inline-alert tone="danger">{{ message }}</app-inline-alert>
+  }
+</app-role-dialog-frame>

@@ -1,0 +1,41 @@
+/* From ui/src/styles/roles.css. */
+.roles-savebar {
+  position: sticky;
+  inset-block-end: 16px;
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+
+.roles-savebar__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.roles-savebar__text strong {
+  color: var(--text-strong);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .roles-savebar {
+    flex-wrap: wrap;
+  }
+
+  .roles-savebar__text {
+    flex-basis: 100%;
+  }
+
+  .roles-savebar > button {
+    flex: 1;
+  }
+}

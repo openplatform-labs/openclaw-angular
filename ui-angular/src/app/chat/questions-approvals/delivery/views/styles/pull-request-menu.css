@@ -1,0 +1,202 @@
+.chat-pr-menu {
+  --details-separator: color-mix(in srgb, var(--border-strong) 70%, var(--border));
+}
+
+.chat-pr-menu.oc-menu {
+  --oc-overlay-max-height: calc(100dvh - 16px);
+  width: 248px;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@position-try --chat-pr-menu-right {
+  right: auto;
+  left: calc(anchor(--chat-pr-details right) + var(--oc-overlay-distance, 6px));
+}
+
+@position-try --chat-pr-menu-center {
+  right: anchor(--chat-pr-details right);
+  left: anchor(--chat-pr-details left);
+  margin-inline: auto;
+}
+
+.chat-pr-menu .oc-menu-item,
+.chat-pr-menu__fact,
+.chat-pr-menu .chat-pr__checks-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.chat-pr-menu .oc-menu-item__icon,
+.chat-pr-menu .oc-menu-item__icon svg,
+.chat-pr-menu__fact > svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.chat-pr-menu__repository {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px;
+  color: var(--muted);
+}
+
+.chat-pr-menu__repository > :first-child,
+.chat-pr-menu__fact > span:not(.chat-pr-menu__value):not(.oc-menu-item__icon) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(to right, currentColor calc(100% - 8px), transparent);
+}
+
+.chat-pr-menu__repository > :last-child,
+.chat-pr-menu__value {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-pr-menu__value {
+  display: flex;
+  gap: 6px;
+}
+
+.chat-pr-menu__group:not(:first-child) {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-pr-menu__caption {
+  padding: 4px 8px;
+  color: var(--muted);
+}
+
+.chat-pr-menu__back .chat-pr-menu__value {
+  color: var(--muted);
+}
+
+.chat-pr-menu__error {
+  margin: 6px 8px;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.chat-pr-menu--drill.oc-menu {
+  width: 300px;
+  padding: 8px;
+  border-radius: var(--radius-xl);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.chat-pr-menu--drill.chat-pr-menu--compact.oc-menu {
+  width: 220px;
+}
+
+.chat-pr-menu--drill :is(.oc-menu-item, .chat-pr-menu__fact, .chat-pr__checks-row) {
+  min-height: 32px;
+  font: inherit;
+  border-radius: var(--menu-item-radius);
+}
+
+.chat-pr-menu--drill .chat-pr-menu__group:not(:first-child) {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.chat-pr-menu--drill .chat-pr-menu__page {
+  border-top-color: var(--details-separator);
+}
+
+.chat-pr-menu--drill .chat-pr-menu__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-pr-menu--drill .chat-pr-menu__fact :is(.chat-pr__additions, .chat-pr__deletions) {
+  font-weight: 500;
+}
+
+.chat-pr-menu__drill-trigger > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.chat-pr-menu--drill .chat-pr-menu__back {
+  margin-bottom: 8px;
+}
+
+.chat-pr-menu__page {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.chat-pr-menu--drill :is(.chat-ci__job-summary, .chat-ci__skipped > summary) {
+  gap: 10px;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: var(--menu-item-radius);
+  font: inherit;
+}
+
+.chat-pr-menu--drill .chat-ci__notice {
+  margin: 8px;
+  padding-block: 8px;
+  border-top: 1px solid var(--details-separator);
+}
+
+.chat-pr-menu--drill :is(.chat-ci__duration, .chat-pr__checks-row-count) {
+  font-variant-numeric: tabular-nums;
+}
+
+@supports (corner-shape: superellipse(1.5)) {
+  .chat-pr-menu--drill.oc-menu {
+    border-radius: max(
+      var(--menu-radius),
+      calc(var(--radius-xl) * var(--openclaw-corner-radius-scale))
+    );
+    corner-shape: superellipse(1.5);
+  }
+}
+
+.chat-pr-menu--drill .oc-menu-item__icon {
+  margin-inline-end: 0;
+}
+
+.chat-pr-menu__checks-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  color: var(--muted);
+}
+
+.chat-pr-menu__checks-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 10px;
+}
+
+.chat-pr-menu--drill .chat-pr-menu__checks-totals .chat-pr__checks-row {
+  min-height: auto;
+  gap: 6px;
+  padding: 0;
+}
+
+.chat-pr-menu--drill .chat-ci__job-summary:focus-visible {
+  outline-offset: -2px;
+}

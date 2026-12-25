@@ -1,0 +1,116 @@
+/* From .agent-chat__composer-status in ui/src/styles/chat/composer.css. */
+.agent-chat__composer-status {
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--chat-composer-hairline, var(--border));
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background: var(--composer-attached-surface, var(--chat-composer-surface));
+  color: var(--text);
+
+  &[data-tone="info"] .agent-chat__composer-status-icon {
+    color: var(--info);
+  }
+
+  &[data-tone="warn"] .agent-chat__composer-status-icon {
+    color: var(--warn);
+  }
+
+  &[data-tone="danger"] .agent-chat__composer-status-icon {
+    color: var(--danger);
+  }
+
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+  }
+}
+
+.agent-chat__composer-status-band {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.35;
+  white-space: nowrap;
+
+  & > :is(button, a) {
+    flex: none;
+  }
+
+  /* A line that opens is pressed as a whole. */
+  &:has(> .chat-inline-disclosure) {
+    cursor: var(--cursor-action);
+  }
+}
+
+.agent-chat__composer-status-band--wrap {
+  white-space: normal;
+}
+
+.agent-chat__composer-status-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-chat__composer-status-band--wrap .agent-chat__composer-status-text {
+  overflow-wrap: anywhere;
+}
+
+.agent-chat__composer-status-icon {
+  display: grid;
+  flex: 0 0 var(--chat-composer-footer-icon-size, 16px);
+  place-items: center;
+
+  & svg {
+    width: var(--chat-composer-footer-icon-size, 16px);
+    height: var(--chat-composer-footer-icon-size, 16px);
+  }
+}
+
+.agent-chat__composer-status-dismiss {
+  margin-inline-start: auto;
+}
+
+.agent-chat__composer-status-band > .chat-inline-disclosure {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: var(--cursor-action);
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    color: var(--text);
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  & > svg {
+    width: 14px;
+    height: 14px;
+    transition: rotate var(--duration-fast) ease;
+
+    &.is-closed {
+      rotate: 180deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > svg {
+      transition: none;
+    }
+  }
+}

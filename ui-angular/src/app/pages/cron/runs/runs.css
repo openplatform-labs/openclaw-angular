@@ -1,0 +1,37 @@
+.cron-runs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cron-runs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cron-linked-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.cron-load-more {
+  align-self: flex-start;
+}
+
+.cron-empty-state {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.cron-empty-state__title {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}

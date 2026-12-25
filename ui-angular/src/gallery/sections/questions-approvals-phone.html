@@ -1,0 +1,71 @@
+<div class="columns">
+  <gallery-state label="Pull requests">
+    <app-chat-pull-request-mobile-collection
+      status="ready"
+      [pullRequests]="requests"
+      [hasSnapshot]="true"
+    />
+  </gallery-state>
+  <gallery-state label="Out of date">
+    <app-chat-pull-request-mobile-collection
+      status="rate-limited"
+      [pullRequests]="requests.slice(0, 1)"
+      [hasSnapshot]="true"
+    />
+  </gallery-state>
+  <gallery-state label="Without any">
+    <app-chat-pull-request-mobile-collection
+      status="ready"
+      [pullRequests]="[]"
+      [hasSnapshot]="true"
+    />
+  </gallery-state>
+  <gallery-state label="Not read, trying again">
+    <app-chat-pull-request-mobile-collection
+      retrying
+      status="unavailable"
+      [pullRequests]="[]"
+      [hasSnapshot]="false"
+    />
+  </gallery-state>
+  <gallery-state label="One pull request">
+    <app-chat-pull-request-mobile-detail
+      status="ready"
+      [pullRequest]="request"
+      [hasSnapshot]="true"
+      [onOpenChecks]="noop"
+      [onOpenMonitoring]="noop"
+    />
+  </gallery-state>
+  <gallery-state label="Its checks">
+    <app-chat-pull-request-mobile-checks
+      status="ready"
+      [gateway]="gateway"
+      [pullRequest]="request"
+      [sessionKey]="sessionKey"
+      [presented]="true"
+      [hasSnapshot]="true"
+    />
+  </gallery-state>
+  <gallery-state label="Its automations">
+    <app-chat-pull-request-mobile-monitoring
+      sessionId="session"
+      status="ready"
+      [gateway]="gateway"
+      [pullRequest]="request"
+      [sessionKey]="sessionKey"
+      [presented]="true"
+      [hasSnapshot]="true"
+    />
+  </gallery-state>
+  @for (state of publications; track state.label) {
+    <gallery-state [label]="state.label">
+      <app-github-publication-mobile
+        [publication]="state.publication"
+        [presented]="true"
+        [branch]="branch"
+        [onDismissBranch]="noop"
+      />
+    </gallery-state>
+  }
+</div>

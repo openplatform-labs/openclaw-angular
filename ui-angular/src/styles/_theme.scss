@@ -1,0 +1,52 @@
+// Carbon v12 on <html>: Gray 100 for dark, Gray 10 for light.
+//
+// Gray 100 (#161616) and Gray 10 (#f4f4f4) are the closest to the page colours of the original
+// (#111318 and #f4f4f4). White and Gray 90 exist for single regions only: carbon.theme("g90").
+@use "carbon";
+@use "selectors" as on;
+
+:root {
+  @include carbon.theme("g100");
+  @include carbon.type-scale;
+  --cds-code-01-font-family: var(--mono);
+  --cds-code-02-font-family: var(--mono);
+}
+
+#{on.$light} {
+  @include carbon.theme("g10", $over: "g100");
+}
+
+// Until theme-boot.js or the theme store has run, only the system preference is known.
+:root:not([data-theme-mode]) {
+  color-scheme: light dark;
+  background: light-dark(
+    #{carbon.token("g10", "background")},
+    #{carbon.token("g100", "background")}
+  );
+}
+
+// From Carbon's own theme mixin, which emits it together with tokens we do not need.
+@media (forced-colors: active) {
+  :root:root {
+    --cds-background-inverse: SelectedItem;
+    --cds-background-selected: SelectedItem;
+    --cds-background-selected-hover: SelectedItem;
+    --cds-focus: Highlight;
+    --cds-icon-disabled: GrayText;
+    --cds-icon-interactive: ButtonText;
+    --cds-icon-inverse: SelectedItemText;
+    --cds-icon-on-color: SelectedItemText;
+    --cds-icon-on-color-disabled: GrayText;
+    --cds-icon-primary: ButtonText;
+    --cds-icon-secondary: ButtonText;
+    --cds-interactive: ButtonText;
+    --cds-layer-selected-inverse: SelectedItem;
+    --cds-link-inverse: SelectedItemText;
+    --cds-link-inverse-hover: SelectedItemText;
+    --cds-link-inverse-visited: SelectedItemText;
+    --cds-link-primary: LinkText;
+    --cds-link-primary-hover: LinkText;
+    --cds-link-secondary: LinkText;
+    --cds-link-visited: VisitedText;
+  }
+}

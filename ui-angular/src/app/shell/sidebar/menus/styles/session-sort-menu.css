@@ -1,0 +1,25 @@
+/* What only the menu of the session list has. The panel itself has its styles in ../sessions. */
+.sidebar-session-menu-row--segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  padding-block: 2px;
+
+  > span {
+    flex: 0 0 calc(var(--space-6) * 4);
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.sidebar-session-menu-segmented {
+  flex: 1 1 auto;
+}
+
+.sidebar-session-menu-switch > span:first-child {
+  flex: 1;
+}

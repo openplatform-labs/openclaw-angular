@@ -1,0 +1,186 @@
+/* The bubble of a message and its colours. From ui/src/styles/chat/startup-layout.css and grouped.css. */
+.chat-bubble {
+  position: relative;
+  display: block;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: calc(10px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background: var(--card);
+  box-shadow: none;
+  overflow-wrap: break-word;
+  transition: border-color var(--duration-fast) ease-out;
+}
+
+.chat-thread .chat-bubble {
+  letter-spacing: 0;
+}
+
+.chat-group.assistant .chat-bubble {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chat-bubble:not(:where(.chat-bubble--tool-shell)):hover {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+}
+
+:root[data-theme-mode="light"] .chat-bubble:not(:where(.chat-bubble--tool-shell)):hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.chat-bubble--tool-shell {
+  align-self: stretch;
+  width: 100%;
+  max-width: var(--chat-message-max-width, 100%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chat-group.assistant .chat-bubble.chat-bubble--tool-shell {
+  padding: 0;
+}
+
+.chat-group.assistant.chat-group--forwarded .chat-bubble {
+  width: fit-content;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+:root .chat-group.assistant.chat-group--forwarded .chat-bubble,
+.chat-group.user .chat-bubble:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.chat-bubble:not(.chat-bubble--tool-shell) {
+  --chat-text-link: var(--link);
+  --chat-text-link-hover: color-mix(in srgb, var(--chat-text-link) 82%, var(--text));
+}
+
+:is(.chat-group:is(.user, .chat-group--forwarded), .chat-session-activity__message)
+  .chat-bubble:not(.chat-bubble--tool-shell) {
+  --chat-text-link: var(--link-on-tint);
+}
+
+:root[data-theme="dark"]
+  .chat-group.user:not(.chat-group--sender-tint)
+  > .chat-group-messages
+  > app-framed-message
+  .chat-bubble {
+  --chat-text: color-mix(in srgb, var(--text) 65%, var(--text-strong));
+}
+
+:root[data-theme-mode="light"] .chat-bubble {
+  border-color: var(--border);
+  background: var(--bg);
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+}
+
+.chat-group.user .chat-bubble {
+  --chat-bubble-background: var(--chat-participant-surface);
+  border-color: transparent;
+  background: var(--chat-bubble-background);
+  transition:
+    border-color var(--duration-fast) ease-out,
+    opacity 160ms ease-out;
+
+  :where([data-background-painted]) & {
+    background:
+      linear-gradient(var(--chat-bubble-background), var(--chat-bubble-background)),
+      var(--bg-content, var(--bg));
+  }
+
+  /* It waits to be sent. */
+  &[aria-busy="true"] {
+    opacity: var(--chat-pending-opacity, 0.69);
+    transition-duration: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
+}
+
+:where(:root[data-theme-mode="light"]) .chat-group.user .chat-bubble {
+  --chat-pending-opacity: 0.76;
+  color: var(--text-strong);
+  box-shadow: none;
+}
+
+:root[data-theme-mode="light"] .chat-bubble--tool-shell,
+:root[data-theme-mode="light"]
+  .chat-group.assistant:not(:where(.chat-group--forwarded))
+  .chat-bubble {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chat-group:is(.user, .chat-group--forwarded).chat-group--sender-tint .chat-bubble {
+  --chat-bubble-background: var(--chat-participant-surface);
+  background: var(--chat-bubble-background);
+
+  :where([data-background-painted]) & {
+    background:
+      linear-gradient(var(--chat-bubble-background), var(--chat-bubble-background)),
+      var(--bg-content, var(--bg));
+  }
+}
+
+:where(:root:not([data-theme="crt"], [data-theme="crt-light"]))
+  .chat-thread
+  .chat-group.user
+  .chat-bubble {
+  border-radius: calc(18px * var(--openclaw-corner-radius-scale));
+}
+
+/* A jump to the message that a reply names. */
+.chat-bubble--reply-target {
+  isolation: isolate;
+
+  &::after {
+    position: absolute;
+    z-index: -1;
+    background: var(--bg-hover);
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    animation: chat-reply-target-flash var(--duration) ease-out;
+  }
+}
+
+@keyframes chat-reply-target-flash {
+  0%,
+  20% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-bubble--reply-target::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Backgrounds are gone there, so an edge shows which text belongs to a person. */
+@media (forced-colors: active) {
+  .chat-group:is(.user, .chat-group--forwarded) .chat-bubble:not(.chat-bubble--with-images) {
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,104 @@
+:host {
+  display: contents;
+}
+
+.log-stream {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border-radius: inherit;
+  /* The virtual list keeps the position itself. */
+  overflow-anchor: none;
+  container-type: inline-size;
+}
+
+.log-stream__rows {
+  position: relative;
+  overflow: clip;
+}
+
+.log-stream__rows--empty {
+  overflow: visible;
+}
+
+.log-row {
+  position: absolute;
+  top: 0;
+  display: grid;
+  grid-template-columns: calc(var(--log-time-width, 11ch) + 1px) 5ch 26ch minmax(0, 1fr);
+  column-gap: 1.5ch;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1px var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.5;
+  /* The columns are measured in characters, and one pixel against rounding. */
+  letter-spacing: 0;
+  transition: background var(--duration-fast) ease;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.log-time,
+.log-subsystem {
+  color: var(--muted);
+}
+
+.log-time {
+  overflow-wrap: anywhere;
+}
+
+.log-subsystem {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-message {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:is(.trace, .debug) > :is(.log-level, .log-message) {
+  color: var(--muted);
+}
+
+.warn > .log-level {
+  color: var(--warn);
+}
+
+:is(.error, .fatal) > .log-level {
+  color: var(--danger);
+}
+
+.fatal > .log-level {
+  font-weight: 700;
+}
+
+@container (max-width: 640px) {
+  .log-row {
+    grid-template-columns: calc(var(--log-time-width, 11ch) + 1px) 5ch minmax(0, 1fr);
+    padding-block: var(--space-1);
+  }
+
+  .log-message {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .log-row {
+    padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-row {
+    transition: none;
+  }
+}

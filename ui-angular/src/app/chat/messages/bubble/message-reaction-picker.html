@@ -1,0 +1,110 @@
+<button
+  #trigger
+  class="trigger"
+  type="button"
+  aria-haspopup="dialog"
+  [class.chat-reaction-tab]="summary()"
+  [disabled]="disabled() && !summary()"
+  [attr.aria-label]="summaryLabel() ?? ('chat.reactions.add' | t)"
+  [attr.aria-expanded]="popover()?.isOpen() ?? false"
+  [appTooltip]="summaryDetails() ?? (summary() ? undefined : ('chat.reactions.add' | t))"
+  [appTooltipOptions]="{ describe: false }"
+  (click)="toggle()"
+>
+  @if (summary(); as summary) {
+    <ng-container [ngTemplateOutlet]="summary" />
+  } @else {
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 11.5a9 9 0 1 1-8.5-8.5" />
+      <path d="M8 14s1.5 2 4 2 4-2 4-2M16 5h6M19 2v6" />
+      <path d="M9 9h.01M15 9h.01" />
+    </svg>
+  }
+</button>
+@if (activated()) {
+  <app-popover
+    transient
+    [panelClass]="custom() ? 'chat-reaction-picker custom' : 'chat-reaction-picker'"
+    [placement]="placement()"
+    [label]="(disabled() ? 'chat.reactions.current' : 'chat.reactions.add') | t"
+    (afterShow)="focusContent()"
+    (afterHide)="reset()"
+  >
+    <ng-template appPopoverBody>
+      @if ((disabled() || !custom()) && reactions().length) {
+        <div class="current" role="group" [attr.aria-label]="'chat.reactions.current' | t">
+          @for (reaction of reactions(); track reaction.emoji) {
+            <button
+              class="chat-reaction-chip"
+              type="button"
+              [disabled]="disabled()"
+              [attr.aria-label]="reaction.emoji + ' ' + reaction.count"
+              [attr.aria-pressed]="activeEmoji().has(reaction.emoji)"
+              (click)="select(reaction.emoji)"
+            >
+              <span class="chat-reaction-chip__emoji">{{ reaction.emoji }}</span>
+              {{ reaction.count }}
+            </button>
+          }
+        </div>
+      }
+      @if (!disabled()) {
+        @if (custom()) {
+          <div class="custom">
+            <app-chat-import-boundary
+              [source]="emojiPanel"
+              [inputs]="emojiPanelInputs()"
+              [fallback]="loading"
+            />
+            @if (emojiPanel.failure()) {
+              <button appReactionBackButton (click)="showPalette()"></button>
+            }
+          </div>
+        } @else {
+          <div
+            class="palette"
+            role="group"
+            [attr.aria-label]="'chat.reactions.quick' | t"
+            (keydown)="movePaletteFocus($event)"
+          >
+            @for (emoji of quick; track emoji) {
+              <button
+                #choice
+                class="emoji"
+                type="button"
+                [attr.aria-label]="emoji"
+                [attr.aria-pressed]="activeEmoji().has(emoji)"
+                (click)="select(emoji)"
+              >
+                {{ emoji }}
+              </button>
+            }
+            <span class="divider" aria-hidden="true"></span>
+            <button
+              #choice
+              class="more"
+              type="button"
+              [attr.aria-label]="'chat.reactions.more' | t"
+              [attr.title]="'chat.reactions.more' | t"
+              (click)="showCustom()"
+            >
+              <svg [appIcon]="moreIcon"></svg>
+            </button>
+          </div>
+        }
+      }
+    </ng-template>
+  </app-popover>
+}
+<ng-template #loading>
+  <button appReactionBackButton (click)="showPalette()"></button>
+  <app-loading-state />
+</ng-template>

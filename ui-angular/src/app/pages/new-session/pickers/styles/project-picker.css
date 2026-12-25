@@ -1,0 +1,137 @@
+/* The project picker. From ui/src/styles/new-session.css. */
+.new-session-page__project-popover {
+  .new-session-page__picker-root {
+    max-height: calc(8 * 32px + 28px);
+    padding-bottom: 0;
+
+    &:has(> .oc-menu-heading ~ .oc-menu-heading) {
+      max-height: calc(8 * 32px + 2 * 28px + 8px);
+    }
+
+    /* The hint stands below the name. */
+    .session-menu__item:has(> .session-menu__sub):not(:has(> .new-session-page__submenu-chevron)) {
+      display: grid;
+      grid-template-areas: "icon title check" ". hint .";
+      grid-template-columns: 14px minmax(0, 1fr) 14px;
+      row-gap: 0;
+
+      > .session-menu__icon {
+        grid-area: icon;
+      }
+
+      > .session-menu__text {
+        grid-area: title;
+      }
+
+      > .session-menu__check {
+        grid-area: check;
+      }
+
+      > .session-menu__sub {
+        top: auto;
+        grid-area: hint;
+        min-width: 0;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .new-session-page__picker-scroll[data-fade-end] {
+      mask-image: linear-gradient(to top, transparent, rgb(0 0 0) 16px);
+    }
+
+    .new-session-page__picker-scroll[data-fade-start][data-fade-end] {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        rgb(0 0 0) 14px,
+        rgb(0 0 0) calc(100% - 16px),
+        transparent
+      );
+    }
+  }
+}
+
+.project-picker-icon {
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+}
+
+.new-session-page__manage-projects {
+  display: block;
+  color: var(--muted);
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.new-session-page__menu-chevron {
+  display: inline-flex;
+  margin-inline-start: auto;
+  color: var(--muted);
+
+  svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 1.7px;
+  }
+}
+
+.new-session-page__project-error {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 5px 8px;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.new-session-page__device-path-entry {
+  display: grid;
+  gap: 6px;
+  padding: var(--picker-inset, 8px);
+  color: var(--muted);
+  font-size: 12px;
+
+  > span {
+    padding-inline-start: var(--picker-row-inset, 8px);
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: calc(var(--picker-row-height, 30px) + 2px);
+    padding-inline: var(--picker-row-inset, 8px);
+    border: 0;
+    border-radius: var(--menu-item-radius);
+    background: var(--new-session-field, var(--surface-hover));
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+
+    &::placeholder {
+      color: var(--muted);
+    }
+
+    &:focus-visible {
+      outline: var(--control-ui-focus-ring);
+      outline-offset: -1px;
+    }
+
+    @media (pointer: coarse) {
+      min-height: 40px;
+    }
+  }
+}
+
+.new-session-page__browser-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: var(--picker-inset, 8px);
+}

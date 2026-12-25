@@ -1,0 +1,96 @@
+.plugin-editor__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+  gap: 36px;
+  align-items: start;
+  padding: 20px 20px 20px 64px;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  &:is(:hover, :focus-within) {
+    background: var(--bg-hover);
+  }
+}
+
+/* The choices stay beside each other, so the column follows them. */
+@container (min-width: 561px) {
+  .plugin-editor__row:has(cds-radio-button-group[orientation="horizontal"]) {
+    grid-template-columns: minmax(120px, 1fr) fit-content(75%);
+  }
+}
+
+.plugin-editor__copy {
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+  padding-top: 4px;
+
+  > p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.plugin-editor__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plugin-editor__control {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 0;
+}
+
+.plugin-editor__menu {
+  position: absolute;
+  top: 20px;
+  inset-inline-start: 12px;
+  opacity: 0;
+
+  .oc-menu-trigger svg {
+    transform: rotate(90deg);
+  }
+
+  .plugin-editor__row:is(:hover, :focus-within) > &,
+  &:has([aria-expanded="true"]) {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .plugin-editor__menu {
+    opacity: 1;
+  }
+}
+
+@container (max-width: 768px) {
+  .plugin-editor__row {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 38%);
+    gap: 20px;
+    padding: 16px 16px 16px 52px;
+  }
+
+  .plugin-editor__menu {
+    top: 16px;
+    inset-inline-start: 8px;
+  }
+}
+
+@container (max-width: 560px) {
+  .plugin-editor__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .plugin-editor__control {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}

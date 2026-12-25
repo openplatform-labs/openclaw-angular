@@ -1,0 +1,654 @@
+.picker-select {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: min(138px, 100%);
+}
+
+/* The frame of a field of Carbon v12, whose select cannot search, group or show artwork. */
+.picker-select__trigger,
+.multi-select {
+  --picker-field: var(--cds-field);
+  --picker-field-height: 32px;
+
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+  background:
+    linear-gradient(var(--picker-field), var(--picker-field)) padding-box,
+    linear-gradient(
+        to bottom,
+        var(--cds-border-subtle) calc(100% - 4px),
+        var(--cds-border-strong) 100%
+      )
+      border-box;
+
+  &:where(:hover) {
+    --picker-field: var(--cds-field-hover);
+  }
+
+  &:where([aria-expanded="true"], .multi-select--open) {
+    border-color: var(--field-focus-border);
+  }
+
+  &:is([aria-invalid="true"], .multi-select--invalid):not(:focus-visible, :focus-within) {
+    outline: 2px solid var(--cds-support-error);
+    outline-offset: -2px;
+  }
+
+  &:where(:disabled, [data-disabled]) {
+    background: var(--cds-field);
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse), (max-width: 640px) {
+    --picker-field-height: 40px;
+  }
+}
+
+.picker-select__trigger {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--settings-control-height, var(--picker-field-height));
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--field-padding-inline);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--field-font-size);
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  /* As the fields around it. */
+  @media (pointer: coarse) {
+    font-size: var(--picker-touch-font-size, var(--control-ui-input-text-size));
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &:where(:disabled) {
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+
+    :is(
+      .picker-select__name,
+      .picker-select__placeholder,
+      .picker-select__description,
+      .picker-select__badge,
+      .picker-select__chevron
+    ) {
+      color: inherit;
+    }
+
+    .picker-select__leading {
+      opacity: 0.5;
+    }
+  }
+
+  &.picker-select__trigger--readonly:enabled {
+    border-block-end-color: var(--cds-border-subtle);
+    border-radius: 0;
+    background: transparent;
+    cursor: default;
+
+    .picker-select__chevron {
+      color: var(--cds-icon-disabled);
+    }
+  }
+
+  &:has(.picker-select__description) {
+    padding-block: 5px;
+  }
+}
+
+.picker-select__placeholder {
+  color: var(--cds-text-placeholder);
+}
+
+/* The surface and the rows, which the multi-select shares. */
+.picker-select__menu {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 16px);
+  padding: var(--menu-padding);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--menu-radius);
+  corner-shape: superellipse(1.5);
+  background: var(--menu-surface);
+  box-shadow: var(--menu-shadow);
+  backdrop-filter: var(--menu-backdrop);
+  color: var(--text);
+  font-weight: var(--control-ui-font-weight-normal);
+  text-align: start;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &.oc-overlay {
+    min-width: anchor-size(width);
+    max-height: min(400px, calc(100dvh - 16px));
+  }
+
+  &.oc-overlay[data-phase="opening"] {
+    animation: oc-overlay-enter var(--select-enter-duration) var(--overlay-ease-enter);
+  }
+
+  &.oc-overlay[data-phase="closing"] {
+    animation: oc-overlay-exit var(--select-exit-duration) var(--overlay-ease-exit) forwards;
+  }
+
+  /* The keyboard of the phone and fewer results must not move the field. */
+  &[data-picker-phone-sheet]:has([data-searching]) {
+    height: 100dvh;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--popover);
+    backdrop-filter: none;
+  }
+}
+
+.picker-select__menu--grouped {
+  min-width: min(280px, calc(100vw - 24px));
+}
+
+@media (max-width: 640px) {
+  :is(dialog, .oc-modal-dialog) .picker-select__menu.oc-overlay:not([data-picker-phone-sheet]) {
+    max-width: anchor-size(width);
+  }
+}
+
+.picker-select__options {
+  min-height: 0;
+  overflow: hidden scroll;
+  overscroll-behavior: contain;
+  outline: none;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.picker-select__option {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--menu-item-height);
+  padding: 4px 8px;
+  border-radius: var(--menu-item-radius);
+  color: var(--text);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  line-height: calc(1.25 / 0.875);
+  cursor: var(--cursor-action);
+  isolation: isolate;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--menu-hover);
+    opacity: 0;
+    content: "";
+    scale: 0.98;
+    transition: scale var(--menu-enter-duration) var(--overlay-ease-enter);
+  }
+
+  &:is(:hover, [data-active]):not([aria-disabled="true"])::before {
+    opacity: 1;
+    scale: 1;
+  }
+
+  &:active:not([aria-disabled="true"])::before {
+    scale: 0.98;
+  }
+
+  &[aria-selected="true"]::before {
+    background: var(--menu-selected);
+    opacity: 1;
+    scale: 1;
+  }
+
+  &[aria-selected="true"]:hover:not([aria-disabled="true"])::before,
+  [data-keyboard] &[aria-selected="true"][data-active]:not([aria-disabled="true"])::before {
+    background: var(--surface-selected-hover);
+  }
+
+  [data-keyboard] &[data-active] {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+
+  &[aria-selected="true"] .picker-select__label {
+    font-weight: var(--control-ui-font-weight-semibold);
+  }
+
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+.picker-select__option + .picker-select__option:not(.picker-select__option--windowed) {
+  margin-block-start: var(--menu-item-gap);
+}
+
+/* The reason stays easy to read. */
+.picker-select__option[aria-disabled="true"]
+  :is(
+    .picker-select__leading,
+    .picker-select__label,
+    .picker-select__description,
+    .picker-select__badge,
+    .picker-select__check
+  ) {
+  opacity: 0.5;
+}
+
+.picker-select__leading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+
+  /* Nothing was drawn for this option. */
+  &:empty {
+    display: none;
+  }
+}
+
+/* An option without artwork keeps to the column of the others. */
+.picker-select__menu:not(.picker-select__menu--grouped):has(.picker-select__leading:not(:empty))
+  .picker-select__option
+  > :is(.picker-select__copy:first-child, .picker-select__leading:empty + *) {
+  margin-inline-start: var(--picker-icon-inset, 28px);
+}
+
+.picker-select__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.picker-select__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .picker-select__option & {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.picker-select__split-label {
+  display: flex;
+  min-width: 0;
+
+  > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > :last-child {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+.picker-select__description {
+  overflow: hidden;
+  color: color-mix(in srgb, var(--muted) 80%, var(--text));
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+
+  .picker-select__trigger & {
+    white-space: nowrap;
+  }
+
+  .picker-select__option:is([data-active], [aria-selected="true"]) & {
+    color: inherit;
+  }
+}
+
+.picker-select__reason {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.picker-select__badge {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.picker-select__chevron,
+.picker-select__check {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  margin-inline-start: auto;
+}
+
+.picker-select__badge ~ :is(.picker-select__check, .picker-select__chevron),
+.picker-select__clear-space + .picker-select__chevron {
+  margin-inline-start: 0;
+}
+
+.picker-select__chevron {
+  color: var(--cds-icon-primary);
+}
+
+/* A list at the side or a page of its own keeps its arrow. */
+.picker-select:not(.picker-select--submenu, .picker-select--sheet)
+  > [aria-expanded="true"]
+  > .picker-select__chevron
+  svg {
+  rotate: 180deg;
+}
+
+.picker-select__check {
+  color: var(--accent);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* The space is there with and without a value, so nothing moves. */
+.picker-select__clear-space {
+  flex: 0 0 20px;
+  margin-inline-start: auto;
+}
+
+.picker-select__badge + .picker-select__clear-space {
+  margin-inline-start: 0;
+}
+
+.picker-select__clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--field-padding-inline) + 16px + 5px);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-block: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: var(--cds-background-hover);
+    color: var(--cds-icon-primary);
+  }
+
+  &:focus-visible {
+    outline-offset: 0;
+  }
+
+  @media (pointer: coarse) {
+    /* A finger gets the height of the field, the picture stays. */
+    &::after {
+      position: absolute;
+      inset: -8px -4px;
+      content: "";
+    }
+  }
+}
+
+.picker-select__group {
+  display: grid;
+  margin-top: 6px;
+
+  &:first-child,
+  .picker-select__options > :empty:first-child + & {
+    margin-top: 0;
+  }
+}
+
+.picker-select__group-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--control-ui-font-weight-semibold);
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &[aria-expanded="true"] .picker-select__chevron {
+    transform: rotate(180deg);
+  }
+
+  .picker-select__chevron {
+    margin-inline-start: 0;
+    color: inherit;
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+}
+
+.picker-select__group-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.picker-select__group-options {
+  display: grid;
+
+  .picker-select__option {
+    padding-inline-start: 32px;
+  }
+}
+
+/* A long list: only the rows in view, below a line of no height with the widest texts. */
+.picker-select__sizer {
+  flex: none;
+  width: max-content;
+  max-width: 100%;
+  height: 0;
+  overflow: hidden scroll;
+  visibility: hidden;
+
+  :is(.picker-select__label, .picker-select__description) {
+    white-space: pre;
+  }
+
+  .picker-select__label {
+    font-weight: var(--control-ui-font-weight-semibold);
+  }
+
+  .picker-select__leading--space {
+    display: block;
+    width: calc(var(--picker-icon-inset, 28px) - 8px);
+  }
+}
+
+.picker-select__window {
+  position: relative;
+  display: block;
+}
+
+.picker-select__option--windowed {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+}
+
+/* A row of a menu or panel, with its list at the side. */
+.picker-select--submenu {
+  > .picker-select__trigger {
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    font-size: var(--field-font-size);
+
+    &:is(:hover, [aria-expanded="true"]):not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    .picker-select__name {
+      flex: 1 0 auto;
+    }
+
+    .picker-select__copy {
+      margin-inline-start: auto;
+    }
+
+    &:enabled :is(.picker-select__copy, .picker-select__chevron) {
+      color: var(--muted);
+    }
+
+    .picker-select__chevron {
+      margin-inline-start: 0;
+
+      svg {
+        width: var(--chrome-icon-size);
+        height: var(--chrome-icon-size);
+        stroke-width: var(--chrome-icon-stroke);
+      }
+    }
+  }
+
+  &:dir(rtl) > .picker-select__trigger .picker-select__chevron svg {
+    transform: rotate(180deg);
+  }
+
+  > .picker-select__menu {
+    min-width: min(220px, calc(100vw - 24px));
+  }
+}
+
+.picker-select--plain {
+  min-width: 0;
+
+  > .picker-select__trigger {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--picker-trigger-radius, var(--field-radius));
+    background: transparent;
+    font-size: inherit;
+  }
+}
+
+/* The list as a page over the sheet around it. */
+.picker-select--sheet {
+  position: static;
+
+  > .picker-select__menu {
+    position: absolute;
+    z-index: 2;
+    inset: 16px 0 0;
+    max-width: none;
+    max-height: none;
+    padding: 0 var(--chat-mobile-edge-inset) calc(var(--space-2) + var(--shell-safe-area-bottom));
+    border-radius: 0;
+    background: var(--popover);
+    box-shadow: none;
+    backdrop-filter: none;
+    animation: picker-page-in var(--motion-sheet);
+  }
+
+  &:dir(rtl) > .picker-select__menu {
+    --picker-page-offset: -100%;
+  }
+}
+
+.picker-select--sheet > .picker-select__menu > .picker-select__options,
+.picker-select__menu[data-picker-phone-sheet] > .picker-select__options {
+  flex: 0 1 auto;
+}
+
+.picker-select__page-header {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: max(44px, var(--menu-item-height));
+  font-weight: var(--control-ui-font-weight-semibold);
+}
+
+.picker-select__back {
+  --icon-button-glyph: 18px;
+
+  color: inherit;
+
+  &:dir(rtl) svg {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes picker-page-in {
+  from {
+    translate: var(--picker-page-offset, 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker-select__option::before {
+    transition: none;
+  }
+
+  .picker-select--sheet > .picker-select__menu,
+  .picker-select__menu.oc-overlay[data-phase] {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .picker-select__menu {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .picker-select__option[data-active] {
+    outline: 2px solid SelectedItem;
+    outline-offset: -2px;
+  }
+
+  .picker-select__option[aria-disabled="true"] {
+    color: GrayText;
+  }
+}

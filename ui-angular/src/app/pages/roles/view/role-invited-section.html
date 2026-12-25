@@ -1,0 +1,65 @@
+<app-settings-section
+  [heading]="'rolesPage.invitedHeading' | t"
+  [description]="'rolesPage.invitedDescription' | t"
+>
+  @if (!invitable()) {
+    <app-settings-empty [message]="'rolesPage.invitedUnused' | t" />
+  } @else {
+    @if (sessions().others !== "invited") {
+      <app-settings-toggle-row
+        setting="role.sessions.invitations"
+        [label]="'rolesPage.invitations' | t"
+        [checked]="access() !== undefined"
+        [disabled]="!editable()"
+        (checkedChange)="setInvitable($event)"
+      >
+        <ng-container data-row-description
+          >{{ "rolesPage.invitationsDescription" | t }}
+          <app-role-raw-id>sessions.maxInvitedAccess</app-role-raw-id></ng-container
+        >
+      </app-settings-toggle-row>
+    }
+    @if (sessions().others === "invited" || access() !== undefined) {
+      <app-settings-row
+        setting="role.sessions.maxInvitedAccess"
+        stacked="narrow"
+        [label]="'rolesPage.maxInvitedAccess' | t"
+      >
+        <ng-container data-row-description
+          >{{ "rolesPage.maxInvitedAccessDescription" | t }}
+          <app-role-raw-id>sessions.maxInvitedAccess</app-role-raw-id></ng-container
+        >
+        <app-settings-segmented
+          [value]="access() ?? 'read'"
+          [options]="accessOptions()"
+          [disabled]="!editable()"
+          (valueChange)="setAccess($event)"
+        />
+      </app-settings-row>
+      @if (access() === "send") {
+        <app-settings-row
+          setting="role.sessions.invitedPermission"
+          stacked="narrow"
+          [label]="'rolesPage.invitedPermission' | t"
+        >
+          <ng-container data-row-description
+            >{{ "rolesOptions.permission." + permissionKey() + ".description" | t }}
+            {{ "rolesPage.invitedPermissionDescription" | t }}
+            <app-role-raw-id>sessions.invitedPermission</app-role-raw-id></ng-container
+          >
+          <app-settings-select
+            [value]="permission()"
+            [options]="permissionOptions()"
+            [disabled]="!editable()"
+            (valueChange)="setPermission($event)"
+          />
+        </app-settings-row>
+        <app-role-invited-tools
+          [draft]="draft()"
+          [editable]="editable()"
+          [savedTools]="savedTools()"
+        />
+      }
+    }
+  }
+</app-settings-section>

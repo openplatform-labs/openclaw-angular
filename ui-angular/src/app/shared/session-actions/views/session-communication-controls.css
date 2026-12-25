@@ -1,0 +1,74 @@
+/* From ui/src/styles/sidebar-menus.css. */
+.session-menu__communication {
+  display: block;
+  padding: 2px 8px;
+
+  > app-menu-heading {
+    padding-inline: 0;
+  }
+}
+
+.session-menu__communication-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  font-size: calc(13px * var(--control-ui-text-scale));
+}
+
+.session-menu__communication-picker {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: var(--menu-item-radius);
+  background: var(--bg);
+}
+
+.session-menu__communication-choice {
+  padding: 3px 7px;
+  border: 0;
+  border-radius: var(--menu-item-radius);
+  background: transparent;
+  color: var(--cds-text-secondary);
+  font: inherit;
+  font-size: calc(12px * var(--control-ui-text-scale));
+  cursor: var(--cursor-action);
+
+  &:hover:not(:disabled) {
+    color: var(--cds-text-primary);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--bg-hover);
+    color: var(--cds-text-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--control-ui-focus-ring);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 32px;
+  }
+
+  @media (forced-colors: active) {
+    &[aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    &:disabled {
+      opacity: 1;
+      color: GrayText;
+    }
+  }
+}

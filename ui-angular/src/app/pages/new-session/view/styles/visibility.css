@@ -1,0 +1,90 @@
+/* Incognito and "start as draft". From ui/src/styles/new-session.css. */
+.new-session-page__toggle-anchor {
+  display: inline-flex;
+}
+
+.new-session-page__incognito-rail {
+  .shell-chrome-controls__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--shell-chrome-control-size);
+    height: var(--shell-chrome-control-size);
+    padding: 0;
+    border: 0;
+    border-radius: calc(8px * var(--openclaw-corner-radius-scale));
+    background: transparent;
+    color: var(--rail-header-action-color);
+    corner-shape: superellipse(1.5);
+
+    &:disabled {
+      opacity: 0.42;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--session-header-control-hover-bg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
+    }
+
+    svg {
+      width: var(--rail-header-action-glyph-size);
+      height: var(--rail-header-action-glyph-size);
+      stroke-width: 1.6;
+    }
+  }
+
+  :is(.new-session-page__draft-toggle--active, .new-session-page__incognito-toggle--active) {
+    gap: 6px;
+    width: auto;
+    padding-inline: 8px;
+    background: var(--session-header-control-surface);
+    color: var(--session-header-control-active-color);
+
+    &:hover:not(:disabled) {
+      background: var(--session-header-control-active-hover-bg);
+      color: var(--session-header-control-active-color);
+    }
+  }
+}
+
+.shell
+  .new-session-page
+  .mobile-header__capsule
+  :is(.new-session-page__draft-toggle--active, .new-session-page__incognito-toggle--active) {
+  background: transparent;
+  color: var(--accent);
+}
+
+.new-session-page
+  .mobile-header__capsule
+  :is(.new-session-page__draft-toggle, .new-session-page__incognito-toggle):disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+:is(.new-session-page__incognito-toggle-label, .new-session-page__draft-toggle-label) {
+  font-size: 12px;
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .new-session-page__incognito-rail .new-session-page__incognito-toggle--active {
+    width: var(--shell-chrome-control-size);
+    padding-inline: 0;
+  }
+
+  .new-session-page__incognito-toggle-label {
+    display: none;
+  }
+}
+
+/* The colour alone does not say which one is on. */
+@media (forced-colors: active) {
+  :is(.new-session-page__draft-toggle--active, .new-session-page__incognito-toggle--active) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

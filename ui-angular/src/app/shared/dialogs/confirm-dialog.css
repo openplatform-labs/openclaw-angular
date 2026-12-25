@@ -1,0 +1,62 @@
+/* From the confirm dialog in ui/src/styles/components.css. Carbon draws the buttons. */
+.confirm-dialog .oc-dialog__description {
+  white-space: pre-line;
+}
+
+.confirm-dialog__details {
+  max-height: min(40dvh, 320px);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  overflow-y: auto;
+  word-break: break-word;
+  white-space: pre-wrap;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.confirm-dialog__choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.oc-modal-dialog openclaw-modal-actions.confirm-dialog__actions--stacked {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.confirm-dialog--compact {
+  --openclaw-modal-width: 320px;
+  --openclaw-modal-backdrop-color: rgb(0 0 0 / 25%);
+  --openclaw-modal-backdrop-filter: none;
+  --overlay-modal-radius: 17px;
+  --overlay-modal-title-size: 14px;
+}
+
+.confirm-dialog--compact .oc-dialog__header {
+  gap: 8px;
+  padding: 16px 16px 0;
+}
+
+.confirm-dialog--compact .oc-dialog__title {
+  min-height: 0;
+}
+
+.confirm-dialog--compact .oc-dialog__description {
+  padding: 0;
+  font-size: 12px;
+}
+
+.confirm-dialog--compact .oc-dialog__body {
+  padding: 10px 16px 0;
+}
+
+.confirm-dialog--compact .oc-modal-dialog .oc-dialog__footer {
+  gap: 6px;
+  padding: 14px 16px 16px;
+}

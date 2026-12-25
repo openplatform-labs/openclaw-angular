@@ -1,0 +1,93 @@
+/* From ui/src/styles/logbook.css. */
+.logbook-stats__focus-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--warn) 25%, transparent);
+}
+
+.logbook-stats__focus-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--ok);
+}
+
+.logbook-stats__focus-legend {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+.logbook-stats__categories {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 5px 8px;
+}
+
+.logbook-stats__category {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font-size: var(--control-ui-text-xs);
+}
+
+.logbook-stats__category-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logbook-stats__category-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--panel) 85%, transparent);
+}
+
+.logbook-stats__category-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: hsl(var(--logbook-hue, 200) 65% 55%);
+}
+
+.logbook-stats__category-time {
+  justify-self: end;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.logbook-stats__apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.logbook-stats__app {
+  max-width: 100%;
+  padding: 2px 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--panel) 80%, transparent);
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .logbook-stats__focus-bar,
+  .logbook-stats__category-bar,
+  .logbook-stats__app {
+    border: 1px solid CanvasText;
+  }
+
+  .logbook-stats__focus-fill,
+  .logbook-stats__category-fill {
+    background: CanvasText;
+  }
+}

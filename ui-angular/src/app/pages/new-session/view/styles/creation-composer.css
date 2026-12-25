@@ -1,0 +1,17 @@
+/* Follow-ups while the session starts. From ui/src/styles/chat/startup-layout.css. */
+.creation-composer-host,
+.creation-composer {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.creation-composer {
+  max-height: var(--chat-footer-max-height, 60%);
+}
+
+.creation-composer__notice {
+  margin-inline: var(--chat-composer-side-inset, 16px);
+}

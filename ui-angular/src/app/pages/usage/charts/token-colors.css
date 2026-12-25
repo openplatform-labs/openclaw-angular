@@ -1,0 +1,67 @@
+/* The stacked bar with its legend, from ui/src/styles/usage.css. */
+.cost-breakdown-bar,
+.context-stacked-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg-muted) 82%, transparent);
+}
+
+.cost-breakdown-legend,
+.context-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.legend-item {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+}
+
+.cost-breakdown-total,
+.context-total {
+  color: var(--text);
+  font-size: 12px;
+}
+
+:is(.cost-segment, .context-segment, .legend-dot) {
+  transition: background 0.18s var(--ease-out);
+
+  &:is(.usage-token-output, .system) {
+    background: var(--chart-series-2);
+  }
+
+  &:is(.usage-token-input, .files) {
+    background: var(--chart-series-3);
+  }
+
+  &:is(.usage-token-cache-write, .tools) {
+    background: var(--chart-series-4);
+  }
+
+  &:is(.usage-token-cache-read, .skills) {
+    background: var(--chart-series-1);
+  }
+}
+
+@media (forced-colors: active) {
+  .cost-segment,
+  .context-segment,
+  .legend-dot {
+    forced-color-adjust: none;
+  }
+}

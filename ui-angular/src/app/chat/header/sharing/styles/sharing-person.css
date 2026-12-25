@@ -1,0 +1,31 @@
+/* A person in the desktop panel and in the sharing page of the session menu. */
+.chat-pane__sharing-member-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+
+  & > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.chat-pane__sharing-member-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The choice opens below its button, as a select does. */
+.chat-pane__sharing-permission > .oc-menu-item__submenu-icon {
+  color: inherit;
+
+  & > svg,
+  &:dir(rtl) > svg {
+    transform: rotate(90deg);
+  }
+}

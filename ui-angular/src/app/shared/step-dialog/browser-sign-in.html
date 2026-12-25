@@ -1,0 +1,69 @@
+<app-sign-in-badge
+  [icon]="icon()"
+  [brandId]="brandId()"
+  [providerLabel]="providerLabel()"
+  [waiting]="waiting() && !expired()"
+/>
+<h2>
+  {{ (code() ? "modelSetup.wizard.deviceCodeTitle" : "modelSetup.wizard.signInTitle") | t }}
+</h2>
+<p class="lead">{{ lead() }}</p>
+<span class="sr-only" role="status" aria-live="polite">{{ status() }}</span>
+
+@let deviceCode = code();
+@if (!expired()) {
+  @if (deviceCode) {
+    <div class="code">
+      <code>{{ deviceCode.code }}</code>
+      <app-copy-text [text]="deviceCode.code" [label]="'modelSetup.wizard.copyCode' | t" />
+    </div>
+  }
+  @if (preparing() || url()) {
+    <div class="actions">
+      <app-sign-in-link
+        [url]="url()"
+        [kind]="stillWaiting() || refusal() ? 'primary' : 'tertiary'"
+        [primaryFocus]="true"
+        >{{
+          (preparing()
+            ? "modelSetup.wizard.openSignInPage"
+            : stillWaiting()
+              ? "modelSetup.wizard.tryAgain"
+              : "modelSetup.wizard.reopenSignIn"
+          ) | t
+        }}</app-sign-in-link
+      >
+      @if (!deviceCode) {
+        <p class="note">
+          {{ "modelSetup.wizard.tabDidNotOpen" | t }}
+          @if (url(); as address) {
+            <app-copy-text
+              kind="link"
+              [text]="address"
+              [label]="'modelSetup.wizard.copySignInLink' | t"
+            />
+          } @else {
+            <span class="pending">{{ "modelSetup.wizard.copySignInLink" | t }}</span>
+          }
+        </p>
+      }
+    </div>
+  }
+}
+@if (deviceCode) {
+  <p class="note">{{ "modelSetup.wizard.deviceCodeWarning" | t }}</p>
+  @if (minutesLeft() !== undefined) {
+    <p class="note expiry">{{ expiry() }}</p>
+  }
+}
+@if (expired()) {
+  <app-inline-alert tone="warning" role="alert">{{
+    "modelSetup.wizard.deviceCodeExpired" | t
+  }}</app-inline-alert>
+} @else if (refusal()) {
+  <app-inline-alert tone="danger" role="alert">{{ refusal() }}</app-inline-alert>
+} @else if (stillWaiting()) {
+  <app-inline-alert tone="warning" role="none">{{
+    "modelSetup.wizard.stillWaiting" | t
+  }}</app-inline-alert>
+}

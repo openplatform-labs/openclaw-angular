@@ -1,0 +1,48 @@
+/* From ui/src/styles/plugins.css, .plugin-catalog-results--rows. */
+:host {
+  --catalog-row-columns: 2;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.offline {
+  margin: 0;
+  color: var(--muted);
+}
+
+.chip-outline {
+  flex: none;
+  width: 104px;
+  height: 32px;
+  border-radius: var(--radius-full);
+}
+
+.plugin-catalog-results__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+app-catalog-section {
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  :host {
+    --catalog-row-columns: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .plugin-catalog-results__body {
+    gap: 26px;
+  }
+}

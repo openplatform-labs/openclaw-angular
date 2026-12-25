@@ -1,0 +1,68 @@
+@if (visible().length > 0) {
+  <div class="chat-queue session-suggestions" aria-live="polite">
+    @for (suggestion of rendered(); track suggestion.id) {
+      <article #row class="session-suggestion" [attr.data-suggestion-id]="suggestion.id">
+        <details class="session-suggestion__details">
+          <summary
+            #summary
+            class="session-suggestion__summary"
+            [attr.data-suggestion-summary]="suggestion.id"
+            [attr.title]="author(suggestion) + ': ' + suggestion.text"
+          >
+            <openclaw-participant-avatar [user]="sender(suggestion)" [label]="author(suggestion)" />
+            <span class="session-suggestion__preview">
+              <b class="session-suggestion__author">{{ author(suggestion) }}</b
+              >&ngsp;<span class="session-suggestion__text">{{ suggestion.text }}</span>
+            </span>
+          </summary>
+          <div class="session-suggestion__body">{{ suggestion.text }}</div>
+        </details>
+        <div class="session-suggestion__actions">
+          @if (decides() && suggestion.state === "pending") {
+            @for (action of actions; track action.resolution) {
+              @if (!archived() || action.resolution === "dismiss") {
+                <button
+                  appIconButton
+                  class="session-suggestion__action"
+                  glyph="row"
+                  [size]="28"
+                  [icon]="action.icon"
+                  [label]="action.label | t: { author: author(suggestion) }"
+                  [disabled]="busyIds().has(suggestion.id)"
+                  (click)="resolve(suggestion, action.resolution, row)"
+                ></button>
+              }
+            }
+          } @else {
+            <small class="session-suggestion__state">{{ stateLabel(suggestion) }}</small>
+            @if (!moderates() && suggestion.state === "dismissed") {
+              <button
+                appIconButton
+                class="session-suggestion__action"
+                glyph="row"
+                [size]="28"
+                [icon]="closeIcon"
+                [label]="'common.close' | t"
+                (click)="close.emit(suggestion.id)"
+              ></button>
+            }
+          }
+        </div>
+      </article>
+    }
+    @if (visible().length > limit) {
+      <button
+        type="button"
+        class="session-suggestions__more"
+        [attr.aria-expanded]="expanded()"
+        (click)="expanded.set(!expanded())"
+      >
+        {{
+          expanded()
+            ? ("chat.messages.showLess" | t)
+            : ("chat.sessionSuggestions.more" | t: { count: hiddenCount() })
+        }}
+      </button>
+    }
+  </div>
+}

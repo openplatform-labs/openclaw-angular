@@ -1,0 +1,53 @@
+/* The pages that extend OpenClaw in ui/src/styles/layout.css. */
+.sidebar-customize {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-section-heading {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding-inline: calc(var(--sidebar-inset) + 2px) 8px;
+}
+
+.sidebar-customize__plugins {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-block-start: var(--sidebar-group-gap);
+
+  .nav-item__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-item__icon {
+    opacity: 1;
+  }
+}
+
+.sidebar-customize__plugin-art {
+  display: contents;
+}
+
+.sidebar-customize__plugin-icon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 5px;
+  color: var(--muted-strong);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

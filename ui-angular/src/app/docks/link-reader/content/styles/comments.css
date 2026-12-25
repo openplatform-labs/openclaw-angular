@@ -1,0 +1,108 @@
+.lr-comment {
+  position: relative;
+  padding-bottom: 28px;
+}
+.lr-comment:last-of-type {
+  padding-bottom: 0;
+}
+.lr-comment:not(:last-of-type)::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  bottom: 8px;
+  inset-inline-start: 11.5px;
+  width: 1px;
+  background: var(--border);
+}
+.lr-comment > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 24px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.lr-comment > header .lr-avatar {
+  width: 24px;
+  height: 24px;
+}
+.lr-comment > header strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.lr-comment-kind,
+.lr-comment-time {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+.lr-comment-time {
+  text-decoration: none;
+}
+.lr-comment-time:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lr-comment-body {
+  margin-top: 8px;
+  padding-inline-start: 34px;
+}
+.lr-review-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+.lr-review-location a {
+  color: inherit;
+}
+.lr-review-location .lr-review-file {
+  color: var(--text);
+  font-family: var(--mono);
+  text-decoration: none;
+}
+.lr-review-location .lr-review-file:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lr-review-diff {
+  margin: 0 0 12px;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+}
+.lr-review-diff > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px 0 10px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  list-style: none;
+  cursor: default;
+}
+.lr-review-diff > summary:hover {
+  color: var(--text);
+}
+.lr-review-diff[open] > summary {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.lr-review-diff .lr-note {
+  margin: 0;
+  border-radius: 0;
+}
+
+@container link-reader (max-width: 480px) {
+  .lr-comment-body {
+    padding-inline-start: 0;
+  }
+  .lr-comment:not(:last-of-type)::before {
+    display: none;
+  }
+}

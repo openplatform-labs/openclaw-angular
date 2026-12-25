@@ -1,0 +1,113 @@
+/* From settings.css of the original UI. */
+openclaw-settings-save-indicator {
+  display: block;
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.settings-save-indicator {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.settings-save-indicator--transient {
+  justify-content: center;
+  min-width: calc(8ch + 24px);
+}
+
+.settings-save-indicator__spinner {
+  color: var(--accent);
+}
+
+.settings-save-indicator__failure,
+.settings-save-indicator__title,
+.settings-save-indicator__error {
+  color: var(--danger);
+}
+
+.settings-save-indicator__title {
+  font-weight: 600;
+}
+
+.settings-save-indicator__reason {
+  max-height: min(7lh, 30dvh);
+  margin: 0;
+  overflow-y: auto;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.settings-save-indicator__error {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-save-indicator__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settings-save-indicator__action {
+  &[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  /* As high as the text of the line, so that the line keeps its height. */
+  &.settings-save-indicator__action--line {
+    min-height: 24px;
+    padding: 1px 10px;
+    font-size: var(--control-ui-text-xs);
+
+    @media (pointer: coarse) {
+      min-height: 40px;
+      padding-inline: 14px;
+    }
+  }
+}
+
+.settings-save-indicator--failure {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+
+  .settings-save-indicator__actions {
+    margin-block-start: 8px;
+  }
+}
+
+.settings-save-indicator--retrying
+  :is(.settings-save-indicator__title, .settings-save-indicator__reason) {
+  color: var(--muted);
+}
+
+.settings-save-indicator--retrying .settings-save-indicator__title {
+  font-weight: 500;
+}
+
+.settings-save-indicator--saved {
+  animation: settings-save-saved 2s linear forwards;
+}
+
+@keyframes settings-save-saved {
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-save-indicator--saved {
+    animation: none;
+  }
+}

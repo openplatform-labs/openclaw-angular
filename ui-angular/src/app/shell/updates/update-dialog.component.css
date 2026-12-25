@@ -1,0 +1,92 @@
+/* From ui/src/styles/update-run-view.css and the dialog styles of ui/src/styles/components.css. */
+.update-run-dialog__message {
+  white-space: pre-line;
+}
+
+.update-confirmation-details,
+.update-run-dialog__output {
+  max-height: min(40dvh, 320px);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.update-confirmation-details {
+  display: grid;
+  gap: 8px;
+}
+
+.update-run-dialog__output {
+  margin: 8px 0 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+summary {
+  font-size: 12px;
+}
+
+/* Has room for a message before there is one, so that it does not move the buttons. */
+.update-run-dialog__statuses {
+  flex: 1 0 100%;
+  min-height: 1lh;
+  margin-block-start: calc(-1 * var(--space-2));
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.update-run-dialog__status[role="alert"] {
+  color: var(--danger);
+}
+
+/* As wide as the longest text that the button shows. */
+.update-run-dialog__action {
+  display: inline-grid;
+  justify-items: center;
+
+  & > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &::after {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    content: attr(data-reserve);
+  }
+}
+
+.update-run-dialog__action--with-spinner::after {
+  padding-inline-start: calc(16px + var(--space-2));
+}
+
+button[aria-disabled="true"] {
+  border-color: transparent;
+  background: var(--secondary);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .update-run-dialog__statuses--report {
+    min-height: 2lh;
+  }
+}
+
+@media (forced-colors: active) {
+  button[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

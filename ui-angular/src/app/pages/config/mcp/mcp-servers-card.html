@@ -1,0 +1,79 @@
+<app-settings-section [heading]="'mcpPage.servers' | t" [description]="state.refusal()">
+  <button
+    #addButton
+    appButton
+    type="button"
+    kind="tertiary"
+    data-section-action
+    [icon]="addIcon"
+    [attr.title]="state.blockedReason()"
+    [disabled]="state.disabled()"
+    (click)="state.form.show()"
+  >
+    {{ "mcpServers.add" | t }}
+  </button>
+  <app-settings-section-help data-section-action [section]="'mcpPage.servers' | t">
+    <p>{{ "mcpPage.runtimeHint" | t }}</p>
+  </app-settings-section-help>
+  <ng-container ngProjectAs="[data-section-notice]">
+    @if (state.failure(); as failure) {
+      <app-inline-alert class="mcp-server-message" tone="danger">{{ failure }}</app-inline-alert>
+    }
+    @if (state.auth.error(); as error) {
+      <app-inline-alert tone="danger"
+        >{{ error }}<app-retry-action data-alert-action (retry)="state.auth.retry()"
+      /></app-inline-alert>
+    }
+    <span class="sr-only" role="status">{{ state.announcement() }}</span>
+  </ng-container>
+
+  @if (state.servers(); as servers) {
+    @for (server of servers; track server.name) {
+      <app-mcp-server-row
+        [server]="server"
+        [runtime]="state.runtime(server)"
+        [open]="state.expanded() === server.name"
+        [enabled]="state.enabled(server)"
+        [signedIn]="state.signedIn(server)"
+        [canSignIn]="state.canSignIn(server)"
+        [disabled]="state.disabled()"
+        [saving]="state.busy()"
+        [blockedReason]="state.blockedReason()"
+        (openChange)="state.select($event ? server.name : null)"
+        (enabledChange)="state.toggle(server.name, $event)"
+        (signIn)="state.signIn(server)"
+        (remove)="remove(server.name)"
+      >
+        @if (state.expanded() === server.name && config(); as config) {
+          <app-mcp-server-editor
+            [config]="config"
+            [server]="server"
+            [linkedSetting]="linkedSetting()"
+            (renamed)="state.select($event)"
+          />
+        }
+      </app-mcp-server-row>
+    } @empty {
+      <app-settings-empty
+        >{{ "mcpPage.noServers" | t }}
+        <app-docs-link [url]="docsUrl">{{
+          "mcpPage.setUpFirstServer" | t
+        }}</app-docs-link></app-settings-empty
+      >
+    }
+  } @else {
+    <app-settings-skeleton [rows]="2" />
+  }
+</app-settings-section>
+
+@if (state.form.open()) {
+  <app-mcp-server-dialog
+    [busy]="state.busy()"
+    [disabled]="state.form.disabled()"
+    [blockedReason]="state.blockedReason()"
+    [error]="state.form.error()"
+    (add)="state.form.submit($event)"
+    (dismissed)="state.form.close()"
+  />
+}
+<app-wizard-login [login]="state.login" [options]="signInTexts()" />

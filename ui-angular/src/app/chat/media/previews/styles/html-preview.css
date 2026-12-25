@@ -1,0 +1,73 @@
+openclaw-chat-html-preview {
+  display: contents;
+}
+
+.chat-html-preview[hidden] {
+  display: none;
+}
+
+.chat-html-preview,
+.chat-html-preview__viewport {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-html-preview {
+  min-width: 0;
+  overflow: auto;
+}
+
+.chat-html-preview__viewport {
+  position: relative;
+}
+
+.chat-html-preview__surface {
+  display: contents;
+}
+
+/* The preview makes this frame itself. */
+.chat-html-preview__surface > iframe {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--bg);
+}
+
+.chat-html-preview__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  color: var(--text);
+
+  & details {
+    flex-basis: 100%;
+  }
+
+  & summary {
+    width: fit-content;
+    cursor: var(--cursor-action);
+  }
+
+  & summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+openclaw-chat-html-preview > .file-view__save-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--warn) 40%, var(--border));
+  background: color-mix(in srgb, var(--warn) 10%, var(--panel));
+  color: var(--text);
+  font-size: var(--control-ui-text-sm);
+}

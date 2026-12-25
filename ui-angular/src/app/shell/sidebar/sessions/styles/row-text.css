@@ -1,0 +1,188 @@
+/* The second line of a session row, and what stands before its name, in ui/src/styles/layout.css. */
+.sidebar-recent-session__details {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  height: 18px;
+}
+
+.sidebar-recent-session__subtitle {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--session-row-muted, var(--muted));
+  font-size: calc(12.5px * var(--control-ui-text-scale));
+  letter-spacing: 0;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-recent-session__channel {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  letter-spacing: 0;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-recent-session__details-endcap {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  height: 18px;
+  margin-inline-start: auto;
+  overflow: hidden;
+}
+
+.session-row-trail {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: color-mix(in srgb, var(--muted) 82%, var(--sidebar-bg, var(--bg)));
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: opacity var(--duration-fast) ease;
+  pointer-events: none;
+}
+
+.session-row-trail--snooze {
+  gap: 4px;
+}
+
+.sidebar-recent-session--colored .session-row-trail {
+  color: var(--session-row-muted, var(--muted));
+}
+
+.sidebar-session__archive-glyph,
+.sidebar-session-fork-indicator {
+  display: inline-flex;
+  margin-inline-end: 6px;
+  color: var(--muted);
+  vertical-align: -2px;
+}
+
+.sidebar-session__archive-glyph svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.sidebar-session-fork-indicator svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2px;
+}
+
+/* The name of a new session is on its way: a line in its place, then it fades in. */
+.sidebar-recent-session__title-skeleton {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: min(5.5em, 65%);
+  block-size: 5px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.sidebar-recent-session--naming {
+  animation: sidebar-session-arrive var(--duration-normal) ease-out;
+
+  .sidebar-recent-session__name {
+    opacity: 0;
+  }
+}
+
+@keyframes sidebar-session-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A session of a roster has everything on one line. */
+.sidebar-recent-session--team {
+  gap: 0;
+
+  .sidebar-recent-session__text,
+  .sidebar-recent-session__details {
+    display: contents;
+  }
+
+  .sidebar-recent-session__title-row {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .sidebar-recent-session__details-endcap {
+    align-self: center;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    margin-inline-start: 6px;
+    padding-inline-end: 7px;
+    overflow: visible;
+  }
+
+  &:has(> .sidebar-child-session-toggle) .sidebar-recent-session__details-endcap {
+    padding-inline-end: 4px;
+  }
+
+  openclaw-viewer-facepile:not(:has(.viewer-facepile)),
+  .sidebar-recent-session__details-endcap:not(
+    :has(> :not(openclaw-viewer-facepile), .viewer-facepile)
+  ) {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shell:not(.shell--mobile-nav) .sidebar-recent-session:not(.sidebar-recent-session--team) {
+    .sidebar-recent-session__details-endcap:has(
+      .session-row-badges,
+      .viewer-facepile,
+      .session-row-trail
+    ) {
+      padding-inline-end: 7px;
+    }
+
+    &:has(> .sidebar-child-session-toggle)
+      .sidebar-recent-session__details-endcap:has(
+        .session-row-badges,
+        .viewer-facepile,
+        .session-row-trail
+      ) {
+      padding-inline-end: 4px;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .sidebar-recent-session__title-skeleton {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-recent-session--naming {
+    animation: none;
+  }
+
+  .session-row-trail {
+    transition: none;
+  }
+}

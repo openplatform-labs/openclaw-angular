@@ -1,0 +1,74 @@
+/* From ui/src/styles/components.css. The field and the list are those of the picker. */
+.agent-select {
+  display: block;
+  min-width: 0;
+}
+
+.agent-select .picker-select {
+  min-width: 0;
+}
+
+.agent-select__menu.oc-overlay {
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(320px, calc(100dvh - 16px));
+}
+
+.agent-select .picker-select__badge,
+.agent-select__menu .picker-select__badge {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The sheet has its own title. */
+.agent-select__menu[data-picker-phone-sheet] app-menu-heading {
+  display: none;
+}
+
+.agent-select--compact {
+  display: inline-block;
+  max-width: 100%;
+
+  .picker-select {
+    width: auto;
+  }
+
+  .picker-select__trigger {
+    --agent-avatar-size: 16px;
+
+    width: auto;
+    max-width: 100%;
+    height: 26px;
+    min-height: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .picker-select__trigger:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    background: color-mix(in srgb, var(--bg-hover) 84%, transparent);
+    color: var(--text);
+  }
+
+  .picker-select__trigger .picker-select__label {
+    max-width: min(32vw, 220px);
+  }
+
+  .picker-select__trigger .picker-select__chevron {
+    margin-inline-start: 0;
+  }
+
+  @media (pointer: coarse) {
+    .picker-select__trigger {
+      min-height: var(--settings-touch-control-height, 44px);
+    }
+  }
+}

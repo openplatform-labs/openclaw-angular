@@ -1,0 +1,338 @@
+/* A measured value: its name, the value, and its line or meter. As `app-sparkline layout="row"`. */
+.connection-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--sparkline-width, 140px);
+  grid-template-rows: auto minmax(calc(var(--control-ui-text-sm) * 1.45), auto);
+  grid-template-areas:
+    "label value trend"
+    "detail aside trend";
+  column-gap: var(--space-4);
+  align-items: start;
+  min-height: var(--list-row-min-height);
+  padding: var(--list-row-padding);
+}
+
+.connection-ping > app-sparkline.connection-ping__trend {
+  display: contents;
+}
+
+.connection-ping__stats {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 2;
+  grid-column: 1 / span 2;
+  gap: 0 var(--space-3);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+
+  > div {
+    display: flex;
+    gap: var(--space-1);
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+/* The line is always there, so that a failed ping moves nothing. */
+.connection-ping__error {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  min-height: 1lh;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+}
+
+.connection-ping__error--failed {
+  color: var(--warn);
+}
+
+.connection-activity__note {
+  margin: 0;
+  padding: var(--list-row-padding);
+}
+
+.config-host__stat-label {
+  grid-area: label;
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: var(--list-row-title-weight);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.config-host__stat-value {
+  grid-area: value;
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: var(--list-row-title-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.config-host__stat-unit {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  font-weight: 400;
+}
+
+.config-host__stat-detail {
+  grid-area: detail;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.config-host__placeholder {
+  display: inline-block;
+  width: 12ch;
+  height: 1em;
+  vertical-align: -0.1em;
+}
+
+.config-host__meter {
+  grid-area: trend;
+  align-self: center;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--border) 55%, transparent);
+
+  > div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ok);
+  }
+
+  &[data-tone="warn"] > div {
+    background: var(--warn);
+  }
+
+  &[data-tone="critical"] > div {
+    background: var(--danger);
+  }
+}
+
+openclaw-connection-page {
+  .settings-row__title > .settings-status {
+    color: inherit;
+    font: inherit;
+    white-space: normal;
+  }
+
+  .settings-row:not(.settings-row--stacked) > .settings-row__control {
+    > :is(.settings-input, .settings-input-with-hint, .connection-session-field) {
+      width: 400px;
+      max-width: 100%;
+    }
+  }
+}
+
+.settings-input-with-hint {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+
+  > app-settings-secret-input {
+    width: 100%;
+  }
+
+  > p {
+    margin: 0;
+  }
+}
+
+/* Room for two lines, because the hint comes and goes. */
+.connection-actions .settings-row__text {
+  justify-content: center;
+  min-height: calc(var(--control-ui-text-sm) * 1.45 * 2);
+}
+
+.connection-actions__buttons {
+  flex-wrap: wrap;
+}
+
+.connection-session-field {
+  position: relative;
+  min-width: 0;
+
+  > .settings-input {
+    padding-inline-end: 6.5rem;
+  }
+}
+
+.connection-session-field__actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 4px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  pointer-events: none;
+
+  .settings-row__desc:not(:empty) {
+    padding-inline-end: var(--space-2);
+  }
+
+  > button {
+    min-height: 24px;
+    padding: 0 var(--space-2);
+    font-size: var(--control-ui-text-sm);
+    line-height: 1;
+    pointer-events: auto;
+  }
+
+  > .connection-session-field__discard {
+    width: 24px;
+    padding: 0;
+    color: var(--cds-icon-secondary);
+  }
+}
+
+.connection-session-field__label {
+  display: none;
+}
+
+/* The uptime stands beside the name, and the facts below have the whole width. */
+#settings-connection-host .settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0;
+
+  .settings-row__text {
+    display: contents;
+  }
+
+  .settings-row__notes {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .settings-row__control {
+    grid-row: 1;
+    grid-column: 2;
+    width: auto;
+    max-width: none;
+  }
+}
+
+.connection-facts {
+  --connection-facts-gap: 0.9em;
+
+  display: block;
+  overflow: hidden;
+}
+
+/* The dot before the first fact of each line is outside of the box. */
+.connection-facts__items {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline-start: calc(var(--connection-facts-gap) * -1);
+
+  > * {
+    position: relative;
+    padding-inline-start: var(--connection-facts-gap);
+
+    &::before {
+      content: "·";
+      position: absolute;
+      inset-inline-start: 0;
+      width: var(--connection-facts-gap);
+      text-align: center;
+    }
+  }
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .connection-session-field > .settings-input {
+    padding-inline-end: var(--field-padding-inline);
+  }
+
+  .connection-session-field__actions {
+    position: static;
+    gap: var(--space-2);
+    justify-content: flex-end;
+    min-height: 32px;
+    margin-block-start: var(--space-2);
+    pointer-events: auto;
+
+    > button {
+      min-height: 32px;
+      padding-inline: var(--space-3);
+      font-size: inherit;
+    }
+
+    > .connection-session-field__discard {
+      width: auto;
+      padding-inline: var(--space-3);
+
+      svg {
+        display: none;
+      }
+    }
+  }
+
+  .connection-session-field__label {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  openclaw-connection-page {
+    --sparkline-width: 72px;
+
+    .settings-row:not(.settings-row--stacked) > .settings-row__control > .connection-session-field {
+      width: 100%;
+    }
+
+    .connection-actions > .connection-actions__buttons {
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+
+      > button:not(:only-child) {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding-inline: var(--space-2);
+      }
+    }
+
+    .connection-forget {
+      flex-wrap: nowrap;
+
+      > .settings-row__control {
+        flex-wrap: nowrap;
+        width: auto;
+      }
+    }
+  }
+
+  .connection-metric {
+    column-gap: var(--space-3);
+  }
+
+  .connection-ping__stats {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
+@media (forced-colors: active) {
+  .config-host__meter {
+    border: 1px solid CanvasText;
+
+    > div {
+      background: Highlight !important;
+      forced-color-adjust: none;
+    }
+  }
+}

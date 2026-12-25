@@ -1,0 +1,47 @@
+/* The lists of models are as wide as the lists around them. */
+.talk-page .settings-row__control > app-model-picker {
+  width: 220px;
+  max-width: 100%;
+}
+
+/* Beside the state and a long button the list would have no room for a name. */
+.talk-voice-notes > .settings-row__control {
+  flex-wrap: wrap;
+
+  > app-model-picker {
+    flex: 1 1 180px;
+    max-width: 220px;
+  }
+}
+
+/* The editor of the other settings brings a column of its own. */
+.talk-page .settings-disclosure__sections .settings-page {
+  padding: 0;
+}
+
+/* Room for what is wrong: the providers cannot be loaded, or the number is out of range. */
+:is(.talk-readiness, .talk-number).settings-row {
+  --title-line: calc(1.35 * var(--control-ui-text-md));
+  --text-line: calc(1.45 * var(--control-ui-text-sm));
+
+  min-height: calc(2 * var(--space-3) + var(--title-line) + var(--text-line));
+}
+
+@media (max-width: 640px) {
+  .talk-page .settings-row__control > app-model-picker {
+    flex: 1 1 220px;
+    max-width: 100%;
+  }
+
+  :is(.talk-readiness, .talk-number).settings-row {
+    --control-line: 1.5em;
+
+    min-height: calc(
+      3 * var(--space-3) + var(--title-line) + var(--text-line) + var(--control-line)
+    );
+  }
+
+  .talk-number.settings-row {
+    --control-line: 40px;
+  }
+}

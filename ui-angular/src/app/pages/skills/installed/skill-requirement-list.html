@@ -1,0 +1,102 @@
+<ul>
+  @for (row of rows(); track row.kind + row.name) {
+    @switch (row.kind) {
+      @case ("bin") {
+        <li class="skill-requirement">
+          <span class="tile" aria-hidden="true"><svg [appIcon]="icons.program"></svg></span>
+          <div class="text">
+            <span class="title mono">{{ row.name }}</span>
+            <span class="detail">{{ "skillsPage.binary" | t }}</span>
+          </div>
+          <div class="control">
+            @if (row.install && installer(); as installer) {
+              <button
+                appButton
+                type="button"
+                kind="tertiary"
+                [busy]="installing()"
+                [disabled]="page().installLocked() && !installing()"
+                (click)="install()"
+              >
+                {{ installing() ? ("skillsPage.installing" | t) : installer.label }}
+              </button>
+            } @else if (row.missing) {
+              <app-settings-status kind="warn" [label]="'skillsPage.tabs.needsSetup' | t" />
+            } @else {
+              <svg
+                class="met"
+                [appIcon]="icons.met"
+                [iconLabel]="'skillsPage.tabs.ready' | t"
+              ></svg>
+            }
+          </div>
+        </li>
+      }
+      @case ("key") {
+        <li class="skill-requirement field">
+          <span class="tile" aria-hidden="true"><svg [appIcon]="icons.key"></svg></span>
+          <div class="text">
+            <span class="title">{{ "skillsPage.apiKey" | t }}</span>
+            <span class="detail">
+              @if (homepage(); as href) {
+                <a [href]="href" [target]="target" [rel]="rel">
+                  <span>{{ "skillsPage.getYourKey" | t }}</span>
+                  <svg [appIcon]="icons.external"></svg>
+                </a>
+              } @else {
+                <span class="env">{{ skill().primaryEnv }}</span>
+              }
+            </span>
+          </div>
+          <div class="control key">
+            <input
+              #secret
+              class="settings-input"
+              type="password"
+              required
+              autocomplete="off"
+              [attr.aria-label]="keyLabel()"
+              [disabled]="key().disabled"
+              [placeholder]="keyPlaceholder()"
+              [value]="key().value"
+              (input)="edit(secret.value)"
+            />
+            <button appButton type="button" [disabled]="!key().canSave" (click)="save()">
+              {{ "skillsPage.saveKey" | t }}
+            </button>
+          </div>
+        </li>
+      }
+      @default {
+        <li class="skill-requirement">
+          <span class="tile" aria-hidden="true"><svg [appIcon]="facts[row.kind].icon"></svg></span>
+          <div class="text">
+            <span class="title mono">{{ row.name }}</span>
+            <span class="detail">{{ facts[row.kind].label | t }}</span>
+          </div>
+          <div class="control">
+            @if (row.missing) {
+              <app-settings-status kind="warn" [label]="'skillsPage.tabs.needsSetup' | t" />
+            } @else {
+              <svg
+                class="met"
+                [appIcon]="icons.met"
+                [iconLabel]="'skillsPage.tabs.ready' | t"
+              ></svg>
+            }
+          </div>
+        </li>
+      }
+    }
+  }
+</ul>
+@if (skill().primaryEnv && key().loadError; as error) {
+  <app-inline-alert tone="danger">
+    {{ "skillsPage.apiKeyConfigError" | t: { error } }}
+    <app-retry-action
+      data-alert-action
+      [label]="'skillsPage.retry' | t"
+      (retry)="page().apiKey.retryLoad()"
+    />
+  </app-inline-alert>
+}

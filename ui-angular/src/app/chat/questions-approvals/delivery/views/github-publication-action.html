@@ -1,0 +1,60 @@
+@let view = controls.view();
+@let action = view?.action;
+@if (view?.failure; as failure) {
+  <span class="chat-pr__publication-failure" role="alert">
+    {{ failure.message }}
+    <button type="button" class="chat-pr__create" (click)="controls.recover()">
+      {{ failure.retryLabel }}
+    </button>
+  </span>
+} @else if (action?.kind === "published") {
+  <a class="chat-pr__create" target="_blank" rel="noopener noreferrer" [href]="action.href">{{
+    action.label
+  }}</a>
+  @if (action.dismiss; as dismiss) {
+    <button
+      type="button"
+      class="chat-pr__dismiss"
+      [attr.aria-label]="dismiss.label"
+      [disabled]="dismiss.disabled"
+      (click)="controls.run('new')"
+    >
+      <svg [appIcon]="icons.x"></svg>
+    </button>
+  }
+} @else if (action?.kind === "unavailable") {
+  <button
+    type="button"
+    [class]="mobile() ? 'chat-pr__create' : 'chat-pr__publication-refresh'"
+    [attr.aria-label]="action.label"
+    [appTooltip]="mobile() ? undefined : action.tooltip"
+    [disabled]="action.disabled"
+    (click)="controls.run('refresh')"
+  >
+    <svg [appIcon]="icons.refresh"></svg>
+    @if (mobile()) {
+      {{ action.label }}
+    }
+  </button>
+} @else {
+  @if (action?.kind === "button") {
+    <button
+      type="button"
+      class="chat-pr__create"
+      [attr.aria-busy]="action.busy ? 'true' : null"
+      [disabled]="action.disabled"
+      (click)="controls.run(action.action)"
+    >
+      @if (action.busy) {
+        <app-spinner />
+      }
+      {{ action.label }}
+    </button>
+  }
+  @if (!mobile() && accountSelector()) {
+    <app-github-publication-account-selector
+      [publication]="publication()"
+      [presented]="presented()"
+    />
+  }
+}

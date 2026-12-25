@@ -1,0 +1,132 @@
+.cron-tab-panel__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.cron-editor-layout,
+.cron-editor,
+.cron-editor-extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cron-editor,
+.cron-editor-section {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cron-form-status {
+  padding: var(--space-3);
+  border: 1px solid var(--cds-border-subtle);
+  border-inline-start: 3px solid var(--cds-support-error);
+  border-radius: var(--radius-md);
+  background: var(--danger-subtle);
+
+  strong {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--text-strong);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.cron-form-status__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.4;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    color: var(--text-strong);
+    text-decoration-thickness: 2px;
+  }
+}
+
+.cron-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.cron-submit-reason {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .cron-page[data-view="edit"] {
+    --cron-phone-card: var(--card);
+    --cron-phone-control: color-mix(in srgb, var(--text) 6%, var(--card));
+
+    .cron-tab-panel__content {
+      gap: var(--space-4);
+    }
+  }
+
+  .settings-group.cron-editor-placement {
+    /* What is short enough stays beside its label. */
+    .settings-row:is(.cron-editor-active, .cron-field-row--bare):not(:has(.settings-input)) {
+      flex-wrap: nowrap;
+
+      > .settings-row__text {
+        flex: 0 0 auto;
+      }
+
+      > .settings-row__control {
+        flex: 0 1 auto;
+        width: auto;
+        margin-inline-start: auto;
+      }
+
+      .cron-control {
+        width: auto;
+      }
+    }
+
+    .settings-input,
+    .picker-select__trigger {
+      background: var(--cron-phone-control);
+    }
+  }
+
+  .cron-editor-actions {
+    > cds-button,
+    > button {
+      flex: 1 1 0;
+    }
+
+    > button {
+      min-height: 40px;
+    }
+  }
+
+  .cron-submit-reason {
+    flex-basis: 100%;
+  }
+}

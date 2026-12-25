@@ -1,0 +1,78 @@
+/* From ui/src/styles/identity-avatar.css. */
+:where(.identity-avatar--agent),
+.identity-avatar--agent .identity-avatar__agent-face {
+  width: 100%;
+  height: 100%;
+}
+
+.identity-avatar--agent {
+  position: relative;
+  display: inline-grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.identity-avatar--agent > .identity-avatar__image,
+.identity-avatar--agent > .identity-avatar__fallback {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identity-avatar__fallback {
+  display: grid;
+  place-items: center;
+}
+
+.identity-avatar__image {
+  z-index: 1;
+}
+
+.identity-avatar__hat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  grid-area: 1 / 1;
+  z-index: 2;
+}
+
+.identity-avatar__hat-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.identity-avatar--agent:not(.is-fallback) > .identity-avatar__image + .identity-avatar__fallback,
+.identity-avatar--agent.is-fallback > .identity-avatar__image,
+.identity-avatar--agent.is-pending > * {
+  visibility: hidden;
+}
+
+/* Not --secondary, which is the colour of the page in some themes. */
+.identity-avatar--agent.is-pending {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.identity-avatar__text {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  line-height: 1;
+}
+
+.identity-avatar__text::before {
+  content: attr(data-avatar);
+}
+
+@media (forced-colors: active) {
+  .identity-avatar--agent.is-pending {
+    box-sizing: border-box;
+    border: 1px solid GrayText;
+  }
+}

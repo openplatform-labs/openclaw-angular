@@ -1,0 +1,66 @@
+<app-settings-page-header [heading]="'tabs.labs' | t">
+  <span data-page-subtitle>{{ "subtitles.labs" | t }} <app-learn-more-link [url]="docsUrl" /></span>
+</app-settings-page-header>
+<app-settings-workspace>
+  <app-settings-page>
+    <app-settings-section>
+      @for (row of store.rows(); track row.feature.id) {
+        @let feature = row.feature;
+        @if (feature.id === "decisionAssistance" && !store.decisionPreferenceKnown()) {
+          <app-settings-row info [label]="feature.title()">
+            <span data-row-description
+              >{{ feature.description() }}
+              <span role="status">{{
+                (store.loading()
+                  ? "labsPage.decisionAssistance.loading"
+                  : "labsPage.decisionAssistance.unavailable"
+                ) | t
+              }}</span></span
+            >
+            <app-retry-action
+              [label]="'labsPage.decisionAssistance.refresh' | t"
+              [disabled]="!store.canRefresh()"
+              (retry)="store.refresh()"
+            />
+          </app-settings-row>
+        } @else {
+          <app-settings-toggle-row
+            [setting]="row.setting"
+            [label]="feature.title()"
+            [checked]="row.checked"
+            [disabled]="row.disabled"
+            [pending]="store.firstLoad()"
+            [status]="row.saving ? 'saving' : null"
+            [accept]="keepValue"
+            (act)="store.setEnabled(feature, $event)"
+          >
+            <span data-row-description
+              >{{ feature.description() }}
+              @if (feature.id === "decisionAssistance" && store.decisionOptedIn()) {
+                <br />{{ "labsPage.decisionAssistance.optedIn" | t }}
+              }
+            </span>
+          </app-settings-toggle-row>
+        }
+        @if (feature.id === "composerPredictions") {
+          <app-settings-select-row
+            setting="gateway.controlUi.experimental.composerPredictions.model"
+            nested
+            [label]="'labsPage.composerPredictions.model' | t"
+            [description]="'labsPage.composerPredictions.modelDescription' | t"
+            [options]="models()"
+            [value]="store.predictionModel()"
+            [disabled]="store.predictionModelDisabled()"
+            [status]="store.predictionModelSaving() ? 'saving' : null"
+            [accept]="chooseModel"
+          />
+        }
+      }
+      @if (store.failure(); as failure) {
+        <app-settings-row info role="alert" [label]="'labsPage.saveErrorTitle' | t">
+          <app-error-details data-row-description [error]="failure" />
+        </app-settings-row>
+      }
+    </app-settings-section>
+  </app-settings-page>
+</app-settings-workspace>

@@ -1,0 +1,120 @@
+:host {
+  display: block;
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+
+.agent-tool-summary {
+  display: grid;
+  grid-template-columns: var(--list-row-icon-size) minmax(0, 1fr) auto;
+  gap: 0 var(--space-2);
+  align-items: start;
+  min-width: 0;
+  padding-block: var(--space-2);
+  padding-inline: calc(var(--space-4) + var(--list-row-icon-size) + var(--space-2)) var(--space-4);
+  list-style: none;
+  transition: background-color var(--duration-fast) var(--ease-in-out);
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.agent-tools-chevron {
+  width: var(--list-row-icon-size);
+  height: var(--list-row-icon-size);
+  margin-block-start: 2px;
+  color: var(--muted);
+  transition: rotate var(--duration-fast) var(--ease-in-out);
+}
+
+:host([open]) .agent-tools-chevron {
+  rotate: 90deg;
+}
+
+:host(:dir(rtl):not([open])) .agent-tools-chevron {
+  rotate: 180deg;
+}
+
+.agent-tool-summary__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.agent-tool-title,
+.agent-tool-sub {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--control-ui-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-tool-title {
+  font-weight: 500;
+}
+
+.agent-tool-sub {
+  color: var(--muted);
+}
+
+:host([open]) :is(.agent-tool-title, .agent-tool-sub) {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.global {
+  text-align: start;
+}
+
+.agent-tool-toggle {
+  display: inline-flex;
+  align-self: center;
+}
+
+.agent-tool-details {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-block: var(--space-1) var(--space-3);
+  padding-inline: calc(var(--space-4) + 2 * (var(--list-row-icon-size) + var(--space-2)))
+    var(--space-4);
+}
+
+.settings-kv {
+  padding: 0;
+}
+
+.agent-tool-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agent-tool-jump {
+  color: var(--link);
+  font-size: var(--control-ui-text-sm);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-tool-summary,
+  .agent-tools-chevron {
+    transition: none;
+  }
+}

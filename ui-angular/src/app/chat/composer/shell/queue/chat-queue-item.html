@@ -1,0 +1,190 @@
+@let shown = item();
+@let props = controls();
+
+@if (hasGrip()) {
+  <button
+    type="button"
+    class="chat-queue__leading chat-queue__grip"
+    [attr.draggable]="canMove()"
+    [disabled]="!canMove()"
+    [attr.aria-label]="
+      (canMove() ? 'chat.queue.reorderQueuedMessage' : 'chat.queue.reorderUnavailable') | t
+    "
+    [attr.aria-keyshortcuts]="canMove() ? 'ArrowUp ArrowDown' : null"
+    (dragstart)="dragStart($event)"
+    (keydown)="moveByKey($event)"
+  >
+    <span class="chat-queue__grip-state chat-queue__grip-state--idle" aria-hidden="true">
+      <svg [appIcon]="icons.waiting"></svg>
+    </span>
+    @if (canMove()) {
+      <span class="chat-queue__grip-state chat-queue__grip-state--active" aria-hidden="true">
+        <svg [appIcon]="icons.grip"></svg>
+      </span>
+    }
+  </button>
+} @else {
+  <span class="chat-queue__leading chat-queue__icon" aria-hidden="true">
+    <svg [appIcon]="icons.waiting"></svg>
+  </span>
+}
+
+<app-chat-author-avatar [sender]="shown.sender" />
+
+@if (preview(); as url) {
+  <img
+    class="chat-queue__images"
+    draggable="false"
+    width="24"
+    height="24"
+    loading="lazy"
+    decoding="async"
+    [src]="url"
+    [alt]="imageCount()"
+  />
+}
+
+@if (editing()) {
+  <app-chat-queue-edit-field
+    [edit]="edit()!"
+    [text]="shown.text"
+    [sendShortcut]="props.sendShortcut"
+  />
+} @else {
+  <span class="chat-queue__copy">
+    <app-queue-message-text [raw]="shown.text" [text]="text()" [mentions]="shown.mentions" />
+    <span class="chat-queue__states">
+      @if (paused()) {
+        <span class="chat-queue__state">{{ "chat.queue.states.paused" | t }}</span>
+      }
+      @if (steered() && !canSteer()) {
+        <span class="chat-queue__badge chat-queue__badge--steered">{{
+          "chat.queue.steer" | t
+        }}</span>
+      }
+      @if (state() && (!failed() || !shown.sendError)) {
+        <span
+          [class.chat-queue__badge]="failed() || reconnecting()"
+          [class.chat-queue__badge--reconnect]="reconnecting()"
+          [class.chat-queue__state]="!failed() && !reconnecting()"
+          [attr.title]="reconnecting() ? shown.sendError : null"
+          >{{ state() }}</span
+        >
+      }
+    </span>
+  </span>
+}
+
+<span class="chat-queue__actions">
+  @if (shown.cancelled) {
+    <button
+      type="button"
+      class="chat-queue__action"
+      [attr.aria-label]="'common.copy' | t"
+      (click)="props.onQueueCopy?.(shown.id)"
+    >
+      <svg [appIcon]="icons.copy"></svg>
+    </button>
+  }
+  @if (failed() && !editing() && props.onQueueRetry) {
+    <button
+      type="button"
+      class="chat-queue__action chat-queue__retry"
+      [attr.aria-label]="'chat.queue.retryQueuedMessage' | t"
+      (click)="props.onQueueRetry(shown.id)"
+    >
+      <svg [appIcon]="icons.refresh"></svg>
+      <span>{{ "chat.queue.retry" | t }}</span>
+    </button>
+  }
+  @if (showsSteer()) {
+    <button
+      type="button"
+      class="chat-queue__action chat-queue__steer"
+      [disabled]="!canSteer()"
+      [attr.aria-label]="'chat.queue.steerQueuedMessage' | t"
+      (click)="props.onQueueSteer?.(shown.id)"
+    >
+      <svg [appIcon]="icons.arrowUp"></svg>
+      <span>{{ "chat.queue.steer" | t }}</span>
+    </button>
+  }
+  @if (editing()) {
+    @if (edit()?.editingMentions?.length) {
+      <button
+        appIconButton
+        [size]="28"
+        [icon]="icons.mention"
+        [label]="'chat.mentions.remove' | t"
+        (click)="field()?.removeMentions()"
+      ></button>
+    }
+    <button
+      type="button"
+      class="chat-queue__edit-submit"
+      [attr.aria-label]="'chat.runControls.sendMessage' | t"
+      (click)="edit()?.onEditSubmit?.()"
+    >
+      <svg [appIcon]="icons.check"></svg>
+    </button>
+    <button
+      type="button"
+      class="chat-queue__edit-cancel"
+      [attr.aria-label]="'chat.queue.cancelEdit' | t"
+      (click)="edit()?.onCancel()"
+    >
+      <svg [appIcon]="icons.x"></svg>
+    </button>
+  } @else {
+    @if (!busy()) {
+      <button
+        type="button"
+        class="chat-queue__remove"
+        [disabled]="removeBlocked()"
+        [attr.aria-busy]="shown.removing ? 'true' : null"
+        [attr.aria-label]="'chat.queue.removeQueuedMessage' | t"
+        (click)="remove($event)"
+        (dblclick)="$event.stopPropagation()"
+      >
+        @if (shown.removing) {
+          <app-spinner [size]="14" />
+        } @else {
+          <svg [appIcon]="icons.trash"></svg>
+        }
+      </button>
+    }
+    @if (editable()) {
+      <span
+        class="chat-queue__overflow"
+        (pointerdown)="menuInput($event)"
+        (keydown)="menuInput($event)"
+      >
+        <button
+          type="button"
+          class="chat-queue__more"
+          [attr.aria-label]="'chat.queue.moreActions' | t"
+          [disabled]="!canEdit()"
+          [appMenuTrigger]="more"
+        >
+          <svg [appIcon]="icons.more"></svg>
+        </button>
+        <app-menu
+          #more
+          placement="top-end"
+          [label]="'chat.queue.moreActions' | t"
+          [items]="menuItems()"
+          [disabled]="!canEdit()"
+        />
+      </span>
+    }
+  }
+</span>
+
+@if (shown.sendError && !reconnecting()) {
+  <span class="chat-queue__error">
+    @if (failed() && state()) {
+      <span class="chat-queue__badge">{{ state() }}</span>
+    }
+    <span class="chat-queue__error-text" [attr.title]="shown.sendError">{{ shown.sendError }}</span>
+  </span>
+}

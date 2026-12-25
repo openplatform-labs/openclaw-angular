@@ -1,0 +1,120 @@
+<ng-template #entries appActivityEntries let-overrides="overrides" let-groups="groups">
+  @for (group of groups; track group.key) {
+    @for (entry of group.messages; track entry.key) {
+      <gallery-tool-bubble
+        [message]="entry.message"
+        [messageKey]="entry.key"
+        [options]="bubbleOptions(overrides)"
+      />
+    }
+  }
+</ng-template>
+
+<gallery-state label="Rows, closed: running, done, failed, blocked, interrupted, skipped">
+  <div class="stack">
+    @for (item of closed; track item.id) {
+      <openclaw-chat-tool-card [card]="item" [options]="cardOptions(item)" />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Rows with the last lines of the output">
+  <div class="stack">
+    @for (item of trail; track item.id) {
+      <openclaw-chat-tool-card [card]="item" [options]="cardOptions(item, { inlineCommands })" />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Open: command, failed command, code, changes, rejected change, values, error">
+  <div class="stack">
+    @for (item of opened; track item.id) {
+      <openclaw-chat-tool-card [card]="item" [options]="cardOptions(item, { open: true })" />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Open: calls inside a call, and the execution that contains it">
+  <openclaw-chat-tool-card
+    [card]="parent"
+    [options]="cardOptions(parent, { open: true, executionCards: [parent] })"
+    [children]="nested"
+  />
+  <ng-template #nested>
+    @for (item of closed.slice(0, 2); track item.id) {
+      <openclaw-chat-tool-card [card]="item" [options]="cardOptions(item)" />
+    }
+  </ng-template>
+</gallery-state>
+
+<gallery-state label="The code of the row is loading, and could not be loaded">
+  <app-tool-card-row-placeholder [card]="closed[0]!" [options]="cardOptions(closed[0]!)" />
+  <app-chat-import-boundary inline [source]="broken" />
+</gallery-state>
+
+<gallery-state label="Activity of a run: live, closed, open">
+  @for (activity of activities; track activity.id) {
+    <app-activity-group-content
+      presentation="standalone"
+      [groups]="activity.groups"
+      [options]="activityOptions(activity)"
+      [renderEntries]="entries"
+    />
+  }
+</gallery-state>
+
+<gallery-state label="Activity in a bubble that works">
+  <app-activity-group-content
+    presentation="standalone"
+    [groups]="activities[0]!.groups"
+    [options]="bubbleActivity()"
+    [renderEntries]="entries"
+  />
+  <app-chat-bubble-activity label="Voice transcript" [open]="true"
+    >What the person said, as text.</app-chat-bubble-activity
+  >
+</gallery-state>
+
+<gallery-state label="Subagents: started together, stopped, names, models">
+  <app-activity-group-content
+    presentation="standalone"
+    [groups]="subagents"
+    [options]="activityOptions({ id: 'subagents' })"
+    [renderEntries]="entries"
+  />
+  <div class="row">
+    <app-subagent-desktop-avatar sessionKey="agent:main:subagent:a" [working]="true" />
+    <app-subagent-desktop-avatar sessionKey="agent:main:subagent:b" />
+    <span class="narrow"><app-subagent-list-name name="Review the authentication flow 12" /></span>
+    <app-subagent-model label="GPT-6.2 Astra" compactLabel="6.2 Astra" provider="openai" />
+    <app-subagent-model label="Local model" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Notes: progress, finished work, compaction, mode change">
+  <openclaw-chat-tool-card [card]="receipt" [options]="cardOptions(receipt)" />
+  <app-chat-status-note [item]="fastMode" />
+  <app-chat-compaction-activity [item]="compaction" />
+  <app-work-group-summary [item]="{ key: 'work', durationMs: 125000 }" [options]="workOptions()" />
+</gallery-state>
+
+<gallery-state label="Something to do">
+  <app-chat-action-card
+    icon="shieldQuestion"
+    heading="Screen recording is off"
+    subtitle="Example Mac"
+  >
+    <p>Turn it on in the system settings, then try again.</p>
+  </app-chat-action-card>
+  <app-chat-action-card inline icon="globe" heading="Sign in to continue">
+    <button appButton type="button">Open the browser</button>
+  </app-chat-action-card>
+</gallery-state>
+
+<gallery-state label="Output in the side panel: complete, loading, only a part, failed">
+  <div class="panels">
+    @for (output of outputs; track output.id) {
+      <openclaw-chat-tool-output [content]="output.content" [loadFullMessage]="output.load" />
+    }
+  </div>
+</gallery-state>

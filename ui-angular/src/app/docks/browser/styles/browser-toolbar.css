@@ -1,0 +1,102 @@
+/* From ui/src/components/browser/browser-panel.css. */
+app-browser-toolbar {
+  .bp-profile {
+    max-width: 100px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The list belongs to the button before it. */
+  app-menu {
+    line-height: normal;
+  }
+
+  .bp-icon[aria-busy="true"] svg,
+  .bp-toolbar-menu [aria-busy="true"] svg {
+    animation: bp-toolbar-spin 1s linear infinite;
+  }
+
+  .bp-toolbar-menu {
+    min-width: 200px;
+  }
+
+  .bp-toolbar-menu .oc-menu-item__icon {
+    color: var(--muted);
+
+    > svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .bp-toolbar-active .oc-menu-item__icon {
+    color: var(--accent);
+  }
+
+  &[data-mobile="false"] {
+    padding-block: 8px;
+  }
+
+  &[data-mobile="true"] {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border-strong);
+    background: color-mix(in srgb, var(--bg) 55%, var(--bg-elevated));
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 18px;
+
+    .bp-toolbar-group {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      height: 36px;
+    }
+
+    .bp-icon {
+      --icon-button-glyph: 18px;
+      --icon-button-stroke: 2px;
+
+      &:disabled {
+        opacity: 0.4;
+      }
+
+      &:not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"]) {
+        background: var(--border);
+        color: var(--text);
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--muted);
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bp-icon[aria-busy="true"] svg,
+    .bp-toolbar-menu [aria-busy="true"] svg {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bp-icon:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+@keyframes bp-toolbar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

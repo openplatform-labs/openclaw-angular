@@ -1,0 +1,75 @@
+/* The palette in ui/src/styles/components.css and command-palette.css. */
+app-command-palette-frame {
+  display: contents;
+}
+
+.cmd-palette-stack {
+  --composer-attached-surface: color-mix(
+    in srgb,
+    var(--chat-composer-surface) 60%,
+    var(--background, var(--bg))
+  );
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(var(--shell-canvas-height, 100dvh) - var(--cmd-palette-top) - 24px);
+  overflow: hidden;
+  border-radius: calc(20px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background:
+    linear-gradient(var(--composer-attached-surface), var(--composer-attached-surface)),
+    var(--bg-content, var(--bg));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text-strong) 9%, transparent),
+    var(--overlay-modal-shadow);
+
+  :root[data-theme-mode="light"] & {
+    --composer-attached-surface: color-mix(
+      in srgb,
+      var(--text-strong) 4%,
+      color-mix(in srgb, var(--chat-composer-surface) 60%, var(--background, var(--bg)))
+    );
+
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 6%),
+      var(--overlay-modal-shadow);
+  }
+
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+}
+
+.cmd-palette {
+  --cmd-palette-inset: 18px;
+
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(20px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background:
+    linear-gradient(var(--chat-composer-surface), var(--chat-composer-surface)),
+    var(--bg-content, var(--bg));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text-strong) 6%, transparent),
+    0 1px 2px rgb(0 0 0 / 4%),
+    0 3px 8px rgb(0 0 0 / 4%);
+}
+
+.cmd-palette--prompt {
+  min-height: 112px;
+}
+
+.cmd-palette[data-attachment-drop-active] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--chat-composer-surface));
+
+  & > * {
+    opacity: 0.5;
+  }
+}

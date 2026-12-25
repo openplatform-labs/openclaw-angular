@@ -1,0 +1,183 @@
+<button
+  #backdrop
+  type="button"
+  class="sidebar-issues-panel__backdrop"
+  [attr.aria-label]="'common.close' | t"
+  (click)="leave()"
+></button>
+<openclaw-menu-surface>
+  @let position = props().panelPosition;
+  <section
+    #panel
+    id="sidebar-issues-panel"
+    class="sidebar-issues-panel"
+    role="dialog"
+    aria-labelledby="sidebar-issues-panel-heading"
+    [attr.aria-modal]="sheet ? 'true' : null"
+    [style.left.px]="position.left"
+    [style.top.px]="position.anchor === 'top' ? position.top : null"
+    [style.bottom.px]="position.anchor === 'bottom' ? position.bottom : null"
+    [style.--sidebar-issues-panel-top]="position.anchor === 'top' ? position.top + 'px' : null"
+    [style.--sidebar-issues-panel-bottom]="
+      position.anchor === 'bottom' ? position.bottom + 'px' : null
+    "
+    (keydown)="press($event)"
+  >
+    <div #grabber class="sidebar-issues-panel__grabber" aria-hidden="true"></div>
+    <header class="sidebar-issues-panel__header">
+      <h2
+        id="sidebar-issues-panel-heading"
+        class="sidebar-issues-panel__heading"
+        [textContent]="'attention.issues' | t"
+      ></h2>
+      <div class="sidebar-issues-panel__header-actions">
+        <button
+          appIconButton
+          appSidebarAttentionFocus
+          class="sidebar-issues-panel__more"
+          [size]="28"
+          [label]="'browser.moreActions' | t"
+          [icon]="icons.more"
+          [appMenuTrigger]="actions"
+          appMenuTriggerFocus="trigger"
+        ></button>
+        <app-menu
+          #actions
+          placement="bottom-end"
+          [label]="'browser.moreActions' | t"
+          [items]="menuItems()"
+          [navigate]="openNotifications"
+          (itemSelect)="chooseAction($event)"
+        />
+        <button
+          appIconButton
+          appSidebarAttentionFocus
+          class="sidebar-issues-panel__mobile-close"
+          [size]="28"
+          [label]="'common.close' | t"
+          [icon]="icons.close"
+          (click)="props().onClose()"
+        ></button>
+      </div>
+    </header>
+    <app-hub-tabs
+      id="sidebar-issues"
+      class="sidebar-issues-panel__tabs"
+      variant="sub"
+      [label]="'attention.tabs.label' | t"
+      [tabs]="tabs()"
+      [active]="selectedTab()"
+      (tabSelect)="selectTab($event)"
+    />
+    <div class="sidebar-issues-panel__list-wrap">
+      <div
+        #list
+        appSidebarAttentionFocus
+        id="sidebar-issues-tabpanel"
+        class="sidebar-issues-panel__list"
+        role="tabpanel"
+        tabindex="0"
+        (focusin)="rememberFocus($event)"
+        [attr.aria-labelledby]="'sidebar-issues-tab-' + selectedTab()"
+      >
+        @if (mentionNotice(); as notice) {
+          <div class="sidebar-issues-panel__mentions-note" role="status">
+            <span>{{ "attention.mentions." + notice | t }}</span>
+            @if (notice === "error") {
+              <span>{{ mentionStatus().error }}</span>
+              <button
+                appButton
+                appSidebarAttentionFocus
+                type="button"
+                kind="tertiary"
+                class="sidebar-issues-panel__action"
+                [busy]="mentionStatus().phase === 'loading'"
+                (click)="props().mentionSource.refresh()"
+              >
+                {{ "attention.mentions.refresh" | t }}
+              </button>
+            }
+          </div>
+        }
+        @if (mentionsLoading()) {
+          @if (loadingDue()) {
+            <div class="sidebar-issues-panel__loading" role="status">
+              <app-spinner [size]="16" />
+              <span class="sr-only">{{ "attention.mentions.loading" | t }}</span>
+            </div>
+          }
+        } @else if (exit.rows().length === 0 && !mentionNotice()) {
+          <div class="sidebar-issues-panel__empty">
+            <span class="sidebar-issues-panel__empty-icon" aria-hidden="true">
+              <svg [appIcon]="icons.inbox"></svg>
+            </span>
+            <strong>{{
+              (mentionsTab() ? "attention.mentions.emptyTitle" : "attention.emptyTitle") | t
+            }}</strong>
+            @if (mentionsTab()) {
+              <span>{{ "attention.mentions.emptyBody" | t }}</span>
+            }
+          </div>
+        }
+        @for (row of exit.rows(); track row.identity) {
+          @let entry = row.entry;
+          @switch (entry.type) {
+            @case ("outbox") {
+              <app-sidebar-outbox-item [entry]="entry" [navigate]="props().onNavigate" />
+            }
+            @case ("approval") {
+              <app-sidebar-approval-item
+                [approval]="entry.approval"
+                [pending]="approvalDecision.deciding()"
+                [navigate]="props().onNavigate"
+                (decision)="decide($event)"
+              />
+            }
+            @case ("attention") {
+              <app-sidebar-issue-item
+                [item]="entry"
+                [dismissible]="entry.dismissal !== null"
+                [navigate]="props().onNavigate"
+                (dismiss)="dismiss(entry)"
+                (openItem)="props().onOpen($event)"
+              />
+            }
+            @case ("mention") {
+              <app-sidebar-mention-item
+                [mention]="entry.mention"
+                [dismissing]="isLeaving(entry.mention.id)"
+                [canDismiss]="canDismissMentions()"
+                [navigate]="props().onNavigate"
+                (dismiss)="exit.dismiss([entry.mention.id])"
+                (opened)="props().mentionSource.dismiss([entry.mention.id])"
+              />
+            }
+            @case ("update") {
+              <app-sidebar-update-surface
+                [dismissible]="entry.dismissal !== null"
+                [watchUpdateProgress]="props().watchUpdateProgress"
+                (dismiss)="dismiss(entry)"
+                (reviewUpdate)="props().onNavigate('updates')"
+              />
+            }
+          }
+        }
+      </div>
+      <div
+        class="sidebar-issues-panel__overflow-cue sidebar-issues-panel__overflow-cue--top"
+        aria-hidden="true"
+        [hidden]="!overflow().above"
+      ></div>
+      <div
+        class="sidebar-issues-panel__overflow-cue sidebar-issues-panel__overflow-cue--bottom"
+        aria-hidden="true"
+        [hidden]="!overflow().below"
+      ></div>
+    </div>
+    @if (mentionsTab()) {
+      <footer class="sidebar-issues-panel__mentions-note">
+        <span>{{ "attention.mentions.retention" | t }}</span>
+      </footer>
+    }
+  </section>
+</openclaw-menu-surface>

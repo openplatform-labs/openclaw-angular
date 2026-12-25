@@ -1,0 +1,61 @@
+@if (rail.view(); as view) {
+  <aside
+    class="chat-position-rail"
+    [style.--chat-position-rail-count]="view.count"
+    [attr.aria-label]="label()"
+    (pointerleave)="rail.pointerLeft()"
+  >
+    <div class="chat-position-rail__track">
+      <div
+        class="chat-position-rail__marks"
+        role="list"
+        [attr.aria-label]="label()"
+        [appPositionRailScroller]="rail"
+        (scroll)="rail.scrolled()"
+      >
+        <div class="chat-position-rail__virtual-space">
+          @for (entry of view.entries; track entry.marker.id) {
+            <div
+              class="chat-position-rail__item"
+              role="listitem"
+              [attr.data-hovered]="entry.marker.id === view.hoveredId ? '' : null"
+              [attr.data-hover-distance]="entry.hoverDistance"
+              [attr.aria-posinset]="entry.index + 1"
+              [attr.aria-setsize]="view.count"
+            >
+              <!-- The rail sets aria-current, data-visible and tabindex of the button itself. -->
+              <button
+                class="chat-position-rail__marker"
+                type="button"
+                [style.top.px]="entry.index * markerHeight"
+                [appPositionRailMarker]="rail"
+                [markerId]="entry.marker.id"
+                [attr.aria-label]="markerLabel(entry.marker, entry.index, view.count)"
+                [attr.aria-description]="hint()"
+                (pointerenter)="rail.markerHovered(entry.marker.id)"
+                (focus)="rail.markerFocused(entry.marker.id, $event)"
+                (blur)="rail.markerBlurred()"
+                (keydown)="rail.markerKeyDown(entry.index, $event)"
+                (click)="rail.select(entry.marker)"
+              >
+                <span class="chat-position-rail__tick" aria-hidden="true"></span>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+      @if (view.previewMarker; as marker) {
+        <!-- Without its code there is no preview: the label of the marker says enough. -->
+        @defer (on immediate) {
+          <app-chat-position-rail-preview
+            [marker]="marker"
+            [markerLabel]="roleLabel(marker)"
+            [assistant]="assistant()"
+            [rail]="rail"
+            [resolveLiveMessage]="view.resolveLiveMessage"
+          />
+        }
+      }
+    </div>
+  </aside>
+}

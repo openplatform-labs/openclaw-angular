@@ -1,0 +1,99 @@
+<app-hub-page-header
+  class="sessions-hub-header"
+  active="projects"
+  subtitle=""
+  [heading]="'tabs.sessions' | t"
+  [headingDetail]="'– ' + title()"
+  [tabs]="hub.tabs()"
+  (tabSelect)="hub.open($event)"
+/>
+<app-settings-workspace
+  id="sessions-hub-panel"
+  role="tabpanel"
+  aria-labelledby="sessions-tab-projects"
+>
+  <app-settings-page wide class="projects-page">
+    @if (!state.canAdmin()) {
+      <app-inline-alert tone="info" role="note">{{
+        "projectsPage.adminRequired" | t
+      }}</app-inline-alert>
+    }
+    <section appSessionHub [attr.aria-label]="title()">
+      <div class="sessions-controls">
+        <app-search-field size="sm" [label]="'projectsPage.search' | t" [(query)]="state.search" />
+        @if (state.canAdmin()) {
+          <span class="sessions-controls__fill"></span>
+          <button
+            appButton
+            type="button"
+            id="projects-register:trigger"
+            class="projects-register"
+            [icon]="icons.add"
+            [attr.aria-label]="phone() ? ('projectsPage.register' | t) : null"
+            [disabled]="state.actionsDisabled()"
+            [appMenuTrigger]="registerMenu"
+          >
+            @if (!phone()) {
+              <span class="projects-register__label">{{ "projectsPage.register" | t }}</span>
+              <svg [appIcon]="icons.open"></svg>
+            }
+          </button>
+          <app-menu
+            #registerMenu
+            placement="bottom-end"
+            [label]="'projectsPage.register' | t"
+            [items]="registerItems"
+            (itemSelect)="register($event.detail.id)"
+          />
+        }
+      </div>
+      @if (!state.selected() && state.error(); as message) {
+        <app-inline-alert tone="danger" role="alert">{{ message }}</app-inline-alert>
+      }
+      @switch (state.phase()) {
+        @case ("loading") {
+          <app-session-skeleton-rows grouped />
+        }
+        @case ("failed") {
+          <div class="sessions-empty">
+            <app-retry-action [disabled]="!state.connected()" (retry)="state.load()" />
+          </div>
+        }
+        @case ("ready") {
+          @if (state.groups().length > 0) {
+            <div class="session-list">
+              @for (group of state.groups(); track group.id) {
+                <section class="session-list__group" [attr.aria-label]="group.label">
+                  <div class="session-list__heading" aria-hidden="true">
+                    {{ group.label }}
+                    <span class="session-list__count projects-group__count">{{
+                      group.rows.length
+                    }}</span>
+                  </div>
+                  <div class="session-list__rows" role="list">
+                    @for (project of group.rows; track project.id) {
+                      <app-project-row [project]="project" />
+                    }
+                  </div>
+                </section>
+              }
+            </div>
+          }
+        }
+      }
+      <div role="status">
+        @if (state.emptyMessage(); as message) {
+          <div class="sessions-empty">
+            <div class="sessions-empty__message">{{ message }}</div>
+          </div>
+        }
+      </div>
+    </section>
+  </app-settings-page>
+</app-settings-workspace>
+@if (state.selected(); as project) {
+  <app-project-details-dialog [project]="project" />
+}
+@if (state.browserOpen()) {
+  <app-project-browser-dialog />
+}

@@ -1,0 +1,112 @@
+/* From ui/src/styles/chat/selection-annotations.css. */
+.chat-comment-preview {
+  --openclaw-tooltip-max-width: min(360px, calc(100vw - 24px));
+  --openclaw-tooltip-padding: 12px;
+  --openclaw-tooltip-border-radius: var(--menu-radius);
+}
+
+.chat-comment-preview__scroll {
+  width: min(334px, calc(100vw - 50px));
+  max-height: min(320px, calc(100dvh - 26px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+}
+
+.chat-comment-preview__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-comment-preview__item {
+  position: relative;
+  padding-inline-start: 28px;
+
+  & + .chat-comment-preview__item {
+    margin-top: 12px;
+  }
+
+  &::before {
+    content: counter(list-item);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    box-sizing: border-box;
+    padding-inline: 3px;
+    border-radius: var(--radius-full);
+    background: var(--accent-subtle);
+    color: var(--accent);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.chat-comment-preview__body {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.chat-comment-preview__text {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.chat-comment-preview__text--selection {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-comment-preview__text--comment {
+  max-height: 4lh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+
+  &:focus-visible {
+    outline: 1px solid var(--muted);
+    outline-offset: -1px;
+  }
+}
+
+.chat-comment-preview__text + .muted {
+  margin-top: 4px;
+}
+
+:is(.chat-comment-preview__scroll, .chat-comment-preview__text--comment)[data-scrollable] {
+  --annotation-fade-top: 12px;
+  --annotation-fade-bottom: 12px;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--annotation-fade-top),
+    black calc(100% - var(--annotation-fade-bottom)),
+    transparent
+  );
+
+  &[data-at-start] {
+    --annotation-fade-top: 0px;
+  }
+
+  &[data-at-end] {
+    --annotation-fade-bottom: 0px;
+  }
+}

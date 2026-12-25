@@ -1,0 +1,23 @@
+// Which theme is active, read from the attributes that the theme store and theme-boot.js set on
+// <html>. Everything stays inside :where(), so a palette file in public/themes always wins.
+
+$-named: '[data-theme]:not([data-theme="dark"], [data-theme="light"])';
+$-ios: ".openclaw-native-ios";
+$-light: '[data-theme-mode="light"]';
+
+/// The default "claw" theme: Carbon Gray 100 in dark mode, Gray 10 in light mode.
+$claw: ":root:where(:not(#{$-named}, #{$-ios}))";
+$claw-light: "#{$claw}:where(#{$-light})";
+
+/// Every other palette: built in, imported or from a plugin.
+$named: ":root:where(#{$-named}, #{$-ios})";
+$named-light: "#{$named}:where(#{$-light})";
+
+/// Named palettes, and claw once the user has picked an own accent colour (an inline --accent).
+$accented: ':root:where(#{$-named}, #{$-ios}, [style*="--accent:"])';
+
+/// Claw in Carbon's own colours, and its light mode.
+$plain: ':root:where(:not(#{$-named}, #{$-ios}, [style*="--accent:"]))';
+$plain-light: "#{$plain}:where(#{$-light})";
+
+$light: ":root:where(#{$-light})";

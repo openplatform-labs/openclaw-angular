@@ -1,0 +1,82 @@
+@let embedded = panel.inputs.embedded;
+@let browser = panel.browser();
+@let dock = panel.dock();
+<app-dock-panel
+  [class]="'bp bp--' + (embedded ? 'embedded' : dock.placement)"
+  [dock]="dock"
+  [embedded]="embedded"
+  [outerDocks]="outerDocks"
+  [label]="'browser.title' | t"
+  [resizeLabel]="'browser.resize' | t"
+>
+  @if (showsTabs()) {
+    <app-panel-header class="bp-header" [withTabs]="!embedded && dock.placement !== 'bottom'">
+      <app-panel-tab-strip
+        newTabAction
+        [tabs]="tabs()"
+        [activeId]="browser.activeTargetId"
+        [controls]="panelId"
+        [focusOwner]="tabFocus"
+        [newLabel]="embedded ? undefined : ('browser.newTab' | t)"
+        (tabSelect)="panel.browser().selectTab($event.id)"
+        (tabClose)="panel.browser().closeTab($event)"
+        (newTab)="panel.browser().beginNewTab()"
+      >
+        <ng-template [panelTabIcon]="tabs()" let-tab>
+          @if (tab.favicon; as favicon) {
+            <img class="tabstrip-tab__favicon" alt="" [src]="favicon" />
+          } @else if (tab.icon; as icon) {
+            <svg [appIcon]="icon"></svg>
+          }
+        </ng-template>
+      </app-panel-tab-strip>
+      @if (!embedded) {
+        <app-browser-dock-actions data-panel-action />
+      }
+    </app-panel-header>
+  }
+  @if (signIn(); as signIn) {
+    <app-browser-sign-in-bar
+      [signIn]="signIn"
+      (cancelled)="panel.browser().finishLogin(true)"
+      (handedBack)="panel.browser().finishLogin(false)"
+    />
+  }
+  <app-browser-toolbar />
+  @if (browser.mode === "annotate") {
+    <app-browser-annotate-bar
+      [empty]="browser.strokes.length === 0"
+      (undo)="panel.browser().input.undoStroke()"
+      (cleared)="panel.browser().input.clearStrokes()"
+      (done)="panel.browser().exitCaptureModes()"
+      (send)="panel.browser().input.sendAnnotation({})"
+    />
+  }
+  @if (note(); as note) {
+    @if (note.tone === "danger") {
+      <app-inline-alert compact class="bp-note bp-note--error" tone="danger">
+        <div>{{ note.summary }}</div>
+        <app-error-details [error]="note.details" />
+        @if (note.retry) {
+          <button
+            appButton
+            data-alert-action
+            type="button"
+            kind="tertiary"
+            (click)="panel.browser().refreshAll()"
+          >
+            {{ "common.retry" | t }}
+          </button>
+        }
+      </app-inline-alert>
+    } @else {
+      <app-inline-alert compact class="bp-note" tone="info">{{ note.summary }}</app-inline-alert>
+    }
+  }
+  <app-browser-viewport
+    [id]="panelId"
+    [attr.aria-labelledby]="
+      showsTabs() && browser.activeTargetId ? panelId + '-tab-' + browser.activeTargetId : null
+    "
+  />
+</app-dock-panel>

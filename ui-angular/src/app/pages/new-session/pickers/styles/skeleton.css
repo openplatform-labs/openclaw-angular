@@ -1,0 +1,92 @@
+/* What is on its way in a picker. From ui/src/styles/new-session.css. */
+.new-session-page__skeletons {
+  display: flex;
+  flex-direction: column;
+}
+
+.new-session-page__skeleton-row {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  height: 32px;
+  padding-inline: 8px;
+  animation: new-session-placeholder-pulse 1.4s ease-in-out infinite;
+}
+
+.new-session-page__skeleton-icon,
+.new-session-page__skeleton-bar {
+  flex: none;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.new-session-page__skeleton-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.new-session-page__skeleton-bar {
+  height: 10px;
+}
+
+.new-session-page__skeletons--tray {
+  flex-direction: row;
+  gap: 2px;
+
+  .new-session-page__skeleton-row {
+    height: 26px;
+    padding-inline: 10px;
+  }
+}
+
+.new-session-page__picker-panel > .new-session-page__skeletons {
+  padding: 0 10px 8px;
+}
+
+.new-session-page__picker-scroll {
+  .new-session-page__skeleton-row {
+    gap: 8px;
+    height: calc(var(--picker-row-height) + var(--menu-item-gap));
+    padding-inline: var(--picker-row-inset);
+  }
+
+  .new-session-page__skeleton-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .new-session-page__skeletons--tray {
+    flex-direction: column;
+
+    .new-session-page__skeleton-row {
+      height: 36px;
+      padding: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-session-page__skeleton-row {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .new-session-page__skeleton-icon,
+  .new-session-page__skeleton-bar {
+    background: GrayText;
+  }
+}
+
+@keyframes new-session-placeholder-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}

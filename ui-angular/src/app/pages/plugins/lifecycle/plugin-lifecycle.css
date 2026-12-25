@@ -1,0 +1,96 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The switch and the settings stay together when the row does not fit. */
+.state {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Unavailable for a reason that the tooltip gives, so it can still be reached. */
+[aria-disabled="true"]:not(:disabled, [aria-busy="true"]) {
+  border-color: var(--cds-button-disabled);
+  background: transparent;
+  color: var(--cds-text-disabled);
+  cursor: not-allowed;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin-inline: 2px 4px;
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+.plugin-catalog-detail__enabled {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--muted-strong);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.settings {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: -8px;
+  border-radius: var(--radius-full);
+  color: var(--muted);
+
+  &:hover {
+    background: var(--cds-background-hover);
+    color: var(--text-strong);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* The container is the page of the plugin. */
+@container (max-width: 560px) {
+  :host {
+    flex: 1 1 100%;
+    gap: 8px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .state {
+    margin-inline-start: auto;
+  }
+
+  :host(:not(:has(.plugin-catalog-detail__enabled))) :is(button, app-plugin-ask-action) {
+    flex: 1 1 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .divider {
+    background: CanvasText;
+  }
+
+  [aria-disabled="true"] {
+    color: GrayText;
+  }
+}

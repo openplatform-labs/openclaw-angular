@@ -1,0 +1,31 @@
+/* ui/src/pages/device/device.css */
+.device-domains,
+.device-extension-setup {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.device-domain-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+
+  > cds-text-input {
+    flex: 1 1 12rem;
+  }
+
+  /* The text of a button without a frame ends at the edge of the card. */
+  > cds-button[kind="ghost"] {
+    margin-inline-end: calc(-1 * var(--space-4));
+  }
+}
+
+.device-extension-setup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}

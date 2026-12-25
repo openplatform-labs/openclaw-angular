@@ -1,0 +1,92 @@
+/* The actions of a section heading in ui/src/styles/layout.css. */
+.sidebar-session-group-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidebar-session-group-action-size);
+  height: var(--sidebar-session-group-action-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 82%, var(--sidebar-bg, var(--bg)));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.6px;
+  }
+
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+.sidebar-recent-sessions__head:where(:hover, :has(:focus-visible)) .sidebar-session-group-actions,
+.sidebar-session-group-actions[aria-expanded="true"],
+.sidebar-session-group-actions.sidebar-session-sort--filtered {
+  opacity: var(--sidebar-toolbar-action-opacity, 1);
+  pointer-events: auto;
+}
+
+.sidebar-session-group-actions:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--text);
+  opacity: 1;
+}
+
+/* The gap of the heading is too wide between two of them. */
+.sidebar-recent-sessions__head
+  > :is(.sidebar-session-group-actions, app-new-session-link)
+  + .sidebar-session-group-actions,
+.sidebar-recent-sessions__head
+  > :is(.sidebar-session-group-actions, app-new-session-link)
+  + app-new-session-link
+  > .sidebar-session-group-actions {
+  margin-inline-start: -8px;
+}
+
+.sidebar-session-sort {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.sidebar-session-sort--filtered::after {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--bg);
+  content: "";
+}
+
+@media (hover: none), (pointer: coarse) {
+  .sidebar-session-group-actions {
+    opacity: var(--sidebar-toolbar-action-opacity, 1);
+    pointer-events: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .sidebar-session-sort--filtered::after {
+    forced-color-adjust: none;
+    background: Highlight;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-session-group-actions {
+    transition: none;
+  }
+}

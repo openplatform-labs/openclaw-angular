@@ -1,0 +1,119 @@
+@let button = picker.trigger();
+<details
+  #details
+  class="chat-controls__inline-select chat-controls__model-picker"
+  data-chat-autotype-shortcuts
+  data-chat-native-picker
+  (click)="overlay.activate($event)"
+  (toggle)="overlay.toggled()"
+  (keydown)="picker.keydown($event)"
+>
+  <summary
+    #trigger
+    class="chat-controls__inline-select-trigger chat-controls__model-trigger"
+    [id]="overlay.triggerId"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    [attr.aria-controls]="overlay.id"
+    data-chat-model-select="true"
+    [attr.data-chat-model-locked]="button.locked"
+    [attr.data-chat-select-value]="options().selectedModelValue"
+    [attr.data-chat-model-empty]="button.empty"
+    [attr.aria-label]="button.ariaLabel"
+    aria-busy="false"
+    [attr.aria-disabled]="button.disabled"
+    [attr.aria-description]="button.ariaDescription"
+  >
+    @if (button.icon; as icon) {
+      <app-provider-icon
+        class="chat-controls__trigger-provider-icon"
+        [class.chat-controls__trigger-provider-icon--disambiguates]="icon.disambiguates"
+        [provider]="icon.provider"
+        [presentation]="icon.presentation"
+        [family]="icon.family"
+        [size]="16"
+      />
+    }
+    <span class="chat-controls__inline-select-label">{{ button.label }}</span>
+    @if (button.contextBadge; as badge) {
+      <span
+        class="chat-controls__locked-model-badge chat-controls__model-context-badge"
+        data-chat-model-context-badge
+        >{{ badge }}</span
+      >
+    }
+    <span class="chat-controls__inline-select-chevron" aria-hidden="true"
+      ><svg [appIcon]="icons.chevron"></svg
+    ></span>
+  </summary>
+  <div
+    #surface
+    class="oc-overlay chat-picker-overlay"
+    data-anchored-overlay
+    popover="manual"
+    role="dialog"
+    [id]="overlay.id"
+    [attr.aria-labelledby]="overlay.triggerId"
+  >
+    @if (picker.mounted()) {
+      <div
+        class="chat-controls__inline-select-menu chat-controls__model-menu"
+        role="group"
+        [attr.aria-label]="'chat.selectors.model' | t"
+        [attr.data-chat-model-filtering]="picker.search.filtering() ? '' : null"
+        [attr.data-chat-model-compact]="picker.compact() ? '' : null"
+      >
+        @if (picker.search.shown()) {
+          <div class="chat-controls__model-search-wrap">
+            <svg [appIcon]="icons.search"></svg>
+            <input
+              #field
+              class="chat-controls__model-search"
+              data-chat-model-search="true"
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              autocomplete="off"
+              spellcheck="false"
+              [attr.aria-controls]="picker.search.controls()"
+              [attr.aria-expanded]="picker.search.controls() !== undefined"
+              [attr.aria-activedescendant]="picker.search.activeDescendant()"
+              [attr.aria-label]="'chat.modelControls.searchModels' | t"
+              [placeholder]="'chat.modelControls.searchModels' | t"
+              [value]="picker.search.query()"
+              [disabled]="button.disabled"
+              (input)="picker.search.setQuery(field.value)"
+              (keydown)="picker.search.keydown($event)"
+            />
+            @if (picker.favorites.retryable()) {
+              <button appButton kind="ghost" type="button" (click)="picker.favorites.retry($event)">
+                {{ "common.retry" | t }}
+              </button>
+            }
+            <small
+              class="muted"
+              [class.sr-only]="!picker.favorites.saving()"
+              role="status"
+              style="white-space: nowrap"
+              >{{ picker.favorites.saving() ? ("chat.modelFavorites.saving" | t) : "" }}</small
+            >
+          </div>
+        }
+        @let failure = panel.failure();
+        @if (failure && !failure.stale) {
+          <div
+            class="chat-controls__model-catalog-state chat-controls__model-catalog-state--empty"
+            role="alert"
+          >
+            {{ "chat.modelControls.modelsUnavailable" | t }}
+            <button appButton kind="tertiary" type="button" (click)="panel.load()">
+              {{ "common.retry" | t }}
+            </button>
+          </div>
+        } @else {
+          <app-chat-import-boundary inline [source]="panel" [inputs]="panelInputs()" />
+        }
+      </div>
+    }
+  </div>
+</details>

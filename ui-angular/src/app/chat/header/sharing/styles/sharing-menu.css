@@ -1,0 +1,64 @@
+/* The sharing page of the session menu. From ui/src/styles/chat/split-view.css. */
+.chat-pane__sharing-status {
+  padding: 6px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.chat-pane__sharing-status--error {
+  max-width: 260px;
+  color: var(--danger);
+  white-space: normal;
+}
+
+.chat-pane__sharing-members-loading {
+  display: block;
+}
+
+.chat-pane__sharing-owner,
+.chat-pane__sharing-member,
+.chat-pane__sharing-member-skeleton {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.chat-pane__sharing-owner,
+.chat-pane__sharing-member-skeleton {
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+
+.chat-pane__sharing-member {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+
+  & .oc-menu-item--submenu {
+    gap: 4px;
+    min-height: 24px;
+    padding-inline: 6px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+}
+
+.chat-pane__sharing-member-skeleton-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.chat-pane__sharing-member-skeleton-label {
+  width: 72%;
+  height: 10px;
+
+  .chat-pane__sharing-member-skeleton:nth-child(2) & {
+    width: 56%;
+  }
+
+  .chat-pane__sharing-member-skeleton:nth-child(3) & {
+    width: 64%;
+  }
+}

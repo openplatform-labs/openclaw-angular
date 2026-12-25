@@ -1,0 +1,178 @@
+@let view = this.view();
+@switch (mode()) {
+  @case ("path") {
+    <app-device-path-entry
+      [params]="params()"
+      [nativeTerminal]="nativeTerminal()"
+      [focus]="focus()"
+    />
+  }
+  @case ("browser") {
+    <openclaw-place-browser
+      appProjectFocus="path"
+      [appProjectFocusIn]="focus()"
+      [model]="placeBrowser"
+      [placeholder]="browserLabel()"
+      [registrable]="!!params().place.browser.browserProjectPath"
+    />
+  }
+  @default {
+    <div
+      class="new-session-page__environment-layout new-session-page__picker-navigation"
+      data-chat-autotype-exempt
+    >
+      <app-header-search
+        class="new-session-page__project-search"
+        initialFocus="popover"
+        [label]="'newSession.projectSearchPlaceholder' | t"
+        [query]="params().place.browser.projectQuery"
+        [disabled]="locked()"
+        (queryChange)="changeQuery($event)"
+      >
+        <input
+          appHeaderSearchField
+          appPickerSearch
+          appProjectFocus="search"
+          [appProjectFocusIn]="focus()"
+          (otherKey)="searchKey($event)"
+        />
+      </app-header-search>
+      <div
+        class="new-session-page__picker-root new-session-page__picker-scroll"
+        [appPickerScroll]="params().place.browser.popoverOpen('project')"
+        [appPickerScrollContent]="rows()"
+      >
+        @for (item of placeItems(); track item.value) {
+          <app-session-menu-item [item]="item" [submitting]="locked()" />
+        }
+        @if (showWorkspace() || recentItems().length > 0) {
+          <app-menu-heading
+            class="new-session-page__menu-title"
+            [label]="'newSession.recentFolders' | t"
+          />
+        }
+        @if (showWorkspace()) {
+          <app-session-menu-item [item]="workspaceItem()" [submitting]="params().submitting" />
+        }
+        @for (item of recentItems(); track item.value) {
+          <app-session-menu-item [item]="item" [submitting]="params().submitting" />
+        }
+        @if (view.error) {
+          <div class="new-session-page__project-error" role="alert">
+            {{ formatUiError(view.error) }}
+            <button
+              appButton
+              type="button"
+              kind="secondary"
+              [disabled]="locked() || view.loading"
+              (click)="params().place.browser.refreshProjects()"
+            >
+              {{ "common.retry" | t }}
+            </button>
+          </div>
+        }
+        @if (!nativeTerminal() && !view.cloneInput) {
+          <app-menu-heading
+            class="new-session-page__menu-title"
+            [label]="'newSession.localProjects' | t"
+          />
+          @if (!view.ready && !view.error) {
+            <app-picker-skeleton />
+          }
+          @for (row of localItems(); track row.id) {
+            <app-session-menu-item [item]="row.item" [submitting]="params().submitting">
+              <app-project-row-icon
+                appMenuItemIcon
+                [context]="params().context"
+                [projectId]="row.id"
+              />
+            </app-session-menu-item>
+          } @empty {
+            @if (view.ready && !view.error) {
+              @if (view.noneShared) {
+                <div class="new-session-page__menu-note">
+                  {{ "newSession.noSharedProjects" | t }}
+                </div>
+              } @else {
+                <div class="new-session-page__menu-note new-session-page__empty">
+                  {{
+                    (view.query ? "newSession.noLocalProjectMatches" : "newSession.noLocalProjects")
+                      | t
+                  }}
+                </div>
+              }
+            }
+          }
+          @if (projectsHref(); as href) {
+            <a
+              class="new-session-page__menu-note new-session-page__manage-projects"
+              [href]="href"
+              (click)="manageProjects($event)"
+              >{{ "newSession.manageProjects" | t }}</a
+            >
+          }
+        }
+        @if (cloneItem(); as item) {
+          <app-session-menu-item [item]="item" [submitting]="params().submitting" />
+        }
+        @if (searchShown()) {
+          <app-menu-heading
+            class="new-session-page__menu-title"
+            [label]="'newSession.githubProjects' | t"
+          />
+          @if (search().error; as error) {
+            <div class="new-session-page__project-error" role="alert">{{ error }}</div>
+          } @else if (search().pending) {
+            <app-picker-skeleton />
+          } @else {
+            @if (search().result?.credential === "missing") {
+              <div class="new-session-page__menu-note">{{ "newSession.githubTokenHint" | t }}</div>
+            }
+            @for (item of remoteItems(); track item.value) {
+              <app-session-menu-item
+                [item]="item"
+                [submitting]="params().submitting || !view.addable"
+              />
+            } @empty {
+              @if (search().result) {
+                <div class="new-session-page__menu-note new-session-page__empty">
+                  {{ "newSession.noAdditionalGithubProjects" | t }}
+                </div>
+              }
+            }
+          }
+        }
+        @if (view.adminHint) {
+          <div class="new-session-page__menu-note">{{ "newSession.projectsAdminHint" | t }}</div>
+        }
+      </div>
+      @if (view.canWrite) {
+        <div class="new-session-page__picker-foot">
+          <button
+            appPickerOption
+            appProjectFocus="browse"
+            type="button"
+            class="session-menu__item"
+            data-value="browse"
+            aria-pressed="false"
+            [appProjectFocusIn]="focus()"
+            [appTooltip]="
+              view.browseNeedsAdmin ? ('newSession.browseRequiresAdminTooltip' | t) : null
+            "
+            [attr.aria-disabled]="view.browseNeedsAdmin ? 'true' : null"
+            [disabled]="locked() || (!view.canBrowse && !view.browseNeedsAdmin)"
+            (click)="browse()"
+          >
+            <span class="session-menu__icon" aria-hidden="true">
+              <svg [appIcon]="icons.folder"></svg>
+            </span>
+            <span class="session-menu__text">{{ "newSession.browse" | t }}</span>
+            <span class="new-session-page__menu-chevron" aria-hidden="true">
+              <svg [appIcon]="icons.chevron"></svg>
+            </span>
+          </button>
+        </div>
+      }
+    </div>
+  }
+}

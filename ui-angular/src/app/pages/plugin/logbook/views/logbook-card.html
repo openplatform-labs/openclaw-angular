@@ -1,0 +1,57 @@
+<article
+  class="logbook-card"
+  [class.logbook-card--expanded]="expanded()"
+  [style.--logbook-hue]="hue()"
+>
+  <button
+    class="logbook-card__header"
+    type="button"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="expanded() ? bodyId : null"
+    (click)="expanded.set(!expanded())"
+  >
+    <span class="logbook-card__time"
+      >{{ format.clock(card().startMs, timeZone()) }}<span class="logbook-card__time-sep">–</span
+      >{{ format.clock(card().endMs, timeZone()) }}</span
+    >
+    <span class="logbook-card__stripe" aria-hidden="true"></span>
+    <span class="logbook-card__content">
+      <span class="logbook-card__heading">
+        <span class="logbook-card__title">{{ card().title }}</span>
+        <span class="logbook-card__summary">{{ card().summary }}</span>
+      </span>
+      <span class="logbook-card__meta">
+        <span class="logbook-card__category">{{ card().category }}</span>
+        @if (card().appPrimary; as app) {
+          <span class="logbook-card__app">{{ app }}</span>
+        }
+        <span class="logbook-card__duration">{{
+          format.duration(card().endMs - card().startMs)
+        }}</span>
+      </span>
+    </span>
+  </button>
+  @if (expanded()) {
+    <div class="logbook-card__body" [id]="bodyId">
+      @let frameId = keyframeId();
+      @if (frameId !== undefined) {
+        <app-logbook-keyframe [model]="model()" [frameId]="frameId" />
+      }
+      @if (card().detail; as detail) {
+        <p class="logbook-card__detail">{{ detail.trim() }}</p>
+      }
+      @if (card().distractions.length > 0) {
+        <div class="logbook-card__distractions">
+          <span class="logbook-card__distractions-label">{{
+            "logbook.card.distractions" | t
+          }}</span>
+          @for (distraction of card().distractions; track $index) {
+            <span class="logbook-card__distraction"
+              >{{ format.clock(distraction.startMs, timeZone()) }} · {{ distraction.title }}</span
+            >
+          }
+        </div>
+      }
+    </div>
+  }
+</article>

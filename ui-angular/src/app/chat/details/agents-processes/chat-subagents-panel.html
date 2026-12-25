@@ -1,0 +1,209 @@
+<ng-template #loading>
+  @if (listPresented()) {
+    <app-panel-loading-skeleton variant="file-list" [label]="'common.loading' | t" />
+  }
+</ng-template>
+
+<ng-template #failure>
+  <div class="chat-subagents__error" role="alert">
+    <span>{{ formatError(readiness.error()) }}</span>
+    <button #mobileRetry appButton kind="tertiary" type="button" (click)="refresh()">
+      {{ "common.retry" | t }}
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #stopFailure>
+  @if (data().stopError; as error) {
+    <div class="chat-subagents__error" role="alert">
+      <span>{{ error }}</span>
+      <button #mobileRetry appButton kind="tertiary" type="button" (click)="refresh()">
+        {{ "common.retry" | t }}
+      </button>
+    </div>
+  }
+</ng-template>
+
+<ng-template #native>
+  <app-chat-subagents-native [snapshot]="data().nativeSnapshot" [error]="data().nativeError" />
+</ng-template>
+
+<ng-template #pageNotice let-scrollPort>
+  <app-subagents-page-notice
+    [data]="source"
+    [listPresented]="listPresented()"
+    [scrollPort]="scrollPort"
+  />
+</ng-template>
+
+<ng-template #empty>
+  @if (!data().nativeSnapshot && !data().nativeError) {
+    @if (!data().hasResult && data().loading) {
+      <app-panel-loading-skeleton variant="file-list" [label]="'common.loading' | t" />
+    } @else if (canShowEmpty()) {
+      <app-panel-empty-state
+        [presentation]="mobile() ? 'mobile' : undefined"
+        [icon]="icons.bot"
+        [heading]="'chat.sidePanel.subagents' | t"
+        [description]="'chat.subagentsPanel.empty' | t"
+      />
+    }
+  }
+</ng-template>
+
+<ng-template #more let-view>
+  @if (data().nextPageViews.includes(view)) {
+    <button
+      appButton
+      kind="tertiary"
+      class="chat-subagents__more"
+      type="button"
+      [disabled]="data().loadingMore"
+      (click)="showMore(view)"
+    >
+      {{ moreLabel(view) }}
+    </button>
+  }
+</ng-template>
+<ng-template #runningMore>
+  <ng-container [ngTemplateOutlet]="more" [ngTemplateOutletContext]="{ $implicit: 'working' }" />
+</ng-template>
+<ng-template #finishedMore>
+  <ng-container [ngTemplateOutlet]="more" [ngTemplateOutletContext]="{ $implicit: 'finished' }" />
+</ng-template>
+
+@if (mobile() === true) {
+  <div [style.display]="listPresented() ? 'contents' : 'none'">
+    @if (readiness.loading()) {
+      <ng-container [ngTemplateOutlet]="loading" />
+    } @else if (readiness.error()) {
+      <div class="chat-subagents-mobile" [hidden]="!listPresented()" aria-busy="false">
+        <ng-container [ngTemplateOutlet]="failure" />
+      </div>
+    } @else {
+      <ng-template #notice>
+        <ng-container [ngTemplateOutlet]="stopFailure" />
+        <ng-container
+          [ngTemplateOutlet]="pageNotice"
+          [ngTemplateOutletContext]="{ $implicit: list.element }"
+        />
+        <ng-container [ngTemplateOutlet]="native" />
+      </ng-template>
+      <div
+        #list="appChatSubagentsMobileList"
+        appChatSubagentsMobileList
+        [appScrollPort]="onScrollPortRef()"
+        [createStop]="createMobileStop"
+        [running]="mobileRunning()"
+        [finished]="mobileFinished()"
+        [runningLabel]="'common.running' | t"
+        [finishedLabel]="'chat.subagentsPanel.mobileFinished' | t"
+        [noRunningLabel]="'chat.subagentsPanel.noRunning' | t"
+        [finishedId]="finishedId"
+        [finishedOpen]="finishedOpen()"
+        [loading]="data().loading"
+        [emptyLoading]="emptyLoading()"
+        [hasMore]="data().hasMore"
+        [formatCount]="formatCount()"
+        [notice]="notice"
+        [empty]="empty"
+        [runningMore]="runningMore"
+        [finishedMore]="finishedMore"
+        (toggleFinished)="finishedOpen.set(!finishedOpen())"
+        (open)="openMobile($event)"
+      ></div>
+    }
+  </div>
+}
+
+@if (mobile() === false) {
+  @if (readiness.loading()) {
+    <ng-container [ngTemplateOutlet]="loading" />
+  } @else if (readiness.error()) {
+    <div class="subagents-desktop" [hidden]="!listPresented()" aria-busy="false">
+      <div class="subagents-desktop__content" tabindex="-1">
+        <ng-container [ngTemplateOutlet]="failure" />
+      </div>
+    </div>
+  } @else {
+    <div
+      appChatSubagentsPanelDesktop
+      [sessionKey]="sessionKey()"
+      [agentId]="agentId()"
+      [rows]="data().rows"
+      [loading]="data().loading"
+      [emptyLoading]="emptyLoading()"
+      [error]="data().stopError"
+      [hasResult]="data().hasResult"
+      [nextPageViews]="data().nextPageViews"
+      [canShowEmpty]="canShowEmpty()"
+      [formatCount]="formatCount()"
+      [pageNotice]="pageNotice"
+      [moreLabel]="moreLabel"
+      [loadingMore]="data().loadingMore"
+      [onLoadMore]="loadMore"
+      [nativeSnapshot]="data().nativeSnapshot"
+      [nativeError]="data().nativeError"
+      [active]="listPresented()"
+      [doneExpanded]="doneExpanded()"
+      [createStop]="readiness.createStop"
+      (doneExpandedChange)="doneExpandedChange.emit($event)"
+      (refresh)="refresh()"
+      (open)="open($event.session.key)"
+    ></div>
+  }
+}
+
+@for (id of readerId() ? [readerId()] : []; track id) {
+  <app-subagent-reader
+    [paneId]="paneId()"
+    [presentationId]="id!"
+    [sessionKey]="selected()!.key"
+    [agentId]="selected()!.agentId"
+    [inputRegion]="inputRegion()"
+    [presented]="presented()"
+    [mobile]="mobile() === true"
+    [onSessionSelect]="onSessionSelect()"
+    (back)="showList()"
+  />
+} @empty {
+  @if (mobile() === undefined) {
+    @if (readiness.loading()) {
+      <ng-container [ngTemplateOutlet]="loading" />
+    } @else if (readiness.error()) {
+      <div class="chat-subagents__list" [hidden]="!listPresented()" aria-busy="false">
+        <ng-container [ngTemplateOutlet]="failure" />
+      </div>
+    } @else {
+      <div class="chat-subagents__list" [attr.aria-busy]="data().loading">
+        <ng-container [ngTemplateOutlet]="stopFailure" />
+        <ng-container [ngTemplateOutlet]="native" />
+        @if (data().rows.length > 0 || data().hasMore) {
+          <ng-template #row let-item>
+            <div
+              [appSubagentListItem]="item"
+              [createStop]="readiness.createStop"
+              (open)="open(item.session.key)"
+            ></div>
+          </ng-template>
+          <app-session-panel-groups
+            kind="subagents"
+            [running]="running()"
+            [finished]="finished()"
+            [formatCount]="formatCount()"
+            [runningMore]="runningMore"
+            [finishedMore]="finishedMore"
+            [keyFor]="rowKey"
+            [finishedId]="finishedId"
+            [finishedOpen]="finishedOpen()"
+            [row]="row"
+            (toggleFinished)="finishedOpen.set(!finishedOpen())"
+          />
+        } @else {
+          <ng-container [ngTemplateOutlet]="empty" />
+        }
+        <ng-container [ngTemplateOutlet]="pageNotice" />
+      </div>
+    }
+  }
+}

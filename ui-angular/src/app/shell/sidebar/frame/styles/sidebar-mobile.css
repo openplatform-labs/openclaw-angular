@@ -1,0 +1,27 @@
+/* From ui/src/styles/layout.mobile.css, sidebar-rail.css, app-sidebar.css and layout.css. */
+@media (hover: none), (pointer: coarse) {
+  .sidebar .sidebar-shell {
+    --sidebar-session-row-floor: 44px;
+  }
+}
+
+.shell--mobile-nav {
+  .sidebar {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .sidebar .sidebar-shell {
+    --sidebar-pad-x: 6px;
+    --sidebar-pad-bottom: 14px;
+    --sidebar-session-row-floor: 44px;
+    --sidebar-session-menu-size: 36px;
+
+    padding-top: 18px;
+    border-radius: 0;
+  }
+
+  .sidebar-rail .sidebar-brand__desktop-control:not(.sidebar-brand__search) {
+    display: none;
+  }
+}

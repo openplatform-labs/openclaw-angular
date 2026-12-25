@@ -1,0 +1,143 @@
+/*
+ * The lists above the text of the composer. From .slash-menu, .skill-menu and .mention-menu in
+ * ui/src/styles/chat/composer.css and mention-menu.css, and for a new session from new-session.css.
+ */
+.slash-menu {
+  --slash-menu-max-height: min(42vh, 336px);
+
+  position: absolute;
+  z-index: 30;
+  inset-block-end: calc(100% + 10px);
+  inset-inline: 0;
+  max-height: var(--slash-menu-max-height);
+  overflow: hidden;
+  border: 1px solid var(--chat-composer-hairline, var(--border));
+  border-radius: calc(20px * var(--openclaw-corner-radius-scale, 1));
+  corner-shape: superellipse(1.5);
+  background: var(--chat-composer-surface);
+  color: var(--text);
+
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+}
+
+.agent-chat__input:has(.slash-menu) {
+  z-index: 25;
+}
+
+.slash-menu__scroll {
+  max-height: calc(var(--slash-menu-max-height) - 12px);
+  margin: 6px;
+  padding-inline-end: 2px;
+  overflow-y: auto;
+
+  .slash-menu:not(.mention-menu) > &[data-scrollable] {
+    padding-inline-end: 6px;
+
+    &[data-at-start]:not([data-at-end]) {
+      mask-image: linear-gradient(black calc(100% - 10px), transparent);
+    }
+
+    &:not([data-at-start], [data-at-end]) {
+      mask-image: linear-gradient(transparent, black 10px calc(100% - 10px), transparent);
+    }
+
+    &[data-at-end]:not([data-at-start]) {
+      mask-image: linear-gradient(transparent, black 10px);
+    }
+  }
+}
+
+.slash-menu-group + .slash-menu-group {
+  margin-block-start: 2px;
+  padding-block-start: 4px;
+}
+
+.mention-menu,
+.skill-menu {
+  overflow: visible;
+}
+
+.mention-menu--wrap [role="status"] .oc-menu-heading__label {
+  white-space: normal;
+}
+
+.mention-menu__retry {
+  margin: 8px;
+}
+
+.slash-menu--commands {
+  .slash-menu__scroll {
+    scrollbar-width: none;
+  }
+
+  .oc-menu-heading {
+    min-height: 26px;
+    padding-inline: 10px;
+  }
+
+  .oc-menu-heading__label {
+    font-size: var(--control-ui-text-sm);
+    font-weight: var(--control-ui-font-weight-semibold);
+    line-height: 1.55;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+/* On a phone on its side there is no room above the composer: the list stands in it, above the text. */
+@media (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .agent-chat__input .slash-menu {
+    position: sticky;
+    inset-block: 0 auto;
+    flex: 0 0 auto;
+    max-height: min(28vh, 88px);
+    margin-block-end: 6px;
+  }
+
+  .agent-chat__input :is(.mention-menu, .skill-menu) {
+    --slash-menu-max-height: min(28vh, 88px);
+  }
+}
+
+/* The composer of a new session can stand in the middle, so the list goes where there is room. */
+@media (width > 768px) and (height > 500px), (width > 932px) {
+  .new-session-page__scroll {
+    contain: layout;
+    anchor-scope: --draft-input;
+
+    .agent-chat__input {
+      anchor-name: --draft-input;
+    }
+
+    .slash-menu--commands {
+      position: fixed;
+      position-anchor: --draft-input;
+      position-area: top;
+      position-try-fallbacks:
+        --composer-menu-fit,
+        --composer-menu-fit flip-block,
+        --composer-menu-fill;
+      inset: auto;
+      display: flex;
+      flex-direction: column;
+      width: anchor-size(width);
+      margin-block: 8px;
+    }
+  }
+}
+
+@position-try --composer-menu-fit {
+  max-height: min(var(--slash-menu-max-height), max(200px, calc(100% - 16px)));
+}
+
+@position-try --composer-menu-fill {
+  max-height: min(var(--slash-menu-max-height), calc(100% - 16px));
+}
+
+/* The usual colour is hard to see on a dark list. */
+.mention-menu__loading {
+  --skeleton-base: color-mix(in srgb, var(--muted) 16%, transparent);
+}

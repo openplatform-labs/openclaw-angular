@@ -1,0 +1,71 @@
+/* From ui/src/styles/usage.css. */
+.sessions-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: var(--space-4);
+}
+
+.sessions-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sessions-card-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: inherit;
+}
+
+.sessions-sort {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: auto;
+
+  > span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  > app-settings-select {
+    width: 150px;
+  }
+}
+
+.sessions-show-all {
+  justify-self: center;
+}
+
+.sessions-pagination {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sessions-selected-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.session-bars--selected {
+  max-height: 160px;
+  overflow: auto;
+}
+
+.usage-empty-block {
+  padding: 18px 14px;
+  border: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}

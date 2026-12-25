@@ -1,0 +1,117 @@
+/*
+ * The code editor of a file, from ui/src/styles/chat/sidebar-panels.css. CodeMirror makes the
+ * elements and brings their layout, line height included. The colours of code are in
+ * tools/cards/styles/tool-diff.css.
+ */
+.sidebar-file-view .cm-editor {
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: calc(12.5px * var(--control-ui-text-scale));
+}
+
+.sidebar-file-view .cm-scroller {
+  overflow: auto;
+  font-family: inherit;
+  tab-size: 2;
+}
+
+.sidebar-file-view .cm-content {
+  min-width: max-content;
+  padding: 8px 0;
+  caret-color: var(--text);
+}
+
+.sidebar-file-view--wrap .cm-content {
+  min-width: 0;
+}
+
+.sidebar-file-view .cm-line {
+  padding-inline: 8px 12px;
+}
+
+.sidebar-file-view .cm-gutters {
+  border: 0;
+  border-inline-end: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background: var(--panel);
+  color: var(--muted);
+  user-select: none;
+}
+
+.sidebar-file-view .cm-lineNumbers .cm-gutterElement {
+  min-width: 3ch;
+  padding-inline: 8px 10px;
+}
+
+.sidebar-file-view .cm-specialChar {
+  color: var(--danger);
+}
+
+.sidebar-file-view .cm-focused {
+  outline: none;
+}
+
+/* A text that cannot be changed has no caret, so the ring shows where the keyboard is. */
+.sidebar-file-view
+  .cm-editor:has(> .cm-scroller > .cm-content[aria-readonly]:focus-visible)::after {
+  position: absolute;
+  z-index: 201; /* Above the line numbers. */
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  outline: var(--control-ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.file-view__line--target {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.file-view__line--match {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.file-view__line--current {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.sidebar-file-view--desktop {
+  .cm-editor {
+    font-size: 12px;
+  }
+
+  .cm-content {
+    padding: 14px 0 40px;
+  }
+
+  .cm-line {
+    padding-inline-end: 18px;
+  }
+
+  .cm-gutters {
+    border: 0;
+    background: color-mix(in srgb, var(--bg-elevated) 48%, var(--panel));
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sidebar-file-view--mobile .cm-scroller {
+  padding-bottom: 72px;
+}
+
+@media (forced-colors: active) {
+  .sidebar-file-view .cm-content {
+    caret-color: auto;
+  }
+
+  .cm-line:is(.file-view__line--target, .file-view__line--match, .file-view__line--current) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .cm-line.file-view__line--current {
+    outline-width: 2px;
+  }
+}

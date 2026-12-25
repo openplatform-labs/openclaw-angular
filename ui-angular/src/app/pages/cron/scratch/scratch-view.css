@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 16px 16px;
+}
+
+label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text);
+  font-size: var(--control-ui-text-md);
+}
+
+textarea {
+  width: 100%;
+  min-height: 160px;
+  font-family: var(--mono);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--cds-text-error);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}

@@ -1,0 +1,293 @@
+.settings-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: var(--list-row-min-height);
+  padding: var(--list-row-padding);
+
+  /* Links to a setting put the focus here. */
+  &[tabindex="-1"]:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.settings-row__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settings-row__title {
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: var(--list-row-title-weight);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.settings-row__desc,
+.settings-row__error,
+.settings-row__locked {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* The error takes the place of the description, so that a row keeps its height. */
+.settings-row__notes {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  > .settings-row__desc:empty {
+    display: none;
+  }
+}
+
+.settings-row__error {
+  color: var(--cds-text-error);
+
+  &::before {
+    content: "\200b";
+  }
+}
+
+.settings-row__text--failed .settings-row__desc {
+  visibility: hidden;
+}
+
+.settings-row__locked {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+
+  > svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    translate: 0 1px;
+  }
+}
+
+.settings-row__modified {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+/* Beside the last word without a width of its own: the text never wraps because of it. */
+.settings-row__status {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-block: -3px;
+  margin-inline: 6px -22px;
+  color: var(--muted);
+  vertical-align: middle;
+
+  &[data-status="saved"] {
+    color: var(--ok);
+  }
+}
+
+.settings-row__text--tracked {
+  padding-inline-end: 12px;
+}
+
+.settings-row__control {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 60%;
+
+  &:empty {
+    display: none;
+  }
+
+  > .picker-select {
+    width: 220px;
+    max-width: 100%;
+  }
+
+  &.settings-row__control--pending > * {
+    visibility: hidden;
+  }
+
+  &.cfg-default-control {
+    opacity: 0.7;
+  }
+}
+
+.settings-row--stacked,
+.settings-row--stacked-on-narrow {
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: stretch;
+
+  > .settings-row__text {
+    flex: none;
+  }
+
+  > .settings-row__control {
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+
+.settings-row--stacked > .settings-row__control > .picker-select {
+  width: 100%;
+}
+
+.settings-row--nested {
+  margin-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--cds-border-subtle);
+}
+
+.settings-row--toggle {
+  cursor: var(--cursor-action);
+
+  &.settings-row--held {
+    cursor: default;
+  }
+}
+
+.settings-row--nav {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: var(--cursor-action);
+  transition: background var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    background: var(--cds-layer-hover);
+  }
+
+  &:active {
+    background: var(--cds-layer-active);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+
+    :is(.settings-row__title, .settings-row__desc) {
+      color: var(--cds-text-disabled);
+    }
+
+    .settings-row__chevron {
+      color: var(--cds-icon-disabled);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+}
+
+.settings-row__chevron {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--cds-icon-secondary);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+
+.settings-subrows .settings-row {
+  padding-inline-start: var(--space-7);
+}
+
+@media not all and (max-width: 640px) {
+  .settings-row--stacked-on-narrow {
+    flex-direction: row;
+    gap: var(--space-4);
+    align-items: center;
+
+    > .settings-row__text {
+      flex: 1 1 0;
+    }
+
+    > .settings-row__control {
+      justify-content: flex-end;
+      max-width: 60%;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .settings-row:not(.settings-row--nav, .settings-row--toggle) {
+    flex-wrap: wrap;
+
+    > .settings-row__control {
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  /* The lines of a wrapping column are as wide as the longest text in it, not as the card. */
+  .settings-row:is(.settings-row--stacked, .settings-row--stacked-on-narrow) {
+    flex-wrap: nowrap;
+  }
+
+  .settings-row--stacked-on-narrow > .settings-row__control > .picker-select {
+    width: 100%;
+  }
+
+  /* Alone a list takes the whole line, beside a button what is left of it. */
+  :is(app-settings-row, app-settings-select-row, app-settings-picker-row)
+    > .settings-row__control
+    > :is(.picker-select, app-settings-select) {
+    flex: 1 1 220px;
+  }
+
+  .settings-row--nav > .settings-row__control,
+  .settings-row--toggle > .settings-row__control {
+    max-width: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-row--nav {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .settings-row__modified {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .settings-row__control--pending {
+    outline: 1px solid GrayText;
+  }
+}

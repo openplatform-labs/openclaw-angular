@@ -1,0 +1,39 @@
+/* From ui/src/styles/components.css. */
+.session-run-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  color: var(--accent);
+  border-radius: var(--radius-full);
+  animation: session-run-spin 1.6s linear infinite;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: currentColor;
+    mask: var(--spinner-art, var(--spinner-mask));
+  }
+}
+
+@keyframes session-run-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (forced-colors: active) {
+  .session-run-spinner {
+    forced-color-adjust: none;
+    color: CanvasText !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-run-spinner {
+    animation: none;
+  }
+}

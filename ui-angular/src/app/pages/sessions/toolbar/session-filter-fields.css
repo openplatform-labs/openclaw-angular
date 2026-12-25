@@ -1,0 +1,99 @@
+/* From ui/src/styles/sessions.css. */
+:host {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+
+  & + & {
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: calc(92px * var(--control-ui-text-scale)) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.label {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  overflow-wrap: anywhere;
+
+  &.top {
+    align-self: start;
+    line-height: 20px;
+  }
+}
+
+.heading {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+app-settings-select {
+  width: 100%;
+}
+
+.sort {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+
+  app-settings-select {
+    flex: 1 1 auto;
+  }
+}
+
+.new-group {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* The texts of these stand in line with the labels, not their boxes. */
+app-settings-disclosure {
+  margin-inline: -16px;
+
+  .grid {
+    margin-inline: 16px;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  justify-content: space-between;
+  margin-block-end: calc(-1 * var(--space-1));
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--border);
+
+  > cds-button {
+    margin-inline: -16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: calc(108px * var(--control-ui-text-scale)) minmax(0, 1fr);
+  }
+
+  .direction {
+    --icon-button-size: 40px;
+  }
+}

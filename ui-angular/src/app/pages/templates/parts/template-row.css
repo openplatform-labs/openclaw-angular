@@ -1,0 +1,128 @@
+/* From ui/src/styles/templates-catalog.css. */
+.template-package-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+
+  &:hover {
+    background: var(--cds-layer-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  strong,
+  small {
+    display: block;
+  }
+
+  strong {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &[data-look="plain"] {
+    border-top: 1px solid var(--border);
+  }
+
+  &[data-look="overview"] {
+    border-bottom: 1px solid var(--border);
+  }
+
+  &[data-look="card"] {
+    min-height: 60px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--card-highlight);
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    strong {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 21px;
+    }
+  }
+}
+
+.template-package-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.template-package-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--accent);
+
+  > svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  [data-look="overview"] > &,
+  [data-look="card"] > & {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    > svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+}
+
+.template-package-row__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+
+.template-package-count {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (forced-colors: active) {
+  .template-package-row[data-look="card"] {
+    border: 1px solid ButtonBorder;
+  }
+}

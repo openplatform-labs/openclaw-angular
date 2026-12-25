@@ -1,0 +1,85 @@
+/*
+ * Skills and links to sessions in the text. From ui/src/styles/chat/composer-skill-reference.css
+ * and text.css. People have the styles of PersonReferenceLabel.
+ */
+.chat-composer-skill {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 0.2em;
+  border-radius: var(--radius-sm);
+  background: var(--person-reference-bg);
+  color: var(--chat-text-link, var(--link));
+  font-weight: 550;
+  line-height: normal;
+  overflow-wrap: anywhere;
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+
+  & > svg {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-end: 0.22em;
+    vertical-align: calc((1cap - 1em) / 2);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+.chat-composer-editor span.markdown-session-link {
+  position: relative;
+  display: inline-block;
+  max-width: min(28em, 100%);
+  padding: 0.08em 0.45em;
+  padding-inline-start: 1.5em;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--github-item-bg) 60%, var(--bg));
+  color: var(--chat-text-link, var(--link));
+  cursor: text;
+  font-family: var(--font-body);
+  font-size: 0.9em;
+  font-weight: 400;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &::before {
+    position: absolute;
+    inset-inline-start: 0.2em;
+    top: calc((1lh - 1em) / 2);
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8.2 10A5.2 5.2 0 1 0 8.2 20.4 5.2 5.2 0 0 0 8.2 10ZM10.2 20c4.3.8 8.8-1.4 12.1-6.8-1.3-.3-2.6-.5-3.9-.4l-.9 1.8-1.5-1.7-1.7 1.6-.8-1.5-2 1.2ZM5.6 12.2C5.2 5.6 10.4 1.4 15.6 2c3.8.6 6.2 3.2 7 6.2-1.7-.5-3.4-.6-5-.3l-.7-1.6-1.7 2.2c-1.6.9-3 2.4-3.6 3.9l-4.8.6Z'/></svg>")
+      center / contain no-repeat;
+    content: "";
+  }
+
+  > .session-label {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Without backgrounds, a chip needs an edge, and the selection a colour that stays. */
+@media (forced-colors: active) {
+  :is(.chat-composer-skill, .chat-composer-editor span.markdown-session-link) {
+    border: 1px solid ButtonText;
+  }
+
+  .chat-composer-editor span.markdown-session-link::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .chat-composer-editor .cm-selectionBackground {
+    background: Highlight !important;
+    forced-color-adjust: none;
+  }
+}

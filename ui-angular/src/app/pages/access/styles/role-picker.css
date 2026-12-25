@@ -1,0 +1,12 @@
+.ocid-access__role-picker {
+  flex: 0 0 132px;
+  min-width: 0;
+}
+
+/* The menu is wider than its field, because every role says what it allows. */
+.ocid-access__role-menu {
+  position-area: bottom span-left;
+  width: 348px;
+  min-width: min(348px, calc(100vw - 32px));
+  transform-origin: top right;
+}

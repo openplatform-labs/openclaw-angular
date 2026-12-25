@@ -1,0 +1,140 @@
+/* The checkout picker. From ui/src/styles/new-session.css. */
+.new-session-page__checkout-popover .new-session-page__picker-root {
+  max-height: min(420px, 60vh);
+  padding: var(--picker-inset);
+}
+
+.new-session-page__checkout-popover .new-session-page__menu-note {
+  margin: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.new-session-page__checkout-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  padding: 8px var(--picker-row-inset) 6px;
+
+  > .new-session-page__menu-note {
+    grid-column: 2;
+    padding: 0;
+  }
+
+  app-session-menu-item + app-worktree-fields > & {
+    padding-inline-start: var(--picker-label-inset);
+  }
+}
+
+.new-session-page__menu-field {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-hover);
+    color: var(--text);
+    font: inherit;
+    font-size: calc(13px * var(--control-ui-text-scale, 1));
+    outline: none;
+
+    &:focus-visible {
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    }
+
+    @media (pointer: coarse) {
+      min-height: 40px;
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: 2px solid Highlight;
+      }
+    }
+  }
+}
+
+.new-session-page__branch-field {
+  min-width: 0;
+}
+
+.new-session-page__worktree-name-error {
+  grid-column: 2;
+}
+
+.oc-popover.new-session-page__branch-popup {
+  --oc-overlay-max-width: min(380px, calc(100dvw - 24px));
+  --oc-overlay-max-height: 320px;
+
+  display: flex;
+  flex-direction: column;
+  width: max(anchor-size(width), var(--oc-overlay-max-width));
+  padding: var(--menu-padding);
+  overflow: hidden;
+
+  &:not(:popover-open) {
+    display: none;
+  }
+
+  .session-menu__item {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .session-menu__item[aria-selected="true"] {
+    background: var(--bg-hover);
+    color: var(--text-strong);
+  }
+
+  @media (max-width: 768px),
+    (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+    position-area: top span-all;
+    position-try-fallbacks: --new-session-branch-below;
+    position-try-order: most-height;
+    justify-self: center;
+    max-height: min(320px, calc(100% - max(12px, env(safe-area-inset-top) + 8px)));
+    margin: 0 0 var(--oc-overlay-distance, 4px);
+  }
+}
+
+@position-try --new-session-branch-below {
+  position-area: bottom span-all;
+  inset-block-end: calc(100dvh - var(--shell-visible-height, 100dvh));
+  margin: var(--oc-overlay-distance, 4px) 0 0;
+}
+
+.new-session-page__branch-suggestions {
+  display: grid;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 28px;
+
+  @supports (animation-timeline: scroll()) {
+    animation: new-session-branch-list-edges linear both;
+    animation-timeline: scroll(self block);
+  }
+}
+
+@keyframes new-session-branch-list-edges {
+  0% {
+    mask-image: linear-gradient(black calc(100% - 28px), transparent);
+  }
+  0.01%,
+  99.99% {
+    mask-image: linear-gradient(transparent, black 28px, black calc(100% - 28px), transparent);
+  }
+  100% {
+    mask-image: linear-gradient(transparent, black 28px);
+  }
+}

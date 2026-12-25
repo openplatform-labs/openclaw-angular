@@ -1,0 +1,55 @@
+:host {
+  position: relative;
+  display: grid;
+  flex: 0 0 25px;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: var(--radius-sm);
+  background: hsl(var(--subagent-hue) var(--subagent-avatar-tint, 22% 30% / 0.35));
+  color: hsl(var(--subagent-hue) var(--subagent-avatar-ink, 32% 65%));
+}
+
+:host > svg {
+  width: 17px;
+  height: 17px;
+}
+
+.subagents-desktop__spinner {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 2px var(--bg);
+  color: var(--accent);
+  animation: subagent-spin 1.5s linear infinite;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    mask: var(--spinner-mask);
+  }
+}
+
+@keyframes subagent-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subagents-desktop__spinner {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .subagents-desktop__spinner::before {
+    background: CanvasText;
+  }
+}

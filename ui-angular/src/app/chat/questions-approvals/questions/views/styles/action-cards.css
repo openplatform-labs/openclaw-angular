@@ -1,0 +1,15 @@
+/* What the cards of chat/tools/cards leave open: `btn` and `filters` are global in ui/src. */
+.chat-sign-in .filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  & .btn--ghost {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+}
+
+.chat-permission-card__alert {
+  color: var(--danger);
+}

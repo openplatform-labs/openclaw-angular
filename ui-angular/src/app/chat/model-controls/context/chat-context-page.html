@@ -1,0 +1,178 @@
+@let view = inspector.view();
+@if (view.state === "empty") {
+  <app-panel-empty-state
+    [icon]="icons.context"
+    [heading]="view.heading"
+    [description]="view.message"
+  >
+    @if (view.retry; as retry) {
+      <button data-panel-action type="button" class="chat-context__refresh" (click)="retry.run()">
+        {{ retry.label }}
+      </button>
+    }
+  </app-panel-empty-state>
+} @else {
+  <div
+    #port
+    class="chat-context-page chat-context-panel__scroll"
+    [class.chat-context-page--loading]="view.loading"
+    [class.chat-context-page--highlight]="view.highlighting"
+    [attr.aria-busy]="view.loading ? 'true' : null"
+    (keydown)="keydown($event)"
+    (pointerleave)="inspector.point(null)"
+    (focusout)="focusOut($event, port)"
+  >
+    <header class="chat-context-page__header" (focusin)="inspector.point(null)">
+      <div class="chat-context-page__title">
+        <h2>{{ view.heading }}</h2>
+        <button
+          type="button"
+          class="chat-context__refresh"
+          [attr.aria-label]="view.refresh.label"
+          [disabled]="view.refresh.disabled"
+          (click)="inspector.refresh()"
+        >
+          <svg
+            [appIcon]="icons.refresh"
+            [class.chat-context__refreshing]="view.refresh.running"
+          ></svg>
+        </button>
+        <app-context-compact-button [compact]="inspector.compact" />
+      </div>
+      <div class="chat-context-page__numbers">
+        <strong [title]="view.exact">{{ view.used }}</strong>
+        <span>/ {{ view.limit }}</span>
+        <span
+          class="chat-context-page__percent"
+          [class.chat-context-page__percent--high]="view.warning"
+          >{{ view.percent }}</span
+        >
+      </div>
+      <div
+        class="chat-context__bar"
+        role="meter"
+        aria-valuemin="0"
+        [attr.aria-label]="view.meter.label"
+        [attr.aria-valuemax]="view.meter.max"
+        [attr.aria-valuenow]="view.meter.value"
+        [attr.aria-valuetext]="view.meter.text"
+      >
+        @for (row of view.rows; track row.id) {
+          @if (!row.deferred) {
+            <span
+              [class]="'chat-context__segment chat-context__' + row.id"
+              [class.chat-context__highlighted]="row.highlighted"
+              [style.width.%]="row.percent"
+              (pointerenter)="point(row)"
+              (pointerleave)="inspector.point(null)"
+            ></span>
+          }
+        }
+      </div>
+      <div class="chat-context-page__legend">
+        <span>{{ view.free }}</span>
+        @if (view.reserve; as reserve) {
+          <span [title]="reserve.title">{{ reserve.text }}</span>
+        }
+      </div>
+      @if (view.latest; as latest) {
+        <div class="chat-context-page__latest">
+          <span>{{ latest.label }}</span>
+          @for (part of latest.parts; track $index) {
+            @if ($index > 0) {
+              <span>·</span>
+            }
+            <span
+              ><b>{{ part.value }}</b> {{ part.label }}</span
+            >
+          }
+        </div>
+      }
+    </header>
+    <div class="chat-context-page__list">
+      @for (row of view.rows; track row.id) {
+        @if (row.deferred) {
+          <div class="chat-context-page__divider"></div>
+        }
+        <button
+          type="button"
+          class="chat-context__row"
+          [class.chat-context__highlighted]="row.highlighted"
+          [class.chat-context__row--deferred]="row.deferred"
+          [attr.data-context-category]="row.id"
+          [attr.data-context-details]="row.deferred ? 'deferred' : null"
+          [attr.aria-expanded]="row.expanded"
+          [attr.title]="row.title"
+          [disabled]="row.disabled"
+          (click)="inspector.toggle(row.id)"
+          (pointerenter)="point(row)"
+          (pointerleave)="inspector.point(null)"
+          (focus)="point(row)"
+        >
+          <span [class]="'chat-context__swatch chat-context__' + row.id" aria-hidden="true"></span>
+          <span class="chat-context__label"
+            >{{ row.label }}
+            @if (row.count > 0) {
+              <small>{{ row.count }}</small>
+            }
+          </span>
+          <span class="chat-context__tokens">{{ row.tokens }}</span>
+          @if (row.count > 0) {
+            <svg [appIcon]="icons.chevron"></svg>
+          }
+        </button>
+        @if (row.list; as list) {
+          <div class="chat-context__accordion" [attr.data-context-section]="row.id">
+            @if (list.search; as field) {
+              <label class="chat-context__search">
+                <svg [appIcon]="icons.search"></svg>
+                <input
+                  #search
+                  type="search"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [value]="field.query"
+                  [attr.aria-label]="field.label"
+                  [placeholder]="field.placeholder"
+                  (input)="inspector.search(search.value)"
+                />
+              </label>
+            }
+            @for (group of list.groups; track group.key) {
+              <section class="chat-context__source">
+                @if (group.heading) {
+                  <div class="chat-context__source-heading" [attr.title]="group.path">
+                    {{ group.heading }}
+                  </div>
+                }
+                @for (entry of group.entries; track entry.key) {
+                  <div class="chat-context__entry">
+                    <span class="chat-context__entry-name" [title]="entry.title"
+                      >{{ entry.name }}
+                      @if (entry.folder) {
+                        <span class="chat-context__path">{{ entry.folder }}</span>
+                      }
+                    </span>
+                    <span
+                      [class.chat-context__unverified]="entry.unverified"
+                      [attr.title]="entry.unverified"
+                      >{{ entry.tokens }}</span
+                    >
+                  </div>
+                }
+              </section>
+            }
+            @if (list.noMatches) {
+              <p class="chat-context__no-matches">{{ list.noMatches }}</p>
+            }
+            @if (list.showAll) {
+              <button type="button" class="chat-context__show-all" (click)="showAll()">
+                {{ list.showAll }}
+              </button>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+}

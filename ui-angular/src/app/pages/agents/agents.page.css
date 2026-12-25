@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.agents-layout,
+.agents-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding-block-start: var(--space-5);
+}
+
+a {
+  color: var(--link);
+}

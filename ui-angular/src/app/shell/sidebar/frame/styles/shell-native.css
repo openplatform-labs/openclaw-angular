@@ -1,0 +1,174 @@
+/* The room for the title bar of the desktop applications. From ui/src/styles/layout.css and sidebar-rail.css. */
+html.openclaw-native-web-chrome .shell:not(.shell--mobile-nav, .shell--settings) {
+  --shell-native-titlebar-controls-left: calc(
+    var(--shell-nav-width) + var(--shell-content-leading-inset)
+  );
+
+  &.shell--nav-collapsed {
+    --shell-chrome-safe-area-left: calc(
+      var(--shell-chrome-controls-left) - var(--shell-nav-width) + var(--shell-controls-width) + 8px
+    );
+    --shell-native-titlebar-controls-left: max(
+      calc(var(--shell-nav-width) + var(--shell-content-leading-inset)),
+      calc(
+        var(--shell-nav-width) + var(--shell-chrome-safe-area-left) +
+          var(--shell-attention-width, 0px)
+      )
+    );
+  }
+}
+
+html.openclaw-native-desktop .shell:not(.shell--mobile-nav) {
+  .sidebar-shell,
+  .settings-sidebar__header {
+    padding-top: var(--openclaw-native-titlebar-height, 52px);
+  }
+
+  :where(main).content:not(.content--chat) {
+    padding-top: max(
+      var(--settings-content-block-start-padding, 16px),
+      var(--openclaw-native-titlebar-height, 52px)
+    );
+  }
+}
+
+html.openclaw-native-macos.openclaw-native-web-chrome
+  .shell:not(.shell--mobile-nav, .shell--embed, .shell--onboarding) {
+  --shell-native-titlebar-controls-inset: var(
+    --openclaw-native-controls-inset,
+    clamp(80px, calc(var(--rail-header-height) + 40px), 87px)
+  );
+  --shell-native-titlebar-controls-left: var(--shell-native-titlebar-controls-inset);
+  --shell-native-titlebar-controls-width: 124px;
+  --shell-titlebar-inset: max(
+    12px,
+    calc(
+      var(--shell-native-titlebar-controls-inset) + var(--shell-native-titlebar-controls-width) +
+        8px - var(--shell-nav-width)
+    )
+  );
+
+  position: relative;
+  border-inline-end: 1px solid var(--sidebar-rail-surface);
+
+  &::after {
+    position: absolute;
+    z-index: 30;
+    inset: var(--rail-header-height) 0 0 var(--shell-nav-rail-width, 0px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 var(--radius-lg);
+    box-shadow:
+      0 0 0 var(--radius-lg) var(--sidebar-rail-surface),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--border) 50%, var(--bg-content));
+    clip-path: inset(0);
+    content: "";
+    pointer-events: none;
+  }
+
+  .macos-titlebar-controls__sidebar svg {
+    transform: scaleX(-1);
+  }
+
+  .sidebar-rail .sidebar-brand__search {
+    display: none;
+  }
+
+  .shell-nav {
+    min-height: 0;
+    padding-top: var(--rail-header-height);
+    background-color: var(--sidebar-rail-surface);
+    border-image: linear-gradient(
+        transparent var(--rail-header-height),
+        var(--resize-handle-rest-color) 0
+      )
+      0 1;
+  }
+
+  &.shell--session:not(.shell--nav-collapsed) .shell-nav {
+    --titlebar-center: calc(var(--rail-header-height) / 2);
+    border-image-source: linear-gradient(
+      transparent calc(var(--titlebar-center) - 8px),
+      var(--resize-handle-rest-color) 0 calc(var(--titlebar-center) + 8px),
+      transparent 0 var(--rail-header-height),
+      var(--resize-handle-rest-color) 0
+    );
+  }
+
+  .sidebar-resizer {
+    margin-top: var(--rail-header-height);
+  }
+
+  .settings-sidebar__header {
+    padding-top: 8px !important;
+  }
+
+  .chat,
+  .chat-main__conversation-frame {
+    border-radius: 0;
+  }
+
+  .assistant-panel--right > .assistant-panel-header {
+    --rail-header-background: var(--sidebar-rail-surface);
+  }
+
+  .content--workbench .lazy-view-state--route[data-chat] .loading-skeleton__header {
+    height: var(--rail-header-height);
+    padding-left: var(--shell-titlebar-inset);
+    border-bottom: 0;
+    background: var(--sidebar-rail-surface);
+
+    > .loading-skeleton__avatar {
+      display: none;
+    }
+  }
+
+  .macos-titlebar-controls__button svg {
+    width: var(--macos-titlebar-glyph-size, 16px);
+    height: var(--macos-titlebar-glyph-size, 16px);
+  }
+
+  .shell-chrome-controls {
+    display: none;
+  }
+
+  .content--new-session .new-session-page::before {
+    flex: 0 0 var(--rail-header-height);
+    margin-inline: calc(0px - var(--content-inline-padding));
+    background: var(--sidebar-rail-surface);
+    content: "";
+    pointer-events: none;
+  }
+
+  .content--new-session .new-session-page__scroll {
+    padding-top: max(0px, calc(clamp(44px, 5vh, 52px) - var(--rail-header-height)));
+  }
+
+  .new-session-page__incognito-rail {
+    top: calc((var(--rail-header-height) - var(--rail-header-action-size)) / 2);
+  }
+  background-image: linear-gradient(
+    var(--sidebar-rail-surface) var(--rail-header-height),
+    transparent var(--rail-header-height)
+  );
+
+  :where(main).content:not(
+      .content--chat,
+      .content--custodian,
+      .content--workboard,
+      .content--plugin-embed
+    ) {
+    margin-top: var(--rail-header-height);
+    padding-top: max(
+      0px,
+      calc(
+        var(--settings-content-block-start-padding, var(--rail-header-height)) -
+          var(--rail-header-height)
+      )
+    );
+  }
+
+  .content.content--custodian,
+  .content.content--plugin-embed,
+  .content.content--systems {
+    padding-top: var(--rail-header-height);
+  }
+}

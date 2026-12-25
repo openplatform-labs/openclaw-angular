@@ -1,0 +1,317 @@
+/*
+ * Reactions to a message: the tab at its edge, the picker and who reacted. From
+ * ui/src/pages/chat/components/chat-message-reactions.css and ui/src/styles/chat/grouped.css.
+ */
+openclaw-message-reaction-picker {
+  display: inline-flex;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: default;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+  }
+
+  .trigger {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    transition:
+      color 120ms ease,
+      background-color 120ms ease;
+
+    & > svg {
+      width: 14px;
+      height: 14px;
+      stroke-width: var(--chrome-icon-stroke);
+    }
+
+    &:is(:hover, [aria-expanded="true"]) {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+  }
+
+  .chat-reaction-picker {
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--popover);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 8%),
+      0 12px 32px rgb(0 0 0 / 16%);
+    color: var(--text);
+    pointer-events: auto;
+
+    &.custom {
+      width: min(292px, calc(100vw - 32px));
+      border-radius: var(--radius-md);
+    }
+
+    &:has(> .current) {
+      border-radius: 18px;
+    }
+
+    > .custom {
+      padding: 4px;
+    }
+  }
+
+  .palette {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .palette .emoji {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: var(--radius-full);
+    font-size: 20px;
+    line-height: 1;
+    transition:
+      transform 120ms ease,
+      background-color 120ms ease;
+
+    &:hover {
+      background: var(--bg-hover);
+      transform: scale(1.18);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--accent-subtle);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+  }
+
+  .divider {
+    width: 1px;
+    height: 20px;
+    margin: 0 3px;
+    background: var(--border);
+  }
+
+  :is(.more, .back) {
+    padding: 0;
+    border-radius: var(--radius-full);
+    color: var(--muted);
+
+    &:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+  }
+
+  .more {
+    width: 30px;
+    height: 30px;
+
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .back {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+
+    & svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .current {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    max-width: 280px;
+    margin-bottom: 4px;
+    padding: 2px 2px 6px;
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      margin-bottom: 0;
+      padding-bottom: 2px;
+      border-bottom: 0;
+    }
+  }
+
+  .chat-reaction-chip {
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: var(--radius-full);
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    &:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--accent-subtle);
+      color: var(--accent);
+    }
+  }
+
+  .chat-reaction-tab {
+    --chat-reaction-tab-surface: var(--chat-bubble-background, var(--bg-elevated));
+    gap: 2px;
+    width: auto;
+    min-width: 28px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: color-mix(
+      in srgb,
+      var(--text) var(--chat-reaction-tab-tone, 0%),
+      var(--chat-reaction-tab-surface)
+    );
+    box-shadow: 0 0 0 2px var(--bg-content, var(--bg));
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trigger,
+    .palette .emoji {
+      transition: none;
+    }
+
+    .palette .emoji:hover {
+      transform: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :is(.trigger, .emoji, .chat-reaction-chip)[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .chat-reaction-tab {
+      border: 1px solid ButtonBorder;
+    }
+
+    .divider {
+      background: CanvasText;
+    }
+  }
+}
+
+.chat-reaction-chip__emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.chat-reaction-tab__emoji {
+  font-size: 13px;
+  line-height: 1;
+  translate: 0 -0.5px;
+}
+
+.chat-reaction-tab__count {
+  margin-inline: 1px;
+}
+
+.chat:not(.chat--bubbles) .chat-group.assistant:not(.chat-group--forwarded) .chat-reaction-tab {
+  --chat-reaction-tab-surface: color-mix(in srgb, var(--text) 6%, var(--bg-content, var(--bg)));
+  box-shadow: none;
+}
+
+:is(.chat-group-footer, .chat-message-actions-row) > .chat-message-reactions--own {
+  --chat-reaction-tab-tone: 10%;
+}
+
+.chat-message-reactions--own openclaw-message-reaction-picker .chat-reaction-tab {
+  --chat-reaction-tab-ink: var(--accent);
+  color: var(--accent);
+}
+
+.chat-message-reactions
+  openclaw-message-reaction-picker
+  .chat-reaction-tab:is(:hover, [aria-expanded="true"]) {
+  --chat-reaction-tab-tone: 16%;
+  color: var(--chat-reaction-tab-ink, var(--text));
+}
+
+.chat-message-reactions > openclaw-message-reaction-picker {
+  pointer-events: auto;
+}
+
+.chat-reaction-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 6px;
+  align-items: baseline;
+  max-width: 260px;
+  text-align: start;
+}
+
+.chat-reaction-who__emoji {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.chat-reaction-who__more {
+  grid-column: 2;
+  color: var(--muted);
+}
+
+/* The tab hangs on the lower corner of the bubble, on the side that points to the middle. */
+.chat-bubble > .chat-message-reactions {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  inset-inline-start: calc(100% - 14px);
+  pointer-events: none;
+  translate: 0 35%;
+}
+
+.chat-group.user:not(.chat-group--peer) .chat-bubble > .chat-message-reactions {
+  inset-inline: auto calc(100% - 14px);
+}
+
+.chat-bubble--with-images > .chat-message-avatar-anchor {
+  anchor-name: --chat-reaction-edge;
+}
+
+.chat-bubble--with-images > .chat-message-reactions {
+  inset-inline-start: calc(anchor(--chat-reaction-edge end, 100%) - 14px);
+}
+
+.chat-group.user:not(.chat-group--peer) .chat-bubble--with-images > .chat-message-reactions {
+  inset-inline: auto calc(anchor(--chat-reaction-edge start, 100%) - 14px);
+}
+
+@media (max-width: 768px) {
+  .chat-group.user.chat-group--peer .chat-bubble > .chat-message-reactions,
+  .chat-group--forwarded .chat-bubble > .chat-message-reactions,
+  .chat--bubbles .chat-group.assistant .chat-bubble > .chat-message-reactions {
+    inset-inline: auto -24px;
+  }
+
+  .chat-group.user:not(.chat-group--peer) .chat-bubble > .chat-message-reactions {
+    inset-inline: -24px auto;
+  }
+}

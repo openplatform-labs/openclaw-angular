@@ -1,0 +1,50 @@
+/* From ui/src/styles/layout.mobile.css. */
+.mobile-nav-toggle {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-hover);
+  color: var(--muted);
+  cursor: var(--cursor-action);
+}
+
+.mobile-nav-toggle {
+  position: relative;
+}
+
+.mobile-nav-toggle:hover {
+  color: var(--text);
+}
+
+.mobile-nav-toggle > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.gateway-status-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--bg);
+  border-radius: var(--radius-full);
+  background: var(--warn);
+}
+
+[data-connection-status="connected"] > .gateway-status-dot {
+  background: var(--ok);
+}
+
+:is([data-connection-status="offline"], [data-connection-status="reload-required"])
+  > .gateway-status-dot {
+  background: var(--danger);
+}
+
+.mobile-nav-toggle > .gateway-status-dot {
+  inset: 4px 4px auto auto;
+}

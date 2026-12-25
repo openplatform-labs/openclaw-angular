@@ -1,0 +1,38 @@
+{
+  "name": "openclaw-control-ui-angular-mock",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.ts",
+    "verify": "node verify.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@openclaw/fs-safe": "0.29.0",
+    "@openclaw/proc-safe": "0.7.0",
+    "chalk": "6.0.1",
+    "croner": "10.0.1",
+    "esbuild": "0.28.2",
+    "hosted-git-info": "10.1.1",
+    "ipaddr.js": "2.5.0",
+    "json5": "2.2.3",
+    "kysely": "0.29.9",
+    "minimatch": "10.2.6",
+    "qrcode": "1.5.4",
+    "semver": "7.8.6",
+    "string-width": "8.3.0",
+    "tar": "8.0.5",
+    "tslog": "5.5.0",
+    "typebox": "1.4.5",
+    "ws": "8.23.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.0",
+    "typescript": "~6.0.2"
+  }
+}

@@ -1,0 +1,18 @@
+.session-suggestions__more {
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  border-top: 1px solid var(--chat-queue-divider, var(--border));
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+
+  &:hover {
+    background: var(--panel-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}

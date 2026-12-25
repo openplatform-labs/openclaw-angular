@@ -1,0 +1,173 @@
+/* From ui/src/styles/sidebar-rail.css. */
+.sidebar-rail {
+  --rail-background: var(--sidebar-rail-surface, var(--sidebar-bg));
+  --rail-hover-surface: color-mix(
+    in srgb,
+    var(--text) var(--surface-hover-amount),
+    var(--rail-background)
+  );
+  --sidebar-rail-selected-surface: color-mix(
+    in srgb,
+    var(--text) var(--surface-selected-amount),
+    var(--rail-background)
+  );
+  --rail-selected-hover-surface: color-mix(
+    in srgb,
+    var(--text) var(--surface-selected-hover-amount),
+    var(--rail-background)
+  );
+  --rail-control-size: 36px;
+  --rail-glyph-size: 19px;
+  --rail-item-gap: 8px;
+  flex: 0 0 var(--shell-nav-rail-width, 52px);
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 4px;
+  border-inline-end: var(--shell-divider-size) solid var(--resize-handle-rest-color);
+  background: var(--sidebar-rail-surface, transparent);
+}
+
+.sidebar-rail,
+.sidebar-rail__views,
+.sidebar-rail__bottom,
+.sidebar-rail__pins {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-item-gap);
+}
+
+.sidebar-rail__pins {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: var(--rail-control-size);
+  padding: 2px;
+  margin: -2px;
+  overflow: auto;
+  scrollbar-width: none;
+  border-radius: var(--radius-md);
+}
+
+.sidebar-rail__separator {
+  flex: 0 0 1px;
+  width: 24px;
+  background: light-dark(var(--border-strong), var(--border));
+}
+
+.sidebar-rail__pins--drag-active {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+/* Two classes: the styles of the popover can load later. */
+.oc-popover.sidebar-pages-menu-popover {
+  width: 260px;
+  --oc-popover-padding: 6px;
+  max-height: min(72vh, 560px);
+  overflow: auto;
+}
+
+.shell:not(.shell--mobile-nav) .sidebar-rail {
+  padding-top: calc((44px - var(--rail-control-size)) / 2);
+}
+
+html.openclaw-native-macos,
+html.openclaw-native-desktop[data-native-platform="macos"] {
+  .shell:not(.shell--mobile-nav) .sidebar-rail {
+    padding-top: var(--openclaw-native-titlebar-height, 52px);
+    border-image: linear-gradient(
+        transparent var(--openclaw-native-titlebar-height, 52px),
+        var(--border) 0
+      )
+      0 1;
+  }
+
+  .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav) {
+    .shell-nav {
+      border-image: linear-gradient(
+          transparent var(--openclaw-native-titlebar-height, 52px),
+          var(--resize-handle-rest-color) 0
+        )
+        0 1;
+    }
+
+    .sidebar {
+      background: linear-gradient(
+        transparent var(--openclaw-native-titlebar-height, 52px),
+        var(--sidebar-bg) 0
+      );
+    }
+  }
+}
+
+html.openclaw-native-web-chrome:not(.openclaw-native-macos):not([data-native-platform="macos"])
+  .shell:not(.shell--mobile-nav)
+  .sidebar-rail {
+  padding-top: calc((var(--rail-header-height) - var(--rail-control-size)) / 2);
+}
+
+html.openclaw-native-web-chrome:not(.openclaw-native-macos):not([data-native-platform="macos"])
+  .shell--settings:not(.shell--mobile-nav)
+  .sidebar-rail {
+  padding-top: var(--openclaw-native-titlebar-height, 52px);
+}
+
+html.openclaw-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-shell {
+  padding-top: 0 !important;
+}
+
+html.openclaw-native-macos.openclaw-native-web-chrome
+  .shell:not(.shell--mobile-nav, .shell--embed, .shell--onboarding) {
+  .sidebar {
+    background: transparent;
+  }
+
+  .sidebar-rail {
+    padding-top: 8px;
+    border-inline-end: 0;
+    border-image: none;
+  }
+
+  .sidebar-shell,
+  .settings-sidebar {
+    background: var(--sidebar-bg);
+  }
+
+  .sidebar-panel-header {
+    min-height: 48px;
+    padding-inline: 16px;
+  }
+
+  .sidebar-session-toolbar__collapse {
+    display: none;
+  }
+}
+
+.shell--mobile-nav .sidebar-rail {
+  --rail-control-size: 36px;
+  --rail-item-gap: 4px;
+  --rail-block-gap: 8px;
+  flex-basis: calc(48px + var(--shell-divider-size));
+  align-items: flex-start;
+  padding-block: 12px;
+  padding-inline: 6px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.shell--mobile-nav .sidebar-rail__pins {
+  align-self: flex-start;
+  width: calc(var(--rail-control-size) + 4px);
+  min-height: 0;
+  margin-block-start: calc(var(--rail-block-gap) - var(--rail-item-gap) - 2px);
+}
+
+.shell--mobile-nav .sidebar-rail__bottom {
+  margin-block-start: calc(var(--rail-block-gap) - var(--rail-item-gap));
+}
+
+@media (hover: none), (pointer: coarse) {
+  .shell:not(.shell--mobile-nav) .sidebar-rail {
+    --rail-control-size: 38px;
+    flex-basis: 52px;
+  }
+}

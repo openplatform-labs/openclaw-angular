@@ -1,0 +1,114 @@
+@let model = row();
+@let reorder = model.reorder;
+<div
+  class="chat-controls__inline-select-option chat-controls__model-option"
+  role="option"
+  [picker]="picker()"
+  [appPickerRow]="model.key"
+  [appTooltip]="tooltip().text"
+  [appTooltipOptions]="tooltip().options"
+  [id]="model.id"
+  [class.reorder-drop-before]="reorder?.indicator === 'before'"
+  [class.reorder-drop-after]="reorder?.indicator === 'after'"
+  [class.reorder-dragging]="reorder?.dragging"
+  [class.chat-controls__inline-select-option--selected]="model.selected && !model.blocked"
+  [attr.draggable]="reorder && !reorder.disabled ? 'true' : null"
+  [attr.data-chat-model-option]="model.entry.value"
+  [attr.data-chat-model-key]="model.key"
+  [attr.data-chat-model-rank]="model.rank"
+  [attr.data-chat-model-highlighted]="model.highlighted ? '' : null"
+  [attr.data-chat-model-runtime]="model.entry.agentRuntime"
+  [attr.data-chat-model-default]="model.entry.isDefault ? 'true' : null"
+  [attr.data-chat-model-name]="model.label.toLocaleLowerCase()"
+  [attr.data-chat-model-provider-label]="providerLabel()"
+  [attr.data-chat-model-auth-blocked]="model.needsAuth ? '' : null"
+  [attr.data-chat-model-cooldown]="model.coolingDown ? '' : null"
+  [attr.aria-keyshortcuts]="model.keyShortcuts"
+  [attr.aria-posinset]="model.position"
+  [attr.aria-setsize]="model.size"
+  [attr.aria-selected]="model.selected"
+  [attr.aria-label]="model.ariaLabel"
+  [attr.aria-disabled]="model.inert ? 'true' : null"
+  [tabindex]="model.inert ? -1 : 0"
+  [style.--chat-model-rank]="model.rank"
+  (pointerdown)="pointerDown($event)"
+  (dragstart)="dragStart($event)"
+  (dragend)="reorder?.onDragEnd()"
+  (dragover)="reorder?.onDragOver($event)"
+  (dragleave)="reorder?.onDragLeave($event)"
+  (drop)="reorder?.onDrop($event)"
+  (keydown)="model.keydown($event)"
+  (click)="model.select($event)"
+>
+  <span class="chat-controls__model-option-provider">
+    <app-provider-icon
+      class="chat-controls__provider-icon"
+      [provider]="model.entry.provider"
+      [presentation]="model.entry.presentation"
+      [family]="model.entry.family"
+      [size]="16"
+    />
+  </span>
+  <span class="chat-controls__model-option-copy">
+    <span class="chat-controls__model-option-title">
+      <span class="chat-controls__model-option-name">{{ model.label }}</span>
+      @if (model.entry.isDefault) {
+        <span class="chat-controls__model-state-label chat-controls__model-state-label--default">{{
+          "chat.modelControls.default" | t
+        }}</span>
+      }
+      @if (model.audioLabel) {
+        <span class="chat-controls__model-state-label chat-controls__model-state-label--audio">{{
+          model.audioLabel
+        }}</span>
+      }
+      @if (model.entry.supportsTools === false) {
+        <span class="chat-controls__model-chat-only-info" aria-hidden="true"
+          ><svg [appIcon]="icons.info"></svg
+        ></span>
+      }
+      @if (model.meta || model.cooldownUntil !== undefined) {
+        <span
+          class="chat-controls__model-option-meta"
+          [class.chat-controls__context-placeholder]="model.contextWindow"
+        >
+          @if (model.cooldownUntil === undefined) {
+            {{ model.meta }}
+          } @else if (model.cooldown) {
+            <span class="chat-controls__model-cooldown">{{ model.cooldown }}</span>
+          }
+          @if (model.contextWindow) {
+            <svg [appIcon]="icons.chevron"></svg>
+          }
+        </span>
+      }
+    </span>
+  </span>
+  <span class="chat-controls__model-favorite-slot">
+    @if (model.selected && !model.blocked) {
+      <span class="chat-controls__inline-select-check" aria-hidden="true"
+        ><svg [appIcon]="icons.check"></svg
+      ></span>
+    }
+    @if (model.favorite; as favorite) {
+      <button
+        type="button"
+        class="chat-controls__model-favorite"
+        [attr.data-chat-model-favorite]="model.entry.value"
+        [attr.data-popped]="popped() ? '' : null"
+        [attr.aria-pressed]="favorite.selected"
+        [attr.aria-disabled]="favorite.disabled"
+        [attr.aria-label]="favorite.label"
+        [disabled]="favorite.disabled"
+        (keydown)="favoriteKeydown($event)"
+        (click)="toggleFavorite($event)"
+        (animationend)="popped.set(false)"
+      >
+        <svg [appIcon]="icons.star"></svg>
+      </button>
+    }
+  </span>
+</div>
+@if (model.contextWindow; as contextWindow) {
+  <app-chat-context-window-control [contextWindow]="contextWindow" [sessionKey]="sessionKey()" />
+}

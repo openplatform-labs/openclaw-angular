@@ -1,0 +1,203 @@
+/* From ui/src/styles/profile.css and settings.css. Global, because the sections share these rows. */
+openclaw-profile-page [id^="settings-profile-"] {
+  scroll-margin-block-start: var(--space-4);
+}
+
+/* The refresh button stays beside the title. */
+.content-header--settings:has(> .page-header-actions > .profile-refresh) {
+  flex-wrap: nowrap;
+
+  > .page-header-actions {
+    flex-shrink: 0;
+  }
+}
+
+.settings-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  align-items: baseline;
+
+  > .settings-status {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.identity-avatar-control,
+.identity-name-control {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.identity-avatar-control > img.viewer-avatar {
+  object-fit: cover;
+}
+
+.identity-name-control {
+  justify-content: flex-end;
+
+  > cds-text-input {
+    flex: none;
+    width: min(260px, 38vw);
+    min-width: 0;
+  }
+}
+
+.identity-emails {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.identity-account {
+  min-width: 0;
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.identity-github-login {
+  max-width: 100%;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 640px) {
+  .settings-row.settings-row:has(> .settings-row__text .settings-row__meta) {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      justify-content: flex-end;
+      width: auto;
+      max-width: 50%;
+    }
+  }
+
+  /* The button of a channel account is under its text, linked or not. */
+  openclaw-profile-page
+    .settings-subrows
+    > .settings-row.settings-row.settings-row--stacked-on-narrow {
+    > .settings-row__control {
+      justify-content: flex-start;
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  .profile-avatar-row.settings-row.settings-row {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      justify-content: flex-end;
+      width: auto;
+    }
+  }
+
+  .identity-name-control {
+    width: 100%;
+
+    > cds-text-input {
+      flex: 1 1 auto;
+      width: 100%;
+    }
+  }
+}
+
+.profile-account-picker.picker-select.picker-select {
+  width: 340px;
+}
+
+.profile-channel-code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.profile-channel-code__value {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  user-select: all;
+}
+
+.profile-discord-reservation {
+  display: none;
+}
+
+/* The longest text keeps the row at its height while the account is looked up. */
+@media (max-width: 640px) {
+  .profile-discord-description {
+    display: grid;
+
+    > span {
+      grid-area: 1 / 1;
+    }
+  }
+
+  .profile-discord-reservation {
+    display: block;
+    visibility: hidden;
+  }
+
+  .profile-discord-row.settings-row.settings-row.settings-row {
+    flex-wrap: wrap;
+
+    > .settings-row__control {
+      justify-content: flex-start;
+      width: 100%;
+      max-width: 100%;
+      min-height: 32px;
+    }
+  }
+}
+
+.model-account-sign-in {
+  display: block;
+}
+
+.model-accounts-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+  width: 100%;
+}
+
+.model-accounts-form {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+
+  > cds-text-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  > cds-button {
+    flex: none;
+  }
+}
+
+/* The picker stays beside the name of the provider, also on a phone. */
+@media (max-width: 640px) {
+  .profile-auth-account.settings-row.settings-row {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      flex: 0 1 64%;
+      flex-wrap: nowrap;
+      width: auto;
+    }
+  }
+}

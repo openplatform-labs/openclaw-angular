@@ -1,0 +1,149 @@
+// The way back: Carbon tokens read the original variables, so a named palette, an imported theme or
+// the user's accent colour also recolours cds-* elements.
+//
+// Only variables that a palette sets, or that _bridge.scss derives from one, may be read here.
+@use "selectors" as on;
+
+@function mix($percent, $other: var(--bg-content)) {
+  @return color-mix(in srgb, var(--text) $percent, #{$other});
+}
+
+:root {
+  --cds-focus: var(--ring);
+  // Carbon's own value is text at 40%, about 2.6:1 on a white field. The original uses --muted.
+  --cds-text-placeholder: var(--muted);
+}
+
+#{on.$accented} {
+  --cds-background-brand: var(--primary);
+  --cds-border-interactive: var(--accent);
+  --cds-button-primary: var(--primary);
+  --cds-button-primary-active: var(--primary-active);
+  --cds-button-primary-hover: var(--primary-hover);
+  --cds-button-tertiary: var(--link);
+  --cds-button-tertiary-active: var(--link-hover);
+  --cds-button-tertiary-hover: var(--link-hover);
+  --cds-icon-interactive: var(--link);
+  --cds-interactive: var(--accent);
+  --cds-link-primary: var(--link);
+  --cds-link-primary-hover: var(--link-hover);
+  --cds-link-secondary: var(--link-hover);
+  --cds-link-visited: var(--link);
+}
+
+#{on.$named} {
+  --cds-background: var(--bg);
+  --cds-background-inverse: var(--text-strong);
+  --cds-background-inverse-hover: var(--text);
+  --cds-border-disabled: #{mix(20%)};
+  --cds-border-inverse: var(--text-strong);
+  --cds-border-strong-01: #{mix(62%)};
+  --cds-border-strong-02: #{mix(66%)};
+  --cds-border-strong-03: #{mix(70%)};
+  --cds-border-subtle-00: var(--border);
+  --cds-border-subtle-01: #{mix(16%)};
+  --cds-border-subtle-02: #{mix(22%)};
+  --cds-border-subtle-03: #{mix(28%)};
+  --cds-border-subtle-selected-01: #{mix(24%)};
+  --cds-border-subtle-selected-02: #{mix(30%)};
+  --cds-border-subtle-selected-03: #{mix(36%)};
+  --cds-border-tile-01: #{mix(24%)};
+  --cds-border-tile-02: #{mix(30%)};
+  --cds-border-tile-03: #{mix(36%)};
+  --cds-button-danger-active: var(--destructive-hover);
+  --cds-button-danger-hover: var(--destructive-hover);
+  --cds-button-danger-primary: var(--destructive);
+  --cds-button-danger-secondary: var(--danger);
+  --cds-button-disabled: #{mix(20%)};
+  --cds-button-secondary: #{mix(28%)};
+  --cds-button-secondary-active: #{mix(16%)};
+  --cds-button-secondary-hover: #{mix(22%)};
+  --cds-button-separator: var(--bg);
+  --cds-field-01: var(--bg-elevated);
+  --cds-field-02: #{mix(14%)};
+  --cds-field-03: #{mix(20%)};
+  --cds-field-hover-01: #{mix(11%)};
+  --cds-field-hover-02: #{mix(18%)};
+  --cds-field-hover-03: #{mix(24%)};
+  --cds-focus-inset: var(--bg-content);
+  --cds-focus-inverse: var(--bg-content);
+  --cds-highlight: var(--accent-subtle);
+  --cds-icon-disabled: #{mix(30%, transparent)};
+  --cds-icon-inverse: var(--bg-content);
+  --cds-icon-primary: var(--text-strong);
+  --cds-icon-secondary: var(--text);
+  --cds-layer-01: var(--bg-elevated);
+  --cds-layer-02: #{mix(14%)};
+  --cds-layer-03: #{mix(20%)};
+  --cds-layer-accent-01: #{mix(16%)};
+  --cds-layer-accent-02: #{mix(22%)};
+  --cds-layer-accent-03: #{mix(28%)};
+  --cds-layer-accent-active-01: #{mix(30%)};
+  --cds-layer-accent-active-02: #{mix(36%)};
+  --cds-layer-accent-active-03: #{mix(42%)};
+  --cds-layer-accent-hover-01: #{mix(20%)};
+  --cds-layer-accent-hover-02: #{mix(26%)};
+  --cds-layer-accent-hover-03: #{mix(32%)};
+  --cds-layer-active-01: #{mix(22%)};
+  --cds-layer-active-02: #{mix(28%)};
+  --cds-layer-active-03: #{mix(34%)};
+  --cds-layer-background-01: var(--bg);
+  --cds-layer-background-02: var(--bg-elevated);
+  --cds-layer-background-03: #{mix(14%)};
+  --cds-layer-hover-01: #{mix(11%)};
+  --cds-layer-hover-02: #{mix(18%)};
+  --cds-layer-hover-03: #{mix(24%)};
+  --cds-layer-selected-01: #{mix(15%)};
+  --cds-layer-selected-02: #{mix(22%)};
+  --cds-layer-selected-03: #{mix(28%)};
+  --cds-layer-selected-hover-01: #{mix(20%)};
+  --cds-layer-selected-hover-02: #{mix(26%)};
+  --cds-layer-selected-hover-03: #{mix(32%)};
+  --cds-layer-selected-inverse: var(--text-strong);
+  --cds-skeleton-background: #{mix(8%)};
+  --cds-skeleton-element: #{mix(16%)};
+  --cds-text-disabled: #{mix(30%, transparent)};
+  --cds-text-error: var(--danger);
+  --cds-text-helper: var(--muted);
+  --cds-text-inverse: var(--bg-content);
+  --cds-text-primary: var(--text-strong);
+  --cds-text-secondary: var(--text);
+  --cds-toggle-off: #{mix(62%)};
+}
+
+#{on.$named-light} {
+  --cds-button-secondary: #{mix(88%)};
+  --cds-button-secondary-active: #{mix(70%)};
+  --cds-button-secondary-hover: #{mix(80%)};
+  --cds-field-02: var(--bg);
+  --cds-field-03: var(--bg-elevated);
+  --cds-field-hover-01: #{mix(5%)};
+  --cds-field-hover-02: #{mix(5%)};
+  --cds-field-hover-03: #{mix(5%)};
+  --cds-layer-02: var(--bg);
+  --cds-layer-03: var(--bg-elevated);
+  --cds-layer-accent-01: #{mix(10%)};
+  --cds-layer-accent-02: #{mix(10%)};
+  --cds-layer-accent-03: #{mix(10%)};
+  --cds-layer-background-03: var(--bg);
+  --cds-layer-hover-01: #{mix(5%)};
+  --cds-layer-hover-02: #{mix(5%)};
+  --cds-layer-hover-03: #{mix(5%)};
+  --cds-layer-selected-01: #{mix(8%)};
+  --cds-layer-selected-02: #{mix(8%)};
+  --cds-layer-selected-03: #{mix(8%)};
+  --cds-layer-selected-hover-01: #{mix(12%)};
+  --cds-layer-selected-hover-02: #{mix(12%)};
+  --cds-layer-selected-hover-03: #{mix(12%)};
+}
+
+// A palette may ask for dark text on its primary or destructive colour. Carbon has one token for all
+// of them, so it is set on the elements that paint that colour.
+:is(cds-button, cds-modal-footer-button):is(:not([kind]), [kind="primary"]),
+cds-date-picker {
+  --cds-text-on-color: var(--primary-foreground);
+}
+
+:is(cds-button, cds-modal-footer-button)[kind^="danger"] {
+  --cds-text-on-color: var(--destructive-foreground);
+}

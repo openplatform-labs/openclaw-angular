@@ -1,0 +1,117 @@
+/* From ui/src/styles/chat/composer.css. */
+.chat-attachment-loading {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 13px 7px 7px;
+  background: transparent;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+
+.chat-attachment-loading__icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: max(0px, calc(var(--chat-attachment-radius) - 8px));
+  corner-shape: inherit;
+}
+
+.chat-attachment-loading > .chat-attachment-loading__icon,
+.chat-attachment-loading__title,
+.chat-attachment-loading__line {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.chat-attachment-loading__body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.chat-attachment-loading__title {
+  width: 92px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.chat-attachment-loading__line {
+  width: 52px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+
+  & > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--muted);
+    transform-origin: left;
+  }
+}
+
+.chat-attachment-loading[data-indeterminate="true"] {
+  animation: chat-attachment-pulse 1.5s ease-in-out infinite;
+
+  & .chat-attachment-loading__line {
+    height: 6px;
+  }
+
+  & .chat-attachment-loading__line > span {
+    display: none;
+  }
+}
+
+.chat-attachment-thumb:not(.chat-attachment-thumb--file) .chat-attachment-loading {
+  padding: 0;
+  background: color-mix(in srgb, var(--text) 5%, var(--chat-composer-surface, var(--popover)));
+}
+
+.chat-attachment-thumb:not(.chat-attachment-thumb--file) {
+  .chat-attachment-loading__icon,
+  .chat-attachment-loading__title,
+  .chat-attachment-loading[data-indeterminate="true"] > span {
+    display: none;
+  }
+
+  .chat-attachment-loading__body {
+    position: absolute;
+    inset-inline: 7px;
+    bottom: 7px;
+  }
+
+  .chat-attachment-loading__line {
+    width: 100%;
+  }
+}
+
+html[dir="rtl"] .chat-attachments-preview .chat-attachment-loading__line > span {
+  transform-origin: right;
+}
+
+@keyframes chat-attachment-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-attachment-loading__line > span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .chat-attachment-loading__line {
+    outline: 1px solid GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-attachments-preview .chat-attachment-loading[data-indeterminate="true"] {
+    animation: none;
+  }
+}

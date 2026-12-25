@@ -1,0 +1,48 @@
+@let view = menu();
+<ng-template #row let-option>
+  <div
+    class="option"
+    role="option"
+    [id]="option.id"
+    [class.active]="option.active"
+    [attr.aria-selected]="option.active"
+    (mousedown)="$event.preventDefault()"
+    (click)="option.select()"
+    (pointermove)="follow($event, option)"
+  >
+    <span class="picture" aria-hidden="true">
+      @if (person(option); as person) {
+        <openclaw-viewer-avatar [user]="person" decorative />
+      } @else if (icon(option); as icon) {
+        <svg [appIcon]="icon"></svg>
+      }
+    </span>
+    <span class="name">{{ option.name.before }}{{ option.name.match }}{{ option.name.after }}</span>
+    @if (option.description) {
+      <span class="description">{{ option.description }}</span>
+    }
+  </div>
+</ng-template>
+<div #list appScrollState class="list" [class.wraps]="view.wraps" [attr.aria-busy]="view.loading">
+  <div role="status"><app-menu-heading [label]="view.heading" /></div>
+  @if (view.retry; as retry) {
+    <button appButton size="sm" class="retry" (click)="retry()">{{ "common.retry" | t }}</button>
+  }
+  @for (option of view.options; track option.id) {
+    <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ $implicit: option }" />
+  }
+  @if (view.invite; as invite) {
+    <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ $implicit: invite }" />
+  }
+  @if (view.loading) {
+    @for (line of [0, 1, 2]; track line) {
+      <div class="option" aria-hidden="true">
+        <span class="picture skeleton"></span>
+        <span class="skeleton line"></span>
+      </div>
+    }
+  }
+  @if (view.truncated) {
+    <app-menu-heading [label]="view.truncated" />
+  }
+</div>

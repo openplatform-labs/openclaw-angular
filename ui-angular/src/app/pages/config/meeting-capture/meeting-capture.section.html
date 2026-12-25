@@ -1,0 +1,155 @@
+<app-settings-page>
+  <div class="settings-stack" [attr.id]="targetId">
+    <app-settings-section
+      [heading]="'meetingCapture.title' | t"
+      [description]="'meetingCapture.description' | t"
+    >
+      <app-settings-toggle-row
+        setting="transcripts.enabled"
+        [label]="'meetingCapture.enabled' | t"
+        [description]="'meetingCapture.enabledHint' | t"
+        [checked]="capture.enabled()"
+        [disabled]="capture.disabled()"
+        (checkedChange)="capture.setEnabled($event)"
+      />
+      <button
+        appSettingsNavRow
+        setting="communications.transcriptLibrary"
+        [label]="'transcripts.library' | t"
+        [description]="'meetingCapture.libraryHint' | t"
+        (navigate)="openLibrary()"
+      ></button>
+      <app-settings-row
+        info
+        [label]="'meetingCapture.observedState' | t"
+        [description]="'meetingCapture.stateHint' | t"
+      >
+        <app-settings-status kind="muted" [label]="observed()" />
+      </app-settings-row>
+      <app-settings-row
+        info
+        [label]="'meetingCapture.latestTranscript' | t"
+        [description]="latest().title"
+      >
+        <app-settings-value [value]="latest().count" />
+      </app-settings-row>
+      @if (latest().utterance; as utterance) {
+        <app-settings-row info [label]="'meetingCapture.lastUtterance' | t">
+          <app-settings-value [value]="utterance.time" />
+        </app-settings-row>
+      }
+      <app-settings-row info [label]="'meetingCapture.health' | t" [error]="capture.error()">
+        <span class="sr-only" role="status">{{
+          capture.pending() ? ("common.loading" | t) : ""
+        }}</span>
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [icon]="icons.renew"
+          [busy]="capture.pending()"
+          [disabled]="!capture.available()"
+          (click)="capture.refresh()"
+        >
+          {{ "common.refresh" | t }}
+        </button>
+      </app-settings-row>
+      @if (!capture.admin()) {
+        <app-settings-empty live [message]="'configView.adminRequired' | t" />
+      }
+      @if (capture.rawDraft()) {
+        <app-settings-empty [message]="'meetingCapture.rawDraftPending' | t" />
+      }
+    </app-settings-section>
+
+    <app-settings-section
+      [heading]="'meetingCapture.sources' | t"
+      [description]="'meetingCapture.sourcesHint' | t"
+    >
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        data-section-action
+        [icon]="icons.add"
+        [disabled]="!capture.canAdd()"
+        (click)="edit(null, $event)"
+      >
+        {{ "meetingCapture.addSource" | t }}
+      </button>
+      @for (source of sources(); track $index) {
+        <app-settings-row
+          stacked="narrow"
+          [setting]="`communications.meetingSources.${$index}`"
+          [label]="source.title"
+          [description]="source.description"
+        >
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [icon]="icons.edit"
+            [disabled]="capture.disabled()"
+            [attr.aria-label]="'meetingCapture.editSourceNumber' | t: { number: `${$index + 1}` }"
+            (click)="edit($index, $event)"
+          >
+            {{ "meetingCapture.edit" | t }}
+          </button>
+          <button
+            appButton
+            type="button"
+            kind="ghost"
+            [icon]="icons.trashCan"
+            [disabled]="capture.disabled()"
+            [attr.aria-label]="'meetingCapture.removeSourceNumber' | t: { number: `${$index + 1}` }"
+            (click)="capture.remove($index)"
+          >
+            {{ "common.remove" | t }}
+          </button>
+        </app-settings-row>
+      } @empty {
+        <app-settings-empty [message]="'meetingCapture.noSources' | t" />
+      }
+    </app-settings-section>
+
+    @for (draft of drafts(); track draft.key) {
+      <app-capture-source-form [capture]="capture" [draft]="draft" (closed)="close()" />
+    }
+
+    @if (capture.status() && !capture.hasSetup()) {
+      <p class="settings-page__intro">{{ "meetingCapture.noAutoStartProviders" | t }}</p>
+    }
+    @if (applied().length > 0) {
+      <app-settings-section
+        [heading]="'meetingCapture.sourceHealth' | t"
+        [description]="'meetingCapture.armedHint' | t"
+      >
+        @for (source of applied(); track $index) {
+          <app-settings-row info [label]="source.title" [description]="source.description">
+            <app-settings-status kind="muted" [label]="source.state" />
+          </app-settings-row>
+        }
+      </app-settings-section>
+    }
+    @if (omitted() > 0) {
+      <p class="settings-page__intro">
+        {{ "meetingCapture.omitted" | t: { count: `${omitted()}` } }}
+      </p>
+    }
+    <div style="display: grid; gap: var(--space-2)">
+      <p class="settings-page__intro">{{ "meetingCapture.safetyHint" | t }}</p>
+      <p class="settings-page__intro">{{ "meetingCapture.durationHint" | t }}</p>
+      <p class="settings-page__intro">{{ "meetingCapture.sttHint" | t }}</p>
+    </div>
+  </div>
+</app-settings-page>
+<app-settings-page>
+  <app-settings-disclosure
+    setting="communications.meetingCaptureAdvanced"
+    kind="sections"
+    [label]="'meetingCapture.advancedSettings' | t"
+    [open]="page.view.frame()?.advancedExpanded ?? false"
+  >
+    <app-config-editor-form [editor]="page.editor" />
+  </app-settings-disclosure>
+</app-settings-page>

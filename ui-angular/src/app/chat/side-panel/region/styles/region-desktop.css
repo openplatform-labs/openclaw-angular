@@ -1,0 +1,181 @@
+/* From ui/src/styles/chat/startup-layout.css: a wide pane, whose panel slides in and out. */
+.sidebar-region--desktop {
+  --desktop-header-height: calc(var(--rail-header-height) - var(--space-1));
+  --chat-details-motion: 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --desktop-side-reserve: 0px;
+  --desktop-divider-reserve: 0px;
+  --desktop-header-reserve: 0px;
+  --desktop-panel-width: var(--side-panel-width);
+  --desktop-panel-height: calc(100% - var(--desktop-header-height));
+  --desktop-panel-start: 100%;
+  --desktop-panel-top: 0px;
+  grid-template-columns: minmax(0, 1fr) var(--desktop-divider-reserve) minmax(
+      0,
+      var(--desktop-side-reserve)
+    );
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "main-header divider side-header" "main divider side";
+  transition:
+    grid-template-columns var(--chat-details-motion),
+    grid-template-rows var(--chat-details-motion);
+
+  .chat-main__conversation-frame {
+    transition: --chat-details-space var(--chat-details-motion);
+  }
+
+  .chat-main__conversation {
+    overflow: visible;
+  }
+
+  .chat-thread-viewport {
+    width: calc(100% + var(--chat-details-space, 0px));
+  }
+
+  .chat-thread {
+    --chat-table-reserved-space: var(--chat-details-space, 0px);
+  }
+}
+
+.chat-thread-content {
+  width: 100%;
+}
+
+.sidebar-region--desktop .chat-thread-content {
+  width: calc(100% - var(--chat-details-space, 0px));
+}
+
+.sidebar-region--desktop .chat-main__conversation-frame[data-details-instant],
+.sidebar-region--desktop .chat-main__conversation-frame[data-details-restoring],
+.sidebar-region--desktop[data-sidebar-resizing] .chat-main__conversation-frame {
+  transition: none;
+}
+
+.sidebar-region--desktop [data-details-restoring] > .chat-main__conversation {
+  inset-inline-end: calc(
+    100% - var(--chat-details-frame-width, 100%) + var(--chat-details-space, 0px)
+  );
+}
+
+.sidebar-region--desktop.sidebar-region--external-toggle {
+  --desktop-toggle-space: calc(var(--rail-header-action-size) + var(--space-1));
+  --desktop-side-action-gap: 0px;
+}
+
+.sidebar-region--desktop > .sidebar-region__panels-toggle {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: var(--desktop-toggle-inset, 8px);
+  height: var(--desktop-header-height);
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-region__panels-toggle {
+  --icon-button-glyph: var(--rail-header-action-glyph-size);
+  --icon-button-stroke: 1.6px;
+  --icon-button-color: var(--icon-interactive, var(--control-secondary-text, var(--muted)));
+
+  .chat-pane__panels-toggle[aria-expanded="true"]:not(.macos-titlebar-sidebar-toggle) {
+    background: var(--session-header-control-surface);
+    color: var(--session-header-control-active-color, var(--text));
+  }
+
+  .chat-pane__panels-toggle[aria-expanded="true"]:not(.macos-titlebar-sidebar-toggle):hover {
+    background: var(--session-header-control-active-hover-bg);
+  }
+}
+
+.sidebar-region--desktop.sidebar-region--external-toggle > .sidebar-region__header {
+  padding-inline-end: var(--desktop-toggle-space);
+}
+
+.sidebar-region--desktop.sidebar-region--external-toggle.sidebar-region--right.sidebar-region--side-visible
+  > .sidebar-region__header {
+  padding-inline-end: 0;
+}
+
+.sidebar-region--desktop.sidebar-region--external-toggle:is(
+    .sidebar-region--right,
+    .sidebar-region--expanded-side
+  )
+  [data-region-header="side"] {
+  --desktop-side-toggle-reserve: calc(
+    var(--desktop-toggle-space) - 8px + var(--desktop-side-action-gap)
+  );
+  --rail-header-padding-end: calc(
+    var(--desktop-toggle-inset, 8px) + var(--desktop-side-toggle-reserve)
+  );
+}
+
+.sidebar-region--desktop.sidebar-region--open:is(
+    :not(.sidebar-region--expanded),
+    .sidebar-region--expanded-side
+  ) {
+  --desktop-side-reserve: var(--side-panel-width);
+  --desktop-divider-reserve: var(--sidebar-divider-size);
+  --desktop-header-reserve: var(--desktop-header-height);
+  --desktop-panel-start: calc(100% - var(--desktop-panel-width));
+  grid-template-columns: minmax(0, 1fr) var(--desktop-divider-reserve) minmax(
+      0,
+      var(--desktop-side-reserve)
+    );
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "main-header divider side-header" "main divider side";
+}
+
+.sidebar-region--desktop.sidebar-region--right.sidebar-region--open:not(.sidebar-region--expanded)
+  .sidebar-column__divider {
+  background: var(--bg);
+
+  &::after {
+    inset-inline: 0 auto;
+  }
+}
+
+.sidebar-region__primary[data-region="side"]:not([hidden])
+  ~ .chat-mobile-host
+  .sidebar-column__divider {
+  background: none;
+}
+
+.sidebar-region--desktop.sidebar-region--left {
+  --desktop-panel-start: calc(-1 * var(--desktop-panel-width));
+  grid-template-columns: minmax(0, var(--desktop-side-reserve)) var(
+      --desktop-divider-reserve
+    ) minmax(0, 1fr);
+  grid-template-areas: "side-header divider main-header" "side divider main";
+
+  &.sidebar-region--open:is(:not(.sidebar-region--expanded), .sidebar-region--expanded-side) {
+    --desktop-panel-start: 0px;
+    grid-template-columns: minmax(0, var(--desktop-side-reserve)) var(
+        --desktop-divider-reserve
+      ) minmax(0, 1fr);
+    grid-template-areas: "side-header divider main-header" "side divider main";
+  }
+}
+
+.sidebar-region--desktop.sidebar-region--bottom {
+  --side-panel-max-height: calc(
+    (100% - 2 * var(--desktop-header-height) - var(--sidebar-divider-size)) * 0.6
+  );
+  --desktop-panel-width: 100%;
+  --desktop-panel-height: min(var(--side-panel-height), var(--side-panel-max-height));
+  --desktop-panel-start: 0px;
+  --desktop-panel-top: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) var(--desktop-divider-reserve) var(
+      --desktop-header-reserve
+    ) minmax(0, var(--desktop-side-reserve));
+  grid-template-areas: "main-header" "main" "divider" "side-header" "side";
+
+  &.sidebar-region--open:is(:not(.sidebar-region--expanded), .sidebar-region--expanded-side) {
+    --desktop-side-reserve: min(var(--side-panel-height), var(--side-panel-max-height));
+    --desktop-panel-top: calc(100% - var(--desktop-panel-height) - var(--desktop-header-height));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) var(--desktop-divider-reserve) var(
+        --desktop-header-reserve
+      ) minmax(0, var(--desktop-side-reserve));
+    grid-template-areas: "main-header" "main" "divider" "side-header" "side";
+  }
+}

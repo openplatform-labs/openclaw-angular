@@ -1,0 +1,80 @@
+@let file = content().fileDownload;
+@if (file) {
+  <div class="sidebar-file-view__path-bar">
+    <div class="sidebar-file-view__path-field">
+      <span class="sidebar-file-view__path" appTextOverflow [title]="file.path">{{
+        file.path
+      }}</span>
+      <app-copy-button [text]="file.path" [label]="'chat.detailPanel.copyPath' | t" />
+    </div>
+    <div class="sidebar-file-view__actions">
+      @if (panel.download(); as original) {
+        <app-file-download-button
+          buttonClass="session-panel-rail__button sidebar-file-view__action"
+          [scopeKey]="original.scopeKey"
+          [download]="original.download"
+        />
+      }
+      <app-file-session-menu [attachment]="panel.attachment" />
+      @if (reveal(); as reveal) {
+        <button
+          type="button"
+          class="session-panel-rail__button sidebar-file-view__action"
+          [attr.aria-label]="'chat.detailPanel.showInFiles' | t"
+          [appTooltip]="'chat.detailPanel.showInFiles' | t"
+          (click)="reveal(file.path)"
+        >
+          <svg [appIcon]="icons.reveal"></svg>
+        </button>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="sidebar-markdown-shell__toolbar">
+    <div class="sidebar-markdown-shell__intro">
+      <div class="sidebar-markdown-shell__eyebrow">
+        <svg [appIcon]="icons.eyebrow"></svg>
+        <span>{{
+          (panel.showingRawText()
+            ? "chat.detailPanel.viewSource"
+            : "chat.detailPanel.renderedMarkdown") | t
+        }}</span>
+      </div>
+      @if (!panel.showingRawText()) {
+        <div class="sidebar-markdown-shell__hint">
+          {{ "chat.detailPanel.renderedMarkdownHint" | t }}
+        </div>
+      }
+    </div>
+    @if (!panel.showingRawText()) {
+      <button appButton type="button" kind="tertiary" size="sm" (click)="panel.showRawText()">
+        {{ "chat.detailPanel.viewRawText" | t }}
+      </button>
+    }
+  </div>
+}
+@if (content().content.trim()) {
+  <article class="sidebar-markdown-reader" [attr.dir]="direction()">
+    @if (panel.markdown(); as markdown) {
+      <app-markdown-view
+        variant="document"
+        [source]="markdown.content"
+        [options]="markdown.options"
+        [dir]="direction()"
+      />
+    }
+  </article>
+} @else {
+  <div class="sidebar-markdown-empty">{{ "chat.detailPanel.noPreviewableMarkdown" | t }}</div>
+}
+@if (mobile() && file) {
+  @if (panel.download(); as original) {
+    <div class="sidebar-file-mobile__fallback-download">
+      <app-file-download-button
+        showLabel
+        [scopeKey]="original.scopeKey"
+        [download]="original.download"
+      />
+    </div>
+  }
+}

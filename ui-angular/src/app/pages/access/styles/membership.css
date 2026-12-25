@@ -1,0 +1,36 @@
+.ocid-access__code {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: calc(16px * var(--control-ui-text-scale));
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.ocid-access__compare {
+  flex: 1 1 100%;
+
+  + .ocid-access__actions {
+    margin-inline-start: auto;
+  }
+}
+
+.ocid-access__change-role {
+  > .ocid-access__role-picker {
+    width: 100%;
+  }
+
+  > cds-button {
+    justify-self: start;
+  }
+}
+
+.ocid-access__kit {
+  grid-column: 2 / -1;
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .ocid-access__kit {
+    grid-column: 1 / -1;
+  }
+}

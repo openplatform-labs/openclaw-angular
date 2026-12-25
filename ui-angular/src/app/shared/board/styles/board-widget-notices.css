@@ -1,0 +1,203 @@
+.board-widget__body--scrollable .board-widget__grant {
+  height: auto;
+  min-height: 100%;
+}
+
+.board-widget__error-overlay {
+  inset: 0;
+  position: absolute;
+}
+
+.board-widget__error-overlay .board-widget__error {
+  align-content: safe center;
+  background: color-mix(in srgb, var(--danger) 7%, var(--panel));
+  overflow: auto;
+}
+
+.board-widget__plugin-loading,
+.board-widget__disabled-plugin,
+.board-widget__app-loading,
+.board-widget__stale,
+.board-widget__grant,
+.board-widget__error {
+  align-content: center;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.board-widget__plugin-loading,
+.board-widget__disabled-plugin,
+.board-widget__app-loading,
+.board-widget__stale {
+  color: var(--muted);
+  font-size: calc(11px * var(--control-ui-text-scale));
+}
+
+.board-widget__plugin-loading,
+.board-widget__disabled-plugin {
+  gap: 10px;
+  margin: 0;
+  min-height: 100%;
+  padding: 14px;
+}
+
+.board-widget__disabled-plugin strong {
+  color: var(--text);
+}
+
+.board-widget__mcp-app .board-widget__grant {
+  border-bottom: 1px solid var(--board-line);
+  flex: 0 0 auto;
+  height: auto;
+  max-height: 112px;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+
+.board-widget__app-loading,
+.board-widget__stale {
+  gap: 8px;
+  min-height: 160px;
+  padding: 16px;
+}
+
+.board-widget__stale strong,
+.board-widget__grant strong,
+.board-widget__error strong {
+  color: var(--text);
+  font-size: calc(13px * var(--control-ui-text-scale));
+}
+
+.board-widget__stale > span {
+  line-height: 1.45;
+  max-width: 34ch;
+}
+
+.board-widget__grant,
+.board-widget__error {
+  gap: 7px;
+  height: 100%;
+  padding: 16px;
+}
+
+.board-widget__grant > span,
+.board-widget__error > span {
+  color: var(--muted);
+  font-size: calc(11px * var(--control-ui-text-scale));
+  line-height: 1.45;
+  max-width: 32ch;
+}
+
+.board-widget__grant-summary {
+  color: var(--muted);
+  display: grid;
+  font-size: calc(11px * var(--control-ui-text-scale));
+  gap: 4px;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 36ch;
+  overflow-wrap: anywhere;
+  padding-left: 18px;
+  text-align: left;
+}
+
+.board-widget__grant-groups {
+  display: grid;
+  gap: 8px;
+  max-width: 100%;
+  text-align: left;
+}
+
+.board-widget__grant-groups section {
+  display: grid;
+  gap: 3px;
+}
+
+.board-widget__grant-groups section > strong {
+  color: var(--text);
+  font-size: calc(10px * var(--control-ui-text-scale));
+  text-transform: uppercase;
+}
+
+.board-widget__capabilities {
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+  border-radius: 999px;
+  color: var(--ok);
+  display: inline-flex;
+  font-size: calc(9px * var(--control-ui-text-scale));
+  font-weight: 650;
+  line-height: 1;
+  padding: 3px 6px;
+  text-transform: uppercase;
+}
+
+.board-widget__grant-mark {
+  align-items: center;
+  background: color-mix(in srgb, var(--warn) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent);
+  border-radius: 50%;
+  color: var(--warn);
+  display: flex;
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: 700;
+  height: 25px;
+  justify-content: center;
+  width: 25px;
+}
+
+.board-widget__grant-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.board-widget__grant-actions button:disabled {
+  cursor: progress;
+  opacity: 0.55;
+}
+
+.board-widget__grant--rejected {
+  filter: saturate(0.35);
+  opacity: 0.74;
+}
+
+.board-widget__error {
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+}
+
+.board-widget__error--inline {
+  height: auto;
+  margin-top: 4px;
+  padding: 8px;
+  width: min(100%, 320px);
+}
+
+.board-widget__error details {
+  color: var(--muted);
+  font-size: calc(10px * var(--control-ui-text-scale));
+  max-width: 100%;
+}
+
+.board-widget__error code {
+  display: block;
+  margin-top: 5px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.board-widget__notice {
+  overflow: hidden;
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.board-widget__notice--long {
+  max-width: 64ch;
+  overflow-y: auto;
+  white-space: normal;
+}

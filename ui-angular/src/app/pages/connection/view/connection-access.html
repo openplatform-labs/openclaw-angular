@@ -1,0 +1,103 @@
+<app-settings-section [heading]="'connection.access.title' | t">
+  <app-settings-row info role="status">
+    <app-settings-status data-row-label [kind]="statusKind()" [label]="statusLabel()" />
+    <ng-container data-row-description>
+      @if (store.connected() || !view().lastError) {
+        <span class="connection-facts">
+          <span class="connection-facts__items">
+            @for (fact of statusFacts(); track $index) {
+              <span>{{ fact }}</span>
+            }
+          </span>
+        </span>
+      } @else {
+        {{ view().lastError }}
+      }
+    </ng-container>
+  </app-settings-row>
+
+  @if (!remoteIngress) {
+    <app-settings-row
+      setting="local.gatewayUrl"
+      [label]="'connection.access.gatewayUrl' | t"
+      [description]="'connection.access.gatewayUrlHint' | t"
+    >
+      <input
+        #url
+        class="settings-input"
+        inputmode="url"
+        autocapitalize="none"
+        autocorrect="off"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="wss://gateway.example:443"
+        [attr.aria-label]="'connection.access.gatewayUrl' | t"
+        [title]="view().settings.gatewayUrl"
+        [value]="view().settings.gatewayUrl"
+        (input)="view().onConnectionChange({ gatewayUrl: url.value })"
+      />
+    </app-settings-row>
+    @if (draftAuthMode() === "trusted-proxy") {
+      <app-settings-row
+        info
+        [label]="'connection.access.secret' | t"
+        [description]="'connection.access.trustedProxy' | t"
+      >
+        <app-settings-status kind="ok" [label]="'connection.access.trustedProxyStatus' | t" />
+      </app-settings-row>
+    } @else {
+      <app-settings-row
+        setting="local.token"
+        stacked="narrow"
+        [label]="'connection.access.secret' | t"
+        [description]="secretHint() | t"
+      >
+        <div class="settings-input-with-hint">
+          <app-settings-secret-input
+            [placeholder]="'connection.access.secretPlaceholder' | t"
+            [value]="view().secret"
+            [revealed]="view().showGatewaySecret"
+            (valueChange)="view().onSecretChange($event)"
+            (revealedChange)="view().onToggleGatewaySecretVisibility()"
+          />
+          @if (setupCode()) {
+            <p class="settings-row__desc" role="status">
+              {{ "connection.access.setupCodeHint" | t }}
+            </p>
+          }
+        </div>
+      </app-settings-row>
+    }
+  }
+
+  <div class="settings-row connection-actions" data-settings-info>
+    <div class="settings-row__text">
+      <span class="settings-row__desc" role="status">{{
+        view().dirty && !reloadRequired() ? ("connection.access.unsavedHint" | t) : ""
+      }}</span>
+      @if (!view().dirty && !store.connected() && view().lastError && !reloadRequired()) {
+        <span class="settings-row__desc">{{ "connection.access.reconnectHint" | t }}</span>
+      }
+    </div>
+    <div class="settings-row__control connection-actions__buttons">
+      @if (view().dirty && !reloadRequired()) {
+        <button appButton type="button" kind="tertiary" (click)="discard($event)">
+          {{ "connection.access.discard" | t }}
+        </button>
+      }
+      <button
+        appButton
+        type="button"
+        class="connection-actions__connect"
+        [kind]="quiet() || submitting() ? 'tertiary' : 'primary'"
+        [disabled]="submitting() || reloadRequired()"
+        (click)="connect()"
+      >
+        @if (submitting()) {
+          <app-spinner [size]="16" />
+        }
+        {{ actionLabel() }}
+      </button>
+    </div>
+  </div>
+</app-settings-section>

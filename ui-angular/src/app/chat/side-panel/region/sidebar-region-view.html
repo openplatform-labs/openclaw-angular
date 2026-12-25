@@ -1,0 +1,138 @@
+@let host = mobileHost();
+@let sizes = mobileSizes();
+@let panelState = layout();
+<div
+  #region
+  class="sidebar-region sidebar-region--{{ dock() }}"
+  [class.sidebar-region--background]="background()"
+  [class.sidebar-region--narrow]="collapsed()"
+  [class.sidebar-region--expanded]="panelState.expanded"
+  [class.sidebar-region--expanded-side]="panelState.expanded && panelState.expandedSide"
+  [class.sidebar-region--open]="panelState.open"
+  [class.sidebar-region--mobile-host]="host"
+  [class.sidebar-region--desktop]="presentation() === 'desktop'"
+  [class.sidebar-region--external-toggle]="externalPanelsToggle()"
+  [class.sidebar-region--side-visible]="sideVisible()"
+  [attr.data-mobile-open]="mobileVisible() ? '' : null"
+  [style.--side-panel-width]="(column()?.width ?? 480) + 'px'"
+  [style.--side-panel-height]="(column()?.height ?? 360) + 'px'"
+  [style.--mobile-dock-height]="sizes.dock"
+  [style.--mobile-sheet-height]="sizes.sheet"
+  [style.--mobile-expanded-height]="sizes.expanded"
+  [style.--mobile-min-height]="sizes.minimum"
+  [style.--mobile-reserved-height]="sizes.reserved"
+  (keydown.escape)="closeWithEscape($event)"
+  (focusin)="expandForTyping($event)"
+>
+  @if (background(); as view) {
+    <div
+      class="sidebar-region__background"
+      [hidden]="!chatVisible()"
+      [style.grid-area]="
+        chatMain()
+          ? 'main-header / main-header / main / main'
+          : 'side-header / side-header / side / side'
+      "
+    >
+      <ng-container [appPaneView]="view" />
+    </div>
+  }
+  <div #headerBox class="sidebar-region__header" tabindex="-1" [inert]="headerInert()">
+    <ng-container [appPaneView]="header()" />
+  </div>
+  @if (externalPanelsToggle()) {
+    <div class="sidebar-region__panels-toggle">
+      <button
+        appIconButton
+        class="chat-pane__panels-toggle"
+        [class.macos-titlebar-sidebar-toggle]="macTitlebar"
+        [size]="28"
+        [icon]="panelsIcon()"
+        [label]="'chat.sessionHeader.panels' | t"
+        [attr.aria-expanded]="sideVisible()"
+        (click)="callbacks()?.setOpen(!sideVisible())"
+      ></button>
+    </div>
+  }
+  <div
+    #primaryBox
+    class="sidebar-region__primary"
+    role="region"
+    [id]="panelIdPrefix() + '-conversation'"
+    [attr.aria-label]="'chat.sidePanel.conversation' | t"
+    [attr.data-region]="chatMain() ? 'main' : 'side'"
+    [hidden]="!chatVisible()"
+    [inert]="!chatVisible()"
+  >
+    <ng-container [appPaneView]="primary()" />
+  </div>
+  @if (mobileActivated()) {
+    <app-chat-import-boundary inline [source]="parts.backdrop" />
+  }
+  <section
+    #sheet
+    class="chat-mobile-host"
+    [attr.data-mode]="host?.mode"
+    [attr.data-presentation]="host?.destination?.page?.presentation"
+    [attr.data-mobile-page]="host?.destination?.page?.key"
+    [style.--mobile-push]="mobilePush()"
+    [hidden]="sheetHidden()"
+    [inert]="sheetHidden()"
+    [attr.aria-label]="host ? ('chat.sessionHeader.panels' | t) : null"
+  >
+    @if (mobileActivated()) {
+      <app-chat-import-boundary inline [source]="parts.chrome" [fallback]="chromeSpace" />
+    }
+    <div #details class="chat-mobile-host__details" [hidden]="detailsHidden()"></div>
+    @if (mobileActivated()) {
+      <app-chat-import-boundary inline [source]="parts.page" />
+    }
+    <div class="chat-mobile-host__panels" [hidden]="panelsHidden()" [inert]="panelsHidden()">
+      @if (panelState.columns.length > 0) {
+        @if (runtime.component(); as component) {
+          <ng-container *ngComponentOutlet="component" />
+        } @else {
+          <div class="sidebar-region__right-runtime">
+            @let failure = runtime.failure();
+            @for (panel of placeholders(); track panel.id) {
+              <section
+                class="side-panel__panel"
+                [class.sidebar-region__failed-panel]="failure"
+                [attr.data-region]="panel.main ? 'main' : 'side'"
+              >
+                @if (failure) {
+                  <header class="rail-header">
+                    <strong>{{ panel.definition.label }}</strong>
+                    <button
+                      appIconButton
+                      class="rail-header__action"
+                      [size]="28"
+                      [icon]="icons.x"
+                      [label]="'chat.sidebarColumns.close' | t: { panel: panel.definition.label }"
+                      (click)="callbacks()?.closeSlot(panel.definition.slot)"
+                    ></button>
+                  </header>
+                  <app-lazy-view-error
+                    [error]="failure.error"
+                    [stale]="failure.stale"
+                    (retry)="retryRuntime()"
+                  />
+                } @else {
+                  <app-panel-placeholder [loading]="panel.definition.loading" />
+                }
+              </section>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+</div>
+<ng-template #chromeSpace>
+  @if (host) {
+    @if (grabberSpace()) {
+      <div class="chat-mobile-host__grabber" aria-hidden="true"></div>
+    }
+    <div class="chat-mobile-host__header" aria-hidden="true"></div>
+  }
+</ng-template>

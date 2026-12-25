@@ -1,0 +1,79 @@
+<div class="sidebar-file-view__path-bar session-panel-rail" data-presentation="desktop">
+  <div class="sidebar-file-view__path-field">
+    <app-desktop-file-navigation
+      [name]="content().title"
+      [path]="content().file?.path ?? ''"
+      [workspace]="workspace()"
+    />
+  </div>
+  <div class="sidebar-file-view__actions session-panel-rail__actions">
+    <div class="session-panel-rail__group">
+      <app-file-action-button [action]="copyAction()" />
+      @if (copyMenu().length) {
+        <span class="session-panel-rail__separator" aria-hidden="true"></span>
+        <app-file-action-menu
+          [label]="'chat.imageLightbox.actions' | t"
+          [icon]="icons.chevron"
+          [icons]="icons.menu"
+          [actions]="copyMenu()"
+        />
+      }
+    </div>
+    @if (file(); as file) {
+      <div class="session-panel-rail__group">
+        @if (editAction(); as edit) {
+          <app-file-action-button [action]="edit" />
+        }
+        <app-file-download-button
+          buttonClass="session-panel-rail__button sidebar-file-view__action"
+          [scopeKey]="file.scopeKey"
+          [download]="file.download"
+        />
+        @if (hasSessionMenu()) {
+          <app-file-session-menu [attachment]="attachment" [onViewSource]="onViewSource()" />
+        }
+      </div>
+    }
+  </div>
+</div>
+<div class="sidebar-file-view__workspace-body">
+  <div class="sidebar-image-view__canvas">
+    @if (expandAction(); as expand) {
+      <div class="sidebar-image-view__tools">
+        <app-file-action-button
+          [action]="expand"
+          [icon]="icons.expand"
+          [tooltip]="false"
+        />
+      </div>
+      <button
+        type="button"
+        class="sidebar-image-view__image"
+        [attr.aria-label]="expand.label"
+        (click)="expand.run()"
+      >
+        <img
+          [src]="content().src"
+          [alt]="content().title"
+          (load)="image.imageSettled(true)"
+          (error)="image.imageSettled(false)"
+        />
+      </button>
+    } @else {
+      <div class="sidebar-image-view__image">
+        <img
+          [src]="content().src"
+          [alt]="content().title"
+          (load)="image.imageSettled(true)"
+          (error)="image.imageSettled(false)"
+        />
+      </div>
+    }
+    @if (image.failed()) {
+      <div role="alert">{{ "chat.imageLightbox.loadFailed" | t }}</div>
+    }
+    @if (image.feedback() === "failed") {
+      <div role="alert">{{ "chat.imageLightbox.copyFailed" | t }}</div>
+    }
+  </div>
+</div>

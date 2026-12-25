@@ -1,0 +1,223 @@
+<openclaw-modal-dialog
+  class="mobile-edge-to-edge viewport-edge-to-edge"
+  [label]="label()"
+  [initialFocus]="initialFocus"
+  [returnFocusTarget]="filePreview()?.returnFocusTarget"
+  (modalCancel)="cancel($event)"
+>
+  <section #viewer class="lightbox">
+    <button
+      #closeButton
+      type="button"
+      class="action round close"
+      autofocus
+      [attr.aria-label]="closeLabel() | t"
+      (click)="close()"
+    >
+      <svg [appIcon]="icons.close"></svg>
+    </button>
+
+    @if (state().upgrading || state().upgradeFailed) {
+      <div class="note quality" role="status" aria-live="polite">
+        @if (state().upgradeFailed) {
+          <span>{{ "chat.imageLightbox.detailFailed" | t }}</span>
+          <button type="button" class="action" (click)="retryDisplayImage()">
+            {{ "common.retry" | t }}
+          </button>
+        } @else {
+          <span>{{ "chat.imageLightbox.loadingDetail" | t }}</span>
+        }
+      </div>
+    }
+
+    <div
+      #stage
+      class="stage"
+      [class.stage--video]="kind() === 'video'"
+      [class.stage--gallery]="kind() === 'image' && !file() && hasGallery()"
+      [class.stage--files]="filePreview()"
+      (dblclick)="toggleZoom($event)"
+    >
+      @if (kind() === "video") {
+        <video
+          #video
+          class="video"
+          controls
+          autoplay
+          playsinline
+          tabindex="0"
+          [attr.aria-label]="title()"
+          (loadeddata)="videoReady()"
+          (playing)="videoReady()"
+          (error)="videoFailed()"
+        ></video>
+      } @else {
+        <div #slide class="slide">
+          @if (file()) {
+            <!-- A new element for each document, so that it starts at the top. -->
+            @for (shown of [{ key: state().index + title() }]; track shown.key) {
+              <section class="document" tabindex="0" role="region" [attr.aria-label]="title()">
+                <strong>{{ title() }}</strong>
+                @if (documentView.component(); as component) {
+                  <ng-container
+                    [ngComponentOutlet]="component"
+                    [ngComponentOutletInputs]="documentInputs()"
+                  />
+                } @else if (documentView.failure(); as failure) {
+                  <app-lazy-view-error
+                    inline
+                    hideDetail
+                    [error]="failure.error"
+                    (retry)="documentView.load()"
+                  />
+                } @else {
+                  <p role="status">{{ "common.loading" | t }}</p>
+                }
+              </section>
+            }
+          } @else {
+            <img
+              #image
+              class="image"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              [class.zoomed]="scale() > 1"
+              [style.width]="width()"
+              [src]="current()?.src ?? item().src"
+              [alt]="title()"
+              [attr.aria-describedby]="imageDescription() ? descriptionId : null"
+              (load)="imageLoaded($event)"
+              (error)="imageFailed($event)"
+              (dragstart)="$event.preventDefault()"
+            />
+            @if (imageDescription(); as description) {
+              <p hidden [id]="descriptionId">{{ description }}</p>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    @if (hasGallery()) {
+      <button
+        type="button"
+        class="action round navigation previous"
+        [attr.aria-label]="(imageGallery() ? 'chat.imageLightbox.previous' : 'common.previous') | t"
+        [attr.aria-disabled]="state().busy || state().index === 0"
+        (click)="navigate(-1)"
+      >
+        <svg [appIcon]="icons.chevronLeft"></svg>
+      </button>
+      <button
+        type="button"
+        class="action round navigation next"
+        [attr.aria-label]="(imageGallery() ? 'chat.imageLightbox.next' : 'common.next') | t"
+        [attr.aria-disabled]="state().busy || state().index + 1 >= state().count"
+        (click)="navigate(1)"
+      >
+        <svg [appIcon]="icons.chevronRight"></svg>
+      </button>
+      <p class="note counter" dir="ltr" role="status" aria-live="polite" aria-atomic="true">
+        {{
+          "chat.imageLightbox.position"
+            | t: { current: "" + (state().index + 1), total: "" + state().count }
+        }}
+      </p>
+      @if (state().failed) {
+        <p class="note problem" role="alert">{{ "chat.imageLightbox.loadFailed" | t }}</p>
+      }
+    }
+
+    @if (kind() === "video" && state().videoStatus !== "ready") {
+      <div class="note problem" role="status">
+        @if (state().videoStatus === "preparing") {
+          {{ "chat.mediaPlayer.preparing" | t }}
+        } @else {
+          {{ "chat.attachments.previewUnavailable" | t }}
+          @if (state().videoRetryable) {
+            <button type="button" class="action" (click)="retryVideo()">
+              {{ "common.retry" | t }}
+            </button>
+          }
+        }
+      </div>
+    }
+
+    @if (kind() === "image" && !file()) {
+      <div class="zoom-controls">
+        <button
+          type="button"
+          class="action zoom-control"
+          [attr.aria-label]="'chat.imageLightbox.zoomOut' | t"
+          [attr.aria-disabled]="!zoomable() || scale() <= 1"
+          (click)="zoomOut()"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          class="action zoom-control zoom-level"
+          [attr.aria-label]="'chat.imageLightbox.resetZoom' | t"
+          [attr.aria-disabled]="!zoomable() || scale() === 1"
+          (click)="resetZoom()"
+        >
+          {{ percent() }}%
+        </button>
+        <button
+          type="button"
+          class="action zoom-control"
+          [attr.aria-label]="'chat.imageLightbox.zoomIn' | t"
+          [attr.aria-disabled]="!zoomable() || scale() >= maxScale"
+          (click)="zoomIn()"
+        >
+          +
+        </button>
+      </div>
+    }
+
+    @if (downloadable()) {
+      <openclaw-modal-actions class="footer">
+        <button
+          type="button"
+          class="action pill download"
+          [attr.aria-label]="'chat.imageLightbox.download' | t"
+          [attr.aria-disabled]="downloading() || null"
+          [attr.aria-busy]="downloading() || null"
+          (click)="download()"
+        >
+          <svg [appIcon]="icons.download"></svg>
+          <span class="labels" aria-hidden="true">
+            <span [class.shown]="!downloading()">{{ "chat.imageLightbox.download" | t }}</span>
+            <span [class.shown]="downloading()">{{ "common.loading" | t }}</span>
+          </span>
+        </button>
+        @if (externalUrl(); as url) {
+          <a
+            class="action round external"
+            target="_blank"
+            rel="noreferrer"
+            [href]="url"
+            [attr.aria-label]="'chat.imageLightbox.openOriginal' | t"
+          >
+            <svg [appIcon]="icons.launch"></svg>
+          </a>
+        }
+      </openclaw-modal-actions>
+    } @else if (kind() === "video" && (original().url || (original().pending && hasGallery()))) {
+      <openclaw-modal-actions class="footer">
+        <a
+          class="action pill open-original"
+          target="_blank"
+          rel="noreferrer"
+          [attr.href]="original().url || null"
+          [attr.aria-disabled]="!original().url"
+          [attr.tabindex]="original().url ? 0 : -1"
+          [attr.aria-label]="'chat.imageLightbox.openOriginal' | t"
+        >
+          <svg class="compact" [appIcon]="icons.launch"></svg>
+          <span>{{ "chat.imageLightbox.openOriginal" | t }}</span>
+        </a>
+      </openclaw-modal-actions>
+    }
+  </section>
+</openclaw-modal-dialog>

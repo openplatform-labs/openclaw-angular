@@ -1,0 +1,86 @@
+/* From ui/src/styles/session-menu.css, session-menu-compact.css and sidebar-menus.css. */
+.oc-menu.session-menu__panel {
+  --oc-overlay-enter-scale: 1;
+
+  min-width: min(220px, calc(100dvw - 16px));
+  max-width: min(264px, calc(100dvw - 16px));
+}
+
+.session-menu--compact > .oc-menu {
+  --oc-overlay-max-height: calc(100dvh - 16px);
+}
+
+.session-menu .oc-submenu:has(> [data-value="submenu:assign-owner"]) > app-menu > .oc-menu {
+  width: min(320px, calc(100vw - 24px));
+}
+
+.session-menu .oc-submenu:has(> [data-value="submenu:advanced"]) > app-menu > .oc-menu {
+  width: min(340px, calc(100vw - 24px));
+}
+
+.session-menu
+  .oc-submenu:has(> :is([data-value="submenu:assign-owner"], [data-value="submenu:group"]))
+  > app-menu
+  > .oc-menu {
+  max-height: min(366px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &::-webkit-scrollbar-track {
+    margin-block: calc(var(--menu-radius) / 2);
+  }
+}
+
+.people-menu__search {
+  --header-search-icon-slot: 24px;
+  --header-search-gap: 6px;
+
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: block;
+  margin-block-end: 4px;
+  padding: 6px 8px 0;
+  background: var(--popover);
+
+  > app-header-search {
+    margin-block-end: 0;
+    padding-inline-start: 0;
+  }
+
+  /* Over the padding of the menu, so that no row shows above the field. */
+  .oc-menu > &:first-child {
+    top: calc(-1 * var(--menu-padding));
+    margin-block-start: calc(-1 * var(--menu-padding));
+    margin-inline: calc(-1 * var(--menu-padding));
+    padding-block-start: calc(6px + var(--menu-padding));
+    padding-inline: calc(8px + var(--menu-padding));
+  }
+
+  &.session-menu__group-search {
+    --header-search-icon-slot: 14px;
+  }
+
+  .session-menu--compact & {
+    top: var(--menu-item-height);
+  }
+}
+
+.session-menu--compact .oc-menu-item[data-value^="compact:back"] {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  background: var(--popover);
+
+  &:is(:hover, :focus-visible) {
+    background: linear-gradient(var(--surface-hover), var(--surface-hover)) var(--popover);
+  }
+
+  &:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+}
+
+.session-menu .oc-menu-item[data-new-tab-action]:not(:disabled, [aria-disabled="true"]) {
+  cursor: pointer;
+}

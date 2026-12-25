@@ -1,0 +1,118 @@
+@let state = props();
+@let body = view.body();
+<div #viewport class="chat-thread-viewport">
+  <div
+    #thread
+    class="chat-thread"
+    [class.chat-thread--direct]="view.directThread()"
+    [class.chat-thread--route-loading]="
+      mobile() && body.kind === 'loading' && body.skeleton === 'route'
+    "
+    [class.chat-thread--comment-pins]="comments() !== undefined"
+    [class.chat-thread--annotations]="state.commentAttachments !== undefined"
+    tabindex="0"
+    role="log"
+    [attr.aria-label]="'chat.sidePanel.conversation' | t"
+    aria-live="off"
+    aria-relevant="additions"
+    [attr.data-restoring]="state.restoring ? '' : null"
+  >
+    <span
+      #announcement
+      class="chat-transcript-announcement sr-only"
+      role="status"
+      [attr.aria-live]="live()"
+      aria-atomic="true"
+    >
+      @for (entry of announcements(); track entry) {
+        <span>{{ entry.text }}</span>
+      }
+    </span>
+    <span
+      class="chat-delivery-announcement sr-only"
+      role="status"
+      [attr.aria-live]="live()"
+      aria-atomic="false"
+      aria-relevant="additions"
+    >
+      @for (key of view.pendingDeliveryKeys(); track key) {
+        <span>{{ "chat.queue.states.waitingToSend" | t }}</span>
+      }
+    </span>
+    <app-chat-position-rail
+      [positions]="view.positions()"
+      [session]="view.session()"
+      [assistant]="assistant()"
+    />
+    <div class="chat-thread-content">
+      @if (view.noSearchMatches()) {
+        <div class="chat-thread-inner agent-chat__empty" role="status">
+          {{ "chat.thread.noMatches" | t }}
+        </div>
+      }
+      @switch (body.kind) {
+        @case ("rows") {
+          <ng-container [transcriptRows]="body.element" />
+        }
+        @case ("loading") {
+          <div class="chat-thread-inner">
+            @switch (body.skeleton) {
+              @case ("conversation") {
+                <app-chat-conversation-loading route />
+              }
+              @case ("route") {
+                @if (mobile()) {
+                  <app-chat-conversation-loading route />
+                } @else {
+                  <app-loading-state messagesOnly />
+                }
+              }
+              @case ("panel") {
+                @if (mobile()) {
+                  <app-chat-conversation-loading />
+                } @else {
+                  <app-panel-loading-skeleton variant="chat" [label]="'chat.thread.loading' | t" />
+                }
+              }
+            }
+          </div>
+        }
+        @case ("empty") {
+          <div class="chat-thread-inner">
+            @if (body.header; as header) {
+              <app-transcript-header [view]="header" />
+            }
+            @if (body.noMessages) {
+              <div class="agent-chat__empty">{{ "chat.thread.noMessages" | t }}</div>
+            }
+          </div>
+        }
+      }
+      <ng-content />
+      @if (state.applicationContext) {
+        <app-template-creator-review [sessionKey]="state.sessionKey" />
+      }
+    </div>
+    @if (comments(); as comments) {
+      <openclaw-chat-comment-pins
+        [threadState]="comments.state"
+        [transcript]="view.session()"
+        [attachments]="comments.attachments"
+        [sessionKey]="state.sessionKey"
+        [disabled]="state.commentsDisabled ?? false"
+      />
+    }
+  </div>
+</div>
+@if (templateIntent(); as intent) {
+  <app-chat-import-boundary
+    inline
+    [source]="templateReference"
+    [inputs]="{
+      intent,
+      sessionKey: state.sessionKey,
+      presented: view.presented(),
+      onDismissed: dismissTemplate,
+    }"
+  />
+}

@@ -1,0 +1,104 @@
+<app-settings-section [heading]="'talkPage.transcription.title' | t">
+  @if (callRows()) {
+    @if (!talk.transcriptionWritable()) {
+      @let route = this.route();
+      <app-settings-row
+        setting="talkPage.talkTranscription"
+        [label]="'talkPage.provider.title' | t"
+        [description]="route.description"
+      >
+        <app-settings-status [kind]="route.kind" [label]="route.label" />
+        @if (route.link; as link) {
+          <button appButton type="button" kind="tertiary" (click)="openRoute(link)">
+            {{
+              (route.kind === "warn"
+                ? "talkPage.transcription.setUp"
+                : "talkPage.transcription.change"
+              ) | t
+            }}
+          </button>
+        }
+      </app-settings-row>
+    } @else if (loaded()) {
+      @let choice = selected();
+      <app-settings-row
+        [setting]="setting"
+        [label]="'talkPage.provider.title' | t"
+        [description]="choice.description"
+      >
+        <openclaw-select-picker
+          [label]="'talkPage.provider.title' | t"
+          [options]="options()"
+          [value]="choice.value"
+          [disabled]="talk.busy()"
+          (valueChange)="chooseProvider($event)"
+        />
+        @if (setup(); as setup) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [busy]="talk.streaming.retrying()"
+            [disabled]="talk.busy()"
+            (click)="setUp(choice)"
+          >
+            {{ setupLabels[setup] | t }}
+          </button>
+        }
+      </app-settings-row>
+    } @else {
+      <app-talk-input-row [path]="path" [label]="'talkPage.provider.title' | t" />
+    }
+    <app-talk-input-row
+      [path]="['talk', 'speechLocale']"
+      [label]="'talkPage.revamp.speechLocale' | t"
+    />
+  }
+
+  @if (voiceNotes()) {
+    <app-settings-row
+      class="talk-voice-notes"
+      setting="tools.media.audio.preferredModel"
+      [attr.role]="rejectedModel() === null ? null : 'alert'"
+      [label]="'talkPage.transcription.voiceNotesTitle' | t"
+      [description]="voiceNotesText()"
+    >
+      @if (voiceNotesProvider(); as provider) {
+        <app-settings-status
+          [kind]="provider.configured ? 'ok' : 'warn'"
+          [label]="
+            (provider.configured
+              ? 'talkPage.status.ready'
+              : 'talkPage.transcription.providerNotReady'
+            ) | t
+          "
+        />
+      }
+      <app-model-picker
+        [label]="'talkPage.transcription.modelTitle' | t"
+        [options]="models()"
+        [value]="voiceNoteModels().preferred ?? ''"
+        [disabled]="talk.busy()"
+        [custom]="{
+          label: 'talkPage.transcription.custom' | t,
+          placeholder: 'openrouter/openai/whisper-large-v3-turbo',
+          commit: 'change',
+          invalid: rejectedModel() !== null,
+        }"
+        (valueChange)="chooseModel($event)"
+      />
+      @if (voiceNotesAction(); as action) {
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [busy]="talk.media.retrying()"
+          [disabled]="action === 'retry' && talk.busy()"
+          (click)="setUpVoiceNotes(action)"
+        >
+          {{ voiceNotesLabels[action] | t }}
+        </button>
+      }
+    </app-settings-row>
+  }
+</app-settings-section>

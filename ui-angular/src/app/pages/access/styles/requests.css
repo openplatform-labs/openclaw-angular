@@ -1,0 +1,109 @@
+#ocid-access-pending {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.ocid-access__row--request {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  row-gap: 0;
+  padding-block: var(--space-3);
+
+  .ocid-access__hint {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  > .ocid-access__actions {
+    align-self: start;
+  }
+}
+
+.ocid-access__details.ocid-access__request-details {
+  grid-column: 2 / -1;
+  min-width: 0;
+  margin-top: 0;
+  font-size: var(--control-ui-text-sm);
+
+  summary {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    min-height: 24px;
+    margin: 4px 0 0 -7px;
+    padding: 0 7px;
+    border-radius: 7px;
+    list-style: none;
+    transition:
+      background 0.15s,
+      color 0.15s;
+
+    &:hover {
+      background: color-mix(in srgb, var(--text) 5%, transparent);
+      color: var(--text-strong);
+    }
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin: -3px 3px 0;
+      border-right: 1px solid currentcolor;
+      border-bottom: 1px solid currentcolor;
+      transform: rotate(45deg);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+
+  &[open] summary::after {
+    transform: translateY(3px) rotate(225deg);
+  }
+
+  p {
+    max-width: 62ch;
+    margin-top: 4px;
+    font-size: calc(12.5px * var(--control-ui-text-scale));
+  }
+
+  p:first-of-type {
+    display: flex;
+    gap: 10px;
+    max-width: none;
+    margin-top: 6px;
+    font-size: var(--control-ui-text-sm);
+  }
+
+  code {
+    min-width: 0;
+    font-size: calc(11.5px * var(--control-ui-text-scale));
+  }
+}
+
+@media (max-width: 640px) {
+  .ocid-access__row--request > .ocid-access__person,
+  .ocid-access__row--request > .ocid-access__actions {
+    grid-column: 2 / -1;
+  }
+
+  .ocid-access__row--request > .ocid-access__actions {
+    margin-top: var(--space-2);
+  }
+
+  .ocid-access__details.ocid-access__request-details p:first-of-type {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocid-access__details.ocid-access__request-details summary,
+  .ocid-access__details.ocid-access__request-details summary::after {
+    transition: none;
+  }
+}

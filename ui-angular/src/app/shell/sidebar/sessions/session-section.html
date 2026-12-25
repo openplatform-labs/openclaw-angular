@@ -1,0 +1,166 @@
+@if (section().renderHeader) {
+  <app-session-section-header
+    [sectionId]="section().id"
+    [organizer]="host().owner.sessionOrganizer"
+    [status]="status()"
+    [draggable]="movable()"
+    (statusToggle)="toggle()"
+    (contextmenu)="openGroupMenuAt($event)"
+  >
+    @if (personCard(); as card) {
+      <button
+        type="button"
+        class="sidebar-session-group-toggle sidebar-session-group-toggle--lead"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="label()"
+        (click)="toggle()"
+      >
+        <ng-container [ngTemplateOutlet]="chevron" />
+      </button>
+      <button
+        type="button"
+        class="sidebar-session-group-person"
+        data-person-card=""
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        [appPresencePerson]="host().owner.presencePeople"
+        [sectionId]="section().id"
+        [attr.data-person-card-key]="card.key"
+        [attr.aria-label]="'presence.card.details' | t: { name: label() }"
+        [attr.aria-describedby]="presence()?.id"
+      >
+        <ng-container [ngTemplateOutlet]="person" />
+        <app-hover-marquee class="sidebar-recent-sessions__label-text">{{
+          label()
+        }}</app-hover-marquee>
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="sidebar-session-group-toggle"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="label()"
+        [attr.aria-description]="stateDescription()"
+        [attr.title]="section().project?.path"
+        (click)="toggle()"
+      >
+        <ng-container [ngTemplateOutlet]="chevron" />
+        <ng-container [ngTemplateOutlet]="person" />
+        <app-hover-marquee class="sidebar-recent-sessions__label-text">{{
+          label()
+        }}</app-hover-marquee>
+      </button>
+    }
+    @if (newSession(); as link) {
+      <app-new-session-link
+        linkClass="sidebar-session-group-actions sidebar-new-session"
+        [basePath]="link.basePath"
+        [agentId]="link.agentId"
+        [target]="link.target"
+        [label]="'sessionsView.newSessionInGroup' | t: { group: label() }"
+        [tooltip]="'chat.runControls.newSession' | t"
+        [disabledReason]="link.disabledReason"
+        (open)="host().owner.requestOpenNewSession($event.agentId, $event.target)"
+      />
+    }
+    @if (section().category; as group) {
+      <button
+        type="button"
+        class="sidebar-session-group-actions"
+        aria-haspopup="menu"
+        [attr.title]="'sessionsView.groupOptions' | t"
+        [attr.aria-label]="'sessionsView.groupMenu' | t: { group }"
+        [attr.aria-expanded]="groupMenuOpen()"
+        (click)="openGroupMenu($event, group)"
+      >
+        <svg [appIcon]="icons.moreHorizontal"></svg>
+      </button>
+    }
+    @if (!derived()) {
+      <a
+        class="sidebar-session-group-actions sidebar-session-group-open"
+        [attr.href]="sessionsPageHref()"
+        [attr.title]="'sessionsView.openSessionsPage' | t"
+        [attr.aria-label]="'sessionsView.openSessionsPage' | t"
+        (click)="openSessionsPage($event)"
+      >
+        <svg [appIcon]="icons.sessionPanelExpand"></svg>
+      </a>
+    }
+    <ng-container sectionStatus>
+      @if (collapsedState().running) {
+        <span
+          class="session-run-spinner sidebar-session-group-running"
+          role="img"
+          [attr.aria-label]="'sessionsView.activeRun' | t"
+          [attr.title]="'sessionsView.activeRun' | t"
+        ></span>
+      }
+      @if (collapsedState().attention) {
+        <span
+          class="sidebar-session-group-attention"
+          role="img"
+          [attr.aria-label]="'sessionsView.attentionRequired' | t"
+          [attr.title]="'sessionsView.attentionRequired' | t"
+        ></span>
+      }
+    </ng-container>
+  </app-session-section-header>
+}
+
+@if (!collapsed()) {
+  @if (directRows().length > 0) {
+    <div class="sidebar-recent-sessions__list" role="list" [attr.aria-label]="label()">
+      <div
+        #list
+        class="sidebar-session-window"
+        role="presentation"
+        [style.padding-block-end]="window.trailingSpace()"
+      >
+        @for (session of window.rows(); track session.key) {
+          <app-session-tree
+            [host]="host()"
+            [session]="session"
+            [pinReorder]="pinned()"
+            [window]="window"
+            [listPosition]="{
+              index: displayRows().indexOf(session),
+              count: directRows().length,
+            }"
+          />
+        }
+      </div>
+    </div>
+  }
+  @for (subgroup of subgroups(); track subgroup.id) {
+    <app-session-section [host]="host()" [section]="subgroup" />
+  }
+  @if (paged()) {
+    <app-session-pagination [host]="host()" [section]="section()" />
+  }
+}
+
+<ng-template #chevron>
+  <span class="sidebar-session-group-toggle__lead" aria-hidden="true">
+    <span class="sidebar-session-group-toggle__icon">
+      <svg [appIcon]="collapsed() ? icons.chevronRight : icons.chevronDown"></svg>
+    </span>
+  </span>
+</ng-template>
+
+<ng-template #person>
+  @if (personUser(); as user) {
+    <span class="sidebar-session-group-toggle__person">
+      <openclaw-viewer-avatar decorative [user]="user" />
+      @if (presence(); as presence) {
+        <span
+          class="sidebar-session-group-presence"
+          role="img"
+          [class]="'sidebar-session-group-presence--' + presence.activity"
+          [attr.id]="presence.id"
+          [attr.aria-label]="presence.label"
+        ></span>
+      }
+    </span>
+  }
+</ng-template>

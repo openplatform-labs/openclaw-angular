@@ -1,0 +1,114 @@
+@let view = this.view();
+<app-settings-section [heading]="'memoryWikiPanel.wiki.wikiTab' | t">
+  @if (!view.enabled) {
+    <app-settings-row info [label]="'memoryWikiPanel.wiki.unavailable' | t">
+      <span data-row-description
+        >{{ "memoryWikiPanel.wiki.unavailablePluginPrefix" | t }} <code>memory-wiki</code>
+        {{ "memoryWikiPanel.wiki.unavailablePluginSuffix" | t }}
+        {{ "memoryWikiPanel.wiki.enablePrefix" | t }}
+        <code>plugins.entries.memory-wiki.enabled = true</code
+        >{{ "memoryWikiPanel.wiki.enableSuffix" | t }}</span
+      >
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        [busy]="view.configOpening"
+        [disabled]="!view.canOpenConfig"
+        (click)="memory().openConfig()"
+      >
+        {{ "memoryWikiPanel.wiki.openConfig" | t }}
+      </button>
+    </app-settings-row>
+  } @else {
+    @for (panel of panels(); track panel.id) {
+      @let open = memory().openReviewPanel() === panel.id;
+      <button
+        appSettingsNavRow
+        class="review"
+        [setting]="panel.setting"
+        [label]="panel.title | t"
+        [description]="panel.explainer | t"
+        [attr.aria-expanded]="open"
+        [attr.aria-controls]="'memory-review-' + panel.id"
+        (navigate)="memory().toggleReviewPanel(panel.id)"
+      ></button>
+      @if (open) {
+        <div class="panel" [id]="'memory-review-' + panel.id">
+          @if (panel.id === "wiki" && view.hasKnowledge) {
+            <form
+              #form
+              role="search"
+              [attr.aria-label]="'memoryWikiPanel.wiki.searchKnowledge' | t"
+              (submit)="search($event, field)"
+            >
+              <app-search-field
+                #field
+                size="sm"
+                [label]="'memoryWikiPanel.wiki.searchKnowledge' | t"
+                [query]="query()"
+                (queryChange)="edit($event)"
+                (keydown.enter)="submitOnEnter($event, form)"
+              />
+              <button appButton type="submit" kind="tertiary">{{ "common.search" | t }}</button>
+              <button appButton type="button" kind="ghost" (click)="memory().openKnowledge()">
+                {{ "memoryWikiPanel.wiki.browseKnowledge" | t }}
+              </button>
+            </form>
+          }
+          @if (panel.resource.error; as message) {
+            <app-inline-alert tone="danger">
+              {{ message }}
+              <app-retry-action data-alert-action (retry)="panel.retry()" />
+            </app-inline-alert>
+          }
+          @if (panel.resource.value === null && panel.resource.loading) {
+            <app-settings-empty live [message]="panel.loading | t" />
+          } @else if (panel.resource.value !== null || panel.resource.error === null) {
+            <app-wiki-clusters
+              [result]="panel.result()"
+              [isExpanded]="expandedIn[panel.id]"
+              (toggle)="memory().toggleCard(panel.id, $event)"
+              (openPage)="memory().openPage($event)"
+            />
+          }
+        </div>
+      }
+    }
+  }
+</app-settings-section>
+
+@if (view.preview; as preview) {
+  @let title = preview.page.title || ("memoryWikiPanel.wiki.previewFallbackTitle" | t);
+  <openclaw-modal-dialog width="1120px" [label]="title" (modalCancel)="memory().closePage()">
+    <div class="oc-dialog preview">
+      <openclaw-dialog-header [title]="title" [description]="previewMeta()" [closable]="false" />
+      <div class="body" tabindex="0" role="region" [attr.aria-label]="title">
+        @if (preview.error; as message) {
+          <app-inline-alert tone="danger">{{ message }}</app-inline-alert>
+        } @else if (preview.loading) {
+          <p role="status">{{ "memoryWikiPanel.wiki.loadingPage" | t }}</p>
+        } @else {
+          @if (preview.page.truncated) {
+            <p class="hint">
+              @if (preview.page.totalLines !== undefined) {
+                {{
+                  "memoryWikiPanel.wiki.previewTruncatedWithTotal"
+                    | t: { count: "" + preview.page.totalLines }
+                }}
+              } @else {
+                {{ "memoryWikiPanel.wiki.previewTruncated" | t }}
+              }
+            </p>
+          }
+          <pre>{{ preview.page.content }}</pre>
+        }
+      </div>
+      <openclaw-modal-actions class="oc-dialog__footer">
+        <button appButton type="button" kind="tertiary" (click)="memory().closePage()">
+          {{ "memoryWikiPanel.wiki.close" | t }}
+        </button>
+      </openclaw-modal-actions>
+    </div>
+  </openclaw-modal-dialog>
+}

@@ -1,0 +1,208 @@
+<app-search-field
+  class="plugin-catalog-search"
+  size="lg"
+  [label]="'pluginsPage.searchPlugins' | t"
+  [query]="query()"
+  (queryChange)="page().updateDiscoveryQuery($event)"
+/>
+
+<app-catalog-chips class="plugin-catalog-chips" [label]="'pluginsPage.categoriesLabel' | t">
+  @for (intent of results().intents(); track intent.id) {
+    <button
+      appCatalogChip
+      [active]="intent.active"
+      [icon]="intentIcons[intent.id]"
+      (click)="view().selectIntent(intent.id)"
+    >
+      {{ intent.label }}
+    </button>
+  }
+  @if (results().categoriesRead().pending) {
+    <span class="sr-only" role="status">{{ "pluginsPage.loadingCategories" | t }}</span>
+    @for (chip of chipOutlines; track chip) {
+      <span class="skeleton plugin-catalog-chip--skeleton" aria-hidden="true"></span>
+    }
+  } @else {
+    @for (category of results().categories(); track category.slug) {
+      <button
+        appCatalogChip
+        [active]="category.active"
+        [icon]="categoryIcon(category)"
+        (click)="view().selectCategory(category.slug)"
+      >
+        {{ category.label }}
+      </button>
+    }
+  }
+</app-catalog-chips>
+@if (results().categoriesRead().error; as error) {
+  <app-plugin-retry-error [error]="error" (retry)="page().discovery.ensureCategories(true)" />
+}
+@if (results().remoteError(); as error) {
+  <app-inline-alert tone="warning">
+    {{ error }}
+    <cds-button data-alert-action size="sm" kind="tertiary" (click)="page().discovery.refresh()">{{
+      "pluginsPage.tryAgain" | t
+    }}</cds-button>
+  </app-inline-alert>
+}
+@if (results().capabilityNotice(); as notice) {
+  <app-inline-alert tone="warning">
+    {{ notice.text }}
+    @if (notice.kind === "unsupported") {
+      <cds-button data-alert-action size="sm" kind="tertiary" (click)="view().clearFilters()">{{
+        "pluginsPage.filters.clear" | t
+      }}</cds-button>
+    } @else if (notice.canRetry) {
+      <cds-button
+        data-alert-action
+        size="sm"
+        kind="tertiary"
+        (click)="page().discovery.refresh()"
+        >{{ "pluginsPage.retryCapabilityCheck" | t }}</cds-button
+      >
+    }
+  </app-inline-alert>
+}
+
+<div
+  class="plugin-catalog-results__body"
+  [style.overflow-anchor]="results().windowed() ? 'none' : null"
+>
+  @if (results().error(); as error) {
+    <app-plugin-retry-error [error]="error" (retry)="page().discovery.refresh()" />
+  }
+  @switch (results().phase()) {
+    @case ("disconnected") {
+      <app-panel-empty-state
+        [icon]="icons.plug"
+        [heading]="'pluginsPage.discoveryDisconnectedTitle' | t"
+        [description]="'pluginsPage.discoveryDisconnectedHint' | t"
+      />
+    }
+    @case ("loading") {
+      @if (results().grouped()) {
+        @for (section of loadingSections; track section.id) {
+          <app-catalog-section
+            eager
+            [section]="section.id"
+            [heading]="section.title | t"
+            [viewAllLabel]="'pluginsPage.viewAllInstalledPlugins' | t"
+            (viewAll)="viewAll(section.id)"
+          >
+            <app-plugin-catalog-skeleton class="plugin-catalog-shelf" [cards]="preview" />
+          </app-catalog-section>
+        }
+      } @else {
+        <app-plugin-catalog-skeleton [label]="'pluginsPage.loadingDiscovery' | t" />
+      }
+    }
+    @case ("grouped") {
+      @for (section of results().sections(); track section.id) {
+        <app-catalog-section
+          [eager]="$index < 2"
+          [section]="section.id"
+          [heading]="section.title"
+          [viewAllLabel]="'pluginsPage.viewAllInstalledPlugins' | t"
+          (viewAll)="viewAll(section.id)"
+        >
+          <div appCatalogShelf [attr.aria-busy]="section.missing > 0 ? 'true' : null">
+            @for (plugin of section.items; track plugin.id) {
+              <article
+                appPluginCatalogCard
+                [plugin]="plugin"
+                [page]="page()"
+                [view]="view()"
+                [showInstalled]="results().showsInstalledLabel(plugin, section.id)"
+                (open)="openEntry.emit($event)"
+              ></article>
+            }
+            @for (card of outlines(section.missing); track card) {
+              <div appCatalogSkeletonCard></div>
+            }
+          </div>
+        </app-catalog-section>
+      }
+    }
+  }
+  @if (results().empty(); as empty) {
+    <app-panel-empty-state
+      [icon]="empty.allInstalled ? undefined : icons.search"
+      [heading]="empty.heading"
+      [description]="empty.description ?? ''"
+    >
+      @if (empty.canClearFilters) {
+        <cds-button data-panel-action size="sm" kind="tertiary" (click)="view().clearFilters()">{{
+          "pluginsPage.filters.clear" | t
+        }}</cds-button>
+      }
+    </app-panel-empty-state>
+  } @else {
+    @if (results().results(); as found) {
+      @if (found.split) {
+        <app-catalog-section section="official" [heading]="'pluginsPage.official' | t">
+          <app-plugin-catalog-grid [items]="found.official">
+            <ng-template [appCatalogCard]="found.official" let-plugin>
+              <article
+                appPluginCatalogCard
+                [plugin]="plugin"
+                [page]="page()"
+                [view]="view()"
+                (open)="openEntry.emit($event)"
+              ></article>
+            </ng-template>
+          </app-plugin-catalog-grid>
+        </app-catalog-section>
+        <app-catalog-section section="community" [heading]="'pluginsPage.community' | t">
+          <app-plugin-catalog-grid [items]="found.community">
+            <ng-template [appCatalogCard]="found.community" let-plugin>
+              <article
+                appPluginCatalogCard
+                [plugin]="plugin"
+                [page]="page()"
+                [view]="view()"
+                (open)="openEntry.emit($event)"
+              ></article>
+            </ng-template>
+          </app-plugin-catalog-grid>
+        </app-catalog-section>
+      } @else if (found.items.length > 0) {
+        <app-plugin-catalog-grid class="plugin-catalog-grid--results" [items]="found.items">
+          <ng-template [appCatalogCard]="found.items" let-plugin>
+            <article
+              appPluginCatalogCard
+              [plugin]="plugin"
+              [page]="page()"
+              [view]="view()"
+              [showInstalled]="results().showsInstalledLabel(plugin)"
+              (open)="openEntry.emit($event)"
+            ></article>
+          </ng-template>
+        </app-plugin-catalog-grid>
+      }
+    }
+    @if (results().continuation(); as next) {
+      @switch (next.kind) {
+        @case ("failed") {
+          <app-plugin-retry-error [error]="next.error" (retry)="page().discovery.loadMore()" />
+        }
+        @case ("manual") {
+          <cds-button
+            class="plugin-catalog-more"
+            size="sm"
+            kind="tertiary"
+            (click)="page().discovery.loadMore()"
+            >{{ "chat.messages.showMore" | t }}</cds-button
+          >
+        }
+        @case ("automatic") {
+          <app-catalog-page-sentinel
+            [page]="next.cursor"
+            [initialCount]="initialCount()"
+            (loadMore)="page().discovery.loadMore()"
+          />
+        }
+      }
+    }
+  }
+</div>

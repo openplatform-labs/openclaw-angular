@@ -1,0 +1,324 @@
+/* From ui/src/styles/settings.css. The picture of the theme is set in src/styles/_base.scss. */
+openclaw-appearance-background {
+  display: block;
+  min-width: 0;
+}
+
+.settings-background-artwork {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  padding-block-start: var(--space-1);
+}
+
+.settings-background-options {
+  --settings-background-tile: calc(96px * var(--control-ui-text-scale));
+
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: repeat(3, var(--settings-background-tile));
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.settings-background-option {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--muted-strong);
+  font: inherit;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &[aria-pressed="true"] {
+    color: var(--text-strong);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.settings-background-option__sample {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(56px * var(--control-ui-text-scale));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-content, var(--bg));
+  background-position: center;
+  background-size: cover;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  transition: box-shadow var(--duration-fast) ease;
+
+  .settings-background-option:hover:where(:not(:disabled)) & {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent);
+  }
+
+  .settings-background-option[aria-pressed="true"] & {
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 4px var(--text-strong);
+  }
+
+  .settings-background-option:focus-visible & {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* The outline of the focus stands outside the ring of the chosen picture, as in the themes. */
+  .settings-background-option[aria-pressed="true"]:focus-visible & {
+    outline-offset: 5px;
+  }
+
+  > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.settings-background-option__check {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--text-strong);
+  color: var(--bg);
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.settings-background-option__label {
+  overflow: hidden;
+  font-size: var(--control-ui-text-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-background-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-block-end: calc(var(--control-ui-text-sm) * 1.35 + var(--space-2));
+}
+
+.settings-background-visibility {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+
+  input {
+    --settings-range-direction: to right;
+
+    flex: 1;
+    width: clamp(120px, 20vw, 224px);
+    min-width: 0;
+    height: 16px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: var(--cursor-action);
+
+    &:dir(rtl) {
+      --settings-range-direction: to left;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(
+        var(--settings-range-direction),
+        var(--accent) var(--settings-range-fill),
+        var(--border-strong) var(--settings-range-fill)
+      );
+    }
+
+    &::-moz-range-track {
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: var(--border-strong);
+    }
+
+    &::-moz-range-progress {
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+    }
+
+    &::-webkit-slider-thumb {
+      width: 16px;
+      height: 16px;
+      margin-top: -6px;
+      border: 0;
+      border-radius: var(--radius-full);
+      appearance: none;
+      background: var(--text-strong);
+    }
+
+    &::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      border-radius: var(--radius-full);
+      background: var(--text-strong);
+    }
+
+    &:focus-visible::-webkit-slider-thumb {
+      box-shadow:
+        0 0 0 2px var(--card),
+        0 0 0 4px var(--ring);
+    }
+
+    &:focus-visible::-moz-range-thumb {
+      box-shadow:
+        0 0 0 2px var(--card),
+        0 0 0 4px var(--ring);
+    }
+  }
+}
+
+.settings-background-visibility__value {
+  min-width: 4ch;
+  color: var(--text);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-background-note {
+  min-height: calc(2 * 1.5em);
+}
+
+.settings-background-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 32px;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+@media (max-width: 640px) {
+  .settings-background-artwork {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-background-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .settings-background-actions {
+    justify-content: flex-start;
+    margin-block-end: 0;
+  }
+
+  .settings-background-note {
+    min-height: calc(3 * 1.5em);
+  }
+}
+
+.content[data-background-preview] {
+  isolation: isolate;
+
+  .settings-group {
+    background: var(--card);
+    background-color: oklch(from var(--card) l c h / 1);
+  }
+
+  .settings-section__header,
+  .settings-section__desc,
+  .settings-status,
+  .content-header {
+    color: var(--text);
+    text-shadow:
+      0 1px 1px var(--bg-content, var(--bg)),
+      0 0 4px var(--bg-content, var(--bg)),
+      0 0 12px var(--bg-content, var(--bg));
+  }
+}
+
+openclaw-appearance-background > .settings-background-preview {
+  display: none;
+
+  &,
+  & .session-background__image {
+    animation: none;
+    transition: none;
+  }
+
+  .content[data-background-preview] & {
+    position: fixed;
+    z-index: -1;
+    inset: auto;
+    top: var(--settings-background-preview-top);
+    left: var(--settings-background-preview-left);
+    display: block;
+    width: var(--settings-background-preview-width);
+    height: var(--settings-background-preview-height);
+  }
+}
+
+@media (forced-colors: active) {
+  .settings-background-option__sample {
+    border: 1px solid ButtonBorder;
+
+    .settings-background-option[aria-pressed="true"] & {
+      border: 3px solid Highlight;
+    }
+  }
+
+  .settings-background-visibility input {
+    accent-color: Highlight;
+
+    &,
+    &::-webkit-slider-thumb {
+      appearance: auto;
+    }
+  }
+}

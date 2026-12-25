@@ -1,0 +1,103 @@
+/* From ui/src/styles/activity.css. The header, the usage and the list of a person scroll together,
+   from the very top, so that the wash of their colour reaches the edge. */
+.activity-feed--profile {
+  margin-block-start: calc(-1 * var(--space-4));
+}
+
+.activity-feed__main.activity-profile {
+  --activity-profile-color: hsl(var(--activity-profile-hue) 62% 68%);
+
+  position: relative;
+  padding-block-start: var(--space-4);
+}
+
+:root[data-theme-mode="light"] .activity-feed__main.activity-profile {
+  --activity-profile-color: hsl(var(--activity-profile-hue) 52% 42%);
+}
+
+.activity-profile > :not(.activity-profile__wash) {
+  position: relative;
+}
+
+.activity-profile__wash {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 300px;
+  background:
+    radial-gradient(
+      90% 120% at 18% 0%,
+      hsl(var(--activity-profile-hue) 52% 62% / 0.28),
+      transparent 72%
+    ),
+    linear-gradient(180deg, hsl(var(--activity-profile-hue) 44% 52% / 0.16), transparent 86%);
+  mask-image: linear-gradient(180deg, rgb(0 0 0) 30%, transparent);
+  pointer-events: none;
+
+  :root[data-theme-mode="light"] & {
+    background:
+      radial-gradient(
+        90% 120% at 18% 0%,
+        hsl(var(--activity-profile-hue) 58% 80% / 0.5),
+        transparent 72%
+      ),
+      linear-gradient(180deg, hsl(var(--activity-profile-hue) 50% 84% / 0.4), transparent 86%);
+  }
+}
+
+.activity-profile__crumb a {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  height: 32px;
+  margin-inline-start: -6px;
+  padding-inline: 4px 10px;
+  border-radius: var(--radius-md);
+  color: var(--muted-strong);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+
+  &:is(:hover, :focus-visible) {
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+
+    &:dir(rtl) {
+      scale: -1 1;
+    }
+  }
+}
+
+.activity-profile__toolbar {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 22px 0 26px;
+}
+
+@media (max-width: 640px) {
+  .activity-feed--profile {
+    margin-block-start: calc(-1 * var(--space-3));
+  }
+
+  /* The shell has a margin around the page there; the wash still reaches both edges. */
+  .activity-profile__wash {
+    inset-inline: calc(-1 * var(--space-3));
+    height: 240px;
+  }
+
+  .activity-profile__toolbar > .activity-feed__search {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+}

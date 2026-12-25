@@ -1,0 +1,95 @@
+<ng-template #cancel>
+  <cds-button
+    class="profile-auth-connect-cancel"
+    [size]="store.connecting() ? 'md' : 'sm'"
+    [kind]="store.connecting() ? 'secondary' : 'ghost'"
+    [disabled]="store.cancelBusy()"
+    (click)="cancelled.emit()"
+    >{{ "profilePage.modelAccounts.cancelAction" | t }}</cds-button
+  >
+</ng-template>
+
+@if (store.connecting()) {
+  <app-settings-row
+    info
+    stacked
+    [label]="
+      store.step()?.title ??
+      store.signInProvider()?.label ??
+      ('profilePage.modelAccounts.connectAction' | t)
+    "
+  >
+    <div class="model-accounts-flow">
+      @if (store.step(); as step) {
+        <app-step-controls
+          inputId="profile-account-auth-answer"
+          [step]="step"
+          [value]="store.stepValue()"
+          [busy]="store.busy()"
+          [leading]="cancel"
+          (valueChange)="store.setStepValue(step.id, $event)"
+          (answer)="store.answerStep(step.id, $event)"
+        />
+      } @else {
+        <span role="status">{{ "common.loading" | t }}</span>
+        <ng-container [ngTemplateOutlet]="cancel" />
+      }
+      @if (store.canCheckStatus()) {
+        <cds-button
+          class="profile-auth-connect-check"
+          size="sm"
+          kind="tertiary"
+          [disabled]="store.checkingStatus() || store.cancelBusy()"
+          (click)="store.checkStatus()"
+          >{{ "profilePage.modelAccounts.checkStatusAction" | t }}</cds-button
+        >
+      }
+    </div>
+  </app-settings-row>
+} @else {
+  <app-settings-row
+    info
+    [label]="'profilePage.modelAccounts.addAccount' | t"
+    [description]="'profilePage.modelAccounts.personalDescription' | t"
+  />
+  <app-model-account-context />
+  <app-settings-row info stacked="narrow" [label]="'profilePage.modelAccounts.provider' | t">
+    <openclaw-select-picker
+      class="profile-auth-provider profile-account-picker"
+      [label]="'profilePage.modelAccounts.provider' | t"
+      [options]="providers()"
+      [value]="store.signIn()?.provider || null"
+      [disabled]="store.busy()"
+      (valueChange)="store.selectProvider($event)"
+    >
+      <ng-template appPickerLeading let-option>
+        <app-provider-icon [provider]="option.value" [size]="16" />
+      </ng-template>
+    </openclaw-select-picker>
+  </app-settings-row>
+  @if (store.signInProvider()) {
+    <app-settings-row info stacked="narrow" [label]="'profilePage.modelAccounts.method' | t">
+      <openclaw-select-picker
+        class="profile-auth-method profile-account-picker"
+        [label]="'profilePage.modelAccounts.method' | t"
+        [options]="methods()"
+        [value]="store.signIn()?.method || null"
+        [disabled]="store.busy()"
+        (valueChange)="store.selectMethod($event)"
+      />
+    </app-settings-row>
+  }
+  @if (store.noSignInMethods()) {
+    <app-settings-row info [label]="'profilePage.modelAccounts.noMethods' | t" />
+  }
+  <app-settings-row info>
+    <ng-container [ngTemplateOutlet]="cancel" />
+    <cds-button
+      class="profile-auth-connect-start"
+      size="sm"
+      [disabled]="!store.canStartConnect()"
+      (click)="store.startConnect()"
+      >{{ "profilePage.modelAccounts.connectAction" | t }}</cds-button
+    >
+  </app-settings-row>
+}

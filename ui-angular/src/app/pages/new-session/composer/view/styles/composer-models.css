@@ -1,0 +1,31 @@
+/* The model button has little room here. From ui/src/styles/new-session.css. */
+.new-session-page .chat-controls__model-trigger .chat-controls__inline-select-label {
+  max-width: 8.5em;
+}
+
+@container chat-composer (max-width: 560px) {
+  .new-session-page .chat-controls__effort-picker--reserved {
+    display: block;
+    visibility: hidden;
+  }
+
+  .new-session-page .agent-chat__composer-controls,
+  .new-session-page .chat-composer-model-control,
+  .new-session-page .chat-controls__model-picker {
+    flex: 1;
+  }
+
+  .new-session-page .chat-controls__model-picker > .chat-controls__model-trigger,
+  .new-session-page [data-chat-model-setup] {
+    display: flex;
+    width: fit-content;
+    margin-inline-start: auto;
+  }
+
+  .new-session-page
+    .chat-controls__trigger-provider-icon:not(
+      .chat-controls__trigger-provider-icon--disambiguates
+    ) {
+    display: none;
+  }
+}

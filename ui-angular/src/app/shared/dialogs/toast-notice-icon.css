@@ -1,0 +1,72 @@
+/* The severity icon or the avatar of a toast card. Loads after toast-notice.css. */
+.app-toast--avatar {
+  gap: 10px;
+  --app-toast-row: 32px;
+  padding-left: 12px;
+}
+
+.app-toast__icon,
+.app-toast__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  height: var(--app-toast-row);
+  place-items: center;
+}
+
+.app-toast__icon {
+  width: 20px;
+  color: var(--muted);
+}
+
+.app-toast__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.app-toast__avatar {
+  width: 32px;
+}
+
+.app-toast__avatar > * {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--secondary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.app-toast--success .app-toast__icon {
+  color: var(--ok);
+}
+
+.app-toast--info .app-toast__icon {
+  color: var(--info);
+}
+
+.app-toast--warning .app-toast__icon {
+  color: var(--warn);
+}
+
+.app-toast--error .app-toast__icon {
+  color: var(--danger);
+}
+
+.app-toast--progress .app-toast__icon svg {
+  animation: app-toast-spin 0.9s linear infinite;
+}
+
+@keyframes app-toast-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast--progress .app-toast__icon svg {
+    animation-duration: 2s;
+  }
+}

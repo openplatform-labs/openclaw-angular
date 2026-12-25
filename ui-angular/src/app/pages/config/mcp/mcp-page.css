@@ -1,0 +1,16 @@
+.mcp-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: var(--space-3) var(--space-8);
+
+  .settings-page,
+  .config-content {
+    padding-block: 0;
+  }
+}
+
+/* Close to the settings above, which it belongs to. */
+.mcp-page__commands {
+  margin-block-start: calc(var(--space-3) - var(--space-8));
+}

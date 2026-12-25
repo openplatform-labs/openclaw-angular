@@ -1,0 +1,121 @@
+@let view = diff();
+@let isDesktop = view.desktop();
+@let isMobile = view.mobile();
+<!-- The button in the heading does the same with the keyboard. -->
+<div class="session-diff__file-header" (click)="toggleFromHeader($event)">
+  <button
+    #toggle
+    type="button"
+    class="session-diff__file-toggle"
+    [attr.aria-expanded]="!isCollapsed()"
+    [attr.aria-label]="isDesktop || isMobile ? label() : null"
+    [attr.title]="isDesktop || isMobile ? null : title()"
+    (click)="view.toggleFile(file().path)"
+  >
+    @if (isDesktop) {
+      <app-attachment-file-icon mode="preview-with-favicon" [filename]="file().path" />
+    } @else {
+      <span class="session-diff__chevron" [class.session-diff__chevron--open]="!isCollapsed()">
+        <svg [appIcon]="icons.chevron"></svg>
+      </span>
+      <span
+        class="session-diff__status session-diff__status--{{ file().status }}"
+        [title]="status().label"
+        >{{ status().letter }}</span
+      >
+    }
+    <span class="session-diff__path">
+      @if (file().oldPath; as oldPath) {
+        <span class="session-diff__old-path" [title]="oldPath">
+          <span class="session-diff__old-path-text" appTextOverflow>{{ oldPath }}</span>
+          <span class="session-diff__rename-arrow">→</span>
+        </span>
+      }
+      @if (isDesktop && path().directory; as directory) {
+        <span class="session-diff__directory" appTextOverflow [title]="directory"
+          >{{ directory }}/</span
+        >
+      }
+      <span class="session-diff__filename" [title]="path().name">
+        <app-review-filename [name]="path().name" />
+      </span>
+      @if (isDesktop) {
+        <span class="session-diff__chevron" [class.session-diff__chevron--open]="!isCollapsed()">
+          <svg [appIcon]="icons.chevron"></svg>
+        </span>
+      } @else if (path().directory; as directory) {
+        <span class="session-diff__directory" appTextOverflow [title]="directory">{{
+          directory
+        }}</span>
+      }
+      @if (isMobile && file().untracked === true) {
+        <small class="session-diff__directory">{{ "chat.sessionDiff.untracked" | t }}</small>
+      }
+    </span>
+    @if (!isMobile && file().untracked === true) {
+      <span class="session-diff__badge">{{ "chat.sessionDiff.untracked" | t }}</span>
+    }
+    @if (hasStat()) {
+      <app-diff-stat-chips [stat]="stat()" />
+    }
+  </button>
+  @if (isDesktop && view.inputs.openFile(); as openFile) {
+    <button
+      appIconButton
+      type="button"
+      class="session-diff__open-file"
+      [size]="28"
+      [icon]="icons.open"
+      [label]="'chat.sessionDiff.openFile' | t"
+      (click)="openFile(file().path)"
+    ></button>
+  }
+  <button
+    appIconButton
+    type="button"
+    class="session-diff__file-menu"
+    aria-haspopup="menu"
+    [size]="isMobile ? 32 : 28"
+    [icon]="icons.more"
+    [label]="'chat.sessionDiff.fileActions' | t: { path: file().path }"
+    [tooltip]="false"
+    (click)="openMenu($event)"
+  ></button>
+</div>
+@if (isDesktop) {
+  <app-file-disclosure
+    variant="review"
+    [open]="!isCollapsed()"
+    [active]="view.active()"
+    [instant]="view.motionInstant()"
+  >
+    <ng-template><ng-container [ngTemplateOutlet]="body" /></ng-template>
+  </app-file-disclosure>
+} @else if (!isCollapsed()) {
+  <ng-container [ngTemplateOutlet]="body" />
+}
+
+<ng-template #body>
+  <div class="session-diff__file-body" [style.contain-intrinsic-size]="intrinsicSize()">
+    @if (note(); as text) {
+      <div class="session-diff__note">{{ text }}</div>
+    } @else {
+      @if (view.isSplit()) {
+        <app-session-split-diff [presentation]="presentation" [renderSkip]="gap" />
+      } @else {
+        <app-diff-block
+          [lines]="entry().source.lines()"
+          [file]="file()"
+          [presentation]="presentation"
+          [renderSkip]="gap"
+        />
+      }
+      @if (parsed()?.truncated) {
+        <div class="session-diff__note">{{ "chat.sessionDiff.truncatedFile" | t }}</div>
+      }
+    }
+  </div>
+</ng-template>
+<ng-template #gap let-line>
+  <app-session-diff-gap [diff]="view" [entry]="entry()" [line]="line" />
+</ng-template>

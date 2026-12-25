@@ -1,0 +1,106 @@
+<div
+  #group
+  class="tabstrip"
+  [class.is-dragging]="dragged() !== null"
+  [attr.role]="tabs().length > 0 ? 'tablist' : null"
+  [attr.aria-orientation]="tabs().length > 0 ? 'horizontal' : null"
+>
+  @for (tab of tabs(); track tab.id; let index = $index) {
+    @let selected = tab.id === activeId();
+    @if (tab.audio; as audio) {
+      <button
+        type="button"
+        class="tabstrip-tab__audio"
+        [id]="tab.domId + '-audio'"
+        [class.is-visible]="audio.muted || audio.audible"
+        [title]="audio.label"
+        [attr.aria-label]="audio.label + ': ' + tab.label"
+        (click)="toggleAudio(audio)"
+      >
+        <svg [appIcon]="audioIcon(audio)"></svg>
+      </button>
+    }
+    <button
+      #tabButton
+      type="button"
+      role="tab"
+      class="tabstrip-tab"
+      [id]="tab.domId"
+      [class]="tab.className ?? ''"
+      [class.is-fixed]="tab.closable === false"
+      [class.is-drop-before]="dropAt(tab) === 'before'"
+      [class.is-drop-after]="dropAt(tab) === 'after'"
+      [title]="hint(tab)"
+      [tabindex]="focusableId() === tab.id ? 0 : -1"
+      [attr.data-tab-value]="tab.id"
+      [attr.active]="selected ? '' : null"
+      [attr.aria-controls]="controlsFor(tab)"
+      [attr.aria-selected]="selected"
+      [attr.draggable]="draggable(tab) ? 'true' : null"
+      (click)="clickTab($event, tab)"
+      (keydown)="pressTab($event, tab)"
+      (auxclick)="closeByMiddleClick($event, tab)"
+      (dragstart)="startDrag($event, tab)"
+      (dragover)="dragOver($event, tab)"
+      (dragleave)="dragLeave($event, tab)"
+      (drop)="dropOn($event, tab)"
+      (dragend)="endDrag()"
+    >
+      @if (iconTemplate() || tab.icon) {
+        <span class="tabstrip-tab__icon" aria-hidden="true">
+          @if (iconTemplate(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template.template"
+              [ngTemplateOutletContext]="{ $implicit: tab }"
+            />
+          } @else if (tab.icon) {
+            <svg [appIcon]="tab.icon"></svg>
+          }
+        </span>
+      }
+      <span #text class="tabstrip-tab__label">{{ tab.label }}</span>
+      @if (tab.badge) {
+        &ngsp;<span class="tabstrip-tab__badge">{{ tab.badge }}</span>
+      }
+      @if (tab.statusLabel) {
+        &ngsp;<span #text class="tabstrip-tab__status">{{ tab.statusLabel }}</span>
+      }
+    </button>
+    @if (tab.closable !== false) {
+      <button
+        type="button"
+        class="tabstrip-tab__close"
+        [id]="tab.domId + '-close'"
+        [tabindex]="selected ? 0 : -1"
+        [disabled]="tab.closeDisabled ?? false"
+        [attr.aria-label]="tab.closeLabel"
+        (click)="closeByButton($event, tab)"
+      >
+        <svg [appIcon]="icons.close"></svg>
+      </button>
+    }
+    @if (separated(index)) {
+      <span class="tabstrip-separator" aria-hidden="true"></span>
+    }
+  }
+  @if (newControl(); as control) {
+    <span class="tabstrip-new-control" [attr.id]="newId()">
+      <ng-container [ngTemplateOutlet]="control.template" />
+    </span>
+  } @else if (newLabel(); as label) {
+    <button
+      appIconButton
+      class="tabstrip-new"
+      [attr.id]="newId()"
+      [icon]="icons.add"
+      [size]="28"
+      [label]="label"
+      [disabled]="newDisabled()"
+      [attr.data-new-tab-action]="newTabAction() ? '' : null"
+      (click)="newTab.emit()"
+    ></button>
+  }
+</div>
+@if (tabs().length > 0 && ownedIds()) {
+  <span role="group" class="tabstrip-owned" [attr.aria-owns]="ownedIds()"></span>
+}

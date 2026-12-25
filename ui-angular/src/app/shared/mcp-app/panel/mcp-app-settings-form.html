@@ -1,0 +1,89 @@
+<ng-template #field let-key>
+  @if (settings().schema.properties[key]; as schema) {
+    @if (schema.type === "boolean") {
+      <app-checkbox
+        class="mcp-app-settings__field"
+        [label]="schema.title"
+        [helperText]="schema.description ?? ''"
+        [checked]="values()[key] === true"
+        [disabled]="busy()"
+        (checkedChange)="change(key, $event)"
+      />
+    } @else {
+      <label class="mcp-app-settings__field">
+        <span>{{ schema.title }}</span>
+        @if (schema.description; as description) {
+          <small>{{ description }}</small>
+        }
+        @if (schema.type === "string" && schema.enum) {
+          <select
+            #choice
+            [required]="isRequired(key)"
+            [disabled]="busy()"
+            (change)="change(key, choice.value)"
+          >
+            @for (option of schema.enum; track option) {
+              <option [value]="option" [selected]="option === values()[key]">{{ option }}</option>
+            }
+          </select>
+        } @else if (schema.type === "string") {
+          <input
+            #text
+            type="text"
+            [appMcpAppFieldText]="values()[key]"
+            [required]="isRequired(key)"
+            [disabled]="busy()"
+            [attr.minlength]="schema.minLength"
+            [attr.maxlength]="schema.maxLength"
+            [attr.pattern]="schema.pattern"
+            (input)="change(key, text.value)"
+          />
+        } @else {
+          <input
+            #number
+            type="number"
+            [appMcpAppFieldText]="values()[key]"
+            [required]="isRequired(key)"
+            [disabled]="busy()"
+            [attr.min]="schema.minimum"
+            [attr.max]="schema.maximum"
+            [attr.step]="schema.multipleOf ?? (schema.type === 'integer' ? 1 : 'any')"
+            (input)="changeNumber(key, number.valueAsNumber)"
+          />
+        }
+      </label>
+    }
+  }
+</ng-template>
+
+<form class="mcp-app-settings" #form (submit)="submit($event, form)">
+  <p class="muted">{{ "mcpApp.settingsDescription" | t }}</p>
+  @for (group of settings().layout; track $index) {
+    <fieldset [disabled]="busy()">
+      <legend>{{ group.title }}</legend>
+      @for (item of group.items; track $index) {
+        @if (item.kind === "property") {
+          <ng-container
+            [ngTemplateOutlet]="field"
+            [ngTemplateOutletContext]="{ $implicit: item.property }"
+          />
+        } @else {
+          <div class="mcp-app-settings__field">
+            <button appButton type="button" kind="tertiary" (click)="tool.emit(item.tool)">
+              {{ item.title }}
+            </button>
+            @if (item.description; as description) {
+              <small>{{ description }}</small>
+            }
+          </div>
+        }
+      }
+    </fieldset>
+  }
+  @for (key of ungrouped(); track key) {
+    <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: key }" />
+  }
+  <button appButton type="submit" size="md" [disabled]="busy() || !hasChanges()">
+    {{ "mcpApp.save" | t }}
+  </button>
+</form>

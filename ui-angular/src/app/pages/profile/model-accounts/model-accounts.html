@@ -1,0 +1,139 @@
+@if (store.visible()) {
+  <app-settings-section
+    [heading]="'profilePage.modelAccounts.title' | t"
+    [description]="'profilePage.modelAccounts.description' | t"
+  >
+    @if (store.available() && !store.signIn()) {
+      <cds-button
+        #addAccount
+        data-section-action
+        class="profile-auth-add-account"
+        size="sm"
+        [disabled]="store.saving() || store.busy()"
+        (click)="add()"
+        >{{ "profilePage.modelAccounts.addAccount" | t }}</cds-button
+      >
+    }
+    <app-settings-section-help
+      data-section-action
+      id="settings-profile-model-accounts-help"
+      [section]="'profilePage.modelAccounts.title' | t"
+    >
+      <p>{{ "profilePage.modelAccounts.descriptionMore" | t }}</p>
+    </app-settings-section-help>
+
+    @if (store.unavailableReason(); as reason) {
+      <app-model-account-context />
+      <app-settings-row
+        info
+        stacked
+        [label]="'profilePage.modelAccounts.signInUnavailable' | t"
+        [description]="'profilePage.modelAccounts.unavailable.' + reason | t"
+      >
+        <cds-button size="sm" kind="tertiary" (click)="openConnection()">{{
+          "profilePage.modelAccounts.connectionSettings" | t
+        }}</cds-button>
+        <app-learn-more-link [url]="docs" />
+      </app-settings-row>
+    } @else {
+      @if (!connected()) {
+        <app-settings-row
+          info
+          [label]="'profilePage.modelAccounts.signInUnavailable' | t"
+          [description]="'profilePage.modelAccounts.unavailable.disconnected' | t"
+        />
+      }
+
+      @for (row of store.rows(); track row.provider) {
+        <app-settings-row
+          class="profile-auth-account"
+          [setting]="settingId(row.provider)"
+          [label]="providers.displayLabel(row.provider)"
+        >
+          <openclaw-select-picker
+            class="profile-auth-account-picker profile-account-picker"
+            [label]="
+              providers.displayLabel(row.provider) +
+              ': ' +
+              ('profilePage.modelAccounts.linkedStatus' | t)
+            "
+            [options]="row.options"
+            [value]="row.value"
+            [disabled]="store.saving() || store.busy()"
+            (valueChange)="store.chooseAccount(row.provider, $event)"
+          />
+        </app-settings-row>
+      }
+      @switch (store.inventoryPhase()) {
+        @case ("loading") {
+          <app-settings-skeleton [rows]="2" />
+        }
+        @case ("empty") {
+          <app-settings-empty [message]="'profilePage.modelAccounts.empty' | t" />
+        }
+      }
+      @if (store.hasMore()) {
+        <app-settings-row info [label]="'profilePage.modelAccounts.savedAccounts' | t">
+          <cds-button
+            class="profile-auth-accounts-more"
+            size="sm"
+            kind="tertiary"
+            [disabled]="store.saving() || store.busy()"
+            (click)="store.loadMore()"
+            >{{ "profilePage.modelAccounts.loadMore" | t }}</cds-button
+          >
+        </app-settings-row>
+      }
+
+      @if (store.signIn()) {
+        <app-model-account-sign-in (cancelled)="cancel()" />
+        @if (store.canAdmin()) {
+          <app-settings-row
+            info
+            stacked="narrow"
+            [label]="'profilePage.modelAccounts.inputLabel' | t"
+            [description]="'profilePage.modelAccounts.inputDescription' | t"
+          >
+            <form class="model-accounts-form" (submit)="link($event)">
+              <cds-text-input
+                class="profile-auth-link-input"
+                hideLabel
+                size="sm"
+                autocomplete="off"
+                [label]="'profilePage.modelAccounts.inputLabel' | t"
+                [placeholder]="'profilePage.modelAccounts.inputPlaceholder' | t"
+                [value]="store.linkDraft()"
+                [disabled]="store.saving() || store.busy()"
+                (valueChange)="store.setLinkDraft($event)"
+                (keydown.enter)="linkOnEnter($event)"
+              />
+              <cds-button
+                class="profile-auth-link-submit"
+                size="sm"
+                kind="tertiary"
+                [disabled]="!canLink()"
+                (click)="link()"
+                >{{ "profilePage.modelAccounts.linkAction" | t }}</cds-button
+              >
+            </form>
+          </app-settings-row>
+        }
+      }
+      @if (store.notice(); as notice) {
+        <app-settings-row
+          info
+          class="model-accounts-notice"
+          role="status"
+          [description]="'profilePage.modelAccounts.notices.' + notice | t"
+        />
+      }
+      <app-profile-error-row class="model-accounts-error" [message]="store.error()" />
+      @if (store.inventoryError(); as error) {
+        <app-profile-error-row
+          class="model-accounts-error"
+          [message]="('profilePage.modelAccounts.inventoryFailed' | t) + ' ' + error"
+        />
+      }
+    }
+  </app-settings-section>
+}

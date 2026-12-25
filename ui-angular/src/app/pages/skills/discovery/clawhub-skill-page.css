@@ -1,0 +1,36 @@
+/* From ui/src/styles/skill-page.css. */
+.skill-page__publisher {
+  min-width: 0;
+  max-width: 100%;
+
+  > summary {
+    border-radius: var(--radius-sm);
+    cursor: var(--cursor-action);
+
+    > app-middle-truncated {
+      display: inline-flex;
+      max-width: calc(100% - 1.5em);
+      vertical-align: bottom;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
+
+  > :not(summary) {
+    display: block;
+  }
+
+  > strong {
+    color: var(--text-strong);
+    font-weight: 550;
+  }
+}
+
+@container (max-width: 560px) {
+  .skill-page .skill-page__cta {
+    min-height: 40px;
+  }
+}

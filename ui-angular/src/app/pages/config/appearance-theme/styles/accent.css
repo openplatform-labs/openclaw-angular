@@ -1,0 +1,88 @@
+/* From ui/src/styles/config.css. */
+.settings-accent-swatches {
+  --settings-accent-swatch-size: 28px;
+
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.settings-accent-swatch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--settings-accent-swatch-size);
+  height: var(--settings-accent-swatch-size);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 50%;
+  background: var(--settings-accent-swatch, var(--accent));
+  color: var(--settings-accent-swatch-ink, var(--accent-foreground));
+  transition: box-shadow var(--duration-fast) ease;
+
+  > svg {
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+  }
+
+  > .settings-accent-swatch__reset {
+    color: var(--theme-chip-bg);
+  }
+
+  &:is(:focus-visible, :has(:focus-visible)) {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+}
+
+.settings-accent-swatch--active {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--text-strong);
+}
+
+.settings-accent-swatch__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  opacity: 0;
+  cursor: var(--cursor-action);
+}
+
+@media (max-width: 768px) {
+  .settings-accent-swatches {
+    --settings-accent-swatch-size: 36px;
+
+    display: grid;
+    grid-template-columns: repeat(6, var(--settings-accent-swatch-size));
+    gap: var(--space-3) 0;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  /* The colours are what there is to choose. */
+  .settings-accent-swatch {
+    border-color: ButtonBorder;
+    forced-color-adjust: none;
+
+    &:is(:focus-visible, :has(:focus-visible)) {
+      outline-color: Highlight;
+    }
+  }
+
+  .settings-accent-swatch--active {
+    box-shadow:
+      0 0 0 2px Canvas,
+      0 0 0 4px CanvasText;
+  }
+}

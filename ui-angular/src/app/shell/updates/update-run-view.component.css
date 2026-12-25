@@ -1,0 +1,180 @@
+/* From ui/src/styles/update-run-view.css. The rows are in update-run-step.component.ts. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.update-run-view {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: var(--text);
+  text-align: start;
+}
+
+h3,
+h4,
+.update-run-view__connection,
+.update-run-view__details {
+  margin: 0;
+}
+
+h3 {
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+h4 {
+  font-weight: 600;
+}
+
+.update-run-view__headline-mark {
+  display: inline-block;
+  margin-inline-end: 0.3em;
+}
+
+.update-run-view__progress,
+.update-run-view__connection,
+.update-run-view__diagnostics summary > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.update-run-view__phases,
+.update-run-view__step-scroll,
+.update-run-view__oracles {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.update-run-view__phases {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.update-run-view__step-list,
+.update-run-view__diagnostics {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+summary {
+  padding: 12px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.update-run-view__diagnostics summary > span {
+  margin-inline-start: 8px;
+}
+
+.update-run-view__step-scroll {
+  max-height: 160px;
+  overflow: auto;
+}
+
+.update-run-view__details {
+  max-height: 144px;
+  padding: 10px;
+  border-block-start: 1px solid var(--border);
+  background: var(--bg);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.update-run-view__oracles {
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+}
+
+.update-run-view__oracle {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 3px;
+  font-size: 12px;
+
+  & svg {
+    width: 14px;
+    height: 14px;
+    margin-block-start: 2px;
+  }
+
+  & small {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  &[data-state="pass"] svg {
+    color: var(--ok);
+  }
+
+  &[data-state="warn"] svg {
+    color: var(--warn);
+  }
+
+  &[data-state="fail"] svg {
+    color: var(--danger);
+  }
+
+  &[data-state="pending"] {
+    color: var(--muted);
+  }
+}
+
+.update-run-view__report {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+
+  & p {
+    margin: 0 0 0.5em;
+    white-space: pre-wrap;
+  }
+}
+
+.update-run-view__report--rollback > h4 .update-run-view__headline-mark {
+  color: var(--danger);
+}
+
+.update-run-view__report-body {
+  height: 9em;
+  margin-block-start: 8px;
+  overflow: auto;
+  line-height: 1.5;
+}
+
+.update-run-view:is([data-run-status="failed"], [data-run-status="rolled-back"])
+  .update-run-view__report-body {
+  height: auto;
+  min-height: 9em;
+  max-height: 15em;
+}
+
+.update-run-view__advisory {
+  margin-block-start: 0.75em;
+  padding-block-start: 0.75em;
+  border-block-start: 1px solid var(--border);
+
+  & h4 {
+    margin-block-end: 0.5em;
+  }
+}
+
+@media (max-width: 560px) {
+  .update-run-view__phases {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,96 @@
+.context-usage__limits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.context-usage__limit {
+  position: relative;
+  height: 24px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+:root[data-theme-mode="dark"] .context-usage__limit {
+  background: color-mix(in oklab, var(--bg) 40%, var(--bg-elevated));
+}
+
+.context-usage__limit-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(
+    in oklab,
+    var(--accent) calc(var(--session-color-tint) * var(--quota-strength)),
+    var(--tray)
+  );
+}
+
+.context-usage__limit-tick {
+  position: absolute;
+  inset: 6px auto 6px 50%;
+  width: 1px;
+  background: color-mix(in oklab, var(--text) 28%, transparent);
+}
+
+.context-usage__limit-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 10px;
+}
+
+.context-usage__limit-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.context-usage__limit-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: color-mix(in oklab, var(--muted-strong) 50%, var(--text));
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+.context-usage__limit-value {
+  margin-inline-start: auto;
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.context-usage__limit-value--warn {
+  color: color-mix(in oklab, var(--warn) 80%, var(--text));
+}
+
+.context-usage__limit-value--danger {
+  color: var(--danger);
+}
+
+@media (forced-colors: active) {
+  .context-usage__limit {
+    border: 1px solid CanvasText;
+  }
+
+  .context-usage__limit-fill {
+    border-inline-end: 3px solid CanvasText;
+  }
+}

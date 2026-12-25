@@ -1,0 +1,96 @@
+@let saved = host.snapshot();
+@if (!saved.pending) {
+  <aside
+    class="sidebar sidebar--rail"
+    [attr.data-snapshot-state]="saved.cached ? 'cached' : 'live'"
+    [attr.data-snapshot-saved]="saved.saved"
+    (contextmenu)="keepAppMenus($event)"
+  >
+    <app-sidebar-rail />
+    <div class="sidebar-shell" (mousedown)="dragWindow($event)">
+      <div class="sidebar-shell__content" [attr.aria-busy]="pending() ? true : null">
+        @if (pending()) {
+          <app-gateway-sidebar-skeleton />
+        } @else {
+          <app-sidebar-panel-header [toolbar]="toolbar" />
+          <ng-template #toolbar>
+            <app-sidebar-view-boundary
+              [load]="loadSessionToolbar"
+              [inputs]="inputs"
+              [fallback]="nothing"
+            />
+          </ng-template>
+          <div
+            #scroller
+            class="sidebar-shell__body"
+            [class]="'sidebar-shell__body--scroll-' + host.scroll.state()"
+          >
+            @if (section(); as load) {
+              <app-sidebar-view-boundary [load]="load" [inputs]="inputs" />
+            } @else {
+              <div
+                #sessions
+                class="sidebar-session-content"
+                [hidden]="host.contextual() !== undefined"
+                [attr.aria-busy]="filterPending() ? true : null"
+              >
+                @if (!filterPending()) {
+                  <ng-template
+                    [appPluginSurface]="'session-list'"
+                    [surfaceProps]="sessionList()"
+                    [presented]="listPresented()"
+                  >
+                    <app-sidebar-view-boundary [load]="loadSessions()" [inputs]="inputs" />
+                  </ng-template>
+                }
+              </div>
+              @if (host.contextual(); as page) {
+                <ng-container
+                  [ngComponentOutlet]="page.view"
+                  [ngComponentOutletInputs]="{ data: page.data, loaderPending: page.loaderPending }"
+                />
+              }
+            }
+          </div>
+          @if (!host.contextual() && catalogStatus(); as status) {
+            <app-panel-refresh-status
+              class="sidebar-session-error sidebar-session-catalog-error"
+              [status]="status"
+            />
+          }
+          @if (status()?.kind === "reconnecting") {
+            <div class="sidebar-shell__connection">
+              <app-gateway-status row [status]="status()" />
+            </div>
+          }
+        }
+      </div>
+      @if (openClawId()) {
+        <app-sidebar-view-boundary
+          [load]="loadOpenClawId"
+          [inputs]="openClawIdInputs"
+          [fallback]="nothing"
+        />
+      }
+      @if (branch(); as name) {
+        <div class="sidebar-shell__footer">
+          <div class="sidebar-footer-branch" [appTooltip]="name">
+            <span class="sidebar-footer-branch__icon" aria-hidden="true">
+              <svg [appIcon]="branchIcon"></svg>
+            </span>
+            <span class="sidebar-footer-branch__name">{{ name }}</span>
+          </div>
+        </div>
+      }
+      @if (invites()) {
+        <app-sidebar-view-boundary
+          [load]="loadCommunityInvite"
+          [inputs]="inviteInputs"
+          [fallback]="nothing"
+        />
+      }
+    </div>
+    <app-sidebar-menus-view [host]="host" [identityExtension]="identityExtension()" />
+    <ng-template #nothing />
+  </aside>
+}

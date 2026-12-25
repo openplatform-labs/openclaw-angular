@@ -1,0 +1,105 @@
+@let channels = view().channels;
+@if (loading()) {
+  <app-loading-state />
+} @else {
+  <app-settings-page>
+    @if (showsStaleStatus()) {
+      <span class="sr-only settings-control__sr-label" role="status">{{
+        "channels.refreshingStaleSnapshot" | t
+      }}</span>
+    }
+    @if (channels.channelsSnapshot?.partial) {
+      <app-inline-alert tone="warning"
+        >{{ "channels.hub.partialSnapshot" | t }} {{ warnings() }}</app-inline-alert
+      >
+    }
+    @if (channels.channelsError; as error) {
+      <app-inline-alert tone="danger" role="alert">{{ error }}</app-inline-alert>
+    }
+    @if (setupBlocked()) {
+      <app-inline-alert tone="warning">{{ "channels.hub.saveBeforeSetup" | t }}</app-inline-alert>
+    }
+
+    <app-settings-section [heading]="'channels.hub.connectedTitle' | t">
+      <app-channel-refresh
+        data-section-action
+        [updatedAt]="channels.channelsLastSuccess"
+        [busy]="channels.channelsLoading"
+        [disabled]="!channels.connected"
+        (refresh)="view().onRefresh(true)"
+      />
+      @for (channelId of groups().connected; track channelId) {
+        <button
+          appConnectedChannel
+          [channelId]="channelId"
+          [view]="view()"
+          (openDetail)="showDetail(channelId, $event)"
+        ></button>
+      } @empty {
+        @if (channels.channelsSnapshot) {
+          <div class="channels-empty">
+            <openclaw-mascot mood="sleepy" [size]="80" />
+            <app-settings-empty [message]="'channels.hub.noneConnected' | t" />
+          </div>
+        }
+      }
+    </app-settings-section>
+
+    <app-settings-section
+      [heading]="'channels.hub.addTitle' | t"
+      [description]="'channels.hub.addSubtitle' | t"
+    >
+      @if (!view().canAdmin && channels.connected) {
+        <app-inline-alert data-section-notice tone="info" role="note">{{
+          "channels.hub.adminRequired" | t
+        }}</app-inline-alert>
+      } @else {
+        @for (channelId of groups().available; track channelId) {
+          <app-available-channel
+            [channelId]="channelId"
+            [view]="view()"
+            (openDetail)="showDetail(channelId, $event)"
+            (setUp)="view().onStartSetup(channelId)"
+          />
+        }
+        <button
+          type="button"
+          class="settings-row settings-row--nav channels-item"
+          id="channelsPage.browseAll"
+          [disabled]="!channels.connected"
+          (click)="view().onStartSetup(null)"
+        >
+          <span class="channels-browse"><svg [appIcon]="add"></svg></span>
+          <span class="settings-row__text">
+            <span class="settings-row__title">{{ "channels.hub.browseAllTitle" | t }}</span>
+          </span>
+          <span class="settings-row__control">
+            <span class="settings-row__chevron"><svg [appIcon]="chevronRight"></svg></span>
+          </span>
+        </button>
+      }
+    </app-settings-section>
+
+    <app-pairing-queue [view]="view()" />
+  </app-settings-page>
+
+  @defer (when dialogOpen(); prefetch on idle) {
+    <app-channels-dialogs [view]="view()" [returnFocus]="returnFocus" />
+  } @error {
+    @if (dialogOpen()) {
+      <openclaw-modal-dialog
+        [label]="'lazyView.errorTitle' | t"
+        (modalCancel)="closeDialogs($event)"
+      >
+        <app-lazy-view-error
+          closable
+          hideDetail
+          [error]="undefined"
+          [actionLabel]="'common.reload' | t"
+          (retry)="reloadPage()"
+          (dismiss)="closeDialogs()"
+        />
+      </openclaw-modal-dialog>
+    }
+  }
+}

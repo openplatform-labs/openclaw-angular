@@ -1,0 +1,107 @@
+<div id="config-section-update">
+  <app-settings-page wide>
+    @if (updates.showDevice()) {
+      <app-device-updates [device]="updates.device" />
+    }
+    @if (gateway.adminNotice(); as notice) {
+      <app-inline-alert tone="warning" role="note">{{ notice }}</app-inline-alert>
+    }
+    <div class="updates-layout">
+      <div class="updates-layout__main">
+        @if (gateway.backHref(); as href) {
+          <a class="updates-back" data-app-route [href]="href">
+            <svg [appIcon]="arrowLeft"></svg>
+            {{ "updates.history.back" | t }}
+          </a>
+        }
+        <ol
+          class="updates-timeline"
+          [attr.aria-label]="
+            (gateway.backHref() ? 'updates.history.title' : 'updates.page.statusTitle') | t
+          "
+        >
+          @if (gateway.current(); as current) {
+            <li
+              appUpdateEvent
+              [tone]="current.tone"
+              [icon]="current.icon"
+              [busy]="current.kind === 'running'"
+              [heading]="current.title"
+              [when]="'when' in current ? current.when : null"
+              [attr.data-run-id]="'runId' in current ? current.runId : null"
+            >
+              <app-current-update [update]="current" [client]="updates.reportClient()" />
+            </li>
+          }
+          @let history = gateway.history();
+          @if (history.kind === "ready") {
+            @for (group of history.groups; track group.month) {
+              @if (group.month; as month) {
+                <li class="settings-section__heading updates-month" role="presentation">
+                  {{ month }}
+                </li>
+              }
+              @for (past of group.updates; track past.runId) {
+                <li
+                  appUpdateEvent
+                  [tone]="past.tone"
+                  [icon]="past.icon"
+                  [heading]="past.title"
+                  [when]="past.when"
+                  [attr.data-run-id]="past.runId"
+                >
+                  @if (past.body; as body) {
+                    <p class="updates-event__body">{{ body }}</p>
+                  }
+                  <app-update-warnings [warnings]="past.warnings" />
+                  <p class="updates-event__meta">
+                    @for (part of past.meta; track $index) {
+                      <span>{{ part }}</span>
+                    }
+                  </p>
+                  <app-update-details
+                    [runId]="past.runId"
+                    [steps]="past.details.steps"
+                    [output]="past.details.output"
+                    [client]="updates.reportClient()"
+                  />
+                </li>
+              }
+            }
+            @if (history.quiet; as quiet) {
+              <li appUpdateEvent tone="quiet" [heading]="quiet.title" [when]="quiet.when"></li>
+            }
+            @if (history.allHref; as href) {
+              <li class="updates-more" role="presentation">
+                <a data-app-route [href]="href">{{ "updates.history.showAll" | t }}</a>
+              </li>
+            }
+            @if (history.empty) {
+              <li class="updates-more" role="presentation">{{ "updates.history.none" | t }}</li>
+            }
+          } @else if (history.kind === "error") {
+            <li class="updates-more">
+              <app-inline-alert tone="danger">
+                {{ history.message }}
+                <app-retry-action data-alert-action (retry)="history.retry()" />
+              </app-inline-alert>
+            </li>
+          } @else {
+            @if (history.message; as message) {
+              <li class="updates-more" [attr.data-loading]="history.kind === 'loading' ? '' : null">
+                {{ message }}
+              </li>
+            }
+          }
+        </ol>
+        @if (gateway.startError(); as failure) {
+          <app-inline-alert tone="danger">
+            {{ failure.message }}
+            <app-retry-action data-alert-action (retry)="failure.retry()" />
+          </app-inline-alert>
+        }
+      </div>
+      <aside appUpdatesFacts [facts]="gateway.facts()" [schedule]="gateway.schedule"></aside>
+    </div>
+  </app-settings-page>
+</div>

@@ -1,0 +1,232 @@
+/*
+ * The buttons of dictation and Talk. From .chat-send-btn and .chat-talk-control in
+ * ui/src/styles/chat/composer-surface.css and composer.css. The frame of the composer sets the
+ * variables and may give the buttons other sizes, so the first rule stays as weak as one class.
+ */
+.chat-send-btn:where(
+  .chat-send-btn--voice,
+  .chat-send-btn--voice-live,
+  .chat-send-btn--dictating,
+  .chat-send-btn--dictation-commit,
+  .chat-send-btn--talk-idle
+) {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--chat-composer-send-size, 32px);
+  min-width: var(--chat-composer-send-size, 32px);
+  height: var(--chat-composer-send-size, 32px);
+  padding: calc(
+    (var(--chat-composer-send-size, 32px) - var(--chat-composer-primary-surface-size, 30px)) / 2
+  );
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--chat-send-bg);
+  background-clip: content-box;
+  color: var(--chat-send-foreground);
+  cursor: var(--cursor-action);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+
+  & > svg {
+    width: var(--chat-composer-primary-icon-size, 18px);
+    height: var(--chat-composer-primary-icon-size, 18px);
+    stroke-width: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+
+    &:disabled {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.chat-send-btn:is(.chat-send-btn--dictation-commit, .chat-send-btn--talk-idle) {
+  &:hover:not(:disabled) {
+    background-color: var(--chat-send-hover-bg);
+    color: var(--chat-send-foreground);
+  }
+
+  &:active:not(:disabled) {
+    background-color: var(--chat-send-active-bg);
+  }
+
+  &:disabled {
+    background-color: var(--chat-composer-hover, var(--surface-hover));
+    color: var(--chat-composer-tertiary, var(--chat-composer-control-disabled));
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid ButtonText;
+
+    &:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
+
+.chat-send-btn.chat-send-btn--voice {
+  background-color: transparent;
+  color: var(--chat-composer-secondary, var(--chat-composer-control-text));
+
+  & > svg {
+    width: var(--chat-composer-microphone-icon-size, 16px);
+    height: var(--chat-composer-microphone-icon-size, 16px);
+    stroke-width: var(--chat-composer-glyph-stroke, 2.25);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--chat-composer-hover, var(--surface-hover));
+    color: var(--text-strong);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.chat-send-btn.chat-send-btn--dictating {
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+  background-clip: border-box;
+  color: var(--text-strong);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--text) 16%, transparent);
+  }
+}
+
+.chat-send-btn.chat-send-btn--voice-live {
+  position: relative;
+  width: auto;
+  /* The room of the meter, also after an error took it away. */
+  min-width: 67px;
+  padding: 0 14px;
+  background-color: transparent;
+  background-clip: border-box;
+  color: var(--accent);
+
+  & > .agent-chat__voice-activity {
+    --voice-meter-fade: 8px;
+
+    width: 39px;
+    min-width: 0;
+    color: inherit;
+    transition: opacity var(--duration-fast) ease;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--chat-composer-hover, var(--surface-hover));
+  }
+
+  &:is(:hover, :focus-visible) > .agent-chat__voice-activity {
+    opacity: 0.25;
+  }
+
+  &:is(:hover, :focus-visible, .chat-send-btn--voice-error) > .chat-send-btn__voice-stop-glyph {
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid ButtonText;
+
+    & > .agent-chat__voice-activity {
+      color: ButtonText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > .agent-chat__voice-activity,
+    & > .chat-send-btn__voice-stop-glyph {
+      transition: none;
+    }
+  }
+}
+
+.chat-send-btn__voice-stop-glyph {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+
+  & > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+/* The microphone button and the arrow for its menu, which are one shape while the arrow is there. */
+.chat-talk-control {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--chat-composer-send-size, 32px);
+  margin-inline: var(--chat-composer-talk-tuck, 0);
+  border-block: calc(
+      (var(--chat-composer-send-size, 32px) - var(--chat-composer-primary-surface-size, 30px)) / 2
+    )
+    solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+  transition: background-color var(--duration-fast) ease;
+
+  &:has(> .chat-send-btn--voice) {
+    flex-direction: row-reverse;
+  }
+
+  & > .chat-send-btn--voice:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--text-strong) 7%, transparent);
+  }
+
+  &:has(:focus-visible) {
+    background-color: var(--chat-composer-group-hover, var(--surface-hover));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:has(> .chat-send-btn:disabled)) {
+      background-color: var(--chat-composer-group-hover, var(--surface-hover));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

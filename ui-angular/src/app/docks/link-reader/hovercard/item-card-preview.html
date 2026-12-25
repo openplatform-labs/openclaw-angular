@@ -1,0 +1,63 @@
+@let shown = preview();
+<div class="link-reader-hovercard__header">
+  @if (shown.badge; as badge) {
+    <span class="link-reader-hovercard__state" [attr.data-tone]="badge.tone">
+      <span class="link-reader-hovercard__state-dot" aria-hidden="true"></span>
+      {{ badge.label }}
+    </span>
+  }
+  <a
+    class="link-reader-hovercard__subtitle"
+    [href]="shown.href"
+    [target]="linkTarget"
+    [rel]="linkRel"
+    >{{ shown.subtitle ?? shown.reader.label }}</a
+  >
+  @if (cached()) {
+    <span class="link-reader-hovercard__time">{{ "linkReader.cachedPreview" | t }}</span>
+  } @else if (timestamp(); as time) {
+    <time class="link-reader-hovercard__time" [attr.datetime]="time">{{ relative(time) }}</time>
+  }
+</div>
+<a class="link-reader-hovercard__title" [href]="shown.href" [target]="linkTarget" [rel]="linkRel">{{
+  shown.title
+}}</a>
+<div class="link-reader-hovercard__footer">
+  @if (shown.author || shown.imageUrl) {
+    @if (authorHref(); as href) {
+      <a
+        class="link-reader-hovercard__author"
+        data-link-reader-external=""
+        [href]="href"
+        [target]="linkTarget"
+        [rel]="linkRel"
+      >
+        <ng-container [ngTemplateOutlet]="author" />
+      </a>
+    } @else {
+      <span class="link-reader-hovercard__author">
+        <ng-container [ngTemplateOutlet]="author" />
+      </span>
+    }
+  }
+  <app-link-co-authors [preview]="shown" />
+  <span class="link-reader-hovercard__metadata">
+    @for (entry of shown.metadata; track $index) {
+      <span class="link-reader-hovercard__metric" [attr.data-tone]="entry.tone"
+        >{{ entry.label ? entry.label + ": " : "" }}{{ entry.value }}</span
+      >
+    }
+  </span>
+</div>
+@if (error(); as message) {
+  <p class="link-reader-hovercard__error" role="status">{{ message }}</p>
+}
+
+<ng-template #author>
+  @if (imageUrl(); as source) {
+    <img appCardImage [src]="source" />
+  }
+  @if (shown.author) {
+    <span class="link-reader-hovercard__author-name">{{ shown.author }}</span>
+  }
+</ng-template>

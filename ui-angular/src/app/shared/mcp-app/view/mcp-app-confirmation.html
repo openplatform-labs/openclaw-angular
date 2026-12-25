@@ -1,0 +1,72 @@
+<div
+  #strip
+  class="mcp-app-confirm"
+  role="alertdialog"
+  tabindex="-1"
+  [class.mcp-app-confirm--short]="!expanded()"
+  [attr.aria-label]="decision().title + ': ' + (question() | t)"
+  (keydown)="press($event)"
+>
+  <div class="mcp-app-confirm__copy">
+    <div class="mcp-app-confirm__title" [title]="decision().title">{{ decision().title }}</div>
+    <div>{{ question() | t }}</div>
+    @if (decision().messageSummary; as summary) {
+      <div class="mcp-app-confirm__excerpt" dir="auto">{{ summary.excerpt }}</div>
+      <button
+        type="button"
+        class="mcp-app-confirm__review"
+        [attr.aria-expanded]="expanded()"
+        (click)="expanded.set(!expanded())"
+      >
+        <svg [appIcon]="expanded() ? opened : closed"></svg>
+        <span
+          >{{ "mcpApp.reviewContent" | t }}
+          @if (summary.count > 0) {
+            · {{ attachments(summary.count) }} · {{ size(summary.bytes) }}
+          }
+        </span>
+      </button>
+    }
+    @if (expanded()) {
+      @if (pages().count > 1) {
+        <div class="mcp-app-confirm__pages">
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [disabled]="page() === 0"
+            (click)="show(page() - 1)"
+          >
+            {{ "mcpApp.previousPage" | t }}
+          </button>
+          <span aria-live="polite">{{
+            "mcpApp.previewPage" | t: { current: "" + (page() + 1), total: "" + pages().count }
+          }}</span>
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [disabled]="page() === pages().count - 1"
+            (click)="show(page() + 1)"
+          >
+            {{ "mcpApp.nextPage" | t }}
+          </button>
+        </div>
+      }
+      <div #preview class="mcp-app-confirm__preview" tabindex="0" dir="ltr">{{ text() }}</div>
+    }
+  </div>
+  <div class="mcp-app-confirm__actions">
+    <button
+      appButton
+      class="mcp-app-confirm__accept"
+      type="button"
+      (click)="confirmation().finish(true)"
+    >
+      {{ (decision().kind === "message" ? "mcpApp.sendMessage" : "mcpApp.openFile") | t }}
+    </button>
+    <button appButton type="button" kind="secondary" (click)="confirmation().finish(false)">
+      {{ "mcpApp.cancel" | t }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,95 @@
+/* The body of an open file. From ui/src/styles/chat/sidebar-panels.css. */
+.sidebar-file-view__workspace-body,
+.sidebar-file-view__document {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sidebar-file-view__workspace-body {
+  container-type: inline-size;
+}
+
+.sidebar-file-view__document {
+  flex-direction: column;
+}
+
+.sidebar-file-view__canvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+:is(
+    .sidebar-file-view__document,
+    .sidebar-file-view__canvas,
+    .file-view,
+    .sidebar-file-view .chat-html-preview
+  )[hidden] {
+  display: none;
+}
+
+.file-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.file-view__mount {
+  height: 100%;
+  min-height: 0;
+}
+
+.sidebar-file-view__floating-copy {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  inset-inline-end: 16px;
+
+  & .sidebar-file-view__action {
+    width: 28px;
+    height: 28px;
+    border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    background: var(--bg-elevated);
+    box-shadow: none;
+  }
+}
+
+.sidebar-file-view__markdown {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 28px 40px;
+  overflow: auto;
+  background: transparent;
+}
+
+.sidebar-file-view--mobile .sidebar-file-view__markdown {
+  padding: 20px 16px 88px;
+}
+
+.sidebar-file-view__markdown-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+
+  & > .sidebar-file-view__markdown {
+    overflow: visible;
+  }
+}
+
+.sidebar-file-view--desktop.sidebar-file-view--editing .file-view {
+  background-color: color-mix(in srgb, var(--text) 2.6%, var(--panel));
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent-subtle) 45%, transparent),
+    transparent
+  );
+  background-position: bottom;
+  background-size: 100% 180px;
+  background-repeat: no-repeat;
+}

@@ -1,0 +1,163 @@
+/* From ui/src/styles/usage.css. */
+:host {
+  display: block;
+}
+
+.usage-creators-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+
+  thead {
+    color: var(--muted);
+    font-size: 11px;
+
+    th {
+      font-weight: 500;
+    }
+  }
+
+  th,
+  td {
+    padding: 10px 8px;
+    text-align: end;
+    vertical-align: middle;
+    white-space: nowrap;
+
+    &:last-child {
+      padding-inline-end: 0;
+    }
+  }
+
+  th:first-child {
+    width: 40%;
+    padding-inline-start: 0;
+    text-align: start;
+  }
+
+  tbody {
+    th:first-child {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    tr {
+      border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      color: var(--muted);
+
+      &.selected {
+        background: color-mix(in srgb, var(--accent) 5%, transparent);
+      }
+    }
+  }
+}
+
+.usage-creators-table .usage-creator-primary {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+
+.usage-creator-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 550;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+
+.usage-creator-row--unrecorded .usage-creator-select {
+  color: var(--muted);
+}
+
+.usage-creator-name {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+}
+
+.usage-creator-track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--border) 60%, transparent);
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--accent) 72%, transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  .usage-creators-table {
+    table-layout: auto;
+
+    th:first-child {
+      width: auto;
+    }
+
+    tbody tr {
+      border-top: 0;
+    }
+  }
+}
+
+/* The name gets its own line above the numbers. */
+@container (max-width: 420px) {
+  .usage-creators-table {
+    &,
+    thead,
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    thead th:first-child {
+      display: none;
+    }
+
+    tbody th:first-child {
+      grid-column: 1 / -1;
+      padding-inline-end: 0;
+      padding-bottom: 2px;
+    }
+
+    td {
+      padding-top: 4px;
+    }
+
+    :is(th, td):nth-child(2) {
+      padding-inline-start: 0;
+      text-align: start;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .usage-creator-track > span {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

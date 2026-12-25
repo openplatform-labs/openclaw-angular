@@ -1,0 +1,61 @@
+.settings-section__docs {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.settings-section__help-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--cds-icon-secondary);
+
+  /* A target of 24 px without moving the text around it. */
+  &::after {
+    position: absolute;
+    inset: -4px;
+    content: "";
+  }
+
+  &:hover,
+  &[aria-expanded="true"] {
+    color: var(--cds-icon-primary);
+  }
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.settings-section__help-popover {
+  --oc-overlay-max-width: 280px;
+  --oc-popover-padding: var(--space-3) var(--space-4);
+}
+
+.settings-section__help-panel {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    color: var(--text-strong);
+  }
+}
+
+@media (pointer: coarse) {
+  .settings-section__help-button::after {
+    inset: -14px;
+  }
+}

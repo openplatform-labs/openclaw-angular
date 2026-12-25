@@ -1,0 +1,69 @@
+<section class="ocid-access__section" aria-labelledby="ocid-access-members">
+  <h3 id="ocid-access-members">Members</h3>
+  @if (selectedMember()) {
+    <a data-app-route [href]="pageHref()()">All members</a>
+    @if (!shown().length) {
+      <p class="ocid-access__empty" role="status">
+        This member has been removed. Their devices no longer have access.
+      </p>
+    }
+  } @else {
+    <p class="ocid-access__hint">
+      Who can open this claw. Members can approve their own additional devices. Only you can invite
+      or remove people.
+    </p>
+  }
+  <app-access-error [error]="departedError()" />
+  @for (fallback of fallbacks(); track fallback.inviteId) {
+    <p class="ocid-access__notice" role="status">{{ fallback.text }}</p>
+  }
+  @if (!selectedMember() || shown().length || notice()) {
+    <ul appMotionGroup class="ocid-access__list">
+      @if (!selectedMember()) {
+        <li class="ocid-access__row ocid-access__row--owner">
+          <app-access-avatar name="You" />
+          <div class="ocid-access__person">
+            <div class="ocid-access__title">You</div>
+            <div class="ocid-access__hint">{{ ownDevices() }}</div>
+          </div>
+          <span class="ocid-access__role">Owner</span>
+        </li>
+      }
+      @for (invite of open(); track invite.inviteId) {
+        <li appMotionEnter class="ocid-access__row ocid-access__row--invited">
+          <app-access-avatar [name]="invite.label" />
+          <div class="ocid-access__person">
+            <div class="ocid-access__title">{{ invite.label }}</div>
+            <div class="ocid-access__hint">
+              Not accepted yet · expires {{ formatDay(invite.expiresAt) }}
+            </div>
+          </div>
+          <span class="ocid-access__role">{{ roleName(invite.role) }}</span>
+        </li>
+      }
+      @for (row of shown(); track row.member.accountId) {
+        @if (notice()?.index === row.index) {
+          <li class="ocid-access__notice" role="status">{{ notice()?.message }}</li>
+        }
+        <li
+          appAccessMember
+          [member]="row.member"
+          [ownerDevices]="ownerDevices()"
+          [nowMs]="nowMs()"
+          [sessionTitle]="sessionTitle()"
+          [selectedDevice]="selectedMember() ? selectedDevice() : undefined"
+          [error]="error()"
+          [readOnly]="readOnly()"
+          [disabled]="disabled()"
+          (remove)="remove.emit($event)"
+          (removeDevice)="removeDevice.emit({ member: row.member, device: $event })"
+        ></li>
+      }
+      @if (notice(); as note) {
+        @if (note.index >= members().length) {
+          <li class="ocid-access__notice" role="status">{{ note.message }}</li>
+        }
+      }
+    </ul>
+  }
+</section>

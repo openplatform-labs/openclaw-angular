@@ -1,0 +1,58 @@
+/* From ui/src/styles/native-embed.css. The rules of the settings list and of its header are in
+   shell/settings-sidebar, which also draws them outside of an app. */
+html.openclaw-native-embed .shell--embed {
+  --shell-nav-width: 0px;
+  --shell-topbar-height: 0px;
+  --shell-chrome-safe-area-left: 0px;
+
+  grid-template-areas: "notice" "content";
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (pointer: coarse) {
+    --menu-item-height: 44px;
+  }
+}
+
+.shell--embed.shell--chat openclaw-chat-page[data-native-conversation] {
+  --shell-titlebar-inset: 12px;
+
+  [data-native-titlebar] & {
+    --rail-header-height: var(--openclaw-native-titlebar-height, 52px);
+    --chat-mobile-pane-header-height: var(--rail-header-height);
+  }
+}
+
+[data-native-titlebar] .shell--embed > .content {
+  padding: 0;
+}
+
+.shell--embed-settings {
+  & > .content {
+    --content-inline-padding: var(--space-4);
+    --settings-header-inline-padding: 0px;
+
+    min-width: 0;
+    padding: var(--space-4);
+
+    @media (max-width: 640px) {
+      --content-inline-padding: var(--space-3);
+
+      padding: var(--space-3);
+    }
+  }
+
+  /* The header above the page has the title. */
+  .content-header .page-title {
+    display: none;
+  }
+
+  .content-header,
+  .settings-page {
+    padding-inline: 0;
+  }
+}
+
+.shell--embed :is(openclaw-plugin-page, .ocid-access) .plugin-page-title {
+  display: none;
+}

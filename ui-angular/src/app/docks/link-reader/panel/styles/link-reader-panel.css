@@ -1,0 +1,113 @@
+/* ui/src/components/link-reader-panel.css, without what the shared dock, header, tabs and buttons
+   draw themselves. */
+:host([embedded]) {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.link-reader-panel {
+  container: link-reader / inline-size;
+}
+
+.lr-tab-header app-panel-tab-strip {
+  flex: 1;
+  min-width: 0;
+}
+
+.lr-tab-limit {
+  flex: none;
+  margin: 8px 12px;
+}
+
+.lr-panels {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lr-content {
+  --lr-content-padding: 24px;
+
+  /* Holds the texts for screen readers, which would make the dock itself scroll. */
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--lr-content-padding) 28px 56px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+.lr-status {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 24px 0;
+  color: var(--muted);
+
+  h2 {
+    margin: 0 0 8px;
+    color: var(--text-strong);
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 0 0 16px;
+  }
+}
+
+.lr-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.lr-open-original {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* On a phone the dock covers the page. */
+@media (max-width: 768px) {
+  .bp--right .lr-tab-header {
+    --rail-header-height: calc(46px + env(safe-area-inset-top, 0px));
+
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .bp-icon {
+    --icon-button-size: 36px;
+  }
+
+  .lr-content {
+    --lr-content-padding: 16px;
+
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+}

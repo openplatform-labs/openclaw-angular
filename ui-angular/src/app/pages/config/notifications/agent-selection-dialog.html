@@ -1,0 +1,107 @@
+<openclaw-modal-dialog
+  [label]="'configView.notifications.chooseAgents' | t"
+  (modalCancel)="closed.emit()"
+>
+  <div class="oc-dialog">
+    <openclaw-dialog-header
+      [title]="'configView.notifications.chooseAgents' | t"
+      [description]="
+        (inherit()
+          ? 'configView.notifications.installedApp'
+          : 'configView.notifications.accountDefaults'
+        ) | t
+      "
+      (closeRequest)="closed.emit()"
+    />
+    <div class="oc-dialog__body">
+      <app-settings-select
+        [label]="'configView.notifications.agentScope' | t"
+        [options]="modes()"
+        [value]="draft.selection().mode"
+        [disabled]="disabled()"
+        (valueChange)="draft.setMode($event)"
+      />
+      @switch (draft.selection().mode) {
+        @case ("all") {
+          <p>{{ "configView.notifications.allAgentsHint" | t }}</p>
+        }
+        @case ("inherit") {
+          <p>{{ "configView.notifications.inheritAgentsHint" | t }}</p>
+        }
+        @default {
+          <app-search-field
+            size="sm"
+            [label]="'configView.notifications.searchAgents' | t"
+            [(query)]="query"
+            (keydown)="saveOnEnter($event)"
+          />
+          <div
+            #agents
+            class="agents"
+            role="group"
+            tabindex="-1"
+            [attr.aria-label]="'configView.notifications.agents' | t"
+          >
+            @for (agent of draft.rows(); track agent.id) {
+              <app-checkbox
+                class="agent"
+                [checked]="draft.isChosen(agent.id)"
+                [disabled]="disabled() || (draft.full() && !draft.isChosen(agent.id))"
+                (checkedChange)="draft.choose(agent.id, $event)"
+                (keydown)="saveOnEnter($event)"
+                ><span class="name">{{ agent.name }}</span
+                >&ngsp;<small
+                  ><bdi>{{
+                    agent.missing
+                      ? ("configView.notifications.savedAgentUnavailable" | t)
+                      : agent.id
+                  }}</bdi></small
+                ></app-checkbox
+              >
+            }
+            @if (draft.loading()) {
+              <p role="status">{{ "common.loading" | t }}</p>
+            }
+            @if (draft.failed()) {
+              <app-inline-alert tone="danger">
+                {{ "configView.notifications.agentsLoadFailed" | t }}
+                <app-retry-action
+                  data-alert-action
+                  [disabled]="draft.loading()"
+                  (retry)="loadAgents.emit(); agents.focus()"
+                />
+              </app-inline-alert>
+            }
+            @if (draft.empty()) {
+              <p role="status">
+                {{
+                  (query().trim()
+                    ? "configView.notifications.noMatchingAgents"
+                    : "configView.notifications.noAgents"
+                  ) | t
+                }}
+              </p>
+            }
+          </div>
+        }
+      }
+    </div>
+    <openclaw-modal-actions class="oc-dialog__footer">
+      <p class="note" role="status">
+        @if (saving()) {
+          {{ "common.saving" | t }}
+        } @else if (draft.incomplete()) {
+          {{ "configView.notifications.selectAgentRequired" | t }}
+        } @else if (draft.selection().mode === "specific") {
+          {{ "configView.notifications.agentsSelected" | t: { count: draft.count().toString() } }}
+        }
+      </p>
+      <cds-button size="md" kind="secondary" (click)="closed.emit()">{{
+        "common.cancel" | t
+      }}</cds-button>
+      <cds-button size="md" [disabled]="blocked()" (click)="save()">{{
+        "common.save" | t
+      }}</cds-button>
+    </openclaw-modal-actions>
+  </div>
+</openclaw-modal-dialog>

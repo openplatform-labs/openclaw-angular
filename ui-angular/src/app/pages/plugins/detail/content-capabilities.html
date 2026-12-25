@@ -1,0 +1,69 @@
+@if (families().length) {
+  <app-plugin-capability-section [heading]="'pluginsPage.detailCapabilities' | t">
+    @for (family of families(); track family) {
+      <app-plugin-capability-row
+        [icon]="familyIcons[family]"
+        [name]="'pluginsPage.capabilityFamilies.' + family + '.name' | t"
+        [description]="'pluginsPage.capabilityFamilies.' + family + '.description' | t"
+      />
+    }
+  </app-plugin-capability-section>
+}
+@if (extensions().length) {
+  <app-plugin-capability-section [heading]="'pluginsPage.detailExtensions' | t">
+    @for (extension of extensions(); track extension) {
+      <app-plugin-capability-row
+        [icon]="extensionIcons[extension]"
+        [name]="'pluginsPage.uiCapabilities.' + extension + '.name' | t"
+        [description]="'pluginsPage.uiCapabilities.' + extension + '.description' | t"
+      />
+    }
+  </app-plugin-capability-section>
+}
+@if (skills().length) {
+  <app-plugin-capability-section
+    class="plugin-skills-section"
+    [heading]="'pluginsPage.detailTabs.skills' | t"
+  >
+    @for (skill of skills(); track $index) {
+      <app-plugin-capability-row
+        opens
+        [icon]="icons.skill"
+        [name]="skill.name"
+        [description]="skill.description"
+        (open)="openSkill.emit(skill)"
+      />
+    }
+  </app-plugin-capability-section>
+}
+@if (tools().length) {
+  <app-plugin-capability-section
+    [heading]="'pluginsPage.detailTools' | t"
+    [description]="toolRules() ? ('pluginsPage.toolBlockHint' | t) : undefined"
+  >
+    @for (row of tools(); track row.tool.id) {
+      <app-plugin-tool-row
+        [row]="row"
+        [canChange]="canChangeTools()"
+        [saving]="savingTools()"
+        [failed]="toolRulesFailed()"
+        (open)="openTool.emit(row.tool)"
+        (allow)="allowTool.emit({ id: row.tool.id, allowed: $event })"
+      />
+    }
+  </app-plugin-capability-section>
+}
+@if (servers().length) {
+  <app-plugin-capability-section [heading]="'pluginsPage.detailApps' | t">
+    @for (server of servers(); track server.preview.name) {
+      <app-plugin-capability-row
+        opens
+        [name]="server.name"
+        [description]="server.description"
+        (open)="openMcpServer.emit(server.preview)"
+      >
+        <app-plugin-preview-icon data-capability-icon icon="server" [iconUrl]="server.iconUrl" />
+      </app-plugin-capability-row>
+    }
+  </app-plugin-capability-section>
+}

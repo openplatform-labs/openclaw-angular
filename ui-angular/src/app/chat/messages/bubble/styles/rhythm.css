@@ -1,0 +1,177 @@
+/*
+ * The space between the parts of an answer. From ui/src/styles/chat/grouped.css. There the parts are
+ * siblings; here each is inside hosts without a box, so the hosts tell what follows what:
+ * app-message-group-content > app-prepared-message > app-grouped-message > .chat-bubble for text,
+ * app-activity-group > app-activity-group-content > rows for the work of tools.
+ */
+:where(.chat:not(.chat--bubbles))
+  :is(.chat-agent-run-body, .chat-group--frame-fragment > .chat-group-messages) {
+  --chat-run-block-gap: var(--space-4);
+  --chat-prose-inset: var(--space-1);
+
+  > :is(app-message-group-content, app-stream-part-view):has(
+      .chat-bubble:not(.chat-bubble--tool-shell)
+    )
+    + :is(app-activity-group, app-message-group-content):has(.chat-activity-group--nested) {
+    --chat-prose-inset: var(--space-2);
+  }
+
+  > app-stream-part-view:not(:first-child) .chat-working-indicator {
+    margin-block-start: calc(var(--chat-run-block-gap) - var(--chat-message-gap));
+  }
+
+  > :is(app-message-group-content, app-stream-part-view):has(
+      .chat-bubble:not(.chat-bubble--tool-shell)
+    )
+    + app-stream-part-view
+    .chat-working-indicator {
+    margin-block-start: calc(
+      var(--chat-run-block-gap) - var(--chat-message-gap) - var(--chat-prose-inset)
+    );
+  }
+}
+
+/* The first box of a part takes this space. The part passes it on, because it has no box itself. */
+:is(.chat-group-messages, .chat-agent-run-body)
+  > :is(app-message-group-content, app-stream-part-view, app-activity-group) {
+  --chat-part-gap: 0px;
+}
+
+:is(.chat-group-messages, .chat-agent-run-body) {
+  /* Text after the work of tools. */
+  > :is(
+      app-activity-group,
+      app-work-group-summary,
+      app-message-group-content:has(> app-activity-group),
+      app-message-group-content:has(> app-prepared-message:last-child .chat-bubble--tool-shell)
+    )
+    + :is(app-message-group-content, app-stream-part-view),
+  /* The work of tools after text. */
+  > :is(app-message-group-content, app-stream-part-view):has(
+      .chat-bubble:not(.chat-bubble--tool-shell)
+    )
+    + :is(app-activity-group, app-message-group-content:has(> app-activity-group)),
+  > app-work-group-summary + app-activity-group {
+    --chat-part-gap: calc(var(--chat-run-block-gap) - 2px - var(--chat-prose-inset, 0px));
+  }
+
+  /* One row of tools after another. */
+  > :is(app-activity-group, app-message-group-content:has(> app-activity-group))
+    + :is(app-activity-group, app-message-group-content:has(> app-activity-group)) {
+    --chat-part-gap: calc(var(--chat-run-block-gap) - var(--chat-message-gap));
+  }
+
+  > :is(app-message-group-content, app-stream-part-view, app-activity-group)
+    + app-work-group-summary
+    > .chat-work-group {
+    margin-block-start: calc(var(--chat-run-block-gap) - 2px - var(--chat-prose-inset, 0px));
+  }
+
+  /* A closed summary of the work stays close to the answer below it. */
+  > app-work-group-summary:has(> .chat-work-group:not(.is-open))
+    + :is(app-message-group-content, app-stream-part-view):not(:has(> app-activity-group)) {
+    --chat-part-gap: 0px;
+  }
+}
+
+:is(
+    app-message-group-content > app-prepared-message:first-child,
+    app-stream-part-view > app-streaming-message
+  )
+  > app-grouped-message
+  > .chat-bubble,
+:is(.chat-group-messages, .chat-agent-run-body, app-message-group-content)
+  > app-activity-group
+  > app-activity-group-content
+  > .chat-activity-group:first-child,
+:is(.chat-group-messages, .chat-agent-run-body, app-message-group-content)
+  > app-activity-group
+  > app-activity-group-content
+  > :is(app-lifecycle-operations, app-prepared-activity-row):first-child
+  > .chat-tool-msg-collapse {
+  margin-block-start: var(--chat-part-gap, 0px);
+}
+
+/* Text and rows of tools in one message group. */
+app-prepared-message:has(> app-grouped-message > .chat-bubble--tool-shell)
+  + app-prepared-message
+  > app-grouped-message
+  > .chat-bubble:not(.chat-bubble--tool-shell),
+app-prepared-message:has(> app-grouped-message > .chat-bubble:not(.chat-bubble--tool-shell))
+  + app-prepared-message
+  > app-grouped-message
+  > .chat-bubble--tool-shell,
+app-framed-message:has(.chat-bubble--tool-shell)
+  + app-framed-message
+  > app-prepared-message
+  > app-grouped-message
+  > .chat-bubble:not(.chat-bubble--tool-shell),
+app-framed-message:has(.chat-bubble:not(.chat-bubble--tool-shell))
+  + app-framed-message
+  > app-prepared-message
+  > app-grouped-message
+  > .chat-bubble--tool-shell {
+  margin-block-start: calc(var(--chat-run-block-gap) - 2px - var(--chat-prose-inset, 0px));
+}
+
+/* An answer that begins with closed work: the row is level with the middle of the picture. */
+.chat-agent-run-body > :first-child:is(app-activity-group, app-message-group-content) {
+  --chat-part-gap: var(--chat-opening-activity-inset, 4px);
+
+  &:has(> app-activity-group),
+  &:is(app-activity-group) {
+    + app-message-group-content:has(.chat-bubble:not(.chat-bubble--tool-shell)) {
+      --chat-part-gap: calc(var(--chat-opening-activity-inset, 4px) - var(--chat-message-gap));
+    }
+  }
+
+  &:has(
+    .chat-activity-group:is(
+        .is-open,
+        .chat-activity-group--inline,
+        .chat-activity-group--bubble
+      ):not(.chat-activity-group--step)
+  ) {
+    --chat-part-gap: 0px;
+  }
+
+  &:not(:has(.chat-activity-group, .chat-tool-msg-collapse)) {
+    --chat-part-gap: 0px;
+  }
+}
+
+:is(.chat-avatar, .chat-avatar-slot) + .chat-group-messages > .chat-agent-run-body:first-child {
+  > :first-child .chat-tool-msg-collapse--completion:first-child {
+    min-block-size: var(--chat-avatar-column);
+  }
+
+  > :first-child:is(app-activity-group, app-message-group-content):has(
+      .chat-activity-group:is(
+        .chat-activity-group--step,
+        :not(.is-open, .chat-activity-group--inline, .chat-activity-group--bubble)
+      )
+    ) {
+    --chat-part-gap: var(
+      --chat-opening-activity-inset,
+      max(4px, (var(--chat-avatar-column) - var(--chat-text-size) * 1.5) / 2)
+    );
+  }
+}
+
+.chat-group.assistant:not(.chat-group--reply):has(> :is(.chat-avatar, .chat-avatar-slot))
+  > .chat-group-messages
+  > :is(app-activity-group, app-message-group-content, .chat-agent-run-body):first-child {
+  &:is(app-activity-group, app-message-group-content)
+    app-activity-group-content
+    > .chat-activity-group:first-child,
+  &:is(.chat-agent-run-body)
+    > :first-child
+    app-activity-group-content
+    > .chat-activity-group:first-child:is(
+      .is-open,
+      .chat-activity-group--inline,
+      .chat-activity-group--bubble
+    ):not(.chat-activity-group--step) {
+    padding-block-start: calc((var(--chat-avatar-column) - var(--chat-text-size) * 1.5) / 2);
+  }
+}

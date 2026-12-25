@@ -1,0 +1,104 @@
+.chat-controls__inline-select-option {
+  display: flex;
+  align-items: center;
+  gap: var(--chat-composer-menu-row-gap, 8px);
+  width: 100%;
+}
+
+.chat-controls__inline-select-option {
+  min-height: var(--chat-composer-menu-row-height, 40px);
+  padding: var(--chat-composer-menu-row-padding, 6px 9px);
+  border-radius: var(--menu-item-radius);
+}
+
+.chat-controls__inline-select-check {
+  display: inline-flex;
+  width: var(--chat-composer-menu-icon, 16px);
+  height: var(--chat-composer-menu-icon, 16px);
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-controls__inline-select-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chat-controls__inline-select-check {
+  flex: 0 0 auto;
+}
+
+.chat-controls__inline-select-option {
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+
+  &:not(.chat-controls__model-option):not(.chat-controls__model-more-toggle):is(
+      :hover,
+      :focus-visible
+    ):not(:disabled):not([aria-disabled="true"]) {
+    background: var(--menu-hover);
+    outline: none;
+  }
+}
+
+.chat-controls__inline-select-option--selected {
+  color: var(--text-strong);
+  background: var(--chat-composer-menu-selected, var(--menu-selected));
+
+  &:not(.chat-controls__model-option):is(:hover, :focus-visible):not(:disabled):not(
+      [aria-disabled="true"]
+    ) {
+    background: var(--surface-selected-hover);
+  }
+}
+
+.chat-controls__inline-select-check {
+  color: var(--accent);
+}
+
+@media not ((max-width: 640px) or ((max-width: 932px) and (max-height: 500px) and (orientation: landscape))) {
+  .chat-controls__model-option.chat-controls__inline-select-option--selected {
+    background: var(--menu-selected);
+  }
+
+  .chat-controls__model-option-action {
+    & .chat-controls__inline-select-check {
+      width: 16px;
+      color: var(--accent);
+    }
+  }
+}
+
+.chat-controls__account-popover {
+  .chat-controls__inline-select-check svg {
+    color: var(--accent);
+  }
+}
+
+.chat-controls__model-favorite-slot {
+  .chat-controls__inline-select-check {
+    color: var(--accent);
+    pointer-events: none;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  &:has(> .chat-controls__model-favorite) .chat-controls__inline-select-check {
+    .chat-controls__model-option:hover &,
+    .chat-controls__model-option:focus-within & {
+      opacity: 0;
+    }
+
+    @media (max-width: 640px) {
+      opacity: 0;
+    }
+  }
+}

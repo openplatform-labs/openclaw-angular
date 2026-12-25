@@ -1,0 +1,90 @@
+/* From ui/src/styles/chat/layout.css. */
+:root::highlight(openclaw-comment) {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+.chat-annotation-editor {
+  position: fixed;
+  z-index: 10000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  width: 380px;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+
+  &:has(textarea:focus) {
+    border-color: color-mix(in srgb, var(--border) 94%, var(--text-strong));
+  }
+
+  textarea {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    min-height: 1lh;
+    max-height: 5lh;
+    margin-block: 3px;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    resize: none;
+  }
+
+  textarea::placeholder {
+    color: var(--muted);
+  }
+
+  .chat-annotation-editor__confirm.chat-annotation-editor__confirm {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    corner-shape: round;
+  }
+
+  @media (forced-colors: active) {
+    &:has(textarea:focus) {
+      border-color: Highlight;
+    }
+  }
+}
+
+.chat-annotation-editor__controls {
+  display: none;
+}
+
+.chat-annotation-editor--expanded {
+  textarea,
+  .chat-annotation-editor__controls {
+    grid-column: 1 / -1;
+  }
+
+  .chat-annotation-editor__confirm.chat-annotation-editor__confirm {
+    display: none;
+  }
+
+  .chat-annotation-editor__controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+}
+
+.chat-annotation-editor .chat-annotation-editor__delete {
+  margin-right: auto;
+}

@@ -1,0 +1,163 @@
+/* From ui/src/styles/chat/message-layout.css. */
+.chat-video-preview {
+  width: 400px;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--bg-muted);
+}
+
+.chat-video-preview__content,
+.chat-video-preview .chat-message-image-button,
+.chat-video-preview .chat-message-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chat-video-preview__content {
+  min-width: 0;
+}
+
+.chat-video-preview__content--poster {
+  aspect-ratio: 16 / 9;
+}
+
+.chat-video-preview__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: min(44px, 36%);
+  height: min(44px, 36%);
+  margin: auto;
+  border-radius: 50%;
+  color: var(--media-foreground);
+  background: color-mix(in srgb, var(--media-bg) 55%, transparent);
+  pointer-events: none;
+
+  & svg {
+    width: 55%;
+    height: 55%;
+  }
+
+  & svg polygon {
+    fill: currentColor;
+  }
+}
+
+.chat-video-preview__filename {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px 8px min(8px, 6%);
+  overflow: hidden;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--media-bg) 85%, transparent));
+  color: var(--media-foreground);
+  direction: rtl;
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-video-preview__download.chat-image-action {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: clamp(28px, 38%, 44px);
+  height: clamp(28px, 38%, 44px);
+  color: var(--media-foreground);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--media-bg) 65%, transparent) 60%,
+    transparent 65%
+  );
+  border-radius: 50%;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--media-bg) 20%, transparent);
+  }
+
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+.chat-message-images--single > .chat-video-preview:not(.chat-video-preview--active) {
+  container-type: inline-size;
+
+  @container (max-width: 320px) {
+    .chat-assistant-attachment-card--compact {
+      --chat-attachment-action-size: 44px;
+    }
+
+    .chat-assistant-attachment-card__header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: 12px;
+    }
+
+    .chat-attachment-file-icon {
+      display: none;
+    }
+
+    .chat-assistant-attachment-card__title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-assistant-attachment-card__actions {
+      justify-content: flex-end;
+    }
+  }
+}
+
+.chat-message-images--gallery .chat-video-preview:not(.chat-video-preview--active) {
+  .chat-assistant-attachment-card__title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .chat-assistant-attachment-card {
+    height: 100%;
+    overflow: auto;
+  }
+
+  .chat-assistant-attachment-card__header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .chat-attachment-file-icon,
+  .chat-assistant-attachment-card__status-separator {
+    display: none;
+  }
+
+  .chat-assistant-attachment-card__status-meta {
+    display: grid;
+    gap: 2px;
+  }
+
+  .chat-assistant-attachment-card__status-meta:not(.skeleton),
+  .chat-assistant-attachment-card__status-reason {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.chat-video-preview .chat-assistant-video-frame video {
+  max-height: 360px;
+}
+
+@media (forced-colors: active) {
+  .chat-video-preview {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+}

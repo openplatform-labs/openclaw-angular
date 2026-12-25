@@ -1,0 +1,50 @@
+/* From ui/src/styles/templates-catalog.css. */
+.template-creator__detail-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+
+  > h3 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.template-creator__detail-panel {
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card-highlight);
+  font-size: 15px;
+  line-height: 23px;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0;
+  }
+
+  app-file-preview-document :is(h1, h2) {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  app-markdown-view {
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .template-creator__detail-panel {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,83 @@
+/* From ui/src/pages/chat/components/chat-session-workspace-desktop.css. */
+.workspace-breadcrumb button {
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  border: 0;
+  background: transparent;
+  line-height: inherit;
+}
+
+.workspace-breadcrumb button:hover {
+  background: var(--bg-hover);
+}
+
+.workspace-breadcrumb button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.workspace-breadcrumb__overflow {
+  flex: none;
+}
+
+.workspace-breadcrumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  color: var(--muted);
+}
+
+.workspace-breadcrumb svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.workspace-breadcrumb button {
+  border-radius: var(--radius-sm);
+}
+
+.workspace-breadcrumb__part,
+.workspace-breadcrumb__source,
+.workspace-breadcrumb__menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.workspace-breadcrumb__part,
+.workspace-breadcrumb__source {
+  flex: 0 0 auto;
+  padding-inline-end: 4px;
+  white-space: nowrap;
+}
+
+.workspace-breadcrumb__part.is-overflowed,
+.workspace-breadcrumb__measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.workspace-breadcrumb__current {
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--text);
+  min-width: 0;
+}
+
+.workspace-breadcrumb .workspace-breadcrumb__menu {
+  justify-content: center;
+  width: 38px;
+  height: 24px;
+  padding: 0;
+}
+
+.workspace-breadcrumb .workspace-breadcrumb__menu svg:first-child {
+  width: 16px;
+  height: 16px;
+}

@@ -1,0 +1,221 @@
+/* The catalogs of the session list in ui/src/styles/layout.css. */
+
+/* In the heading the icon of the provider gives way to the arrow. */
+.sidebar-session-catalog-provider-icon {
+  grid-area: 1 / 1;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.sidebar-session-group-toggle__lead--branded .sidebar-session-group-toggle__icon {
+  opacity: 0;
+}
+
+.sidebar-recent-sessions__head:is(:hover, :has(:focus-visible))
+  .sidebar-session-group-toggle__lead--branded {
+  .sidebar-session-catalog-provider-icon {
+    opacity: 0;
+  }
+
+  .sidebar-session-group-toggle__icon {
+    opacity: 0.75;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .sidebar-session-group-toggle__lead--branded {
+    .sidebar-session-catalog-provider-icon {
+      opacity: 0;
+    }
+
+    .sidebar-session-group-toggle__icon {
+      opacity: 0.75;
+    }
+  }
+}
+
+.sidebar-recent-sessions__group[data-session-section^="catalog:"] {
+  > .sidebar-recent-sessions__list {
+    gap: 0;
+  }
+
+  > .sidebar-recent-sessions__head .session-run-spinner {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+  }
+
+  > .sidebar-recent-sessions__head:hover .session-run-spinner {
+    opacity: 0;
+  }
+}
+
+/* The computers of a catalog */
+
+.sidebar-session-catalog-host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  + .sidebar-session-catalog-host {
+    margin-top: 8px;
+  }
+}
+
+.sidebar-session-catalog-host__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sidebar-row-gap);
+  min-height: 26px;
+  margin-bottom: 2px;
+  padding: 0 13px 0 calc(var(--sidebar-session-row-inset) + var(--sidebar-inset));
+  color: var(--muted);
+
+  .sidebar-session-group-toggle__lead {
+    justify-content: center;
+  }
+
+  svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 1.75px;
+  }
+}
+
+.sidebar-session-catalog-host__label {
+  color: var(--muted);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  font-weight: 500;
+}
+
+.sidebar-session-catalog-host__label,
+.sidebar-session-catalog-project__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-session-catalog-host__count,
+.sidebar-session-catalog-project__count {
+  flex: none;
+  color: var(--muted);
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sidebar-session-catalog-host__count--error {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--warn);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2px;
+  }
+}
+
+.sidebar-session-catalog-host__count:not(.sidebar-session-catalog-host__count--error),
+.sidebar-session-catalog-project__head[aria-expanded="true"]
+  .sidebar-session-catalog-project__count {
+  display: none;
+}
+
+.sidebar-session-catalog-host__sessions,
+.sidebar-session-catalog-project,
+.sidebar-session-catalog-project__sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Their projects or people */
+
+.sidebar-session-catalog-project + .sidebar-session-catalog-project {
+  margin-top: 2px;
+}
+
+.sidebar-session-catalog-project__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sidebar-row-gap);
+  width: 100%;
+  min-height: 28px;
+  padding: 0 13px 0 calc(var(--sidebar-session-row-inset) + var(--sidebar-inset));
+  border: 0;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.5);
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 82%, var(--muted));
+  font: inherit;
+  text-align: left;
+  cursor: var(--cursor-action);
+  transition:
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.sidebar-session-catalog-project__icon {
+  display: inline-grid;
+  flex: 0 0 var(--sidebar-lead);
+  place-items: center;
+  width: var(--sidebar-lead);
+  color: var(--muted);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 1.75px;
+  }
+}
+
+.sidebar-session-catalog-project__label {
+  font-size: calc(12.5px * var(--control-ui-text-scale));
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.sidebar-session-catalog-load-more {
+  display: block;
+  width: calc(100% - var(--sidebar-text-offset) - 10px);
+  margin: 3px 10px 5px var(--sidebar-text-offset);
+  padding: 4px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  text-align: left;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+}
+
+.sidebar-session-catalog-load-more:is(:hover:not(:disabled), :focus-visible),
+.sidebar-session-catalog-project__head:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--bg-hover) 78%, transparent);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-session-catalog-provider-icon,
+  .sidebar-session-catalog-project__head {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /* GrayText is dim enough. */
+  .sidebar-session-catalog-load-more:disabled {
+    opacity: 1;
+  }
+}

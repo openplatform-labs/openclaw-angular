@@ -1,0 +1,39 @@
+@let shown = state();
+@if (shown.error) {
+  <div class="board-widget__error" role="alert">
+    {{ shown.error }}
+    @if (!shown.accessDenied && !shown.unavailable) {
+      <button appButton type="button" kind="tertiary" (click)="retry()">
+        {{ "common.retry" | t }}
+      </button>
+    }
+  </div>
+} @else if (source(); as source) {
+  @if (source.error) {
+    <div class="board-widget__error" role="alert">{{ source.error }}</div>
+  } @else {
+    @if (shown.pending) {
+      <div class="board-widget__notice" role="status">{{ waiting() | t }}</div>
+    }
+    @if (shown.resourceError) {
+      <div class="board-widget__notice" role="status">
+        {{ "board.widget.resourceUnavailable" | t }}
+        <button appButton type="button" kind="ghost" (click)="retry()">
+          {{ "common.retry" | t }}
+        </button>
+      </div>
+    }
+    @if (shown.runtimeError) {
+      <div class="board-widget__notice" role="status">
+        {{ "board.widget.runtimeError" | t: { message: shown.runtimeError } }}
+      </div>
+    }
+  }
+} @else if (shown.pending || shown.view) {
+  <div class="board-widget__notice" role="status" [style.min-height.px]="height()">
+    {{ (shown.view ? "common.loading" : waiting()) | t }}
+  </div>
+} @else {
+  <div role="status" [attr.aria-label]="'common.loading' | t" [style.min-height.px]="height()"></div>
+}
+<div #slot style="display: contents"></div>

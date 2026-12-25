@@ -1,0 +1,43 @@
+/* Also for sections and skeletons, which draw this grid without the component. */
+.plugin-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--catalog-row-columns, 2), minmax(0, 1fr));
+  gap: 4px 28px;
+  min-width: 0;
+}
+
+.plugin-catalog-grid--windowed {
+  position: relative;
+  align-content: start;
+  contain: layout;
+}
+
+.plugin-catalog-window-item {
+  display: grid;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .plugin-catalog-grid {
+    gap: 4px 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .plugin-catalog-grid {
+    gap: 2px;
+  }
+}
+
+/* The preview of a category shows whole rows, and less of them on a phone. */
+@media (max-width: 1100px) {
+  .plugin-catalog-shelf .plugin-catalog-card:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .plugin-catalog-shelf .plugin-catalog-card:nth-child(n + 6) {
+    display: none;
+  }
+}

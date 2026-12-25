@@ -1,0 +1,49 @@
+@if (launch(); as launch) {
+  <section class="mcp-app-panel">
+    <div class="mcp-app-panel__toolbar">
+      <strong>{{ launch.entrypoint.title }}</strong>
+      <span class="muted">{{ launch.serverName }}</span>
+      @if (launch.settings && !panel.settings()) {
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [disabled]="panel.loading()"
+          (click)="panel.showSettings()"
+        >
+          {{ "mcpApp.settings" | t }}
+        </button>
+      }
+    </div>
+    @if (panel.loading()) {
+      <p role="status">{{ "mcpApp.loading" | t }}</p>
+    }
+    @if (operationError(); as message) {
+      <p role="alert">{{ message }}</p>
+      <button appButton type="button" kind="tertiary" (click)="panel.open()">
+        {{ "mcpApp.retry" | t }}
+      </button>
+    }
+    @if (panel.notice(); as notice) {
+      <p role="status">{{ notice }}</p>
+    }
+    @if (panel.settings(); as settings) {
+      <app-mcp-app-settings-form
+        [settings]="settings"
+        [busy]="panel.busy()"
+        (save)="panel.saveSettings($event)"
+        (tool)="panel.runTool($event)"
+      />
+    } @else if (panel.settingsError(); as failure) {
+      <p role="alert">{{ describe(failure.error) }}</p>
+      <button appButton type="button" kind="tertiary" (click)="panel.readSettings()">
+        {{ "mcpApp.retry" | t }}
+      </button>
+    }
+    @for (content of [content()]; track content.identity) {
+      @if (content.identity) {
+        <app-lazy-mcp-app-view [view]="view()" [subtitle]="view().title" />
+      }
+    }
+  </section>
+}

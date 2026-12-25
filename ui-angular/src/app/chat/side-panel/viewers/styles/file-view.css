@@ -1,0 +1,224 @@
+/* The bar of a file and its parts. From ui/src/styles/chat/sidebar-panels.css. */
+.sidebar-file-view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--secondary) 42%, transparent);
+}
+
+.sidebar-file-view--desktop {
+  position: relative;
+  container: desktop-file / inline-size;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sidebar-file-view--mobile {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sidebar-file-view__path-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px 8px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  background: color-mix(in srgb, var(--secondary) 72%, transparent);
+}
+
+.sidebar-file-view__path-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+
+  & .workspace-breadcrumb {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* The name of an attachment is text beside the buttons. */
+span.sidebar-file-view__path-field {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-file-view__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-sm);
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.sidebar-file-view--desktop .sidebar-file-view__path {
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.sidebar-file-view__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.sidebar-file-view__action,
+.file-view__search-action {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+  cursor: var(--cursor-action);
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    opacity: var(--rail-header-action-disabled-opacity);
+    cursor: default;
+  }
+}
+
+.sidebar-file-view__action {
+  &:hover:not(:disabled),
+  &:focus-visible,
+  &.copied {
+    color: var(--accent);
+  }
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.session-panel-rail .sidebar-file-view__action[data-accent="false"] > svg {
+  color: var(--muted);
+}
+
+.session-panel-rail .sidebar-file-view__action[data-accent="true"] > svg {
+  color: var(--accent);
+}
+
+.sidebar-file-view__edit-actions .sidebar-file-view__text-action {
+  height: var(--session-rail-target);
+  min-height: var(--session-rail-target);
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--control-ui-text-sm);
+}
+
+.sidebar-file-view__wide-action {
+  display: contents;
+}
+
+.sidebar-file-view__compact-action {
+  display: none;
+}
+
+@container desktop-file (max-width: 560px) {
+  .sidebar-file-view--desktop .sidebar-file-view__reading-controls.session-panel-rail__group,
+  .sidebar-file-view--desktop .sidebar-file-view__wide-action {
+    display: none;
+  }
+
+  .sidebar-file-view__compact-action {
+    display: inline-flex;
+  }
+}
+
+.file-view__search {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--secondary) 56%, transparent);
+
+  & input {
+    --control-ui-touch-input-size: var(--control-ui-text-sm);
+
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--control-ui-text-sm);
+
+    &:focus-visible {
+      border-color: var(--accent);
+      outline: 2px solid var(--ring);
+      outline-offset: -1px;
+    }
+  }
+}
+
+.file-view__search-counter {
+  min-width: 4.5ch;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+  text-align: right;
+}
+
+.file-view__search-action svg {
+  width: 13px;
+  height: 13px;
+}
+
+.file-view__search-action--previous svg {
+  transform: rotate(180deg);
+}
+
+.file-view__save-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--warn) 40%, var(--border));
+  background: color-mix(in srgb, var(--warn) 10%, var(--panel));
+  color: var(--text);
+  font-size: var(--control-ui-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.file-view__save-notice-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}

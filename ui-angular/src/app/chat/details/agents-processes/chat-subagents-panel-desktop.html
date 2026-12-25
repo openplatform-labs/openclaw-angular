@@ -1,0 +1,84 @@
+<div
+  #content
+  class="subagents-desktop__content"
+  tabindex="-1"
+  [style.padding]="emptyLoading() ? '0' : null"
+>
+  @if (error(); as error) {
+    <div class="chat-subagents__error" role="alert">
+      <span>{{ error }}</span>
+      <button appButton kind="tertiary" type="button" (click)="refresh.emit()">
+        {{ "common.retry" | t }}
+      </button>
+    </div>
+  }
+  <app-chat-subagents-native [snapshot]="nativeSnapshot()" [error]="nativeError()" />
+  @if (rows().length > 0) {
+    @for (entry of groups(); track entry.group) {
+      <section class="subagents-desktop__group" [attr.aria-label]="groupLabel(entry.group)">
+        @if (entry.group === "done") {
+          <button
+            class="subagents-desktop__heading subagents-desktop__disclosure"
+            type="button"
+            [attr.aria-expanded]="doneOpen()"
+            [attr.aria-controls]="doneId"
+            (click)="doneOpen.set(!doneOpen())"
+          >
+            <span>{{ "chat.subagentsPanel.desktopFilter.done" | t }}</span>
+            <span class="subagents-desktop__count">{{ formatCount()(entry.count) }}</span>
+            <svg [appIcon]="doneOpen() ? icons.chevronDown : icons.chevronRight"></svg>
+          </button>
+        } @else {
+          <h3 class="subagents-desktop__heading">
+            <span>{{ groupLabel(entry.group) }}</span>
+            <span class="subagents-desktop__count">{{ formatCount()(entry.count) }}</span>
+          </h3>
+        }
+        @if (entry.group !== "done" || doneOpen()) {
+          <div role="list" [attr.id]="entry.group === 'done' ? doneId : null">
+            @for (family of entry.families; track family[0].session.key) {
+              @for (row of family; track row.session.key) {
+                <div
+                  [appSubagentDesktopRow]="row"
+                  [familyPosition]="position($index, family.length)"
+                  [branch]="branches().get(row.session.key)"
+                  [createStop]="createStop()"
+                  (open)="openRow(row, $event)"
+                ></div>
+              }
+            }
+          </div>
+        }
+      </section>
+    }
+  } @else if (!nativeSnapshot() && !nativeError()) {
+    @if (loading() && !hasResult()) {
+      <app-panel-loading-skeleton variant="file-list" [label]="'common.loading' | t" />
+    } @else if (canShowEmpty()) {
+      <app-panel-empty-state
+        presentation="desktop"
+        [icon]="icons.bot"
+        [heading]="'chat.sidePanel.subagents' | t"
+        [description]="'chat.subagentsPanel.empty' | t"
+      />
+    }
+  }
+  <ng-container
+    [ngTemplateOutlet]="pageNotice() ?? null"
+    [ngTemplateOutletContext]="{ $implicit: content }"
+  />
+  @for (view of views; track view) {
+    @let hidden = view === "finished" && firstHiddenDone();
+    @if (nextPageViews().includes(view) || hidden) {
+      <button
+        #more
+        class="subagents-desktop__more"
+        type="button"
+        [disabled]="loadingMore()"
+        (click)="showMore(more, view)"
+      >
+        {{ hidden ? ("chat.subagentsPanel.desktopShowMore" | t) : moreLabel()(view) }}
+      </button>
+    }
+  }
+</div>

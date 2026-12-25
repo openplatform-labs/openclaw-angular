@@ -1,0 +1,121 @@
+/* The page of ui/src/pages/access/access-page.css. */
+.ocid-access {
+  box-sizing: border-box;
+  display: grid;
+  gap: 40px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  color: var(--text);
+  font-size: calc(12.5px * var(--control-ui-text-scale));
+  line-height: 1.5;
+
+  h1 {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: calc(22px * var(--control-ui-text-scale));
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  h2,
+  h3 {
+    margin: 0;
+    color: var(--muted-strong, var(--muted));
+    font-size: var(--control-ui-text-xs);
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  > .ocid-access__header {
+    display: grid;
+    gap: 2px;
+    padding-block: var(--space-1);
+
+    .ocid-access__hint {
+      font-size: var(--control-ui-text-sm);
+      line-height: 1.45;
+    }
+  }
+
+  > .ocid-access__empty {
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    color: var(--text);
+  }
+
+  .ocid-access__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.ocid-access__group {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+}
+
+.ocid-access__header {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ocid-access__section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+
+  > .ocid-access__hint {
+    font-size: var(--control-ui-text-sm);
+  }
+
+  > h3 + .ocid-access__hint {
+    margin-top: -8px;
+  }
+
+  > a {
+    justify-self: start;
+  }
+}
+
+.ocid-access__hint,
+.ocid-access__empty {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.ocid-access__own-role {
+  overflow-wrap: anywhere;
+}
+
+.ocid-access__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.ocid-access__notice {
+  padding: var(--space-3) var(--space-3) var(--space-3) 54px;
+  overflow-wrap: anywhere;
+}

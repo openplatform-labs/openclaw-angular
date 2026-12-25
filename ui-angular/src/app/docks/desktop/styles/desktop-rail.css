@@ -1,0 +1,233 @@
+/* From desktop-panel.css of the original: the bar above the screen in a chat pane. */
+openclaw-desktop-panel {
+  .desktop-rail__identity {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .desktop-rail__dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    forced-color-adjust: none;
+
+    &.is-connected {
+      background: var(--ok);
+    }
+
+    &.is-disconnected {
+      background: var(--danger);
+    }
+  }
+
+  .desktop-rail__machine {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .desktop-rail__name {
+    overflow: hidden;
+    white-space: nowrap;
+
+    &.is-overflowing {
+      mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
+    }
+  }
+
+  .desktop-rail__host {
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .desktop-connection-rail[data-presentation="desktop"] {
+    .desktop-rail__machine {
+      flex-flow: row wrap;
+      gap: 0 8px;
+      align-items: baseline;
+    }
+
+    .desktop-rail__name {
+      max-width: 100%;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .desktop-rail__host {
+      flex: none;
+      line-height: 12px;
+    }
+
+    .desktop-toolbar-action {
+      gap: var(--session-rail-label-gap);
+
+      &:hover:not(:disabled, [aria-disabled="true"]) {
+        background: var(--session-rail-hover, var(--bg-hover));
+      }
+    }
+  }
+
+  .desktop-rail__actions,
+  .desktop-rail__window,
+  .desktop-rail__pill {
+    display: flex;
+    align-items: center;
+  }
+
+  .desktop-rail__actions {
+    flex-shrink: 0;
+    gap: var(--session-rail-group-gap, 8px);
+  }
+
+  .desktop-rail__pill {
+    gap: var(--session-rail-gap, 2px);
+    height: var(--session-rail-control, 33px);
+    padding: var(--session-rail-inset, 2.5px);
+    border-radius: var(--radius-full);
+    background: var(--session-rail-pill, var(--bg-hover));
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .desktop-rail__window {
+    gap: var(--session-rail-gap, 2px);
+  }
+
+  :is(.desktop-rail__pill, .desktop-rail__window) > :is(button, a, div) ~ :is(button, a) {
+    border-left: 1px solid var(--session-rail-separator, var(--border-strong));
+  }
+
+  /* Not in the menu, which lies inside of its pill. */
+  .desktop-connection-rail
+    :is(.desktop-rail__pill, .desktop-rail__window)
+    .desktop-toolbar-action:where(:not(.desktop-rail__menu *)) {
+    justify-content: center;
+    min-width: var(--session-rail-target, 28px);
+    height: var(--session-rail-target, 28px);
+    min-height: 0;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+  }
+
+  .desktop-connection-rail .desktop-toolbar-action > svg {
+    width: var(--session-rail-icon, 18px);
+    height: var(--session-rail-icon, 18px);
+    stroke-width: 2;
+  }
+
+  .desktop-rail__cursor {
+    transform: translate(0.5px, 0.5px);
+  }
+
+  .desktop-sizing-menu__value {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    white-space: nowrap;
+
+    > svg {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2;
+    }
+  }
+
+  /* The buttons for the size of the panel are in the menu then. */
+  @container (width < 420px) {
+    .desktop-rail__window {
+      display: none;
+    }
+
+    .desktop-rail__window-group:not(:has(.desktop-open-window)) {
+      display: none;
+    }
+
+    .desktop-rail__window-group > .desktop-open-window {
+      border-left: 0;
+    }
+  }
+
+  .desktop-connection-rail--mobile {
+    display: flex;
+    flex: 0 0 40px;
+    gap: 6px;
+    align-items: center;
+    height: 40px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border);
+
+    .desktop-rail__actions {
+      gap: 4px;
+    }
+
+    .desktop-rail__pill {
+      height: 32px;
+      padding: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .desktop-rail__actions .desktop-toolbar-action {
+      min-width: 28px;
+      height: 32px;
+      min-height: 0;
+      padding: 0 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    :is(.desktop-rail__window, .desktop-rail__window-group) {
+      display: none;
+    }
+  }
+
+  /* Over the whole screen the bar is at the bottom, with the machine at its side. */
+  .desktop-presentation--fullscreen {
+    .desktop-connection-rail {
+      position: relative;
+      flex-basis: 65px;
+      order: 3;
+      justify-content: center;
+      height: 65px;
+      border-top: 1px solid var(--border);
+      border-bottom: 0;
+    }
+
+    .desktop-rail__identity {
+      position: absolute;
+      left: 12px;
+      max-width: calc(50% - 225px);
+    }
+  }
+
+  .desktop-takeover--fullscreen {
+    position: absolute;
+    right: 12px;
+    max-width: calc(50% - 225px);
+    border-radius: var(--radius-sm);
+  }
+
+  @container (max-width: 900px) {
+    .desktop-presentation--fullscreen .desktop-rail__identity {
+      bottom: calc(100% + 8px);
+      max-width: calc(100% - 24px);
+    }
+
+    .desktop-takeover--fullscreen {
+      bottom: calc(100% + 8px);
+      max-width: calc(100% - 24px);
+    }
+
+    .desktop-presentation--fullscreen
+      .desktop-connection-rail:has(.desktop-takeover)
+      .desktop-rail__identity {
+      bottom: calc(100% + 52px);
+    }
+  }
+}

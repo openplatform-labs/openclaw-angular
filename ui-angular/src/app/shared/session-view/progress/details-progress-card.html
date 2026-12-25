@@ -1,0 +1,110 @@
+@let card = state().card;
+@let shown = view();
+@let desktop = desktopDetails();
+<details
+  #details
+  class="task-progress-details task-progress-details--desktop"
+  data-progress-card-placement="details"
+  [attr.data-desktop-details]="desktop ? '' : null"
+  (click)="toggle($event)"
+>
+  <summary
+    #summary
+    class="task-progress-details__summary"
+    [attr.aria-label]="shown.stepLabel + '. ' + (shown.outcomeLabel ?? shown.countLabel)"
+  >
+    <span class="task-progress-details__heading">
+      <span class="task-progress-details__title">{{
+        "sessionProgressCard.composerTitle" | t
+      }}</span>
+      <span class="task-progress-details__chevron" aria-hidden="true">
+        <svg [appIcon]="iconFor('chevronDown')"></svg>
+      </span>
+      @if (shown.counts) {
+        <span
+          class="task-progress-details__current-marker session-progress-card__current-marker"
+          aria-hidden="true"
+          [appStepMarker]="
+            shown.complete ? 'completed' : (shown.presentedCurrentStatus ?? 'pending')
+          "
+          [outcome]="shown.terminalOutcome"
+        ></span>
+      } @else if (!desktop) {
+        <span
+          class="task-progress-details__current-marker session-progress-card__current-marker"
+          aria-hidden="true"
+        >
+          <svg [appIcon]="iconFor('listChecks')"></svg>
+        </span>
+      }
+      <span
+        class="task-progress-details__current"
+        appTextOverflow
+        [attr.data-note]="desktop && !shown.counts ? '' : null"
+        >{{
+          shown.counts
+            ? shown.stepLabel
+            : desktop
+              ? noteSummary()
+              : ("sessionProgressCard.composerTitle" | t)
+        }}</span
+      >
+      @if (!desktop && shown.counts; as counts) {
+        <span
+          class="task-progress-details__count"
+          [attr.aria-label]="
+            'sessionProgressCard.stepCount'
+              | t: { current: '' + shown.currentPosition, total: '' + counts.total }
+          "
+          >{{ shown.currentPosition }}/{{ counts.total }}</span
+        >
+      }
+    </span>
+    <span class="task-progress-details__actions">
+      <span class="task-progress-details__expanded-refresh">
+        <app-progress-details-refresh
+          [card]="card"
+          [action]="refreshAction()"
+          [reserved]="reserveRefresh()"
+          [disabled]="disabled()"
+          [desktopDetails]="desktop"
+        />
+      </span>
+      <app-progress-card-menu
+        details
+        [card]="card"
+        [desktopDetails]="desktop"
+        [refreshAction]="refreshAction()"
+        [onDismiss]="onDismiss()"
+        [onClearSaved]="onClearSaved()"
+        [options]="menuOptions()"
+      />
+    </span>
+    @if (state().runtime; as runtime) {
+      <span
+        [appProgressRuntime]="runtime"
+        [hasActiveRun]="state().hasActiveRun"
+        [sessionStatus]="state().sessionStatus"
+        [terminalOutcome]="shown.runOutcome"
+      ></span>
+    }
+    <app-progress-details-refresh-status
+      [card]="card"
+      [action]="refreshAction()"
+      [disabled]="disabled()"
+    />
+  </summary>
+  <div #body class="task-progress-details__body" (focusin)="finishMotion()">
+    <div #content class="task-progress-details__content">
+      <app-progress-details-content
+        hideRuntime
+        [card]="card"
+        [sessionStatus]="state().sessionStatus"
+        [startedAt]="state().startedAt"
+        [endedAt]="state().endedAt"
+        [hasActiveRun]="state().hasActiveRun"
+        [runtime]="state().runtime"
+      />
+    </div>
+  </div>
+</details>

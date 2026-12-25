@@ -1,0 +1,92 @@
+<openclaw-modal-dialog
+  width="480px"
+  [label]="title()"
+  [description]="description()"
+  (modalCancel)="dismiss($event)"
+>
+  <form
+    #form
+    class="oc-dialog mcp-server-form"
+    spellcheck="false"
+    autocapitalize="off"
+    [attr.aria-busy]="busy() ? 'true' : null"
+    (submit)="$event.preventDefault()"
+    (keydown)="keydown($event)"
+    (keyup)="clearCompositionEnd($event)"
+    (focusout)="clearCompositionEnd($event)"
+    (compositionend)="recordCompositionEnd($event)"
+  >
+    <openclaw-dialog-header
+      [title]="title()"
+      [description]="description()"
+      [closeDisabled]="busy()"
+      (closeRequest)="dismiss()"
+    />
+    <div class="oc-dialog__body mcp-server-form__body">
+      <ng-content />
+      <cds-text-input
+        #nameField
+        data-modal-primary-focus
+        name="mcp-name"
+        autocomplete="off"
+        placeholder="context7"
+        required
+        [label]="'mcpServers.nameLabel' | t"
+        [value]="name()"
+        [disabled]="locked()"
+        [attr.title]="blockedReason()"
+        (valueChange)="edit('name', $event)"
+      />
+      <div class="mcp-server-form__field">
+        <span class="mcp-server-form__label" aria-hidden="true">{{
+          "mcpServers.transportLabel" | t
+        }}</span>
+        <app-settings-segmented
+          [label]="'mcpServers.transportLabel' | t"
+          [options]="transports()"
+          [disabled]="locked()"
+          [(value)]="transport"
+        />
+      </div>
+      <cds-text-input
+        #targetField
+        name="mcp-target"
+        autocomplete="off"
+        required
+        [label]="'mcpServers.targetLabel' | t"
+        [placeholder]="
+          transport() === 'stdio' ? 'npx some-mcp-server' : 'https://mcp.example.com/mcp'
+        "
+        [value]="target()"
+        [disabled]="locked()"
+        [attr.title]="blockedReason()"
+        (valueChange)="edit('target', $event)"
+      />
+      <div class="mcp-server-form__message">
+        @if (message(); as message) {
+          <app-inline-alert compact tone="danger">{{ message }}</app-inline-alert>
+        } @else if (blockedReason(); as reason) {
+          <app-inline-alert compact tone="warning">{{ reason }}</app-inline-alert>
+        }
+      </div>
+    </div>
+    <openclaw-modal-actions class="oc-dialog__footer mcp-server-form__actions">
+      <cds-button kind="secondary" size="md" [disabled]="busy()" (click)="dismiss()">{{
+        "common.cancel" | t
+      }}</cds-button>
+      <button
+        appButton
+        type="button"
+        kind="primary"
+        size="md"
+        [busy]="busy()"
+        [disabled]="locked()"
+        [attr.title]="blockedReason()"
+        (click)="submit()"
+      >
+        {{ "mcpServers.add" | t }}
+      </button>
+      <span class="sr-only" role="status">{{ busy() ? ("mcpServers.adding" | t) : "" }}</span>
+    </openclaw-modal-actions>
+  </form>
+</openclaw-modal-dialog>

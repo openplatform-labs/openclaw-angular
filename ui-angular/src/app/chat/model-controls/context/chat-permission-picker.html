@@ -1,0 +1,82 @@
+@let trigger = view().trigger;
+<button
+  type="button"
+  class="chat-controls__inline-select-trigger chat-controls__permission-trigger"
+  [class.chat-controls__permission-trigger--default]="trigger.inherited"
+  [class.chat-controls__permission-trigger--full]="trigger.full"
+  [appMenuTrigger]="menu"
+  appMenuTriggerFocus="trigger"
+  data-chat-permission-select="true"
+  [attr.data-chat-select-value]="control().mode ?? ''"
+  [attr.aria-label]="trigger.label"
+  [attr.aria-description]="trigger.disabledReason"
+  [attr.aria-busy]="trigger.busy ? 'true' : null"
+  [title]="trigger.title"
+  [disabled]="trigger.disabled"
+  (keydown)="keydown($event)"
+>
+  <span class="chat-controls__permission-icon" aria-hidden="true"
+    ><svg [appIcon]="iconFor(trigger.icon)"></svg
+  ></span>
+  <span class="chat-controls__inline-select-label chat-controls__permission-label">{{
+    trigger.text
+  }}</span>
+</button>
+<app-menu
+  #menu
+  panelClass="chat-controls__permission-menu"
+  placement="top-start"
+  [label]="trigger.label"
+  [items]="items"
+  [disabled]="trigger.disabled"
+  (itemSelect)="select($event.detail)"
+/>
+
+<ng-template #icon let-item>
+  @if (option(item); as option) {
+    <span class="chat-controls__permission-option-icon" aria-hidden="true"
+      ><svg [appIcon]="iconFor(option.icon)"></svg
+    ></span>
+  }
+</ng-template>
+
+<ng-template #copy let-item>
+  @if (option(item); as option) {
+    <span class="chat-controls__permission-option-copy">
+      <span class="chat-controls__permission-option-title">
+        <span>{{ option.title }}</span>
+        @if (option.badge) {
+          <span class="chat-controls__permission-default-badge">{{ option.badge }}</span>
+        }
+      </span>
+      <span class="chat-controls__permission-option-description">{{ option.description }}</span>
+    </span>
+  }
+</ng-template>
+
+<ng-template #state let-item>
+  @if (option(item); as option) {
+    <span class="chat-controls__permission-option-state" aria-hidden="true">
+      @if (option.locked) {
+        <span class="chat-controls__permission-lock"><svg [appIcon]="icons.lock"></svg></span>
+      } @else if (option.selected) {
+        <span class="chat-controls__inline-select-check">
+          @if (option.pending) {
+            <app-spinner [size]="14" />
+          } @else {
+            <svg [appIcon]="icons.check"></svg>
+          }
+        </span>
+      }
+    </span>
+  }
+</ng-template>
+
+<ng-template #note>
+  <div
+    class="oc-menu-heading chat-controls__permission-option-description"
+    data-chat-permission-next-turn="true"
+  >
+    {{ view().note }}
+  </div>
+</ng-template>

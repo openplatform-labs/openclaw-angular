@@ -1,0 +1,64 @@
+/* From desktop-panel.css and systems.css of the original, with the colours of Carbon's select. */
+openclaw-desktop-panel select.desktop-sizing {
+  display: inline-block;
+  flex: 0 0 auto;
+
+  /* As wide as its longest option, whichever is chosen. */
+  width: max-content;
+  min-width: 88px;
+  max-width: 100%;
+  height: 32px;
+  padding-block: 0;
+  padding-inline: 10px 28px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  appearance: none;
+  background-color: var(--field-bg);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position:
+    right 14px center,
+    right 9px center;
+  background-size: 6px 6px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+
+  &:dir(rtl) {
+    background-position:
+      left 9px center,
+      left 14px center;
+  }
+
+  &::after {
+    display: block;
+    height: 0;
+    visibility: hidden;
+    content: attr(data-sizing-labels);
+    white-space: pre;
+  }
+
+  &:hover {
+    background-color: var(--cds-field-hover);
+  }
+
+  &:focus-visible {
+    border-color: var(--field-focus-border);
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+openclaw-desktop-panel .desktop-touch-toolbar select.desktop-sizing {
+  height: 44px;
+  font-size: 16px;
+}
+
+@media (forced-colors: active) {
+  openclaw-desktop-panel select.desktop-sizing {
+    padding-inline: 4px;
+    appearance: auto;
+    background-image: none;
+  }
+}

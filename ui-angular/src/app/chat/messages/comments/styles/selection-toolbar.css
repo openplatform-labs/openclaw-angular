@@ -1,0 +1,57 @@
+/* From ui/src/styles/chat/layout.css. */
+.chat-selection-popup {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  overflow: auto;
+  border-radius: var(--menu-radius);
+  background: var(--menu-surface);
+  box-shadow: var(--menu-shadow);
+  backdrop-filter: var(--menu-backdrop);
+  animation: chat-selection-popup-in 0.12s var(--ease-out);
+
+  & button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: 24px;
+    padding: 3px 8px;
+    border: none;
+    border-radius: var(--menu-item-radius);
+    background: none;
+    color: var(--text);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  & button:is(:hover, :focus-visible) {
+    background: var(--bg-hover);
+  }
+
+  & button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--popover);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+}
+
+@keyframes chat-selection-popup-in {
+  from {
+    opacity: 0;
+  }
+}

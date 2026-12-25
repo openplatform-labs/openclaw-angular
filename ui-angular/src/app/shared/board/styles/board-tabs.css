@@ -1,0 +1,121 @@
+.board-tabs {
+  align-items: center;
+  border-bottom: 1px solid var(--board-line);
+  display: flex;
+  min-width: 0;
+}
+
+/* Holds every tab once more, only to measure it. */
+.board-tabs__sizing {
+  position: absolute;
+  display: flex;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.board-tabs__track {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.board-tabs__track::-webkit-scrollbar {
+  display: none;
+}
+
+.board-tabs__tab {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-bottom: 2px solid transparent;
+  font-family: inherit;
+  font-size: calc(12.5px * var(--control-ui-text-scale));
+  font-weight: var(--control-ui-font-weight-normal);
+  min-height: 38px;
+  padding: 0 13px;
+  white-space: nowrap;
+  cursor: var(--cursor-action);
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.board-tabs__tab:hover,
+.board-tabs__tab:focus-visible {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+.board-tabs__tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.board-tabs__tab--active {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.board-tabs__tab--drop {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.board-tabs__overflow {
+  margin-left: auto;
+  position: relative;
+}
+
+.board-tabs__overflow-trigger {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  cursor: var(--cursor-action);
+  display: inline-flex;
+  justify-content: center;
+  user-select: none;
+}
+
+.board-tabs__overflow-trigger {
+  height: 30px;
+}
+
+.board-tabs__overflow-trigger:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+
+.board-tabs__overflow-panel {
+  min-width: 190px;
+}
+
+.board-tabs__overflow .board-tabs__overflow-item {
+  line-height: inherit;
+  min-width: 180px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-tabs__tab {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .board-tabs__tab--active {
+    border-bottom-color: SelectedItem;
+  }
+
+  .board-tabs__tab--drop {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

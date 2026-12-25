@@ -1,0 +1,114 @@
+@let view = frame();
+@let shared = view.options;
+<div
+  #element
+  [class]="className()"
+  [style]="palette()"
+  [attr.data-chat-row-key]="group().key"
+  [attr.data-chat-streaming]="group().isStreaming ? 'true' : null"
+  [attr.data-file-session-key]="view.sessionKey"
+>
+  @if (!view.inlineUserAvatar && view.hasAvatar) {
+    <ng-container [ngTemplateOutlet]="avatar" />
+  }
+  <div #messages class="chat-group-messages">
+    @if (view.forwardedSource) {
+      <app-forwarded-attribution [group]="group()" [options]="options()" />
+    }
+    @if (view.replyLine.state !== "hidden") {
+      <app-reply-line #reply [line]="view.replyLine" [actions]="shared" />
+    }
+    @if (options().frameContent; as content) {
+      <ng-container [ngTemplateOutlet]="content" />
+    } @else {
+      @for (item of group().messages; track item.key; let index = $index) {
+        <app-framed-message [frame]="view" [item]="item" [index]="index" [avatar]="avatar" />
+      }
+    }
+    @if (options().activeContinuation; as continuation) {
+      <app-stream-group-parts
+        [parts]="continuation.parts"
+        [options]="continuation.options"
+        presentation="continuation"
+      />
+    }
+  </div>
+  @if (!view.isTurnBlock && shared.frameFooter !== false) {
+    @if (group().isStreaming) {
+      <div class="chat-group-footer" aria-hidden="true"></div>
+    } @else {
+      <div
+        class="chat-group-footer"
+        [class.chat-group-footer--persistent-identity]="persistentIdentity()"
+        [class.chat-group-footer--send-status]="hasSendStatus()"
+      >
+        <app-chat-steer-now
+          [steering]="view.steering"
+          [input]="view.pendingSteer"
+          [onSend]="shared.onSteerNow"
+        />
+        @if (reactionsId(); as id) {
+          <app-group-message-reactions [group]="group()" [messageId]="id" [options]="shared" />
+        }
+        @if (!options().activeContinuation && !view.pendingSteer) {
+          @if (!view.isPeerGroup) {
+            <app-user-footer-actions [frame]="view" />
+          }
+          <div class="chat-group-footer__meta">
+            @if (
+              view.normalizedRole === "user" && view.showAvatar && view.avatarPlacement === "footer"
+            ) {
+              <app-chat-author-avatar
+                [sender]="group().sender"
+                [channelAvatar]="shared.channelAvatar"
+                [mediaReadAllowed]="shared.mediaReadAllowed"
+              />
+            }
+            <app-sender-identity [frame]="view" />
+            @for (status of sendStatuses(); track status.id) {
+              <app-chat-send-status
+                [status]="status"
+                [steering]="view.steering"
+                [actions]="shared"
+              />
+            } @empty {
+              @if (!view.steering) {
+                <app-message-meta
+                  [timestamp]="view.footerTimestamp"
+                  [meta]="view.meta"
+                  [durationMs]="view.turnDurationMs"
+                />
+              }
+            }
+          </div>
+          @if (view.isPeerGroup) {
+            <app-user-footer-actions [frame]="view" />
+          } @else if (view.normalizedRole !== "user" && view.footerActionDetails) {
+            <app-message-actions-row
+              [messageKey]="view.footerActionMessageKey"
+              [details]="view.footerActionDetails"
+              [options]="shared"
+            />
+          }
+        }
+      </div>
+    }
+  }
+  @if (connected()) {
+    <app-reply-connector [group]="element" [messages]="messages" [reply]="reply()" />
+  }
+  <ng-template #avatar>
+    @if (forwardedAvatar(); as forwarded) {
+      <app-forwarded-avatar [agentId]="forwarded.agentId" [options]="options()" />
+    } @else {
+      <app-chat-avatar
+        [role]="group().role"
+        [assistant]="assistant()"
+        [user]="user()"
+        [sender]="group().sender"
+        [channelAvatar]="shared.channelAvatar"
+        [mediaReadAllowed]="shared.mediaReadAllowed"
+      />
+    }
+  </ng-template>
+</div>

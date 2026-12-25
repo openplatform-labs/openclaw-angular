@@ -1,0 +1,37 @@
+/* From ui/src/styles/chat/message-layout.css. */
+.chat-assistant-attachments {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  gap: var(--chat-block-gap);
+}
+
+.chat-assistant-attachments--preview-chips {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: var(--chat-user-content-align, flex-start);
+}
+
+.chat-group.user .chat-assistant-attachments:not(.chat-assistant-attachments--preview-chips) {
+  align-items: var(--chat-user-content-align);
+}
+
+.chat-group.user:not(.chat-group--peer)
+  openclaw-chat-audio-player
+  > .chat-assistant-attachment-card {
+  margin-inline-start: auto;
+}
+
+.chat-group.user .chat-bubble--with-files {
+  width: 100%;
+}
+
+.chat-group.assistant .chat-bubble:has(.chat-assistant-attachments),
+.chat-group.assistant .chat-text:has(.chat-assistant-attachments) {
+  width: 100%;
+}
+
+.chat-assistant-attachments img.chat-message-image {
+  display: block;
+}

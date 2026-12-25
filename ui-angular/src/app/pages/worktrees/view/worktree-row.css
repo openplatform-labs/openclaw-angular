@@ -1,0 +1,70 @@
+/* From ui/src/styles/sessions.css. */
+.worktree-row__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 10%, var(--bg));
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.worktree-row__name {
+  display: flex;
+  mask-image: none;
+
+  > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  > :last-child {
+    flex: none;
+  }
+}
+
+a.worktree-row__owner {
+  color: var(--muted-strong);
+
+  &:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+}
+
+.worktree-row__warning {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--warn);
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* As high as the icon buttons that stand here in the other rows. */
+.session-row__end > .worktree-row__restore,
+.session-row__actions > .worktree-row__retry {
+  min-height: 28px;
+  padding-block: 2px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.session-row__actions > .worktree-row__retry {
+  padding-inline: 10px;
+}
+
+/* The menu has the same action, and the name needs the width. */
+@media (hover: none) {
+  .worktree-row__hover {
+    display: none;
+  }
+}

@@ -1,0 +1,365 @@
+/* From ui/src/styles/session-placement-move.css. */
+.session-move {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: var(--openclaw-modal-height-limit, 85dvh);
+  overflow: hidden;
+  color: var(--cds-text-primary);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-variant-numeric: tabular-nums;
+}
+
+.session-move__scroll {
+  --move-fade-top: 0px;
+  --move-fade-bottom: 0px;
+
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+
+  &[data-scrollable] {
+    mask-image:
+      linear-gradient(
+        to right,
+        transparent calc(100% - var(--scrollbar-size)),
+        black calc(100% - var(--scrollbar-size))
+      ),
+      linear-gradient(
+        to bottom,
+        transparent,
+        black var(--move-fade-top),
+        black calc(100% - var(--move-fade-bottom)),
+        transparent
+      );
+  }
+
+  &[data-scrollable]:not([data-at-start]) {
+    --move-fade-top: 24px;
+  }
+
+  &[data-scrollable]:not([data-at-end]) {
+    --move-fade-bottom: 24px;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    &[data-scrollable] {
+      mask-image: none;
+    }
+  }
+}
+
+/* The place for the scroll bar is always there, so it counts as padding. */
+.session-move__body {
+  padding: 10px calc(var(--overlay-modal-padding) - var(--scrollbar-size)) 8px
+    var(--overlay-modal-padding);
+}
+
+.session-move__from {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-hover);
+  color: var(--cds-text-secondary);
+}
+
+.session-move__origin {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  color: var(--cds-text-primary);
+
+  > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.session-move__description,
+.session-move__notice {
+  margin: 14px 0;
+  color: var(--cds-text-secondary);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  line-height: 1.5;
+}
+
+.session-move__notice--warning {
+  color: var(--warn);
+}
+
+.session-move__group {
+  margin: 18px 0;
+
+  > h3 {
+    margin: 0 0 8px;
+    color: var(--cds-text-secondary);
+    font-size: calc(12px * var(--control-ui-text-scale));
+    font-weight: 500;
+    line-height: 1.5;
+  }
+}
+
+.session-move__list {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--bg-hover);
+}
+
+.session-move__entry {
+  position: relative;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:not([hidden]) ~ &::before {
+    position: absolute;
+    inset: 0 14px auto 44px;
+    height: 1px;
+    background: var(--cds-border-subtle);
+    content: "";
+  }
+
+  &:is(:hover, .is-selected)::before,
+  &:hover + &::before,
+  &.is-selected:not(.has-configuration) + &::before {
+    opacity: 0;
+  }
+}
+
+.session-move__destination {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &:not(:disabled):hover,
+  .is-selected > & {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+  }
+
+  &:disabled {
+    cursor: default;
+
+    > .session-move__icon {
+      opacity: 0.55;
+    }
+
+    .session-move__name {
+      color: var(--cds-text-disabled);
+    }
+  }
+}
+
+.session-move
+  :is(.session-move__destination, .session-move__disclosure, .session-move__config-trigger):focus-visible {
+  outline: var(--control-ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.session-move__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--cds-icon-secondary);
+
+  > svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.session-move__identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.session-move__name {
+  line-height: 1.4;
+}
+
+.session-move__support {
+  color: var(--cds-text-secondary);
+  font-size: calc(11px * var(--control-ui-text-scale));
+  line-height: 1.45;
+}
+
+.session-move__badge,
+.session-move__shape {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--cds-text-secondary);
+}
+
+.session-move__badge {
+  flex: none;
+  max-width: 96px;
+  overflow: hidden;
+  padding: 2px 6px;
+  font-size: calc(10px * var(--control-ui-text-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-move__shape {
+  padding: 2px 5px;
+  font-size: calc(11px * var(--control-ui-text-scale));
+}
+
+.session-move__disclosure {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-block-start: 4px;
+  margin-inline: auto 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--cds-text-secondary);
+  font: inherit;
+  font-size: calc(11px * var(--control-ui-text-scale));
+  cursor: var(--cursor-action);
+
+  &:hover {
+    color: var(--cds-text-primary);
+  }
+
+  > svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.session-move__configuration {
+  display: block;
+  padding: 4px 14px 12px 44px;
+}
+
+.session-move__config-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  color: var(--cds-text-secondary);
+  font-size: calc(12px * var(--control-ui-text-scale));
+}
+
+.session-move__config-trigger,
+.session-move__fixed-value {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--cds-text-primary);
+  text-align: end;
+}
+
+.session-move__config-trigger {
+  margin-inline-end: -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  cursor: var(--cursor-action);
+
+  &:is(:hover, [aria-expanded="true"]) {
+    background: var(--cds-background-hover);
+  }
+
+  > svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.oc-modal-dialog .session-move__actions {
+  padding: 12px var(--overlay-modal-padding) var(--overlay-modal-padding);
+}
+
+.session-move__status {
+  padding: 16px 0;
+  color: var(--cds-text-secondary);
+
+  > p {
+    margin: 0 0 12px;
+    color: var(--cds-text-error);
+    overflow-wrap: anywhere;
+  }
+}
+
+.session-move--inline {
+  height: 100%;
+  max-height: none;
+
+  > .session-move__scroll {
+    flex: 1;
+  }
+
+  .session-move__body {
+    padding: 12px calc(16px - var(--scrollbar-size)) 8px 16px;
+  }
+
+  .session-move__destination {
+    min-height: 52px;
+  }
+
+  > .session-move__actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 12px 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .session-move :is(.session-move__disclosure, .session-move__config-trigger) {
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .session-move__entry:not([hidden]) ~ .session-move__entry::before {
+    height: 0;
+    border-block-start: 1px solid CanvasText;
+  }
+
+  .session-move__entry.is-selected > .session-move__destination {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .session-move__destination:disabled .session-move__name {
+    color: GrayText;
+  }
+}

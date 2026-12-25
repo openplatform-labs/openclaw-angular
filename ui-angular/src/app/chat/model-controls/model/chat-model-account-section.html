@@ -1,0 +1,62 @@
+@let section = accounts();
+<button
+  type="button"
+  class="chat-controls__account-trigger"
+  [class.chat-controls__account-trigger--locked]="section.locked"
+  [appPopoverTrigger]="popover"
+  [disabled]="section.locked || section.pending"
+>
+  <span class="chat-controls__account-selection">{{ section.label }}</span>
+  @if (section.pending) {
+    <app-spinner class="chat-controls__account-spinner" />
+  } @else if (!section.locked) {
+    <svg [appIcon]="chevron"></svg>
+  }
+</button>
+<app-popover
+  #popover
+  panelClass="chat-controls__settings-popover chat-controls__account-popover"
+  placement="bottom-start"
+  [label]="'chat.modelAccounts.section' | t"
+  [disabled]="section.locked || section.pending"
+  [open]="section.open"
+  (openChange)="section.setOpen($event)"
+>
+  <ng-template appPopoverBody>
+    <div
+      class="chat-controls__provider-model-list"
+      data-chat-model-list="true"
+      role="listbox"
+      [attr.aria-label]="'chat.modelAccounts.section' | t"
+      [attr.aria-busy]="section.loading !== null"
+    >
+      @for (row of choices(); track row.key) {
+        <app-chat-model-account-option [row]="row" [picker]="picker()" />
+      }
+      @if (section.open && (section.nextPage || section.loading)) {
+        <div class="chat-controls__account-page" role="presentation">
+          @if (section.nextPage) {
+            <div #sentinel class="chat-controls__account-page-sentinel" aria-hidden="true"></div>
+          }
+          @if (section.loading; as loading) {
+            <div class="chat-controls__account-page-loader" role="status">
+              @if (loading === "more") {
+                <span class="chat-controls__account-page-skeleton" aria-hidden="true"></span>
+              } @else {
+                <app-spinner class="chat-controls__account-spinner" />
+              }
+              <span class="sr-only">{{ "common.loading" | t }}</span>
+            </div>
+          }
+        </div>
+      }
+      @for (row of manage(); track row.key) {
+        <app-chat-model-account-option [row]="row" [picker]="picker()" />
+      }
+    </div>
+    @if (section.error) {
+      <app-chat-model-account-error [accounts]="section" />
+    }
+  </ng-template>
+</app-popover>
+<span class="sr-only" role="status">{{ section.pending ? ("common.loading" | t) : "" }}</span>

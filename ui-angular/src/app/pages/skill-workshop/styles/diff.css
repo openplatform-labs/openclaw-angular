@@ -1,0 +1,95 @@
+/* From ui/src/styles/skill-workshop.css. */
+.sw-diff {
+  overflow: hidden;
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  background: var(--sw-tone);
+}
+
+.sw-diff__legend {
+  display: flex;
+  gap: 14px;
+  padding: 10px 14px 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sw-diff__key::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  content: "";
+  vertical-align: 0;
+}
+
+.sw-diff__key--remove::before {
+  background: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.sw-diff__key--add::before {
+  background: color-mix(in srgb, var(--ok) 45%, transparent);
+}
+
+.sw-diff__lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.sw-diff__line {
+  display: flex;
+  gap: 10px;
+  min-height: 1.7em;
+  padding-inline: 14px;
+  color: var(--text);
+}
+
+.sw-diff__text {
+  flex: 1;
+  min-width: 0;
+  /* Of <ins> and <del>. The colour and the sign say what changed. */
+  text-decoration: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sw-diff__line--remove {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.sw-diff__line--add {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+.sw-diff__sign {
+  flex: none;
+  width: 10px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.sw-diff__same {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+@media (forced-colors: active) {
+  .sw-diff {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .sw-diff__key::before {
+    display: inline;
+    content: "− ";
+  }
+
+  .sw-diff__key--add::before {
+    content: "+ ";
+  }
+}

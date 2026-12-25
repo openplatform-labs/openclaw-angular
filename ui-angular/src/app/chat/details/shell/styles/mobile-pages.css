@@ -1,0 +1,167 @@
+/* From ui/src/styles/chat/mobile-host.css and mobile-panel.css: the details in the sheet of a
+   phone, one page over the other, and the rows of their first page. */
+.sidebar-region--mobile-host > .chat-mobile-host > .chat-mobile-host__details {
+  > div > .chat-details {
+    position: static;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .chat-mobile-details-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .chat-mobile-details-page__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}
+
+.sidebar-region--mobile-host
+  .chat-mobile-details-page:not(
+    [data-details-page="root"],
+    [data-details-page="goal"],
+    [data-details-page="automations"]
+  )
+  > .chat-mobile-details-page__body:not(
+    :has(
+      :is(
+          .chat-outputs--mobile,
+          .chat-session-versions-mobile--empty,
+          .chat-pr-mobile--empty,
+          .task-progress-details--mobile
+        )
+        > app-panel-empty-state
+    )
+  ) {
+  padding: var(--mobile-content-inset) var(--mobile-content-inset) 24px;
+  scroll-padding-block: 12px 24px;
+}
+
+.sidebar-region--mobile-host .chat-mobile-host .chat-mobile-details-page:not([hidden]) {
+  translate: 0 0;
+  opacity: 1;
+  transition:
+    opacity 125ms var(--ease-out, ease-out),
+    translate var(--motion-sheet);
+
+  @starting-style {
+    translate: var(--mobile-push-from, 0px) 2px;
+    opacity: 0.92;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    @starting-style {
+      translate: 0 0;
+      opacity: 1;
+    }
+  }
+}
+
+.chat-mobile-host .chat-mobile-details-page {
+  --mobile-push-from: calc(var(--mobile-push, 0) * var(--mobile-push-dir, 1) * 40px);
+}
+
+.chat-details-mobile-root__group {
+  min-width: 0;
+  border-radius: var(--mobile-list-radius);
+  background: var(--mobile-list-surface);
+
+  /* Each row can be the whole content of a component without a box of its own. */
+  > *,
+  > * > :is(button, a) {
+    position: relative;
+  }
+
+  > :first-child,
+  > :first-child > :first-child {
+    border-start-start-radius: var(--mobile-list-radius);
+    border-start-end-radius: var(--mobile-list-radius);
+  }
+
+  > :last-child,
+  > :last-child > :last-child {
+    border-end-start-radius: var(--mobile-list-radius);
+    border-end-end-radius: var(--mobile-list-radius);
+  }
+}
+
+.chat-details-mobile-root__entry {
+  display: flex;
+  gap: var(--mobile-list-gap);
+  align-items: center;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px var(--mobile-list-inset);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--text) 3%, transparent);
+    }
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+
+  &:focus-visible {
+    z-index: 1;
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-details-mobile-root__group,
+  .chat-details-mobile-root .chat-details-subagents--mobile,
+  .chat-details-mobile-root .chat-environment-mobile__group {
+    border: 1px solid CanvasText;
+  }
+
+  .chat-details-mobile-root__entry:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

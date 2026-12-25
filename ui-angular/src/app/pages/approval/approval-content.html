@@ -1,0 +1,155 @@
+@let approval = this.approval();
+@let presentation = approval.presentation;
+@let state = page().state();
+<div class="approval-page__status" aria-live="polite" aria-atomic="true">
+  <span
+    class="approval-page__status-dot approval-page__status-dot--{{ approval.status }}"
+    aria-hidden="true"
+  ></span>
+  @if (severity(); as severity) {
+    <span class="sr-only">{{ severity }}&ngsp;</span>
+  }
+  <span>{{ statusLabel() }}</span>
+</div>
+<div class="approval-page__heading">
+  <h1 id="approval-page-title" [attr.tabindex]="pending() ? null : -1">{{ title() }}</h1>
+  @if (chips().length) {
+    <div class="approval-page__chips">
+      @for (chip of chips(); track chip.kind) {
+        <span class="approval-page__chip mono" [attr.data-approval-chip]="chip.kind">{{
+          chip.value
+        }}</span>
+      }
+    </div>
+  }
+  <p>{{ description() }}</p>
+</div>
+
+@if (scope(); as scope) {
+  <div class="approval-page__warning" role="note">{{ scope }}</div>
+}
+@switch (presentation.kind) {
+  @case ("system-agent") {
+    <div class="approval-page__preview-label">{{ "approvalPage.summaryLabel" | t }}</div>
+    <div
+      class="approval-page__preview approval-page__preview--prose"
+      [textContent]="presentation.description"
+    ></div>
+    @if (systemAgentEvidence() !== null) {
+      <div class="approval-page__preview-label">{{ "approvalPage.requestLabel" | t }}</div>
+      <pre class="approval-page__preview mono" dir="ltr" tabindex="0" data-system-agent-evidence>{{
+        systemAgentEvidence()
+      }}</pre>
+    }
+  }
+  @case ("exec") {
+    @if (presentation.streamProposal) {
+      <p class="approval-page__watcher">
+        {{ "approvalPage.watcherLifetime" | t }} {{ "execApproval.watcherApprovalScope" | t }}
+      </p>
+    }
+    @if (presentation.warningText; as warning) {
+      <div class="approval-page__warning" role="note">{{ warning }}</div>
+    }
+    @if (presentation.commandPreview; as preview) {
+      <div class="approval-page__preview-label">{{ "approvalPage.summaryLabel" | t }}</div>
+      <div class="approval-page__summary mono" dir="ltr">{{ preview }}</div>
+    }
+    <div class="approval-page__preview-label">{{ "approvalPage.commandLabel" | t }}</div>
+    <pre class="approval-page__preview mono" dir="ltr" tabindex="0">{{
+      presentation.commandText
+    }}</pre>
+    @if (meta().length) {
+      <dl class="approval-page__meta">
+        @for (row of meta(); track row.label) {
+          <div class="approval-page__meta-row">
+            <dt>{{ row.label }}</dt>
+            <dd [title]="row.value">
+              <bdi dir="ltr">{{ row.value }}</bdi>
+            </dd>
+          </div>
+        }
+      </dl>
+    }
+  }
+  @case ("plugin") {
+    <div class="approval-page__preview-label">{{ "approvalPage.requestLabel" | t }}</div>
+    <div
+      class="approval-page__preview approval-page__preview--prose"
+      [textContent]="presentation.description"
+    ></div>
+    @if (presentation.detail; as detail) {
+      <pre class="approval-page__preview mono" dir="ltr" tabindex="0">{{ detail }}</pre>
+    }
+    @if (pluginEvidence() !== null) {
+      <pre class="approval-page__preview mono" dir="ltr" tabindex="0" data-plugin-review-evidence>{{
+        pluginEvidence()
+      }}</pre>
+    }
+  }
+}
+
+@if (pending() && state.systemAgentEvidenceUnavailable) {
+  <div class="approval-page__callout" role="alert">
+    <div>
+      <strong>{{ "approvalPage.evidenceUnavailableTitle" | t }}</strong>
+      <span>{{ "approvalPage.evidenceUnavailableDescription" | t }}</span>
+    </div>
+    <button
+      appButton
+      type="button"
+      kind="tertiary"
+      [busy]="page().loading()"
+      [disabled]="!page().connected()"
+      (click)="page().retry()"
+    >
+      {{ "approvalPage.retry" | t }}
+    </button>
+  </div>
+}
+<div class="approval-page__timing">
+  <span>{{ (pending() ? "approvalPage.expiresLabel" : "approvalPage.resolvedLabel") | t }}</span>
+  <time [attr.datetime]="time().iso">{{ time().text }}</time>
+</div>
+@if (state.requestError === "connection") {
+  <div class="approval-page__callout" role="alert">
+    <div>
+      <strong>{{ "approvalPage.connectionErrorTitle" | t }}</strong>
+      <span>{{ "approvalPage.connectionErrorDescription" | t }}</span>
+    </div>
+    <button
+      appButton
+      type="button"
+      kind="tertiary"
+      [busy]="page().loading()"
+      [disabled]="!page().connected()"
+      (click)="page().retry()"
+    >
+      {{ "approvalPage.retry" | t }}
+    </button>
+  </div>
+}
+@if (pending()) {
+  <div
+    class="approval-page__actions"
+    role="group"
+    [attr.aria-label]="'approvalPage.actionsLabel' | t"
+  >
+    @for (button of decisions(); track button.decision) {
+      <button
+        appButton
+        type="button"
+        class="approval-page__action approval-page__action--{{ button.decision }}"
+        [kind]="button.decision === 'allow-once' ? 'primary' : 'tertiary'"
+        [attr.data-decision]="button.decision"
+        [busy]="button.busy"
+        [disabled]="button.disabled"
+        (click)="decide(button.decision)"
+      >
+        {{ button.label }}
+      </button>
+    }
+  </div>
+} @else {
+  <div class="approval-page__terminal" role="status">{{ "approvalPage.safeToClose" | t }}</div>
+}

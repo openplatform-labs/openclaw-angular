@@ -1,0 +1,116 @@
+/* From ui/src/styles/chat/sidebar-panels.css. */
+/* With .oc-overlay, because the styles of the menu can load after these. */
+.session-diff-menu__surface.oc-overlay {
+  width: min(var(--session-diff-menu-width), calc(100vw - 16px));
+  min-width: min(var(--session-diff-menu-width), calc(100vw - 16px));
+  max-width: min(var(--session-diff-menu-width), calc(100vw - 16px));
+  --oc-overlay-distance: 4px;
+}
+
+.session-diff-menu__commit {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.session-diff-menu__subject {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.session-diff-menu__sha {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+}
+
+.session-diff-menu__head {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.session-diff-menu__merge-base {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px;
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+.session-diff-menu__sync {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+
+  & p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--control-ui-text-xs);
+    line-height: 1.4;
+  }
+}
+
+.session-diff-menu__copy-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-diff-menu__copy-label {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+.session-diff-menu__copy-row code {
+  overflow: hidden;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--secondary) 70%, transparent);
+  color: var(--text);
+  font-size: var(--control-ui-text-xs);
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.session-diff-menu__copy-row.is-command code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.session-diff-menu__jump-path {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  & small {
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: clip;
+  }
+}
+
+.session-diff-menu--desktop .oc-menu-item__icon {
+  margin-inline-end: 0;
+  color: var(--muted);
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.session-diff-menu__copy-action {
+  display: contents;
+}

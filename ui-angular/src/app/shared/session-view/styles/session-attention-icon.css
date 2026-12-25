@@ -1,0 +1,34 @@
+/* From ui/src/styles/layout.css. */
+.sidebar-session-attention__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.sidebar-session-attention__icon--question,
+.sidebar-session-attention__icon--approval,
+.sidebar-session-attention__icon--agent {
+  color: var(--warn);
+}
+
+.sidebar-session-attention__icon--error {
+  color: var(--danger);
+}
+
+.sidebar-session-attention-tooltip {
+  display: grid;
+  gap: 4px;
+  max-width: 260px;
+  text-align: left;
+}
+
+.sidebar-session-attention-tooltip__preview {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}

@@ -1,0 +1,87 @@
+@if (params(); as params) {
+  <app-config-tier-groups
+    [params]="params"
+    [tierParams]="tierParams()"
+    [linkedSetting]="linkedSetting()"
+    [revealAdvanced]="revealAdvanced()"
+    [hideable]="config().forceShowAdvanced !== true"
+    (revealAdvancedChange)="showAdvanced($event)"
+  >
+    <ng-container ngProjectAs="[data-tier-prelude]">
+      <app-settings-row
+        class="settings-row--field"
+        [setting]="setting()"
+        [label]="'mcpServers.nameLabel' | t"
+        [error]="nameError()"
+      >
+        <input
+          #name
+          type="text"
+          class="settings-input"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          [attr.aria-label]="'mcpServers.nameLabel' | t"
+          [attr.aria-description]="nameError()"
+          [value]="server().name"
+          [disabled]="disabled()"
+          (input)="nameError.set(null)"
+          (change)="rename(name)"
+        />
+      </app-settings-row>
+      @if (stdio()) {
+        <app-settings-row
+          class="settings-row--field"
+          [setting]="setting('command')"
+          [label]="'mcpServers.fieldCommand' | t"
+          [error]="commandError()"
+        >
+          <input
+            #commandLine
+            type="text"
+            class="settings-input"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            [attr.aria-label]="'mcpServers.fieldCommand' | t"
+            [attr.aria-description]="commandError()"
+            [value]="command()"
+            [disabled]="disabled()"
+            (change)="setCommand(commandLine)"
+          />
+        </app-settings-row>
+        <app-settings-row
+          stacked
+          [setting]="setting('args')"
+          [label]="'mcpServers.fieldArgs' | t"
+          [description]="'mcpServers.fieldArgsHint' | t"
+        >
+          <textarea
+            #argLines
+            class="settings-input"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            [attr.aria-label]="'mcpServers.fieldArgs' | t"
+            [value]="args()"
+            [disabled]="disabled()"
+            (change)="setArgs(argLines.value)"
+          ></textarea>
+        </app-settings-row>
+      } @else {
+        <app-settings-row
+          stacked="narrow"
+          [setting]="setting('transport')"
+          [label]="'mcpServers.transportLabel' | t"
+        >
+          <app-settings-segmented
+            [options]="transports()"
+            [value]="transport()"
+            [disabled]="disabled()"
+            (valueChange)="setTransport($event)"
+          />
+        </app-settings-row>
+      }
+    </ng-container>
+  </app-config-tier-groups>
+}

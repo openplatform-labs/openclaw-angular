@@ -1,0 +1,74 @@
+<nav
+  appRailPeek
+  class="sidebar-rail"
+  data-tooltip-placement="right"
+  [attr.aria-label]="'nav.pages' | t"
+  (mousedown)="dragWindow($event)"
+>
+  <app-sidebar-identity />
+  <div class="sidebar-rail__views">
+    @for (item of views(); track item.view) {
+      <button
+        type="button"
+        class="sidebar-rail__button"
+        [appRailView]="item.view"
+        [appTooltip]="item.title"
+        [appTooltipOptions]="{ describe: false }"
+        [attr.data-navigation-view]="item.view"
+        [attr.aria-label]="item.title"
+        [attr.aria-pressed]="item.pressed"
+        (click)="openView(item.view)"
+      >
+        <svg [appIcon]="item.icon"></svg>
+      </button>
+    }
+  </div>
+  <div
+    class="sidebar-rail__pins"
+    appSidebarNavigationClick="a[href], button:not([disabled], [data-navigation-view])"
+    [class.sidebar-rail__pins--drag-active]="dragActive()"
+    [attr.aria-label]="'nav.customize' | t"
+    (sidebarNavigate)="reveal($event)"
+    (dragover)="organizer.handleSidebarZoneDragOver($event)"
+    (dragleave)="organizer.handleSidebarZoneDragLeave($event)"
+    (drop)="organizer.handleSidebarZoneDrop($event)"
+  >
+    @for (entry of sectionPins(); track entry) {
+      <app-rail-pin [entry]="entry" />
+    }
+    <button
+      #more
+      type="button"
+      class="sidebar-rail__button sidebar-rail__more"
+      data-rail-more
+      aria-haspopup="dialog"
+      [class.nav-item--active]="pagesOpen() || navigation.moreHoldsPage()"
+      [appTooltip]="'nav.pages' | t"
+      [appTooltipOptions]="{ describe: false }"
+      [attr.aria-label]="'nav.pages' | t"
+      [attr.aria-controls]="pages.panelId"
+      [attr.aria-expanded]="pagesOpen()"
+      (click)="togglePages(more)"
+    >
+      <svg [appIcon]="moreIcon"></svg>
+    </button>
+    @if (otherPins().length > 0) {
+      <span class="sidebar-rail__separator" aria-hidden="true"></span>
+    }
+    @for (entry of otherPins(); track entry) {
+      <app-rail-pin [entry]="entry" />
+    }
+  </div>
+  <div class="sidebar-rail__bottom"><app-sidebar-footer-bar /></div>
+</nav>
+<app-popover
+  #pages
+  panelClass="sidebar-pages-menu-popover"
+  placement="right-start"
+  [label]="'nav.pages' | t"
+  [(open)]="pagesOpen"
+>
+  <ng-template appPopoverBody>
+    <app-sidebar-view-boundary [load]="loadPagesMenu" [inputs]="pagesInputs" />
+  </ng-template>
+</app-popover>

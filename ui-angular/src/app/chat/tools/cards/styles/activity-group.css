@@ -1,0 +1,177 @@
+.chat-activity-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--chat-message-max-width, 100%);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.chat-activity-group__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-activity-group__review-status svg {
+  width: 15px;
+  height: 15px;
+
+  &:not(.icon--filled) {
+    stroke-width: 1.6px;
+  }
+}
+
+.chat-activity-group__review-status[data-outcome="reviewing"] {
+  color: var(--warn);
+}
+
+.chat-thread {
+  --chat-activity-row-gap: 4px;
+}
+
+.chat-group.chat-group--frame-fragment {
+  margin-block-end: calc(var(--chat-run-block-gap) - 2px);
+}
+
+.chat-activity-group__body {
+  --chat-run-block-gap: var(--space-2);
+  --chat-prose-inset: initial;
+  display: flex;
+  flex-direction: column;
+  gap: var(--chat-activity-row-gap, 4px);
+  margin: 0;
+}
+
+.chat-activity-group:not(.chat-activity-group--inline):not(.chat-activity-group--step)
+  > .chat-activity-group__body {
+  margin-inline-start: 8px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--border);
+}
+
+.chat-activity-group__body[hidden] {
+  display: none;
+}
+
+.chat-tool-msg-collapse--lifecycle {
+  gap: 4px;
+}
+
+.chat-tool-msg-collapse--lifecycle > .chat-tool-row .chat-tool-row__subagent-name,
+.chat-tool-msg-collapse--completion > .chat-tool-row .chat-tool-row__subagent-name {
+  display: flex;
+  align-items: baseline;
+  white-space: pre;
+
+  > :is(button, span) {
+    flex: 1 1 0;
+    max-width: max-content;
+    text-align: start;
+    outline-offset: -2px;
+  }
+}
+
+.chat-tool-msg-collapse--completion .chat-tool-row__detail {
+  flex: none;
+}
+
+@container chat-transcript (max-width: 560px) {
+  .chat-tool-msg-collapse--completion .chat-tool-row__detail {
+    display: none;
+  }
+}
+
+/* The hosts of components take no part in the layout, so the rows of two of them are not siblings. */
+.chat-group-messages,
+.chat-agent-run-body,
+app-activity-group-content {
+  > :is(
+    .chat-activity-group,
+    .chat-tool-msg-collapse,
+    .chat-bubble--tool-shell,
+    openclaw-chat-tool-card,
+    app-activity-group-content,
+    app-lifecycle-operations,
+    app-prepared-activity-row
+  ) {
+    + .chat-activity-group,
+    + .chat-tool-msg-collapse,
+    + .chat-bubble--tool-shell,
+    + openclaw-chat-tool-card > .chat-tool-msg-collapse,
+    + app-activity-group-content > .chat-activity-group:first-child,
+    + :is(app-lifecycle-operations, app-prepared-activity-row) > .chat-tool-msg-collapse {
+      margin-block-start: calc(var(--chat-run-block-gap, 0px) - var(--chat-message-gap, 0px));
+    }
+  }
+}
+
+@keyframes chat-work-settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-group--work {
+    animation: chat-work-settle-in 200ms var(--ease-out) both;
+  }
+}
+
+.chat-work-group {
+  margin-block-end: 2px;
+
+  & .chat-activity-group__label {
+    color: inherit;
+    font-weight: var(--control-ui-font-weight-semibold);
+  }
+}
+
+.chat-activity-group__label.chat-activity-group__label--live {
+  color: inherit;
+}
+
+@keyframes chat-activity-headline-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-activity-group__label--live {
+    animation: chat-activity-headline-enter 160ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .chat-activity-group__label--live.text-shimmer {
+    animation:
+      chat-activity-headline-enter 160ms ease-out,
+      text-shimmer var(--text-shimmer-duration) var(--text-shimmer-easing) infinite;
+  }
+}
+
+@media (pointer: coarse) {
+  .chat-activity-group__summary {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}

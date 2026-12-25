@@ -1,0 +1,53 @@
+/* The footer on a phone. From ui/src/styles/chat/grouped.css. */
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .chat-group-footer {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .chat-group-footer__meta :is(.chat-group-timestamp, .msg-meta) {
+    flex-shrink: 0;
+  }
+
+  .chat-group.user:not(.chat-group--peer)
+    .chat-group-footer--persistent-identity
+    :is(.chat-sender-name, .chat-message-source) {
+    order: 0;
+  }
+
+  .chat-group.user .chat-group-footer__meta > .chat-group-footer-actions {
+    order: 1;
+  }
+
+  .chat-group.user.chat-group--peer {
+    --chat-persistent-footer-opacity: 1;
+
+    .chat-group-footer-actions {
+      flex-basis: auto;
+      justify-content: flex-start;
+    }
+
+    .chat-message-footer {
+      --chat-footer-disclosure-opacity: 0;
+      --chat-footer-disclosure-pointer-events: none;
+      --chat-footer-action-opacity: 0;
+      --chat-message-action-opacity: var(--chat-footer-action-opacity);
+      --chat-message-action-pointer-events: var(--chat-footer-disclosure-pointer-events);
+      pointer-events: var(--chat-footer-disclosure-pointer-events);
+      opacity: var(--chat-footer-disclosure-opacity);
+    }
+
+    .chat-message-footer .chat-group-footer-actions .chat-footer-btn {
+      opacity: var(--chat-footer-action-opacity);
+      pointer-events: var(--chat-footer-disclosure-pointer-events);
+    }
+
+    app-framed-message:has(.chat-bubble:is(:hover, :focus-within, .chat-bubble--actions-revealed))
+      .chat-message-footer,
+    .chat-message-footer:is(:hover, :focus-within, :has([data-copy-state="error"])) {
+      --chat-footer-disclosure-opacity: 1;
+      --chat-footer-disclosure-pointer-events: auto;
+      --chat-footer-action-opacity: 0.6;
+    }
+  }
+}

@@ -1,0 +1,187 @@
+@if (rename()) {
+  <div #link class="sidebar-recent-session__link" draggable="false">
+    <ng-container [ngTemplateOutlet]="content" />
+  </div>
+} @else {
+  <a
+    #link
+    class="sidebar-recent-session__link"
+    draggable="false"
+    [attr.href]="href()"
+    [attr.data-session-select]="session().isChild ? null : ''"
+    [attr.aria-current]="highlighted() ? 'page' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-busy]="session().titlePending ? 'true' : null"
+    (click)="host().owner.handleSessionRowClick($event, session())"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+}
+
+<ng-template #content>
+  <span class="sidebar-session-indicator">
+    <app-session-leading-indicator
+      [session]="session()"
+      [ownerActor]="owner().actor"
+      [attribution]="owner().attribution"
+      [ownerViewing]="owner().viewing"
+      [avatarAuth]="avatarAuth()"
+      [icon]="icon()"
+      [runVisibility]="runVisibility"
+    />
+    @if (session().visibility === "draft") {
+      <span
+        class="session-row-draft-indicator"
+        role="img"
+        [attr.aria-label]="'chat.sessionSharing.draft' | t"
+        [attr.title]="'chat.sessionSharing.draft' | t"
+      >
+        <i [appSessionCssIcon]="'circleDashed'" [size]="14" [stroke]="2"></i>
+      </span>
+    }
+  </span>
+  <span class="sidebar-recent-session__text">
+    <span class="sidebar-recent-session__title-row" (dblclick)="beginRename($event)">
+      @if (rename(); as target) {
+        <app-sidebar-session-rename
+          [host]="host()"
+          [session]="target"
+          [currentSession]="session()"
+          (close)="endRename()"
+        />
+      } @else {
+        @if (session().titlePending) {
+          <span class="sidebar-recent-session__title-skeleton" aria-hidden="true"></span>
+        }
+        <app-hover-marquee class="sidebar-recent-session__name">
+          @if (session().archived) {
+            <span
+              class="sidebar-session__archive-glyph"
+              role="img"
+              [attr.aria-label]="'sessionsView.archived' | t"
+              [attr.title]="'sessionsView.archived' | t"
+            >
+              <svg [appIcon]="icons.archive"></svg>
+            </span>
+          }
+          @if (session().forkSource) {
+            <span
+              class="sidebar-session-fork-indicator"
+              role="img"
+              [attr.aria-hidden]="team() || session().isChild ? null : 'true'"
+              [attr.aria-label]="'sessionsView.forkedSession' | t"
+            >
+              <svg [appIcon]="icons.gitFork"></svg>
+            </span>
+          }
+          {{ session().label }}
+        </app-hover-marquee>
+      }
+    </span>
+    <span class="sidebar-recent-session__details">
+      @if (session().channelPresentation; as channel) {
+        <span class="sidebar-recent-session__channel">
+          <span class="sr-only">{{
+            "sessionHovercard.linkedChannel" | t: { channel: channel.channelLabel }
+          }}</span>
+          <span aria-hidden="true">{{ channel.channelLabel }}</span>
+        </span>
+      }
+      @if (!team()) {
+        <app-sidebar-session-subtitle
+          [subtitle]="subtitle().subtitle"
+          [narration]="subtitle().narration"
+          [toolName]="subtitle().toolName"
+        />
+      }
+      <span class="sidebar-recent-session__details-endcap">
+        <openclaw-viewer-facepile
+          overflowInSlots
+          [presencePayload]="presence().payload"
+          [selfUser]="presence().self"
+          [selfInstanceId]="presence().instanceId"
+          [sessionKey]="session().key"
+          [excludeIdentities]="leading().renderedIdentities ?? noIdentities"
+          [maxVisible]="3"
+        />
+        <app-session-row-badges [session]="badges()" />
+        @if (stateDescription(); as description) {
+          <span class="sr-only" aria-hidden="true" [attr.id]="stateId()">{{ description }}</span>
+        }
+        @if (snooze(); as snooze) {
+          <span
+            class="session-row-trail session-row-trail--snooze"
+            [attr.id]="snooze.id"
+            [attr.title]="snooze.title"
+          >
+            <i [appSessionCssIcon]="'moon'" [size]="13" [stroke]="2"></i>
+            {{ snooze.time }}
+          </span>
+        }
+      </span>
+    </span>
+  </span>
+</ng-template>
+
+@if (childCount() > 0) {
+  <button
+    #children
+    class="sidebar-child-session-toggle"
+    type="button"
+    [disabled]="session().snapshot !== undefined"
+    [attr.data-child-session-toggle]="session().key"
+    [attr.aria-expanded]="childrenExpanded()"
+    [attr.aria-busy]="childrenExpanded() && session().loadingChildren ? 'true' : null"
+    [attr.aria-label]="childToggleLabel()"
+    (click)="host().owner.toggleSessionChildren(session())"
+  >
+    <span class="sidebar-child-session-toggle__icon" aria-hidden="true">
+      <svg [appIcon]="childrenExpanded() ? icons.chevronDown : icons.chevronRight"></svg>
+    </span>
+    <span class="sidebar-child-session-toggle__count">{{ childCount() }}</span>
+  </button>
+}
+<span class="sidebar-recent-session__aside session-row-aside">
+  <span class="session-row-actions">
+    @if (showPin()) {
+      <button
+        #pin
+        class="session-action session-action--pin"
+        data-sidebar-session-pin="true"
+        type="button"
+        [disabled]="!pinToggleable()"
+        [attr.aria-label]="
+          (personallyPinned() ? 'sessionsView.unpinSession' : 'sessionsView.pinSession') | t
+        "
+        (click)="host().owner.sessionOrganizer.setPersonalSessionPin(session().key)"
+      >
+        <svg [appIcon]="icons.pin"></svg>
+      </button>
+    }
+    <button
+      #archive
+      class="session-action"
+      data-sidebar-session-archive="true"
+      type="button"
+      [disabled]="!archiving().enabled"
+      [attr.title]="archiving().reason ?? archiveLabel()"
+      [attr.aria-label]="archiveLabel() + ': ' + session().label"
+      (click)="toggleArchived($event)"
+    >
+      <svg [appIcon]="session().archived ? icons.archiveRestore : icons.archive"></svg>
+    </button>
+    <button
+      #menu
+      class="session-action session-action--touch-menu"
+      data-sidebar-session-menu="true"
+      type="button"
+      aria-haspopup="menu"
+      [disabled]="cached()"
+      [attr.aria-label]="('chat.sidebar.openSessionMenu' | t) + ': ' + session().label"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu($event)"
+    >
+      <svg [appIcon]="icons.moreHorizontal"></svg>
+    </button>
+  </span>
+</span>

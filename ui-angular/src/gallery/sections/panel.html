@@ -1,0 +1,199 @@
+<gallery-state label="Docks: drag an edge, or focus it and use the arrow keys">
+  <div class="window" data-gallery="docks">
+    <div class="page">
+      @for (placement of placements; track placement) {
+        <cds-button size="sm" kind="tertiary" (click)="start(placement)">{{
+          placement
+        }}</cds-button>
+      }
+      <cds-button size="sm" kind="ghost" (click)="terminal.layout.setOpen(false)">hide</cds-button>
+    </div>
+    @if (terminal.view().open) {
+      <app-dock-panel label="Terminal" resizeLabel="Resize terminal" [dock]="terminal.view()">
+        <app-panel-header withTabs>
+          <gallery-tabs [initial]="sessions" />
+          <button
+            data-panel-action
+            data-new-tab-action
+            appIconButton
+            label="Open in a new window"
+            [icon]="icons.launch"
+            [size]="28"
+          ></button>
+          <button
+            data-panel-action
+            appIconButton
+            label="Hide terminal"
+            [icon]="icons.close"
+            [size]="28"
+            (click)="terminal.layout.setOpen(false)"
+          ></button>
+        </app-panel-header>
+        <div class="content">$ ls</div>
+      </app-dock-panel>
+    }
+    <app-dock-panel
+      label="Browser"
+      resizeLabel="Resize browser"
+      [dock]="browser.view()"
+      [outerDocks]="['gallery-terminal']"
+    >
+      <app-panel-header withTabs>
+        <gallery-tabs [initial]="pages" />
+        <button
+          data-panel-action
+          appIconButton
+          label="Hide browser"
+          [icon]="icons.close"
+          [size]="28"
+        ></button>
+      </app-panel-header>
+      <app-panel-empty-state
+        heading="Browser"
+        description="No page is open."
+        [icon]="icons.globe"
+      />
+    </app-dock-panel>
+  </div>
+</gallery-state>
+
+<gallery-state label="Embedded panel with a title">
+  <div class="box low">
+    <app-dock-panel embedded label="Desktop" [dock]="terminal.view()">
+      <app-panel-header heading="A desktop with a name that does not fit in a narrow panel">
+        <button
+          data-panel-action
+          appIconButton
+          label="Close desktop"
+          [icon]="icons.close"
+          [size]="28"
+        ></button>
+      </app-panel-header>
+      <div class="content">The panel fills its parent.</div>
+    </app-dock-panel>
+  </div>
+</gallery-state>
+
+<gallery-state label="Tabs">
+  <div class="strips">
+    <gallery-tabs data-gallery="states" [initial]="states" />
+    <gallery-tabs data-gallery="sounds" [initial]="sounds" [active]="3" />
+    <gallery-tabs data-gallery="many" [initial]="many" [active]="6" />
+    <gallery-tabs data-gallery="groups" separated [initial]="groups" [active]="2" />
+    <gallery-tabs data-gallery="files" letters [initial]="files" />
+    <gallery-tabs data-gallery="rtl" dir="rtl" separated [initial]="many" [active]="6" />
+    <gallery-tabs data-gallery="single" fixed [initial]="single" />
+    <gallery-tabs data-gallery="none" [initial]="none" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Divider">
+  <div class="boxes">
+    <div class="split" data-gallery="columns">
+      <div [style.flex]="column()">Files</div>
+      <app-resizable-divider
+        label="Resize files"
+        [minRatio]="0.2"
+        [maxRatio]="0.7"
+        [splitRatio]="column()"
+        (resized)="column.set($event)"
+      />
+      <div [style.flex]="1 - column()">Content</div>
+    </div>
+    <div class="split rows" data-gallery="rows">
+      <div [style.flex]="row()">Content</div>
+      <app-resizable-divider
+        label="Resize log"
+        orientation="horizontal"
+        [minRatio]="0.2"
+        [maxRatio]="0.8"
+        [splitRatio]="row()"
+        (resized)="row.set($event)"
+      />
+      <div [style.flex]="1 - row()">Log</div>
+    </div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Empty state">
+  <div class="boxes">
+    @for (presentation of presentations; track $index) {
+      <div class="box tall">
+        <h3>{{ presentation ?? "in the middle" }}</h3>
+        <app-panel-empty-state
+          heading="The browser is not running"
+          description="Start it to open pages next to the chat and let the agent use them."
+          [icon]="icons.globe"
+          [presentation]="presentation"
+        >
+          <cds-button data-panel-action size="sm">Start browser</cds-button>
+        </app-panel-empty-state>
+      </div>
+    }
+    <div class="box tall">
+      <h3>with details</h3>
+      <app-panel-empty-state
+        presentation="desktop"
+        heading="The page could not be loaded"
+        description="The browser did not answer."
+        [icon]="icons.globe"
+      >
+        <app-error-details [error]="failure" />
+        <cds-button data-panel-action size="sm" kind="tertiary">Retry</cds-button>
+      </app-panel-empty-state>
+    </div>
+    <div class="box low">
+      <h3>text only, in a low place</h3>
+      <app-panel-empty-state
+        heading="Nothing here"
+        description="A low place scrolls instead of cutting off the first line of the text, however long the text and however narrow the place."
+        [icon]="icons.terminal"
+      />
+    </div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Loading">
+  <div class="boxes">
+    @for (variant of variants; track variant) {
+      <div class="box">
+        <h3>{{ variant }}</h3>
+        <app-panel-loading-skeleton [variant]="variant" [label]="'Loading ' + variant" />
+      </div>
+    }
+    <div class="box">
+      <h3>compact</h3>
+      <app-panel-loading-skeleton compact variant="terminal" label="Loading terminal" />
+    </div>
+    <div class="box low">
+      <h3>overlay</h3>
+      <div class="content">Text that was there before the panel was loaded again.</div>
+      <app-panel-loading-skeleton overlay variant="terminal" label="Connecting" />
+    </div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Refresh status">
+  <div class="alerts">
+    <app-panel-refresh-status
+      [status]="{
+        error: 'The list could not be loaded.',
+        hasLoaded: false,
+        stale: false,
+        awaitingGateway: false,
+      }"
+    />
+    <app-panel-refresh-status
+      [status]="{
+        error: 'The list could not be loaded.',
+        hasLoaded: true,
+        stale: true,
+        awaitingGateway: false,
+      }"
+    />
+    <app-panel-refresh-status
+      [status]="{ error: null, hasLoaded: true, stale: true, awaitingGateway: false }"
+    />
+    <app-panel-refresh-status [status]="loaded" />
+  </div>
+</gallery-state>

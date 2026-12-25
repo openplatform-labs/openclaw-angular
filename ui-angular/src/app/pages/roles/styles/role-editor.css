@@ -1,0 +1,40 @@
+/* From ui/src/styles/roles.css. */
+.roles-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block-end: 88px;
+
+  /* In line with the cards, as on the other pages. */
+  app-settings-page-header {
+    padding-inline: 0;
+  }
+}
+
+.roles-back {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  appearance: none;
+}
+
+.roles-back:hover {
+  color: var(--text);
+}
+
+.roles-back svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+[dir="rtl"] .roles-back svg {
+  scale: -1 1;
+}

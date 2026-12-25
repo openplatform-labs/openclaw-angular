@@ -1,0 +1,185 @@
+/* The small fields in the line below the prompt look like its text until they are used. */
+.cron-editor-schedule {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  padding-block: 1px;
+}
+
+.settings-input.cron-tray-input,
+.cron-tray-picker .picker-select__trigger {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: calc(var(--radius-md) * 0.8);
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text-strong);
+  }
+
+  &:disabled {
+    color: var(--cds-text-disabled);
+  }
+}
+
+.settings-input.cron-tray-input {
+  width: 15ch;
+  max-width: 100%;
+  min-width: 0;
+
+  &:focus {
+    background: var(--card);
+  }
+
+  &[type="datetime-local"] {
+    width: auto;
+  }
+
+  &::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+
+.cron-tray-pair,
+.cron-tray-picker {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.cron-tray-pair {
+  gap: 2px;
+
+  .settings-input.cron-tray-input {
+    width: calc(4ch + 16px);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+.cron-tray-picker {
+  .picker-select {
+    width: auto;
+    min-width: 0;
+  }
+
+  .picker-select__trigger[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+}
+
+@supports (field-sizing: content) {
+  .cron-editor-schedule .settings-input.cron-tray-input {
+    width: auto;
+    field-sizing: content;
+  }
+
+  .cron-tray-pair .settings-input.cron-tray-input {
+    min-width: calc(2ch + 16px);
+  }
+}
+
+.cron-tray-note__text {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.cron-editor-tray-errors {
+  display: block;
+
+  &:not(:empty) {
+    padding: 5px 18px 0;
+  }
+}
+
+.cron-schedule-note {
+  margin: 0;
+  padding-inline: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .cron-editor-schedule {
+    flex: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    align-items: stretch;
+    order: 2;
+    margin-top: var(--space-4);
+    padding-block: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--cron-phone-card);
+
+    .settings-input.cron-tray-input,
+    .cron-tray-picker .picker-select__trigger {
+      height: 40px;
+      margin-inline-start: auto;
+      border-radius: var(--radius-md);
+      background: var(--cron-phone-control);
+      font-size: var(--control-ui-text-md);
+      text-align: end;
+    }
+
+    .cron-tray-pair .settings-input.cron-tray-input {
+      min-width: calc(4ch + 16px);
+      text-align: center;
+    }
+  }
+
+  .cron-editor-tray-errors {
+    order: 3;
+  }
+
+  .cron-tray-note__text {
+    margin-inline-start: auto;
+    padding: 0;
+    font-size: inherit;
+    text-align: end;
+
+    svg {
+      display: none;
+    }
+  }
+}
+
+/* Smaller text makes a phone zoom into the field. */
+@media (pointer: coarse) {
+  .cron-editor-schedule {
+    .cron-sentence__part,
+    .settings-input.cron-tray-input,
+    .cron-tray-picker .picker-select__trigger {
+      font-size: max(16px, var(--control-ui-text-md));
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .settings-input.cron-tray-input {
+    border: 1px solid FieldText;
+  }
+}

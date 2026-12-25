@@ -1,0 +1,153 @@
+@let shown = model();
+@if (mobile()) {
+  <div
+    appSidebarFileMobileRail
+    [name]="content().title"
+    [identity]="content().sourceIdentity ?? content().title"
+    [back]="rail().back"
+    [actions]="rail().actions"
+  >
+    @if (content().file; as file) {
+      <app-file-download-button
+        buttonClass="sidebar-file-mobile__button"
+        [scopeKey]="content().sourceIdentity ?? file.path"
+        [download]="file.download"
+      />
+    } @else if (shown.src) {
+      <a
+        class="sidebar-file-mobile__button"
+        target="_blank"
+        rel="noreferrer"
+        [href]="shown.src"
+        [download]="content().title"
+        [attr.aria-label]="'chat.mediaPlayer.download' | t: { filename: content().title }"
+      >
+        <svg [appIcon]="icons.download"></svg>
+      </a>
+    }
+  </div>
+}
+<div [class.sidebar-file-mobile__body]="mobile()" [style.display]="mobile() ? null : 'contents'">
+  @switch (preview.view()) {
+    @case ("pdf") {
+      <openclaw-chat-pdf-preview
+        [src]="shown.src ?? ''"
+        [sourceIdentity]="shown.sourceIdentity"
+        [label]="content().title"
+        [mimeType]="content().mimeType ?? ''"
+        [sizeBytes]="shown.sizeBytes"
+        [file]="content().src || content().resolveSource ? undefined : content().file"
+      />
+    }
+    @case ("text") {
+      <openclaw-chat-text-attachment
+        [mobile]="mobile()"
+        [plainText]="content().plainText ?? false"
+        [actions]="pastedText() ? pastedTextButtons : undefined"
+        [embedSandboxMode]="props().embedSandboxMode ?? 'scripts'"
+        [src]="shown.src ?? ''"
+        [sourceIdentity]="shown.sourceIdentity"
+        [label]="content().title"
+        [mimeType]="content().mimeType ?? ''"
+        [sizeBytes]="shown.sizeBytes"
+        [onBrowseFiles]="props().onBrowseFiles ?? undefined"
+      />
+    }
+    @case ("video") {
+      <openclaw-chat-video-player
+        preview
+        [src]="shown.src ?? ''"
+        [sourceIdentity]="mediaIdentity()"
+        [label]="content().title"
+        [mimeType]="content().mimeType"
+        [playback]="shown.playback"
+        [authToken]="shown.authToken"
+        [sizeBytes]="shown.sizeBytes"
+        [mediaWidth]="shown.width"
+        [mediaHeight]="shown.height"
+      />
+    }
+    @case ("audio") {
+      @let audio = preview.audio();
+      @switch (audio.status) {
+        @case ("loading") {
+          <app-attachment-preview-skeleton />
+        }
+        @case ("ready") {
+          <openclaw-chat-audio-player
+            [src]="audio.url"
+            [sourceIdentity]="mediaIdentity()"
+            [label]="content().title"
+            [mimeType]="content().mimeType"
+            [playback]="shown.playback"
+            [authToken]="shown.authToken"
+            [sizeBytes]="shown.sizeBytes"
+            [serverDurationMs]="shown.durationMs"
+            [voiceNote]="content().voiceNote === true"
+          />
+        }
+        @case ("failed") {
+          <div class="sidebar-attachment-preview__error" role="alert">
+            {{ formatUiError(audio.error) }}
+          </div>
+        }
+        @default {
+          <div class="sidebar-attachment-preview__unavailable" role="status">
+            {{ "chat.attachments.previewUnavailable" | t }}
+          </div>
+        }
+      }
+    }
+    @case ("state") {
+      <app-attachment-state-card
+        [kind]="shown.kind"
+        [label]="content().title"
+        [mimeType]="content().mimeType ?? undefined"
+        [sizeBytes]="shown.sizeBytes"
+        [downloadHref]="shown.src"
+        [downloadPending]="shown.pending"
+        [imagePreview]="shown.showsImage"
+        [previewRatio]="shown.ratio"
+        [error]="shown.error"
+        [onRetry]="shown.retry"
+      >
+        @if (expandImage(); as expand) {
+          <div
+            appSidebarFileMobileImageControls
+            [name]="content().title"
+            [onExpand]="expand"
+          ></div>
+        }
+      </app-attachment-state-card>
+    }
+    @default {
+      <app-compact-attachment-card
+        [kind]="content().attachmentKind ?? 'document'"
+        [label]="content().title"
+        [mimeType]="content().mimeType ?? undefined"
+        [sizeBytes]="shown.sizeBytes"
+        [downloadHref]="shown.src"
+      />
+    }
+  }
+</div>
+<ng-template #pastedTextButtons>
+  @if (pastedText(); as actions) {
+    <button
+      type="button"
+      class="chat-attachment-text-action"
+      [disabled]="actions.disabled"
+      (click)="actions.restore()"
+    >
+      {{ actions.restoreLabel }}
+    </button>
+    <button
+      appIconButton
+      type="button"
+      [label]="actions.removeLabel"
+      [icon]="icons.remove"
+      [disabled]="actions.disabled"
+      (click)="actions.remove()"
+    ></button>
+  }
+</ng-template>

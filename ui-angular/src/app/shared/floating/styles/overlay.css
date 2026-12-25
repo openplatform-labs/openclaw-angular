@@ -1,0 +1,149 @@
+/* Placement by CSS anchors. createOverlayAnchor() sets position-anchor and data-placement. */
+.oc-overlay {
+  --scrollbar-size: var(--scrollbar-size-compact);
+
+  position: fixed;
+  inset: auto;
+  z-index: var(--z-dropdown);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--oc-overlay-max-width, calc(100dvw - 16px)), calc(100dvw - 16px));
+  max-height: min(var(--oc-overlay-max-height, 420px), calc(100dvh - 16px));
+  margin: var(--oc-overlay-distance, 4px) 0 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  position-area: bottom span-right;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline,
+    --oc-overlay-fit,
+    --oc-overlay-fit flip-inline;
+  transform-origin: top left;
+
+  &:is([hidden], [data-phase="hidden"], [popover]:not(:popover-open)) {
+    display: none;
+  }
+
+  &:is([data-placement="top"], [data-placement^="top-"]) {
+    margin: 0 0 var(--oc-overlay-distance, 4px);
+    transform-origin: bottom;
+  }
+
+  &[data-placement="top"] {
+    position-area: top;
+  }
+
+  &:is([data-placement="top-start"], [data-placement="top-end"]:dir(rtl)) {
+    position-area: top span-right;
+    transform-origin: left bottom;
+  }
+
+  &:is([data-placement="top-end"], [data-placement="top-start"]:dir(rtl)) {
+    position-area: top span-left;
+    transform-origin: right bottom;
+  }
+
+  &[data-placement="top-end"]:dir(rtl) {
+    position-area: top span-right;
+    transform-origin: left bottom;
+  }
+
+  &[data-placement="bottom"] {
+    position-area: bottom;
+    transform-origin: top;
+  }
+
+  &:is([data-placement="bottom-end"], [data-placement="bottom-start"]:dir(rtl)) {
+    position-area: bottom span-left;
+    transform-origin: right top;
+  }
+
+  &[data-placement="bottom-end"]:dir(rtl) {
+    position-area: bottom span-right;
+    transform-origin: left top;
+  }
+
+  &:is([data-placement="left"], [data-placement^="left-"]) {
+    margin: 0 var(--oc-overlay-distance, 4px) 0 0;
+    position-area: left;
+    transform-origin: right;
+  }
+
+  &:is([data-placement="right"], [data-placement^="right-"]) {
+    margin: 0 0 0 var(--oc-overlay-distance, 4px);
+    position-area: right;
+    transform-origin: left;
+  }
+
+  &:is([data-placement^="left"], [data-placement^="right"]) {
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --oc-overlay-below,
+      --oc-overlay-above,
+      --oc-overlay-right-center,
+      --oc-overlay-left-center;
+  }
+
+  &[data-placement="left-start"] {
+    position-area: left span-bottom;
+    transform-origin: right top;
+  }
+
+  &[data-placement="left-end"] {
+    position-area: left span-top;
+    transform-origin: right bottom;
+  }
+
+  &[data-placement="right-start"] {
+    position-area: right span-bottom;
+    transform-origin: left top;
+  }
+
+  &[data-placement="right-end"] {
+    position-area: right span-top;
+    transform-origin: left bottom;
+  }
+}
+
+@position-try --oc-overlay-fit {
+  position-area: span-all span-right;
+  align-self: anchor-center;
+  margin: 8px 0;
+}
+
+@position-try --oc-overlay-right-center {
+  position-area: right;
+  margin: 0 0 0 var(--oc-overlay-distance, 4px);
+}
+
+@position-try --oc-overlay-left-center {
+  position-area: left;
+  margin: 0 var(--oc-overlay-distance, 4px) 0 0;
+}
+
+@position-try --oc-overlay-below {
+  position-area: bottom span-right;
+  margin: var(--oc-overlay-distance, 4px) 0 0;
+}
+
+@position-try --oc-overlay-above {
+  position-area: top span-right;
+  margin: 0 0 var(--oc-overlay-distance, 4px);
+}
+
+@keyframes oc-overlay-enter {
+  from {
+    opacity: 0;
+    scale: var(--oc-overlay-enter-scale, 0.95);
+  }
+}
+
+@keyframes oc-overlay-exit {
+  to {
+    opacity: 0;
+    scale: var(--oc-overlay-enter-scale, 0.95);
+  }
+}

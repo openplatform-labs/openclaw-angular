@@ -1,0 +1,99 @@
+@let shown = notice();
+<details
+  class="chat-composer-neighbor-card chat-composer-neighbor-card--warn chat-workspace-conflict-notice"
+  role="status"
+>
+  <summary class="chat-workspace-conflict-notice__summary">
+    <span class="chat-composer-neighbor-card__icon" aria-hidden="true">
+      <svg [appIcon]="icons.warning"></svg>
+    </span>
+    <span class="chat-composer-neighbor-card__copy">
+      <strong>{{ shown.title }}</strong>
+      <span>{{ "chat.workspaceConflict.summary" | t }}</span>
+    </span>
+    <span class="chat-workspace-conflict-notice__chevron" aria-hidden="true">
+      <svg [appIcon]="icons.chevron"></svg>
+    </span>
+    @if (shown.onDismiss) {
+      <button
+        class="chat-error__dismiss"
+        type="button"
+        [attr.aria-label]="'chat.workspaceConflict.dismiss' | t"
+        (click)="dismiss($event)"
+      >
+        <svg [appIcon]="icons.close"></svg>
+      </button>
+    }
+  </summary>
+  <div class="chat-workspace-conflict-notice__content">
+    <ul class="chat-workspace-conflict-paths">
+      @for (entry of shown.paths; track entry.path) {
+        <li>
+          <code>{{ entry.path }}</code>
+          @if (entry.commands; as commands) {
+            <span class="chat-workspace-conflict-path-actions">
+              @for (command of [commands.inspect]; track command) {
+                @let label = "chat.workspaceConflict.inspectCloud" | t;
+                <button
+                  appButton
+                  class="chat-copy-btn"
+                  type="button"
+                  kind="secondary"
+                  size="sm"
+                  (click)="copy($event, command, label, inspect)"
+                >
+                  <span #inspect data-copy-label [textContent]="label"></span>
+                </button>
+              }
+              @for (command of [commands.takeCloud]; track command) {
+                @let label = "chat.workspaceConflict.takeCloud" | t;
+                <button
+                  appButton
+                  class="chat-copy-btn"
+                  type="button"
+                  kind="secondary"
+                  size="sm"
+                  (click)="copy($event, command, label, take)"
+                >
+                  <span #take data-copy-label [textContent]="label"></span>
+                </button>
+              }
+            </span>
+          }
+        </li>
+      }
+    </ul>
+    @if (shown.more) {
+      <p class="chat-workspace-conflict-more">{{ shown.more }}</p>
+    }
+    <details class="chat-workspace-conflict-commands-disclosure">
+      <summary>{{ "chat.workspaceConflict.showCommands" | t }}</summary>
+      <div class="chat-workspace-conflict-ref">
+        <span>{{ "chat.workspaceConflict.stagedResult" | t }}</span>
+        <code>{{ shown.stagedResultRef }}</code>
+        <app-copy-button
+          [text]="shown.stagedResultRef"
+          [label]="'chat.workspaceConflict.copyStagedResult' | t"
+        />
+      </div>
+      @if (commands(); as commands) {
+        <div class="chat-workspace-conflict-commands">
+          @for (command of commands; track command.title) {
+            <div>
+              <span>{{ command.title | t }}</span>
+              <code>{{ command.text }}</code>
+              <app-copy-button [text]="command.text" [label]="command.copy | t" />
+            </div>
+          }
+        </div>
+        <p class="chat-workspace-conflict-command-help">
+          {{ "chat.workspaceConflict.commandHelp" | t }}
+        </p>
+      } @else {
+        <p class="chat-workspace-conflict-command-help">
+          {{ "chat.workspaceConflict.commandsUnavailable" | t }}
+        </p>
+      }
+    </details>
+  </div>
+</details>

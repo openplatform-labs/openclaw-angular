@@ -1,0 +1,81 @@
+<app-skill-library-toolbar
+  [library]="library()"
+  (search)="search.emit()"
+  (workshop)="workshop.emit()"
+/>
+@if (library().state.list?.defaultTarget === "unavailable") {
+  <p class="skill-library__hint">{{ "skillLibrary.signIn" | t }}</p>
+}
+<app-skill-library-feedback [library]="library()" />
+@if (entries(); as entries) {
+  @if (library().state.list; as list) {
+    <p class="skill-library__hint">
+      {{ "skillLibrary.defaultLimit" | t: { count: "" + list.defaultSelectionLimit } }}
+    </p>
+    @if (list.defaultSelectionNotice; as notice) {
+      <app-inline-alert tone="info">{{ notice }}</app-inline-alert>
+    }
+  }
+  <div class="skill-library__search">
+    <app-search-field
+      [label]="'common.search' | t"
+      [placeholder]="'skillLibrary.search' | t"
+      [query]="library().local().query"
+      (queryChange)="library().setLocal({ query: $event })"
+    />
+    <app-refresh-button
+      [label]="'common.refresh' | t"
+      [busy]="library().state.loading"
+      [disabled]="busy()"
+      (refresh)="library().load()"
+    />
+    @if (menu()) {
+      <app-skill-library-page-menu
+        [library]="library()"
+        (search)="search.emit()"
+        (workshop)="workshop.emit()"
+      />
+    }
+  </div>
+  @if (library().state.list) {
+    <app-settings-section [heading]="heading()" [count]="entries.length">
+      @for (entry of entries; track entry.skillId) {
+        <button
+          type="button"
+          class="settings-row settings-row--nav skill-library-row"
+          [id]="'skillSettings.library.' + entry.skillId"
+          [attr.aria-disabled]="locked() ? 'true' : null"
+          (click)="open(entry.skillId)"
+        >
+          <span class="settings-row__text">
+            <span class="settings-row__title">{{ entry.slug }}</span>
+            <span class="settings-row__desc">{{ entry.description }}</span>
+            <span class="settings-row__desc"
+              >{{ entry.ownerLabel }} ·
+              {{ (entry.shared ? "skillLibrary.shared" : "skillLibrary.private") | t }} ·
+              {{ entry.revision.slice(0, 8) }}</span
+            >
+          </span>
+          <span class="settings-row__control">
+            <app-settings-status
+              [kind]="entry.enabled ? 'ok' : 'muted'"
+              [label]="(entry.enabled ? 'skillsPage.enabled' : 'skillsPage.disabled') | t"
+            />
+            <span class="settings-row__chevron" aria-hidden="true"
+              ><svg [appIcon]="chevron"></svg
+            ></span>
+          </span>
+        </button>
+      } @empty {
+        <app-settings-empty
+          [message]="
+            (library().local().query.trim() ? 'skillLibrary.noMatches' : 'skillLibrary.empty') | t
+          "
+        />
+      }
+    </app-settings-section>
+  } @else if (library().state.loading) {
+    <app-settings-group><app-settings-skeleton /></app-settings-group>
+  }
+}
+<app-skill-library-dialogs [library]="library()" />

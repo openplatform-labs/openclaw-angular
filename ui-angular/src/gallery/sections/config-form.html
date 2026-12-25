@@ -1,0 +1,136 @@
+<gallery-state label="Every scalar">
+  <gallery-form [schema]="scalars" [hints]="scalarHints" [value]="scalarValue" />
+</gallery-state>
+
+<gallery-state label="Drafts that the schema refuses">
+  <gallery-form [schema]="errors" [value]="errorValue" [galleryAct]="errorSteps" />
+</gallery-state>
+
+<gallery-state label="Secrets of the gateway">
+  <gallery-form
+    [schema]="secrets"
+    [hints]="secretHints"
+    [value]="secretValue"
+    [extra]="secretExtra"
+    [galleryAct]="secretSteps"
+  />
+</gallery-state>
+
+<gallery-state label="Secrets in the draft of the page: hidden, shown, and as JSON">
+  <app-settings-group>
+    <app-config-node [params]="hiddenSecret" />
+    <app-config-node [params]="shownSecret" />
+    <app-config-node [params]="multilineSecret" />
+  </app-settings-group>
+</gallery-state>
+
+<gallery-state label="Lists and maps">
+  <gallery-form [schema]="collections" [value]="collectionValue" />
+</gallery-state>
+
+<gallery-state label="New entries, and an object that needs all its fields">
+  <gallery-form [schema]="drafts" [galleryAct]="draftSteps" />
+</gallery-state>
+
+<gallery-state label="An owner that refuses changes">
+  <gallery-form
+    refuses
+    [schema]="errors"
+    [value]="errorValue"
+    [galleryAct]="['[aria-label=&quot;Key: red&quot;]=>blue']"
+  />
+</gallery-state>
+
+<gallery-state label="Groups, opened">
+  <gallery-form
+    [schema]="objects"
+    [value]="objectValue"
+    [galleryAct]="['click:[id=&quot;agents.sandbox&quot;]']"
+  />
+</gallery-state>
+
+<gallery-state label="A section with a heading of its own">
+  <gallery-form [schema]="objects" [value]="objectValue" [extra]="curated" />
+</gallery-state>
+
+<gallery-state label="Advanced settings, closed">
+  <gallery-form [schema]="tiers" [hints]="tierHints" [advanced]="false" />
+</gallery-state>
+
+<gallery-state label="Advanced settings, always open">
+  <gallery-form [schema]="tiers" [hints]="tierHints" [extra]="{ canHideAdvanced: false }" />
+</gallery-state>
+
+<gallery-state label="Settings that need the raw editor, with and without one">
+  <gallery-form [schema]="unsupported" />
+  <gallery-form [schema]="unsupported" [raw]="false" />
+</gallery-state>
+
+<gallery-state label="Found by a search, and nothing found">
+  <gallery-form
+    [schema]="objects"
+    [value]="objectValue"
+    [advanced]="false"
+    [extra]="{ searchQuery: 'proxy' }"
+  />
+  <gallery-form [schema]="objects" [extra]="{ searchQuery: 'nothing like this' }" />
+</gallery-state>
+
+<gallery-state label="Disabled">
+  <gallery-form
+    [schema]="scalars"
+    [hints]="scalarHints"
+    [value]="scalarValue"
+    [extra]="{ disabled: true }"
+  />
+</gallery-state>
+
+<gallery-state label="Actions and rows of the page">
+  <app-config-form
+    [form]="{
+      schema: { type: 'object', properties: tiers },
+      uiHints: tierHints,
+      value: {},
+      showSectionDocs: false,
+    }"
+    [onPatch]="keep"
+  >
+    <ng-template appConfigFormActions>
+      <button appButton type="button" kind="tertiary">Test</button>
+    </ng-template>
+    <ng-template appConfigFormPrelude>
+      <app-settings-row label="Status"><app-settings-value value="Running" /></app-settings-row>
+    </ng-template>
+  </app-config-form>
+</gallery-state>
+
+<gallery-state label="Only the groups, opened by a link to a setting">
+  <app-config-tier-groups
+    linkedSetting="gateway.bind"
+    [params]="tierParams()"
+    [(revealAdvanced)]="advanced"
+  />
+</gallery-state>
+
+<gallery-state label="Below a heading of the page that says the same">
+  <gallery-form [schema]="relay" [hints]="relayHints" [extra]="noHeading" />
+</gallery-state>
+
+<gallery-state label="Saved when the field is left">
+  <app-settings-group>
+    <app-config-node [params]="savedOnLeave()" />
+    <app-settings-row label="Saved"
+      ><app-settings-value [value]="'' + saved()['retries']"
+    /></app-settings-row>
+  </app-settings-group>
+</gallery-state>
+
+<gallery-state label="Compact, for a small form">
+  <app-settings-group><app-config-node [params]="compact" /></app-settings-group>
+</gallery-state>
+
+<gallery-state label="Without a schema, with one that is no object, and without settings">
+  <app-config-form [form]="noSchema" [onPatch]="refuse" />
+  <app-config-form [form]="wrongSchema" [onPatch]="refuse" />
+  <app-config-form [form]="emptySection" [onPatch]="refuse" />
+</gallery-state>

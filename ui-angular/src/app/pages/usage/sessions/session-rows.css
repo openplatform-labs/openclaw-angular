@@ -1,0 +1,106 @@
+/* From ui/src/styles/usage.css. */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.session-bar-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px var(--space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  transition: background 0.12s var(--ease-out);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+  }
+
+  &.selected {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+}
+
+.session-bar-selection {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: 2px;
+  }
+}
+
+.session-bar-title,
+.session-bar-meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-bar-title {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.session-bar-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.session-bar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.session-bar-value {
+  min-width: 5rem;
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .session-bar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .session-bar-actions {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-bar-row {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .session-bar-row.selected {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

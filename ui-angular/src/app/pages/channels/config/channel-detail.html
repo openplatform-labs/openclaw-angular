@@ -1,0 +1,73 @@
+<openclaw-modal-dialog [label]="label()" width="640px" (modalCancel)="close($event)">
+  <div class="oc-dialog channels-detail">
+    <openclaw-dialog-header (closeRequest)="close()">
+      <ng-container ngProjectAs="[dialogTitle]">
+        <app-channel-icon
+          variant="picker"
+          [channelId]="channelId()"
+          [label]="label()"
+          [pictureUrl]="picture()"
+        />
+        {{ label() }}
+      </ng-container>
+      <app-channel-status dialogDescription [channelId]="channelId()" [view]="view()" />
+    </openclaw-dialog-header>
+
+    <div class="oc-dialog__body channels-detail__body">
+      @let details = view().presentation.details;
+      @let owned = details.has(channelId());
+      <app-channel-problem [channelId]="channelId()" [view]="view()" />
+      @if (owned) {
+        <app-channel-settings-slot [channelId]="channelId()" [presentation]="details" />
+      } @else {
+        <app-channel-accounts [channelId]="channelId()" [view]="view()" />
+        <app-channel-config [channelId]="channelId()" [view]="view()" />
+      }
+      <app-pairing-accounts [channelId]="channelId()" [view]="view()" />
+      @if (!owned) {
+        <app-channel-detail-facts [channelId]="channelId()" [view]="view()" />
+      }
+    </div>
+
+    <app-channel-feedback [channelId]="channelId()" [view]="view()" />
+
+    <openclaw-modal-actions class="oc-dialog__footer channels-detail__footer">
+      <span class="channels-detail__saved" role="status">{{ savedText() }}</span>
+      <a appButton kind="ghost" [href]="docsUrl()" target="_blank" rel="noreferrer">{{
+        "common.docs" | t
+      }}</a>
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        [title]="view().canAdmin ? '' : ('channels.hub.adminRequiredTooltip' | t)"
+        [disabled]="!view().canAdmin || !view().channels.connected"
+        (click)="view().onStartSetup(channelId())"
+      >
+        {{ "channels.hub.runSetup" | t }}
+      </button>
+      @if (edited()) {
+        <div class="channels-detail__decide">
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [disabled]="saving()"
+            (click)="view().onConfigDiscard(channelId())"
+          >
+            {{ "channels.config.discard" | t }}
+          </button>
+          <button
+            appButton
+            type="submit"
+            [attr.form]="formId()"
+            [busy]="saving()"
+            [disabled]="!view().canAdmin || !view().channels.connected"
+          >
+            {{ "common.save" | t }}
+          </button>
+        </div>
+      }
+    </openclaw-modal-actions>
+  </div>
+</openclaw-modal-dialog>

@@ -1,0 +1,105 @@
+@let setting = ids();
+@let titles = help();
+<app-settings-row
+  stacked="narrow"
+  [setting]="setting.primary"
+  [label]="'modelProviders.defaults.primary' | t"
+>
+  <span data-row-description><ng-content select="[data-primary-description]" /></span>
+  <app-model-params-picker [params]="rows.primary()" />
+</app-settings-row>
+
+@let thinking = rows.thinking();
+<app-settings-row stacked="narrow" [setting]="setting.thinking">
+  <app-model-setting-title
+    data-row-label
+    [heading]="'quickSettings.model.thinking' | t"
+    [helpId]="scope() + '-thinking-help'"
+    [helpLabel]="'modelProviders.defaults.thinkingHelpLabel' | t"
+    [paragraphs]="titles.thinking"
+  />
+  <app-settings-segmented
+    [label]="'quickSettings.model.thinking' | t"
+    [options]="thinking.options"
+    [value]="thinking.value"
+    [disabled]="thinking.disabled"
+    [saving]="thinking.saving"
+    [orientation]="thinking.options.length > 3 ? 'vertical' : undefined"
+    (valueChange)="thinking.choose($event)"
+    (reselect)="$event === '' && thinking.choose('')"
+  />
+</app-settings-row>
+
+@let speed = rows.speed();
+<app-settings-row stacked="narrow" [setting]="setting.speed">
+  <app-model-setting-title
+    data-row-label
+    [heading]="'quickSettings.model.fastMode' | t"
+    [helpId]="scope() + '-fast-mode-help'"
+    [helpLabel]="'modelProviders.defaults.fastModeHelpLabel' | t"
+    [paragraphs]="titles.speed"
+  />
+  <app-settings-segmented
+    [label]="'quickSettings.model.fastMode' | t"
+    [options]="speed.options"
+    [value]="speed.value"
+    [disabled]="speed.disabled"
+    [saving]="speed.saving"
+    (valueChange)="speed.choose($event)"
+    (reselect)="$event === '' && speed.choose('')"
+  />
+</app-settings-row>
+
+<button
+  appSettingsNavRow
+  data-models-more-settings
+  [setting]="setting.more"
+  [label]="'modelProviders.defaults.moreSettings' | t"
+  [attr.aria-expanded]="rows.moreOpen()"
+  (navigate)="rows.toggleMore()"
+></button>
+
+@if (rows.moreOpen()) {
+  <app-fallback-model-row
+    [setting]="setting.fallback"
+    [params]="rows.fallback()"
+    [editor]="editor('fallback')"
+  />
+  <app-settings-row stacked="narrow" [setting]="setting.subagent">
+    <app-model-setting-title
+      data-row-label
+      [heading]="'modelProviders.defaults.subagent' | t"
+      [helpId]="scope() + '-subagent-help'"
+      [helpLabel]="'modelProviders.defaults.subagentHelpLabel' | t"
+      [paragraphs]="titles.subagent"
+    />
+    <app-model-params-picker [params]="rows.subagent()" />
+  </app-settings-row>
+  <app-settings-row stacked="narrow" [setting]="setting.utility">
+    <app-model-setting-title
+      data-row-label
+      [heading]="'modelProviders.defaults.utility' | t"
+      [helpId]="scope() + '-utility-help'"
+      [helpLabel]="'modelProviders.defaults.utilityHelpLabel' | t"
+      [paragraphs]="titles.utility"
+    />
+    <span data-row-description><ng-content select="[data-utility-description]" /></span>
+    <app-model-params-picker [params]="rows.utility()" />
+  </app-settings-row>
+  <app-fallback-model-row
+    [setting]="setting.utilityFallback"
+    [params]="rows.utilityFallback()"
+    [editor]="editor('utilityFallback')"
+  />
+  <app-settings-row stacked="narrow" [setting]="setting.decision">
+    <app-model-setting-title
+      data-row-label
+      [heading]="'chat.modelControls.decisionLabel' | t"
+      [helpId]="scope() + '-decision-help'"
+      [helpLabel]="'modelProviders.defaults.decisionHelpLabel' | t"
+      [paragraphs]="titles.decision"
+    />
+    <app-model-params-picker [params]="rows.decision()" />
+  </app-settings-row>
+}
+<ng-content select="[data-settings-message]" />

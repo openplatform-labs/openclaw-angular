@@ -1,0 +1,102 @@
+<section
+  class="custodian custodian--page"
+  [class.custodian--setup-required]="setupRequired()"
+  [class.custodian--actions-in-topbar]="actionsInTopbar()"
+>
+  <header
+    class="custodian__header custodian__column"
+    [class.custodian__header--minimal]="onboarding()"
+  >
+    @if (!onboarding()) {
+      <div class="custodian__identity">
+        <div class="custodian__mark" aria-hidden="true">
+          <openclaw-mascot [mood]="thinking() ? 'thinking' : 'idle'" [size]="38" />
+        </div>
+        <div>
+          <h1>{{ "custodian.title" | t }}</h1>
+          <p>{{ "custodian.subtitleCaretaker" | t }}</p>
+        </div>
+      </div>
+    }
+    <div class="custodian__header-actions">
+      @if (onboarding()) {
+        <openclaw-sidebar-attention />
+      }
+      @if (history.available()) {
+        @let closed = !history.open();
+        @if (onboarding()) {
+          <button
+            class="custodian__history-toggle"
+            appButton
+            type="button"
+            kind="ghost"
+            [attr.aria-expanded]="!closed"
+            [disabled]="closed && !history.canLoad()"
+            (click)="history.toggle()"
+          >
+            {{ "custodian.history.button" | t }}
+          </button>
+        } @else {
+          <app-floating-header-actions>
+            <button
+              data-header-fallback
+              class="custodian__history-toggle"
+              appButton
+              type="button"
+              kind="ghost"
+              [attr.aria-expanded]="!closed"
+              [disabled]="closed && !history.canLoad()"
+              (click)="history.toggle()"
+            >
+              {{ "custodian.history.button" | t }}
+            </button>
+            <button
+              appIconButton
+              class="custodian__history-toggle custodian__history-toggle--topbar"
+              [size]="36"
+              [icon]="historyIcon"
+              [label]="'custodian.history.button' | t"
+              [attr.aria-expanded]="!closed"
+              [disabled]="closed && !history.canLoad()"
+              (click)="history.toggle()"
+            ></button>
+          </app-floating-header-actions>
+        }
+      }
+      @if (onboarding()) {
+        <cds-button size="sm" kind="ghost" (click)="exitSetup()">{{
+          "custodian.exitSetup" | t
+        }}</cds-button>
+      }
+    </div>
+  </header>
+  <openclaw-custodian-surface
+    class="custodian__column"
+    [store]="store()"
+    [actions]="actions"
+    [onboarding]="onboarding()"
+    [newAgentIntent]="newAgentIntent()"
+    [channelOnboardingContent]="channelNudge"
+    [historyContent]="historyPanel"
+  />
+  <ng-template #channelNudge>
+    @if (channels.nudge(); as nudge) {
+      <app-custodian-channel-onboarding-nudge
+        [error]="nudge.error"
+        [retrying]="nudge.retrying"
+        (action)="channels.act()"
+        (dismiss)="channels.dismiss()"
+      />
+    }
+  </ng-template>
+  <ng-template #historyPanel>
+    @if (history.open() && history.available()) {
+      <app-custodian-change-history
+        [snapshot]="history.snapshot()"
+        [loading]="history.loading()"
+        [canLoad]="history.canLoad()"
+        (load)="history.load($event)"
+      />
+    }
+  </ng-template>
+</section>

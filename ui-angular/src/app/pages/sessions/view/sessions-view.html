@@ -1,0 +1,66 @@
+<app-hub-page-header
+  class="sessions-hub-header"
+  active="sessions"
+  subtitle=""
+  [tabs]="hub.tabs()"
+  (tabSelect)="hub.open($event)"
+>
+  <openclaw-agent-scope-control
+    data-header-action
+    [agents]="store.agents()"
+    [selection]="store.agentSelection"
+    [selectedId]="store.agentScopeId()"
+  />
+</app-hub-page-header>
+<app-settings-workspace
+  id="sessions-hub-panel"
+  role="tabpanel"
+  aria-labelledby="sessions-tab-sessions"
+>
+  <app-settings-page wide class="sessions-page">
+    <section appSessionHub [attr.aria-label]="'sessionsView.title' | t">
+      @if (store.selecting()) {
+        <app-session-selection-bar />
+      } @else {
+        <app-sessions-toolbar />
+      }
+      @if (store.errorMessage(); as message) {
+        <app-inline-alert tone="danger" role="alert">{{ message }}</app-inline-alert>
+      }
+      @if (store.rosterError(); as message) {
+        @if (message !== store.errorMessage()) {
+          <app-inline-alert tone="danger" role="alert">{{ message }}</app-inline-alert>
+        }
+      }
+      @if (store.transcriptSearch().status !== "idle") {
+        <app-transcript-search-results />
+      }
+      @if (store.showSkeleton()) {
+        <app-session-skeleton-rows [grouped]="store.groupBy() !== 'none'" />
+      } @else {
+        <app-session-list />
+      }
+      <div role="status" aria-live="polite">
+        @if (store.emptyMessage(); as message) {
+          <div class="sessions-empty">
+            <div class="sessions-empty__message">
+              <svg [appIcon]="store.filtered() ? icons.filtered : icons.empty"></svg>
+              <span>{{ message }}</span>
+            </div>
+            @if (store.filtered()) {
+              <cds-button kind="ghost" size="sm" (click)="store.clearFilters()">{{
+                "sessionsView.clearFilters" | t
+              }}</cds-button>
+            }
+          </div>
+        }
+      </div>
+      @if (store.hasMore()) {
+        <app-session-load-more />
+      }
+    </section>
+  </app-settings-page>
+</app-settings-workspace>
+@defer (when store.menu() !== null) {
+  <openclaw-session-menu [props]="menuProps()" />
+}

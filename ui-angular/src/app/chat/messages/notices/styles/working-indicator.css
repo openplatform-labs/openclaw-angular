@@ -1,0 +1,217 @@
+/* The agent works: status line, dots and claw. From ui/src/styles/chat/working-indicator.css. */
+.chat-bubble.chat-reading-indicator {
+  width: fit-content;
+  padding: 10px 16px;
+}
+
+.chat-group.assistant .chat-bubble.chat-reading-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.chat-group--working .chat-group-messages {
+  padding-inline-start: var(--chat-avatar-gutter, 46px);
+}
+
+.chat-reading-indicator {
+  --claw-cycle: 2.4s;
+  --claw-surprise-delay: 4.8s;
+
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--accent);
+}
+
+.chat-working-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  animation: chatWorkingIndicatorEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chat-working-indicator--continued {
+  animation: none;
+}
+
+.chat-reading-indicator--brand {
+  animation: chatWorkingDotPulse 1.2s ease-in-out infinite;
+
+  & openclaw-theme-brand-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.chat-reading-indicator--neutral {
+  gap: 3px;
+
+  & > span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: chatWorkingDotPulse 1.2s ease-in-out infinite;
+  }
+
+  & > span:nth-child(2) {
+    animation-delay: 150ms;
+  }
+
+  & > span:nth-child(3) {
+    animation-delay: 300ms;
+  }
+}
+
+@keyframes chatWorkingDotPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.chat-working-indicator__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-working-indicator__icon {
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+}
+
+.chat-working-indicator__elapsed {
+  color: var(--muted);
+}
+
+button.chat-working-indicator__subagents {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--text) 50%, var(--muted));
+  font: inherit;
+
+  &:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+}
+
+.chat-working-indicator--continuation {
+  gap: 6px;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+.chat-reading-indicator svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
+  animation: chatWorkingClawFlex var(--claw-cycle) ease-out infinite;
+  will-change: transform;
+
+  & .claw-icon__jaw {
+    transform-box: view-box;
+    transform-origin: 8.6px 11px;
+    transform: rotate(-10deg);
+    animation: chatWorkingClawSnip var(--claw-cycle) ease-out infinite;
+    will-change: transform;
+  }
+}
+
+.chat-reading-indicator--shadowbox::after {
+  content: "✦";
+  position: absolute;
+  right: -14px;
+  top: -2px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0;
+  animation: chatWorkingClawPow 1.2s ease-out var(--claw-surprise-delay) 1;
+  pointer-events: none;
+}
+
+@keyframes chatWorkingIndicatorEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+
+  72% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chatWorkingClawFlex {
+  0%,
+  6%,
+  42%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  10%,
+  22%,
+  26% {
+    transform: rotate(-4deg);
+  }
+
+  16%,
+  32% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes chatWorkingClawSnip {
+  0%,
+  6%,
+  42%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  10% {
+    transform: rotate(-26deg);
+  }
+
+  16%,
+  32% {
+    transform: rotate(4deg);
+  }
+
+  22%,
+  26% {
+    transform: rotate(-24deg);
+  }
+}
+
+/* Drawn as backgrounds, which this mode removes. */
+@media (forced-colors: active) {
+  .chat-reading-indicator--neutral > span {
+    background: CanvasText;
+  }
+}

@@ -1,0 +1,87 @@
+@let view = details.view();
+@if (view.loading) {
+  <div class="chat-ci__notice" role="status">{{ view.loading }}</div>
+}
+@if (view.notice; as notice) {
+  <div class="chat-ci__notice" role="status" [attr.data-state]="notice.state">
+    <span>
+      {{ notice.text }}
+      @if (notice.retryAfter) {
+        {{ notice.retryAfter }}
+      }
+    </span>
+    <button
+      appButton
+      type="button"
+      kind="tertiary"
+      class="chat-ci__retry"
+      [disabled]="notice.retry.disabled"
+      (click)="details.retry()"
+    >
+      {{ notice.retry.label }}
+    </button>
+  </div>
+}
+<div class="chat-ci__jobs" [attr.aria-busy]="view.busy">
+  @for (job of view.jobs; track job.id) {
+    <ng-container [ngTemplateOutlet]="jobRow" [ngTemplateOutletContext]="{ $implicit: job }" />
+  }
+  @if (view.skipped; as skipped) {
+    <details class="chat-ci__skipped">
+      <summary [attr.data-form-control]="menuControls() ? '' : null">
+        <app-ci-check-status [status]="skipped.status" />
+        <span>{{ skipped.label }}</span>
+        <span class="chat-ci__chevron" aria-hidden="true"
+          ><svg [appIcon]="icons.chevronDown"></svg
+        ></span>
+      </summary>
+      @for (job of skipped.jobs; track job.id) {
+        <ng-container [ngTemplateOutlet]="jobRow" [ngTemplateOutletContext]="{ $implicit: job }" />
+      }
+    </details>
+  }
+  @if (view.empty) {
+    <div class="chat-ci__notice">{{ view.empty }}</div>
+  }
+</div>
+
+<ng-template #jobRow appCiJob let-job>
+  <details
+    #row
+    class="chat-ci__job"
+    [attr.data-state]="job.state"
+    [attr.data-check-id]="job.id"
+    [open]="job.open"
+    (toggle)="details.toggle(job.id, row.open)"
+  >
+    <summary class="chat-ci__job-summary" [attr.data-form-control]="menuControls() ? '' : null">
+      <app-ci-check-status [status]="job.status" />
+      <span class="chat-ci__name">{{ job.name }}</span>
+      <span class="chat-ci__duration">{{ job.duration }}</span>
+      <span class="chat-ci__chevron" aria-hidden="true"
+        ><svg [appIcon]="icons.chevronDown"></svg
+      ></span>
+    </summary>
+    <div class="chat-ci__job-detail">
+      @if (job.steps.length > 0) {
+        <ol class="chat-ci__steps" role="list">
+          @for (step of job.steps; track step.number) {
+            <li class="chat-ci__step" [attr.data-state]="step.status.state" [value]="step.number">
+              <app-ci-check-status [status]="step.status" />
+              <span class="chat-ci__name">{{ step.name }}</span>
+              <span class="chat-ci__duration">{{ step.duration }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <div class="chat-ci__empty-steps">{{ job.noSteps }}</div>
+      }
+      @if (job.link; as link) {
+        <a class="chat-ci__job-link" [href]="link.href" target="_blank" rel="noopener noreferrer">
+          {{ link.label }}
+          <svg [appIcon]="icons.externalLink"></svg>
+        </a>
+      }
+    </div>
+  </details>
+</ng-template>

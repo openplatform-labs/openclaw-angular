@@ -1,0 +1,104 @@
+@let details = server();
+<div class="mcp-server-row__head" [attr.id]="settingId()">
+  <button
+    type="button"
+    class="mcp-server-row__summary"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="detailId()"
+    (click)="openChange.emit(!open())"
+  >
+    <span class="mcp-server-row__name" [attr.id]="settingId() + '-title'"
+      ><app-middle-truncated [head]="parts().head" [tail]="parts().tail"
+    /></span>
+    <span class="mcp-server-row__status">
+      @if (status(); as status) {
+        <app-settings-status
+          [kind]="status.kind"
+          [dot]="status.kind !== 'muted'"
+          [label]="status.key | t"
+        />
+      }
+    </span>
+    <span class="mcp-server-row__target" [attr.title]="details.target || null">
+      @if (signedIn()) {
+        <app-settings-status kind="ok" [label]="'mcpServers.authenticationSaved' | t" />{{ " " }}
+      }
+      {{ details.target || ("mcpServers.missingTransport" | t) }}
+    </span>
+    <svg class="mcp-server-row__chevron" [appIcon]="chevronDown"></svg>
+  </button>
+  <span class="mcp-server-row__switch" [attr.title]="blockedReason()">
+    <app-switch
+      [label]="details.name"
+      [description]="blockedReason() ?? undefined"
+      [checked]="enabled()"
+      [accept]="request"
+      [disabled]="blockedReason() !== null"
+      [saving]="saving()"
+    />
+  </span>
+</div>
+@if (open()) {
+  <div class="mcp-server-row__detail" [attr.id]="detailId()">
+    @if (facts(); as facts) {
+      <span class="settings-row__desc">{{ facts }}</span>
+    }
+    @if (note(); as note) {
+      <div class="mcp-server-row__note">
+        <span
+          class="settings-row__desc"
+          [class.mcp-server-row__note-error]="runtime().kind === 'failing'"
+          >{{ note }}</span
+        >
+        @if (canSignIn()) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [attr.aria-label]="'mcpServers.signInNamed' | t: { name: details.name }"
+            [disabled]="disabled()"
+            (click)="signIn.emit()"
+          >
+            {{ "mcpServers.signIn" | t }}
+          </button>
+        }
+      </div>
+    }
+    @if (runtime().tools.length > 0) {
+      <section class="mcp-server-tools">
+        <h3 class="mcp-server-row__label">{{ "mcpServers.tools" | t }}</h3>
+        <ul class="mcp-server-tools__list">
+          @for (tool of runtime().tools; track tool.id) {
+            <li>
+              <code>{{ tool.label.trim() || tool.mcpToolName }}</code>
+              @if (tool.description) {
+                <span class="settings-row__desc">{{ tool.description }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    <ng-content />
+    <div class="mcp-server-row__footer">
+      <button
+        appButton
+        type="button"
+        kind="ghost"
+        class="mcp-server-row__remove"
+        [attr.aria-label]="'mcpServers.removeNamed' | t: { name: details.name }"
+        [attr.title]="blockedReason()"
+        [disabled]="disabled()"
+        (click)="remove.emit()"
+      >
+        {{ "common.remove" | t }}
+      </button>
+      @if (command(); as command) {
+        <div class="mcp-command">
+          <code>{{ command }}</code>
+          <app-copy-button bare [text]="command" [label]="'common.copy' | t" />
+        </div>
+      }
+    </div>
+  </div>
+}

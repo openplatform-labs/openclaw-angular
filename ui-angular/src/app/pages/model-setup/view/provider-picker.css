@@ -1,0 +1,128 @@
+/* From ui/src/styles/model-setup.css, with the frame of a field of Carbon v12. */
+.model-setup-provider-select {
+  display: block;
+  min-width: 0;
+}
+
+.model-setup-provider-select__trigger {
+  --provider-field: var(--cds-field);
+
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 6px var(--field-padding-inline);
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+  background:
+    linear-gradient(var(--provider-field), var(--provider-field)) padding-box,
+    linear-gradient(
+        to bottom,
+        var(--cds-border-subtle) calc(100% - 4px),
+        var(--cds-border-strong) 100%
+      )
+      border-box;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--field-font-size);
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    --provider-field: var(--cds-field-hover);
+  }
+
+  &[aria-expanded="true"] {
+    border-color: var(--field-focus-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    background: var(--cds-field);
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+
+    > app-setup-icon {
+      opacity: 0.5;
+    }
+
+    :is(
+      .model-setup-provider-select__copy > *,
+      .model-setup-provider-select__chevron,
+      .model-setup-provider-select__placeholder-icon
+    ) {
+      color: inherit;
+    }
+  }
+}
+
+.model-setup-provider-select__copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  > strong {
+    font-weight: 500;
+  }
+
+  > :is(span, small) {
+    color: var(--muted);
+    font-size: var(--control-ui-text-xs);
+    line-height: 1.35;
+  }
+}
+
+/* The field keeps its height for every choice. The menu shows the whole text. */
+.model-setup-provider-select__trigger .model-setup-provider-select__copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-setup-provider-select__chevron,
+.model-setup-provider-select__placeholder-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--muted);
+}
+
+.model-setup-provider-select__placeholder-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.model-setup-provider-select__menu.oc-menu {
+  width: anchor-size(width);
+  max-width: calc(100vw - 32px);
+  max-height: min(420px, 58dvh);
+
+  .model-setup-provider-select__option {
+    height: auto;
+    min-height: 40px;
+    padding-block: 6px;
+  }
+
+  .model-setup-provider-select__option .oc-menu-item__icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .oc-menu-item__label {
+    white-space: normal;
+  }
+}
+
+@media (forced-colors: active) {
+  .model-setup-provider-select__trigger {
+    border-color: ButtonBorder;
+  }
+}

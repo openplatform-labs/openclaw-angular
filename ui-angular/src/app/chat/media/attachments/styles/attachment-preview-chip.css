@@ -1,0 +1,44 @@
+/* From ui/src/styles/chat/selection-annotations.css. */
+.chat-selection-annotations__chip.chat-attachment-thumb {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 30px;
+  white-space: nowrap;
+}
+
+.chat-selection-annotations__chip .chat-attachment-file {
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+  padding: 6px 10px;
+}
+
+.chat-selection-annotations__chip:focus-visible,
+.chat-selection-annotations__chip:has(> .chat-selection-annotations__trigger:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.chat-selection-annotations__trigger {
+  border: none;
+  outline: none;
+}
+
+.chat-selection-annotations__chip .chat-attachment-preview-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.chat-selection-annotations__label,
+.chat-attachment-preview-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

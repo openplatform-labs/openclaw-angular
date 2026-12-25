@@ -1,0 +1,113 @@
+@if (!open()) {
+  @if (discovery()) {
+    <app-plugins-hub-header
+      active="skills"
+      [tabs]="service.hubTabs()"
+      (tabSelect)="selectTab($event)"
+    >
+      <button
+        appIconButton
+        data-header-action
+        [size]="36"
+        [icon]="settingsIcon"
+        [label]="'skillDiscovery.settings' | t"
+        (click)="page.pages.openSettings()"
+      ></button>
+    </app-plugins-hub-header>
+  } @else {
+    <app-settings-page-header [heading]="'tabs.skills' | t" [subtitle]="'subtitles.skills' | t" />
+  }
+}
+<app-settings-workspace>
+  <div
+    [style.contain]="discovery() ? null : 'layout'"
+    [attr.id]="panel()?.id"
+    [attr.role]="panel()?.role"
+    [attr.aria-labelledby]="panel()?.labelledBy"
+  >
+    <div
+      #list
+      class="skills-list-surface"
+      tabindex="-1"
+      [hidden]="open()"
+      (focusin)="remember($event)"
+    >
+      <app-settings-page wide [class.settings-list]="!discovery()">
+        @if (discovery()) {
+          <app-skill-discovery [page]="page" />
+          @if (!open()) {
+            <ng-container [ngTemplateOutlet]="libraryStatus" />
+          }
+        } @else {
+          <app-skill-library
+            [library]="library"
+            [menu]="!open()"
+            (search)="page.pages.openDiscovery()"
+            (workshop)="page.pages.openWorkshop()"
+          />
+          @if (page.inventory.shown()) {
+            <app-skills-inventory [page]="page" [library]="library" />
+          } @else if (page.inventory.error(); as error) {
+            <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+          }
+        }
+      </app-settings-page>
+    </div>
+    @if (open()) {
+      <app-skills-detail-surface [list]="list" [opener]="opener">
+        <app-settings-page wide>
+          @if (discovery()) {
+            <ng-container [ngTemplateOutlet]="libraryStatus" />
+          }
+          @if (page.pages.open(); as target) {
+            @if (target.kind === "clawhub") {
+              @if (lazy.clawHub.failure()) {
+                <ng-container [ngTemplateOutlet]="back" />
+              }
+              <app-chat-import-boundary
+                [source]="lazy.clawHub"
+                [inputs]="{ page, reference: target.ref }"
+                [fallback]="outline"
+              />
+            } @else {
+              @let name = target.skillKey;
+              @if (installed(); as skill) {
+                @if (lazy.installed.failure()) {
+                  <ng-container [ngTemplateOutlet]="back" />
+                }
+                <app-chat-import-boundary
+                  [source]="lazy.installed"
+                  [inputs]="{ page, skill }"
+                  [fallback]="outline"
+                />
+              } @else if (page.state().skillsReport) {
+                <app-skill-page-absent [page]="page" [name]="name" />
+              } @else if (page.error(); as error) {
+                <app-skill-page-absent [page]="page" [name]="name">
+                  <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+                </app-skill-page-absent>
+              } @else if (page.ready() && !page.state().connected) {
+                <app-skill-page-absent [page]="page" [name]="name">
+                  <p role="status">{{ "skillsPage.disconnected" | t }}</p>
+                </app-skill-page-absent>
+              } @else {
+                <app-skill-page-loading [page]="page" [name]="name" />
+              }
+            }
+          }
+        </app-settings-page>
+      </app-skills-detail-surface>
+    }
+  </div>
+</app-settings-workspace>
+
+<ng-template #libraryStatus>
+  <app-skill-library-feedback [library]="library" />
+  <app-skill-library-dialogs [library]="library" />
+</ng-template>
+<ng-template #outline><app-skill-page-loading /></ng-template>
+<ng-template #back>
+  <button appButton type="button" kind="secondary" class="back" (click)="page.pages.close()">
+    {{ "common.back" | t }}
+  </button>
+</ng-template>

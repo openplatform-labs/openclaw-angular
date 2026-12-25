@@ -1,0 +1,181 @@
+<app-skill-library-dialog
+  wide
+  [library]="library()"
+  [heading]="heading()"
+  [shortcut]="!disabled()"
+  (send)="library().save()"
+>
+  @if (library().state.draft; as draft) {
+    @if (library().entry(); as entry) {
+      <p>
+        {{
+          "skillLibrary.ownerRevision"
+            | t: { owner: entry.ownerLabel, revision: entry.revision.slice(0, 8) }
+        }}
+      </p>
+      <app-skill-library-details [entry]="entry" />
+    } @else {
+      <p>{{ "skillLibrary.personalTarget" | t }}</p>
+    }
+    @if (!library().canEdit()) {
+      <p class="skill-library-dialog__state" role="status">{{ "skillLibrary.readOnly" | t }}</p>
+    }
+    <label class="skill-library-dialog__field">
+      <span>{{ "skillLibrary.slug" | t }}</span>
+      <input
+        #slug
+        class="settings-input"
+        name="library-slug"
+        required
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="63"
+        pattern="[a-z0-9][a-z0-9\-]{0,62}"
+        [title]="'skillLibrary.slugHelp' | t"
+        [disabled]="disabled()"
+        [value]="draft.slug"
+        (input)="rename(slug.value)"
+      />
+    </label>
+    <div class="skill-library-dialog__row">
+      <div class="skill-library-dialog__field">
+        <span aria-hidden="true">{{ "skillLibrary.file" | t }}</span>
+        <app-settings-select
+          #filePicker
+          [label]="'skillLibrary.file' | t"
+          [options]="files()"
+          [value]="draft.selectedFile"
+          (valueChange)="selectFile($event)"
+        />
+      </div>
+      @if (support() && library().canEdit()) {
+        <button
+          appButton
+          type="button"
+          kind="secondary"
+          data-action="delete-file"
+          [disabled]="disabled()"
+          (click)="deleteFile()"
+        >
+          {{ "skillLibrary.deleteFile" | t }}
+        </button>
+      }
+    </div>
+    @if (library().canEdit() && draft.removedFile; as removed) {
+      <app-inline-alert tone="info">
+        {{ "skillLibrary.fileRemoved" | t: { path: removed.file.path } }}
+        <cds-button
+          data-alert-action
+          data-action="undo-delete-file"
+          size="sm"
+          kind="tertiary"
+          [disabled]="disabled()"
+          (click)="undoDeletion()"
+          >{{ "common.undo" | t }}</cds-button
+        >
+      </app-inline-alert>
+    }
+    @if (library().canEdit() && support(); as support) {
+      <app-checkbox
+        name="library-file-executable"
+        [label]="'skillLibrary.executable' | t"
+        [disabled]="disabled()"
+        [checked]="support.executable === true"
+        (checkedChange)="setExecutable($event)"
+      />
+    }
+    @if (text() !== null) {
+      <label class="skill-library-dialog__field">
+        <span>{{ draft.selectedFile }}</span>
+        <textarea
+          #content
+          name="library-content"
+          class="settings-input skill-library-dialog__source"
+          spellcheck="false"
+          rows="18"
+          [readOnly]="disabled()"
+          [value]="text()"
+          (input)="write(content.value)"
+        ></textarea>
+      </label>
+    } @else {
+      <p>{{ "skillLibrary.binary" | t }}</p>
+    }
+    @if (library().canEdit()) {
+      <div class="skill-library-dialog__row">
+        <label class="skill-library-dialog__field">
+          <span>{{ "skillLibrary.newFile" | t }}</span>
+          <input
+            #newFile
+            class="settings-input"
+            name="library-file-path"
+            autocomplete="off"
+            spellcheck="false"
+            [disabled]="disabled()"
+            [value]="library().local().newFilePath"
+            (input)="library().setLocal({ newFilePath: newFile.value })"
+          />
+        </label>
+        <button
+          appButton
+          type="button"
+          kind="secondary"
+          data-action="add-file"
+          [disabled]="disabled() || !library().local().newFilePath.trim()"
+          (click)="addFile()"
+        >
+          {{ "skillLibrary.addFile" | t }}
+        </button>
+      </div>
+    }
+    @if (library().canEdit() && revisions(); as revisions) {
+      <div class="skill-library-dialog__row">
+        <div class="skill-library-dialog__field">
+          <span aria-hidden="true">{{ "skillLibrary.revision" | t }}</span>
+          <app-settings-select
+            [label]="'skillLibrary.revision' | t"
+            [options]="revisions"
+            [value]="draft.rollbackRevision"
+            [disabled]="actionsLocked()"
+            (valueChange)="selectRevision($event)"
+          />
+        </div>
+        <button
+          appButton
+          type="button"
+          kind="secondary"
+          data-action="rollback"
+          [disabled]="actionsLocked() || !draft.rollbackRevision"
+          (click)="library().mutate('rollback')"
+        >
+          {{ "skillLibrary.rollback" | t }}
+        </button>
+      </div>
+    }
+  }
+  <app-skill-library-feedback data-dialog-feedback dialog="editor" [library]="library()" />
+  @if (library().canEdit()) {
+    <openclaw-modal-actions data-dialog-footer class="oc-dialog__footer">
+      @for (action of actions(); track $index) {
+        <cds-button
+          size="md"
+          [attr.data-action]="action"
+          [kind]="action === 'remove' ? 'danger-tertiary' : 'tertiary'"
+          [disabled]="actionsLocked()"
+          (click)="library().mutate(action)"
+          >{{ "skillLibrary." + action | t }}</cds-button
+        >
+      }
+      <button
+        appButton
+        type="submit"
+        kind="primary"
+        size="md"
+        [busy]="busy()"
+        [disabled]="saveDisabled() && !busy()"
+      >
+        {{ (busy() ? "common.saving" : "skillLibrary.save") | t }}
+      </button>
+    </openclaw-modal-actions>
+  }
+</app-skill-library-dialog>

@@ -1,0 +1,119 @@
+/* ui/src/styles/devices.css: command approvals and device bindings. */
+.device-policy__fields,
+.device-allowlist {
+  display: block;
+  margin-inline-start: calc(var(--list-row-icon-size) + var(--space-2));
+
+  .settings-row__title {
+    color: var(--text);
+    font-size: var(--control-ui-text-sm);
+    font-weight: 400;
+  }
+}
+
+.device-policy__fields .settings-row {
+  padding-block: var(--space-2);
+  padding-inline: 0;
+}
+
+.device-policy__pattern {
+  font-family: var(--mono);
+}
+
+.device-policy__error {
+  display: block;
+}
+
+.device-allowlist {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Everything is denied, so the patterns do nothing for now. */
+.device-allowlist--inactive .device-allowlist__entry:not(:hover, :focus-within) {
+  opacity: 0.55;
+}
+
+.device-allowlist__entry {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+
+  .device-entry__part:nth-child(n + 2) {
+    font-family: var(--mono);
+    font-size: var(--control-ui-text-xs);
+  }
+}
+
+.device-allowlist__line {
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-start;
+}
+
+/* One line that grows with a long pattern. */
+textarea.device-allowlist__input.settings-input {
+  flex: 1 1 auto;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+  resize: none;
+  field-sizing: content;
+}
+
+.device-policy__action .settings-status {
+  align-items: baseline;
+  white-space: normal;
+}
+
+/* Stays in sight while the rules above it are edited. */
+.settings-group:has(> .device-policy__save) {
+  overflow: clip;
+}
+
+.device-policy__save {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  background-color: oklch(from var(--card) l c h / 1);
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset-inline: 0;
+    content: "";
+    pointer-events: none;
+  }
+
+  &::before {
+    inset-block-end: 100%;
+    height: var(--space-4);
+    background: linear-gradient(to top, oklch(from var(--card) l c h / 1), transparent);
+  }
+
+  &::after {
+    inset-block-start: 100%;
+    height: 5rem;
+    background-color: inherit;
+  }
+}
+
+@media (max-width: 640px) {
+  .device-policy__fields,
+  .device-allowlist {
+    margin-inline-start: var(--space-3);
+  }
+
+  textarea.device-allowlist__input.settings-input {
+    padding-block: 6px;
+  }
+
+  .settings-row.device-policy__action,
+  openclaw-devices-page .settings-row:has(> .settings-row__control > .settings-row__value) {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      flex: none;
+      width: auto;
+    }
+  }
+}

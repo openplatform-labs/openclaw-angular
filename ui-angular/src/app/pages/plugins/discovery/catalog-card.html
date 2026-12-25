@@ -1,0 +1,71 @@
+<a
+  class="plugin-catalog-card__primary-link"
+  [href]="href()"
+  [attr.aria-label]="plugin().catalog.name"
+  (click)="follow($event)"
+></a>
+<div class="plugin-catalog-card__content">
+  <div class="plugin-catalog-row__main">
+    <app-plugin-art-tile
+      class="plugin-catalog-card__art"
+      neutralFallback
+      [slug]="card.iconId()"
+      [name]="plugin().catalog.name"
+      [iconUrl]="icon().url"
+      [loading]="icon().loading"
+      [registerIcon]="page().icons.register"
+    />
+    <div class="plugin-catalog-row__text">
+      <div class="plugin-card-title-row">
+        <div class="plugin-catalog-row__name">
+          <h3 [title]="plugin().catalog.name">
+            <bdi>{{ plugin().catalog.name }}</bdi>
+          </h3>
+          @if (plugin().catalog.official) {
+            <app-plugin-official-badge />
+          }
+        </div>
+        <app-plugin-author [author]="plugin().catalog.author" />
+      </div>
+      <p class="installed-plugins-card__summary">{{ card.summary() }}</p>
+    </div>
+    <div class="plugin-catalog-card__action">
+      @if (card.signIn(); as account) {
+        <button
+          type="button"
+          class="plugin-catalog-card__install"
+          [attr.aria-label]="account.label"
+          [disabled]="account.disabled"
+          (click)="card.connect()"
+        >
+          {{ connectText() }}
+        </button>
+      } @else if (card.installedState(); as state) {
+        <app-plugin-state-status [state]="state" [showInstalled]="showInstalled()" />
+      } @else {
+        <app-plugin-install-action
+          look="row"
+          rowRetry
+          [register]="page().registerInstallAction"
+          [pluginName]="plugin().catalog.name"
+          [busy]="card.busy()"
+          [tooltip]="view().installTitle()"
+          [disabled]="!card.canInstall()"
+          [progress]="card.progress()"
+          (install)="card.install()"
+          (retry)="card.retry()"
+        />
+      }
+    </div>
+  </div>
+  <app-plugin-row-message [message]="notice()" />
+  @if (disclosure(); as text) {
+    <p class="plugin-catalog-card__disclosure">{{ text }}</p>
+  }
+  <app-plugin-row-message
+    [message]="card.message()"
+    [busy]="card.busy()"
+    [canContinue]="card.canContinue()"
+    (continueInstall)="card.continueInstall()"
+  />
+</div>

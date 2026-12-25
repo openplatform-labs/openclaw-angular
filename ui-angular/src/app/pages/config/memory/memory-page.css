@@ -1,0 +1,39 @@
+.memory-page,
+.memory-page__panel,
+.memory-page__overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The header has its own space below the tabs. */
+.memory-page > .memory-page__panel {
+  gap: 14px;
+  margin-top: 0;
+}
+
+/* One gap between all cards, with or without the generated settings in the middle. */
+.memory-page > .memory-page__panel--settings {
+  gap: 0;
+
+  .config-content {
+    padding-block: 0;
+  }
+
+  /* The reason why they cannot be shown. */
+  .config-content > .settings-empty {
+    padding-block: 0 var(--space-8);
+  }
+
+  app-config-editor ~ .settings-page {
+    padding-top: 0;
+  }
+}
+
+.memory-page__overview > * > .settings-page {
+  padding-bottom: 0;
+}
+
+.memory-upgrade [data-row-description] {
+  display: grid;
+  gap: var(--space-2);
+}

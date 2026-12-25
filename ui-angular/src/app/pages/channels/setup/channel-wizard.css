@@ -1,0 +1,39 @@
+.channels-wizard__subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.channels-wizard__link {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.channels-wizard__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.channels-wizard__message {
+  color: var(--text-strong);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.channels-wizard__note,
+.channels-wizard__output {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.channels-wizard__output--code {
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+}

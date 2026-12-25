@@ -1,0 +1,110 @@
+<gallery-state label="Provider icons">
+  <div class="icons">
+    @for (icon of icons; track icon) {
+      <span><app-provider-icon [provider]="icon" />{{ icon }}</span>
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Sizes, the maker of a model, an icon from the gateway">
+  <div class="icons">
+    @for (size of sizes; track size) {
+      <app-provider-icon provider="anthropic" [size]="size" />
+      <app-provider-icon provider="example-lab" [size]="size" />
+    }
+    <span><app-provider-icon provider="example-lab" family="mistral" />Maker</span>
+    <span><app-provider-icon provider="house" [presentation]="configured" />Configured</span>
+  </div>
+</gallery-state>
+
+<gallery-state label="Model picker">
+  <div class="fields">
+    <app-model-picker
+      id="plain"
+      label="Model"
+      [options]="models"
+      [value]="model()"
+      (valueChange)="model.set($event)"
+    />
+    <app-model-picker
+      id="grouped"
+      label="Model, by provider"
+      groupByProvider
+      showSelectedDetail
+      [options]="models"
+      [value]="other()"
+      (valueChange)="other.set($event)"
+    />
+    <app-model-picker
+      id="many"
+      label="One of 1200 models"
+      [options]="many"
+      [value]="big()"
+      (valueChange)="big.set($event)"
+    />
+    <app-model-picker label="Disabled model" disabled [options]="models" [value]="model()" />
+    <app-model-picker label="Invalid model" invalid [options]="models" value="gone/model" />
+    <app-model-picker
+      id="custom"
+      label="Model or another one"
+      [options]="models"
+      [value]="custom()"
+      [custom]="{ label: 'Another model', placeholder: 'provider/model' }"
+      (valueChange)="custom.set($event)"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Decision model">
+  <div class="fields">
+    <app-decision-model-picker
+      pickerId="decision-inherits"
+      [models]="decisions"
+      [value]="decision()"
+      [inherit]="{ model: 'openai/small' }"
+      (valueChange)="decision.set($event)"
+    />
+    <app-decision-model-picker pickerId="decision-off" value="" [models]="decisions" />
+    <app-decision-model-picker
+      pickerId="decision-gone"
+      value="openai/retired"
+      [models]="decisions"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Model settings of an agent">
+  <app-settings-section heading="Model">
+    <app-model-settings-rows scope="agent" [settings]="rows">
+      <span data-primary-description>Follows the default</span>
+    </app-model-settings-rows>
+  </app-settings-section>
+</gallery-state>
+
+<gallery-state label="Default model settings, all of them, saving, with an error">
+  <app-settings-section heading="Defaults">
+    <app-model-settings-rows scope="model-providers" [settings]="open">
+      <span data-primary-description>For agents without a model of their own</span>
+      <span data-utility-description>Names sessions and writes summaries</span>
+      <ng-template appFallbackChainEditor="fallback"
+        ><ol>
+          <li>OpenAI Large</li>
+          <li>Google Large</li>
+          <li>Mistral Large</li>
+        </ol></ng-template
+      >
+      <app-inline-alert data-settings-message tone="danger"
+        >The gateway refused the change.</app-inline-alert
+      >
+    </app-model-settings-rows>
+  </app-settings-section>
+</gallery-state>
+
+<gallery-state label="Provider usage: limits, costs, both, an error">
+  <div class="usage">
+    <app-provider-usage [usage]="limits" />
+    <app-provider-usage [usage]="costs" />
+    <app-provider-usage [usage]="both" compact />
+    <app-provider-usage [usage]="failed" />
+  </div>
+</gallery-state>

@@ -1,0 +1,44 @@
+.ocid-access__notice,
+.ocid-access__enter,
+.ocid-access__created,
+.ocid-access__confirmation,
+.ocid-access__error,
+.ocid-access > .ocid-access__empty,
+.ocid-access__request-details[open] > p {
+  animation: ocid-access-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes ocid-access-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.ocid-access__row.ocid-access__gone {
+  min-height: 0;
+  padding-block: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    opacity 0.2s,
+    height 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 0.26s,
+    margin 0.26s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocid-access__notice,
+  .ocid-access__enter,
+  .ocid-access__created,
+  .ocid-access__confirmation,
+  .ocid-access__error,
+  .ocid-access > .ocid-access__empty,
+  .ocid-access__request-details[open] > p {
+    animation: none;
+  }
+
+  .ocid-access__row.ocid-access__gone {
+    transition: none;
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": false,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2023",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "paths": {
+      "@ui/*": ["./generated/repo/ui/src/*"],
+      "@openclaw-src/*": ["./generated/repo/src/*"],
+      "@openclaw/acp-core": ["./generated/repo/packages/acp-core/src/index.ts"],
+      "@openclaw/acp-core/*": ["./generated/repo/packages/acp-core/src/*.ts"],
+      "@openclaw/agent-core": ["./generated/repo/packages/agent-core/src/index.ts"],
+      "@openclaw/agent-core/*": ["./generated/repo/packages/agent-core/src/*.ts"],
+      "@openclaw/ai": ["./generated/repo/packages/ai/src/index.ts"],
+      "@openclaw/ai/diagnostics": ["./generated/repo/packages/ai/src/utils/diagnostics.ts"],
+      "@openclaw/ai/event-stream": ["./generated/repo/packages/ai/src/utils/event-stream.ts"],
+      "@openclaw/ai/internal/model-request-body": [
+        "./generated/repo/packages/ai/src/transports/model-request-body.ts"
+      ],
+      "@openclaw/ai/internal/session-resources": [
+        "./generated/repo/packages/ai/src/session-resources.ts"
+      ],
+      "@openclaw/ai/*": ["./generated/repo/packages/ai/src/*.ts"],
+      "@openclaw/gateway-client": ["./generated/repo/packages/gateway-client/src/index.ts"],
+      "@openclaw/gateway-client/*": ["./generated/repo/packages/gateway-client/src/*.ts"],
+      "@openclaw/gateway-protocol": ["./generated/repo/packages/gateway-protocol/src/index.ts"],
+      "@openclaw/gateway-protocol/*": ["./generated/repo/packages/gateway-protocol/src/*.ts"],
+      "@openclaw/llm-core": ["./generated/repo/packages/llm-core/src/index.ts"],
+      "@openclaw/llm-core/diagnostics": [
+        "./generated/repo/packages/llm-core/src/utils/diagnostics.ts"
+      ],
+      "@openclaw/llm-core/event-stream": [
+        "./generated/repo/packages/llm-core/src/utils/event-stream.ts"
+      ],
+      "@openclaw/llm-core/*": ["./generated/repo/packages/llm-core/src/*.ts"],
+      "@openclaw/markdown-core": ["./generated/repo/packages/markdown-core/src/index.ts"],
+      "@openclaw/markdown-core/*": ["./generated/repo/packages/markdown-core/src/*.ts"],
+      "@openclaw/media-core": ["./generated/repo/packages/media-core/src/index.ts"],
+      "@openclaw/media-core/*": ["./generated/repo/packages/media-core/src/*.ts"],
+      "@openclaw/media-generation-core": [
+        "./generated/repo/packages/media-generation-core/src/index.ts"
+      ],
+      "@openclaw/media-generation-core/*": [
+        "./generated/repo/packages/media-generation-core/src/*.ts"
+      ],
+      "@openclaw/media-understanding-common/*": [
+        "./generated/repo/packages/media-understanding-common/src/*.ts"
+      ],
+      "@openclaw/mermaid-renderer": ["./generated/repo/packages/mermaid-renderer/src/renderer.ts"],
+      "@openclaw/mermaid-renderer/*": ["./generated/repo/packages/mermaid-renderer/src/*.ts"],
+      "@openclaw/model-catalog-core": ["./generated/repo/packages/model-catalog-core/src/index.ts"],
+      "@openclaw/model-catalog-core/*": ["./generated/repo/packages/model-catalog-core/src/*.ts"],
+      "@openclaw/net-policy": ["./generated/repo/packages/net-policy/src/index.ts"],
+      "@openclaw/net-policy/*": ["./generated/repo/packages/net-policy/src/*.ts"],
+      "@openclaw/normalization-core": ["./generated/repo/packages/normalization-core/src/index.ts"],
+      "@openclaw/normalization-core/*": ["./generated/repo/packages/normalization-core/src/*.ts"],
+      "@openclaw/openclaw-id-protocol": [
+        "./generated/repo/packages/openclaw-id-protocol/src/index.ts"
+      ],
+      "@openclaw/openclaw-id-protocol/*": [
+        "./generated/repo/packages/openclaw-id-protocol/src/*.ts"
+      ],
+      "@openclaw/retry": ["./generated/repo/packages/retry/src/index.ts"],
+      "@openclaw/retry/*": ["./generated/repo/packages/retry/src/*.ts"],
+      "@openclaw/sdk": ["./generated/repo/packages/sdk/src/index.ts"],
+      "@openclaw/sdk/*": ["./generated/repo/packages/sdk/src/*.ts"],
+      "@openclaw/session-url-contract": [
+        "./generated/repo/packages/session-url-contract/src/index.ts"
+      ],
+      "@openclaw/session-url-contract/*": [
+        "./generated/repo/packages/session-url-contract/src/*.ts"
+      ],
+      "@openclaw/terminal-core": ["./generated/repo/packages/terminal-core/src/index.ts"],
+      "@openclaw/terminal-core/*": ["./generated/repo/packages/terminal-core/src/*.ts"],
+      "@openclaw/workboard-contract": ["./generated/repo/packages/workboard-contract/src/index.ts"],
+      "@openclaw/workboard-contract/*": ["./generated/repo/packages/workboard-contract/src/*.ts"],
+      "@openclaw/worker-runtime": ["./generated/repo/packages/worker-runtime/src/index.ts"],
+      "@openclaw/worker-runtime/*": ["./generated/repo/packages/worker-runtime/src/*.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

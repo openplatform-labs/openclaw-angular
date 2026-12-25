@@ -1,0 +1,65 @@
+openclaw-sidebar-attention {
+  display: contents;
+}
+
+.sidebar-issues-button {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: var(--sidebar-issues-border, 0);
+  border-radius: var(--radius-md);
+  background: var(--sidebar-issues-background, transparent);
+  color: var(--muted);
+}
+
+.sidebar-issues-button:is(:hover, [aria-expanded="true"]):not(:disabled) {
+  background: color-mix(in srgb, var(--bg-hover) 84%, transparent);
+  color: var(--text);
+}
+
+.sidebar-issues-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.sidebar-issues-button__icon {
+  display: inline-flex;
+}
+
+.sidebar-issues-button__icon,
+.sidebar-issues-button__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sidebar-issues-button__count {
+  position: absolute;
+  inset: -1px -1px auto auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: var(--radius-full);
+  background: var(--inbox-attention);
+  color: var(--inbox-attention-foreground);
+  font-size: calc(9px * var(--control-ui-text-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+}
+
+@media (forced-colors: active) {
+  .sidebar-issues-button {
+    border: 1px solid ButtonBorder;
+  }
+
+  .sidebar-issues-button__count {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,238 @@
+/* From ui/src/styles/plugins.css. The page of one plugin, skill or template. */
+.plugin-catalog-detail {
+  --plugin-detail-tone: color-mix(in srgb, var(--text) 4.5%, transparent);
+  --plugin-readme-clamp: 170px;
+
+  container-type: inline-size;
+  display: grid;
+  gap: 30px;
+  min-width: 0;
+}
+
+.plugins-settings-breadcrumb {
+  display: block;
+  min-width: 0;
+
+  .plugin-catalog-detail > & {
+    margin-bottom: -8px;
+  }
+
+  /* On a phone, Carbon gives every entry a line of its own. */
+  cds-breadcrumb-item {
+    display: inline-flex;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The title bar of the desktop app has a way back of its own. */
+.shell--settings.shell--floating-header
+  :is(.plugin-catalog-detail > .plugins-settings-breadcrumb, .plugins-settings-back) {
+  display: none;
+}
+
+.plugin-catalog-detail__hero {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding-bottom: 26px;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.plugin-catalog-detail__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: calc(18px * var(--openclaw-corner-radius-scale));
+  color: var(--accent);
+
+  &:not(.skeleton) {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  > .plugins-tile {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    font-size: 22px;
+
+    &:not(.plugins-tile--fallback, .plugins-tile--white, .skeleton) {
+      background: transparent;
+    }
+
+    &:not(.plugins-tile--fallback) {
+      padding: 14px;
+    }
+  }
+
+  > .plugins-tile--neutral svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 1.5px;
+  }
+}
+
+.plugin-catalog-detail__heading {
+  flex: 1 1 0;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+}
+
+.plugin-catalog-detail__actions {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.plugin-catalog-detail__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 64px;
+  align-items: start;
+
+  .plugin-catalog-detail--no-sidebar > & {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.plugin-catalog-detail__main {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+
+.plugin-catalog-detail__notices {
+  display: contents;
+
+  > p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+}
+
+.plugin-catalog-detail__summary {
+  max-width: 680px;
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.plugin-catalog-detail__panel {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+
+  &:not(:has(> :not(:empty))) {
+    display: none;
+  }
+}
+
+.plugin-catalog-detail__sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-content: start;
+  min-width: 0;
+
+  @media (min-height: 640px) {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+
+.plugin-catalog-detail__readme-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.plugin-catalog-detail :is(.plugin-capabilities, .plugin-catalog-detail__readme-section) h2 {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@container (max-width: 768px) {
+  .plugin-catalog-detail__content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .plugin-catalog-detail__sidebar {
+    position: static;
+    padding-top: 22px;
+    border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  }
+}
+
+@container (max-width: 560px) {
+  .plugin-catalog-detail__hero {
+    flex-wrap: wrap;
+    gap: 14px 12px;
+    padding-bottom: 18px;
+  }
+
+  .plugin-catalog-detail__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: calc(15px * var(--openclaw-corner-radius-scale));
+  }
+
+  .plugin-catalog-detail__heading h1 {
+    font-size: 20px;
+  }
+
+  .plugin-catalog-detail__actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .plugin-catalog-detail__summary {
+    line-height: 1.55;
+  }
+}
+
+@media (forced-colors: active) {
+  .plugin-catalog-detail__hero {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .plugin-catalog-detail__icon {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

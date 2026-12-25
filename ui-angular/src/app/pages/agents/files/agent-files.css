@@ -1,0 +1,101 @@
+/* The text field is from ui/src/styles/{agents,components}.css. cds-textarea has no monospace, wraps lines and cannot be this high. */
+.body {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.workspace {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.agent-file-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+
+  /* The strip has no width of its own. Its scroll buttons get the colour of the card. */
+  > app-hub-tabs {
+    --cds-background: var(--card);
+
+    flex: 1 1 240px;
+  }
+
+  > app-settings-select {
+    flex: none;
+    width: 128px;
+  }
+}
+
+[role="tabpanel"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.agent-file-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.path {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.agent-file-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button[aria-disabled="true"]:not([aria-busy="true"]) {
+  border-color: var(--cds-button-disabled);
+  background: transparent;
+  color: var(--cds-text-disabled);
+  cursor: default;
+}
+
+label {
+  color: var(--cds-text-secondary);
+  font-size: var(--cds-label-01-font-size);
+}
+
+.agent-file-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: clamp(320px, 56vh, 720px);
+  padding: 6px var(--field-padding-inline);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--field-font-size);
+  line-height: 1.5;
+  resize: vertical;
+  white-space: pre;
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  /* There is a placeholder only while there is no text. */
+  &:placeholder-shown {
+    white-space: pre-wrap;
+  }
+
+  /* A reader without the right to write still reads it. */
+  &:disabled {
+    opacity: 1;
+  }
+}

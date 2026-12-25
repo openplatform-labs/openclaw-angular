@@ -1,0 +1,136 @@
+@let shown = view();
+@if (shown.access; as access) {
+  <div class="chat-controls__access-panel">
+    <div class="chat-controls__access-head" [attr.title]="access.requiredHint">
+      <span class="oc-menu-heading__label">
+        {{ access.label }}
+        @if (access.caption) {
+          <span class="chat-controls__access-caption">{{ access.caption }}</span>
+        }
+        @if (access.showsHint) {
+          <span class="chat-controls__access-hint" aria-hidden="true">{{
+            access.requiredHint
+          }}</span>
+        }
+      </span>
+      <app-switch
+        size="sm"
+        [label]="access.label"
+        [description]="access.requiredHint"
+        [checked]="accessChecked()"
+        [disabled]="access.disabled && !access.saving"
+        [saving]="access.saving"
+        [accept]="toggleAccess"
+      />
+    </div>
+  </div>
+}
+@if (shown.effort; as effort) {
+  <div class="chat-controls__reasoning-panel">
+    <app-menu-heading [label]="'chat.modelControls.effort' | t">
+      <span
+        #value
+        class="oc-menu-heading__value chat-controls__effort-value"
+        [attr.data-inherited]="effort.inherited"
+        aria-hidden="true"
+        >{{ effort.text }}</span
+      >
+    </app-menu-heading>
+    @if (effort.stops.length > 1) {
+      <div class="chat-controls__reasoning-slider" [style.--reasoning-fill]="fill()">
+        <span #glow class="chat-controls__reasoning-glow" aria-hidden="true"></span>
+        <div class="chat-controls__reasoning-track" aria-hidden="true">
+          <div class="chat-controls__reasoning-fill">
+            <span #sweep class="chat-controls__reasoning-sweep"></span>
+          </div>
+        </div>
+        <div class="chat-controls__reasoning-dots" aria-hidden="true">
+          @for (stop of effort.stops; track stop.value) {
+            <span
+              class="chat-controls__reasoning-dot"
+              [attr.data-stop]="stop.value"
+              [attr.data-chat-thinking-stop-index]="$index"
+              [attr.data-filled]="!effort.unanchored && $index <= effort.position ? '' : null"
+            ></span>
+          }
+        </div>
+        <input
+          #range
+          class="chat-controls__reasoning-range"
+          [class.chat-controls__reasoning-range--inherit]="effort.inherited"
+          [class.chat-controls__reasoning-range--unanchored]="effort.unanchored"
+          type="range"
+          min="0"
+          [max]="effort.stops.length - 1"
+          step="any"
+          [value]="effort.position"
+          data-chat-thinking-slider="true"
+          [attr.data-chat-thinking-values]="stopValues()"
+          [attr.aria-label]="'chat.selectors.thinkingLevel' | t"
+          [attr.aria-valuetext]="effort.valueText"
+          [disabled]="effort.disabled"
+          (pointerdown)="pointerDown()"
+          (pointermove)="pointerMove($event)"
+          (input)="preview(range)"
+          (change)="commit(range)"
+          (click)="click(range)"
+          (keydown)="keydown($event, range)"
+          (pointercancel)="cancel(range, true)"
+          (blur)="cancel(range)"
+        />
+      </div>
+    } @else if (effort.stops[0]; as stop) {
+      @let chosen = !effort.unanchored;
+      <button
+        class="chat-controls__reasoning-option"
+        [class.chat-controls__reasoning-option--selected]="chosen"
+        type="button"
+        [attr.data-chat-thinking-option]="stop.value || 'default'"
+        [attr.aria-pressed]="chosen"
+        [disabled]="effort.disabled"
+        (click)="chooseOnly($event)"
+      >
+        <span>{{ stop.label }}</span>
+        @if (chosen) {
+          <span class="chat-controls__inline-select-check" aria-hidden="true"
+            ><svg [appIcon]="icons.check"></svg
+          ></span>
+        }
+      </button>
+    }
+  </div>
+}
+@if (shown.speeds.length > 0) {
+  @let speedLabel = "chat.modelControls.speed" | t;
+  <div class="chat-controls__speed-panel chat-controls__speed-panel--inline">
+    <span class="oc-menu-heading__label">{{ speedLabel }}</span>
+    <div
+      class="chat-controls__speed-options chat-controls__speed-options--plain"
+      role="radiogroup"
+      [attr.aria-label]="speedLabel"
+      (keydown)="moveSpeed($event)"
+    >
+      @for (speed of shown.speeds; track speed.value) {
+        <button
+          #speed
+          type="button"
+          role="radio"
+          class="chat-controls__speed-option"
+          [attr.data-chat-speed-option]="speed.value"
+          [attr.aria-checked]="speed.selected"
+          [attr.tabindex]="speed.value === focusableSpeed() ? 0 : -1"
+          [disabled]="speed.disabled"
+          [attr.title]="speed.reason"
+          (click)="selectSpeed($event, speed.value)"
+        >
+          @if (speed.fast; as fast) {
+            <span class="chat-controls__speed-option-icon" aria-hidden="true"
+              ><svg [appIcon]="icons[fast]"></svg
+            ></span>
+          }
+          {{ speed.label }}
+        </button>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,111 @@
+/* The composer of a new session. From ui/src/styles/new-session.css. */
+.new-session-page__composer.agent-chat__composer-shell {
+  margin-top: 0;
+  border-radius: var(--radius-md);
+}
+
+.new-session-page__composer .new-session-page__message {
+  max-height: clamp(
+    10lh + 2 * var(--chat-box-inset),
+    var(--chat-composer-editor-height-limit, 100dvh),
+    12lh + 2 * var(--chat-composer-editor-inset-block)
+  );
+}
+
+.new-session-page__composer > .agent-chat__input {
+  position: relative;
+  z-index: 2;
+
+  &::before {
+    position: absolute;
+    z-index: 1;
+    border-radius: inherit;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
+    content: "";
+    inset: 0;
+    pointer-events: none;
+  }
+}
+
+.new-session-page__composer[data-attachment-drop-active] > .agent-chat__input::before {
+  opacity: 0.1;
+}
+
+.new-session-page--incognito .agent-chat__input {
+  border-color: color-mix(in srgb, var(--text-strong) 22%, transparent);
+  border-style: dashed;
+}
+
+:root[data-theme-mode="light"]
+  .new-session-page:not(.new-session-page--incognito)
+  .new-session-page__composer
+  > .agent-chat__input {
+  border-color: var(--chat-composer-light-outline);
+  box-shadow:
+    0 1px 2px -1px var(--chat-composer-light-outline),
+    0 2px 4px rgb(0 0 0 / 3%);
+
+  &:has(.agent-chat__composer-combobox > :is(textarea, input):focus) {
+    border-color: rgb(0 0 0 / 8%);
+    box-shadow:
+      0 1px 2px -1px rgb(0 0 0 / 8%),
+      0 2px 4px rgb(0 0 0 / 4%);
+  }
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .new-session-page__composer {
+    --chat-composer-bottom-gap: 10px;
+
+    order: 1;
+  }
+
+  .new-session-page__composer .new-session-page__message {
+    max-height: min(10lh, var(--new-session-draft-height-limit, 34svh));
+  }
+}
+
+@container new-session (max-width: 932px) and (max-height: 500px) {
+  .new-session-page__composer.agent-chat__composer-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .new-session-page__context-tray {
+    flex-shrink: 0;
+  }
+
+  .new-session-page__composer > .agent-chat__input,
+  .new-session-page__composer .agent-chat__composer-input-row {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .new-session-page__composer .new-session-page__message {
+    min-height: 48px;
+    max-height: min(10lh, 25cqh);
+  }
+}
+
+@media (max-width: 560px) {
+  :root:not([data-shell-keyboard]):not([data-ipad-browser])
+    .new-session-page__composer
+    > .agent-chat__input--dictating
+    .agent-chat__composer-footer,
+  :root:not([data-shell-keyboard])[data-ipad-browser]
+    .new-session-page__composer
+    > .agent-chat__input--dictating:not(:has(.new-session-page__message:focus))
+    .agent-chat__composer-footer {
+    padding: 4px 8px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-session-page__composer > .agent-chat__input::before {
+    transition: none;
+  }
+}

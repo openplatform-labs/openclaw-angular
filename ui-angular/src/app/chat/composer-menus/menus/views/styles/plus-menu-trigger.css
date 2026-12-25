@@ -1,0 +1,104 @@
+/*
+ * The plus button of the composer. From .agent-chat__attach-menu and .agent-chat__input-btn in
+ * ui/src/styles/chat/composer-surface.css. The frame of the composer sets the sizes.
+ */
+.agent-chat__attach-menu {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+
+  &[hidden] {
+    display: none;
+  }
+
+  .agent-chat__input-btn--attach {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--chat-composer-send-size, 32px);
+    min-width: var(--chat-composer-send-size, 32px);
+    height: var(--chat-composer-send-size, 32px);
+    padding: calc(
+      (var(--chat-composer-send-size, 32px) - var(--chat-composer-primary-surface-size, 32px)) / 2
+    );
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    background-clip: content-box;
+    color: var(--chat-composer-secondary, var(--chat-composer-control-icon));
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+
+    & > svg {
+      width: var(--chat-composer-plus-icon-size, 22px);
+      height: var(--chat-composer-plus-icon-size, 22px);
+      stroke-width: var(--chat-composer-plus-stroke, 1.64);
+      transition: transform 165ms ease;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: var(--control-ui-focus-ring);
+      outline-offset: var(--control-ui-focus-ring-offset);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: var(--chat-composer-hover, var(--surface-hover));
+        color: var(--text-strong);
+      }
+    }
+
+    @media (forced-colors: active) {
+      &:disabled {
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+  }
+
+  &[open] .agent-chat__input-btn--attach {
+    background-color: var(--chat-composer-hover, var(--surface-hover));
+    color: var(--text);
+
+    & > svg {
+      transform: rotate(-45deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agent-chat__input-btn--attach,
+    .agent-chat__input-btn--attach > svg {
+      transition: none;
+    }
+  }
+}
+
+/* The session does not use what the settings say. */
+.agent-chat__input-btn--has-overrides::after {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--chat-composer-surface);
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  content: "";
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    border-color: Canvas;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

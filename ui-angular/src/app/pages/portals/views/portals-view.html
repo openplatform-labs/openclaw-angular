@@ -1,0 +1,78 @@
+@if (model.phase() === "environment") {
+  <app-portals-pending-environment [model]="model" />
+} @else if (embedded()) {
+  <div class="portals-embedded portals-page--embedded" [attr.data-mobile]="mobile() ? '' : null">
+    @if (model.preview(); as preview) {
+      <section [appPortalPreview]="model" [preview]="preview" [mobile]="mobile()"></section>
+    } @else {
+      <ng-container [ngTemplateOutlet]="nothing" />
+    }
+  </div>
+} @else {
+  @if (!expanded()) {
+    <app-hub-page-header
+      active="portals"
+      [wide]="headerPortal() !== null"
+      [heading]="headerPortal()?.title"
+      [subtitle]="headerSubtitle()"
+      [docsUrl]="headerPortal() ? null : 'https://docs.openclaw.ai/gateway/portals'"
+    />
+  }
+  @if (shown()) {
+    @let sidebarLists = listed() && !expanded();
+    <section
+      [class.portals-opened]="sidebarLists"
+      [class.portals-layout]="!sidebarLists"
+      [class.portals-layout--expanded]="expanded()"
+    >
+      @if (!expanded() && !listed()) {
+        <aside [appPortalsRail]="model" [attr.aria-label]="'portalsPage.listLabel' | t"></aside>
+      }
+      @if (model.preview(); as preview) {
+        <section [appPortalPreview]="model" [preview]="preview"></section>
+      } @else if (model.selectedClosed(); as entry) {
+        <section class="portals-preview" [attr.aria-label]="entry.title">
+          <div class="portals-preview__notice" role="status">
+            <div class="portals-preview__notice-title">
+              {{ "portalsPage.closedTitle" | t: { title: entry.title } }}
+            </div>
+            <p>{{ "portalsPage.closedBody" | t }}</p>
+            @if (model.reopenFailure(); as failure) {
+              <app-inline-alert tone="danger">{{ failure }}</app-inline-alert>
+            }
+            <cds-button
+              size="sm"
+              [disabled]="!model.canOpen() || model.reopeningName() !== null"
+              (click)="model.reopenPortal(entry)"
+            >
+              <span>{{ "portalsPage.reopen" | t }}</span><svg slot="icon" [appIcon]="renew"></svg>
+            </cds-button>
+          </div>
+        </section>
+      }
+    </section>
+  } @else {
+    <ng-container [ngTemplateOutlet]="nothing" />
+  }
+}
+
+<ng-template #nothing>
+  @switch (model.phase()) {
+    @case ("loading") {
+      <section class="portals-empty" role="status" aria-live="polite">
+        <div class="portals-empty__title">{{ "portalsPage.loading" | t }}</div>
+      </section>
+    }
+    @case ("failed") {
+      <section class="portals-empty" role="alert">
+        <app-inline-alert tone="danger" role="none">{{ model.error() }}</app-inline-alert>
+        <cds-button size="sm" kind="tertiary" (click)="model.loadPresentation()">{{
+          "portalsPage.retry" | t
+        }}</cds-button>
+      </section>
+    }
+    @case ("empty") {
+      <app-portals-empty [model]="model" [mobile]="mobile()" />
+    }
+  }
+</ng-template>

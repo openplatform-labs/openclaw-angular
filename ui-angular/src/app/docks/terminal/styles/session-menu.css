@@ -1,0 +1,289 @@
+/* From ui/src/components/terminal/terminal-panel.css. */
+:host {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 3px);
+  right: 8px;
+  left: 8px;
+  max-width: 360px;
+  max-height: min(420px, var(--tp-session-menu-max-height, 420px));
+  margin-inline-start: auto;
+  padding: var(--menu-padding);
+  overflow-y: auto;
+  border-radius: var(--menu-radius);
+  background: var(--menu-surface);
+  box-shadow: var(--menu-shadow);
+  color: var(--text);
+  backdrop-filter: var(--menu-backdrop);
+}
+
+/* A page over the terminal instead of a popup. */
+:host(.tp-session-menu--inline) {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.tp-session-menu__header {
+  flex: none;
+
+  &:not(.session-panel-rail) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 4px 6px;
+    font-size: var(--control-ui-text-sm);
+    font-weight: 600;
+  }
+}
+
+/* Its button has a text and a frame around it when it has the focus. */
+:host(.is-mobile:not(.tp-session-menu--inline)) .tp-session-menu__header:not(.session-panel-rail) {
+  padding: 4px 4px 4px 6px;
+}
+
+.tp-session-menu__title {
+  flex: 1;
+  min-width: 0;
+}
+
+:host(.tp-session-menu--inline) .tp-session-menu__header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+
+  &:not(.session-panel-rail) {
+    min-height: 42px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 55%, var(--bg-elevated));
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.tp-session-list__heading {
+  margin: 0 8px 5px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+:host(.tp-session-menu--inline) .tp-session-list {
+  padding: 18px 12px 36px;
+}
+
+.tp-session-group > summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: fit-content;
+  border-radius: var(--radius-sm);
+  cursor: var(--cursor-action);
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  > svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.tp-session-group:not([open]) > summary > svg {
+  transform: rotate(-90deg);
+
+  &:dir(rtl) {
+    transform: rotate(90deg);
+  }
+}
+
+.tp-session-list__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.tp-session {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-size: calc(13px * var(--control-ui-text-scale, 1));
+  line-height: calc(20px * var(--control-ui-text-scale, 1));
+  text-align: start;
+
+  &:focus-visible {
+    background: var(--bg-hover);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    color: var(--cds-text-disabled);
+  }
+
+  + .tp-session::before {
+    position: absolute;
+    top: 0;
+    inset-inline: 45px 8px;
+    height: 1px;
+    background: var(--border);
+    content: "";
+  }
+
+  &:focus-visible::before,
+  &:focus-visible + .tp-session::before {
+    opacity: 0;
+  }
+}
+
+:host(.tp-session-menu--inline) .tp-session {
+  gap: 12px;
+  min-height: 55px;
+  padding-block: 15px;
+}
+
+.tp-session__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: var(--muted);
+
+  > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.tp-session__body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.tp-session__identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tp-session__name,
+.tp-session__cwd {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.tp-session__cwd,
+.tp-session__state {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.5;
+}
+
+.tp-session__state {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tp-session:disabled :is(.tp-session__icon, .tp-session__cwd, .tp-session__state) {
+  color: inherit;
+}
+
+.tp-session__indicator {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  color: var(--muted);
+
+  &:not(.is-current):dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+.tp-session-empty {
+  padding: 18px 20px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+:host(.is-mobile) {
+  .tp-session-list {
+    padding: 12px 14px;
+  }
+
+  .tp-session-list__heading {
+    margin: 0 12px 6px;
+  }
+
+  .tp-session-rows {
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--popover) 95%, var(--text) 5%);
+  }
+
+  .tp-session {
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 12px;
+    border-radius: var(--radius-lg);
+  }
+
+  .tp-session + .tp-session::before {
+    inset-inline: 49px 12px;
+    background: color-mix(in srgb, var(--border-strong) 65%, transparent);
+  }
+
+  .tp-session__indicator.is-current {
+    color: var(--ok);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :host(:not(.is-mobile)) {
+    .tp-session:hover:not(:disabled) {
+      background: var(--surface-hover);
+
+      &::before,
+      + .tp-session::before {
+        opacity: 0;
+      }
+    }
+
+    .tp-session__indicator:not(.is-current) {
+      opacity: 0;
+    }
+
+    .tp-session:is(:hover, :focus-visible) .tp-session__indicator {
+      opacity: 1;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  :host(:not(.tp-session-menu--inline)) {
+    border: 1px solid CanvasText;
+  }
+
+  .tp-session + .tp-session::before {
+    background: GrayText;
+  }
+}

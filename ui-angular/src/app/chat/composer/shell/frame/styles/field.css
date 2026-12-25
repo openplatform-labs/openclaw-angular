@@ -1,0 +1,50 @@
+/*
+ * A field of one line in the place of the text, such as the one for a password. The rules for a
+ * textarea are in composer-editor.css. From ui/src/styles/chat/composer-surface.css.
+ */
+.agent-chat__composer-combobox > input {
+  --control-ui-touch-input-size: var(--chat-composer-editor-size);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--chat-composer-editor-line) + 8px);
+  margin: 0;
+  padding-block: var(--chat-composer-editor-inset-block);
+  padding-inline: calc(
+    var(--chat-composer-editor-inset-inline) - var(--chat-composer-editor-scroll-inset)
+  );
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: var(--chat-composer-editor-size);
+  line-height: var(--chat-composer-editor-line);
+  outline: none;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    box-shadow: none;
+  }
+
+  &::placeholder {
+    color: transparent;
+  }
+
+  &:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
+  &:placeholder-shown:not([hidden]) ~ .agent-chat__composer-placeholder {
+    display: block;
+  }
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .agent-chat__composer-combobox > input {
+    padding-block: 10px;
+  }
+}

@@ -1,0 +1,329 @@
+/* Not scoped, so that the rules reach the icons of the owner's template and the class of a tab. */
+app-panel-tab-strip {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+
+  .tabstrip {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    min-width: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &.has-scroll-left {
+      mask-image: linear-gradient(to right, transparent, black 30px);
+    }
+
+    &.has-scroll-right {
+      mask-image: linear-gradient(to left, transparent, black 30px);
+    }
+
+    &.has-scroll-left.has-scroll-right {
+      mask-image: linear-gradient(to right, transparent, black 30px calc(100% - 30px), transparent);
+    }
+
+    /* The strip cuts off a ring that lies outside. */
+    :focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  /* The close button lies on the end of its tab. */
+  .tabstrip-tab {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    gap: 7px;
+    align-items: center;
+    min-width: 91px;
+    max-width: 188px;
+    height: 28px;
+    padding: 0;
+    padding-inline: 8px 28px;
+    border: 0;
+    border-radius: var(--panel-tab-radius, var(--radius-md));
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--control-ui-text-sm);
+    white-space: nowrap;
+    transition:
+      background 120ms ease,
+      color 120ms ease;
+
+    &.is-fixed {
+      min-width: 63px;
+      padding-inline-end: 8px;
+    }
+
+    &:has(.tabstrip-tab__badge),
+    &:has(.tabstrip-tab__status) {
+      min-width: 140px;
+    }
+
+    &:has(.tabstrip-tab__badge):has(.tabstrip-tab__status) {
+      min-width: 188px;
+    }
+
+    &:hover,
+    &:has(+ .tabstrip-tab__close:hover) {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    &[active] {
+      background: var(--surface-selected);
+      color: var(--text);
+
+      &:hover,
+      &:has(+ .tabstrip-tab__close:hover) {
+        background: var(--surface-selected-hover);
+      }
+    }
+
+    /* The original fades the text as well, which makes it too faint to read. */
+    &.is-exited:not([active]) .tabstrip-tab__icon {
+      opacity: 0.55;
+    }
+
+    &.is-connecting .tabstrip-tab__icon {
+      animation: panel-tab-pulse 1.2s ease-in-out infinite;
+    }
+
+    &:is(.is-drop-before, .is-drop-after)::after {
+      position: absolute;
+      inset-block: 5px;
+      width: 2px;
+      border-radius: var(--radius-full);
+      background: var(--text);
+      content: "";
+    }
+
+    &.is-drop-before::after {
+      inset-inline-start: 0;
+    }
+
+    &.is-drop-after::after {
+      inset-inline-end: 0;
+    }
+  }
+
+  .tabstrip-tab__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+
+    > svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 1.6px;
+    }
+
+    > img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: contain;
+    }
+  }
+
+  .tabstrip-tab__label,
+  .tabstrip-tab__status {
+    flex: 0 1 auto;
+    min-width: 24px;
+    overflow: hidden;
+
+    &.is-overflowing {
+      mask-image: linear-gradient(to right, black calc(100% - 11px), transparent);
+
+      &:dir(rtl) {
+        mask-image: linear-gradient(to left, black calc(100% - 11px), transparent);
+      }
+    }
+  }
+
+  .tabstrip-tab__label {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabstrip-tab__status {
+    min-width: 40px;
+    color: var(--muted);
+    font-size: calc(11px * var(--control-ui-text-scale, 1));
+  }
+
+  .tabstrip-tab__badge {
+    flex: none;
+    padding: 0 5px;
+    border: 1px solid color-mix(in srgb, var(--link) 45%, transparent);
+    border-radius: var(--radius-full);
+    color: var(--link);
+    font-size: calc(9px * var(--control-ui-text-scale, 1));
+    line-height: 14px;
+    text-transform: uppercase;
+  }
+
+  .tabstrip-tab__audio,
+  .tabstrip-tab__close {
+    z-index: 1;
+    display: grid;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 120ms ease;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--text);
+      opacity: 1;
+    }
+  }
+
+  /* Takes the place of the icon of its tab, which comes next. */
+  .tabstrip-tab__audio {
+    position: relative;
+    inset-inline-start: 4px;
+    width: 24px;
+    height: 24px;
+    margin-inline-end: -24px;
+    border-radius: var(--radius-sm);
+
+    &:is(:hover, :focus-visible) {
+      background: var(--bg-hover);
+    }
+
+    &:is(.is-visible, :has(+ .tabstrip-tab:hover)) {
+      opacity: 1;
+    }
+
+    &:is(.is-visible, :hover, :focus-visible) + .tabstrip-tab .tabstrip-tab__icon,
+    + .tabstrip-tab:hover .tabstrip-tab__icon {
+      visibility: hidden;
+    }
+  }
+
+  .tabstrip-tab__close {
+    width: 28px;
+    height: 28px;
+    margin-inline-start: -28px;
+    border-radius: var(--panel-tab-radius, var(--radius-md));
+
+    &:disabled {
+      color: var(--cds-icon-disabled);
+      cursor: default;
+    }
+  }
+
+  .tabstrip-tab:is(:hover, [active]) + .tabstrip-tab__close {
+    opacity: 1;
+  }
+
+  /* The buttons lie on their tab. A tab can be dropped there too. */
+  .is-dragging :is(.tabstrip-tab__audio, .tabstrip-tab__close) {
+    pointer-events: none;
+  }
+
+  .tabstrip-separator {
+    flex: none;
+    width: 1px;
+    height: 12px;
+    margin-inline: 3px;
+    background: color-mix(in srgb, var(--muted) 20%, transparent);
+    transition: opacity 120ms ease;
+  }
+
+  .tabstrip-tab[active] + .tabstrip-separator,
+  .tabstrip-tab[active] + .tabstrip-tab__close + .tabstrip-separator,
+  .tabstrip-separator:has(+ .tabstrip-tab[active], + .tabstrip-tab__audio + .tabstrip-tab[active]) {
+    opacity: 0;
+  }
+
+  .tabstrip-new,
+  .tabstrip-new-control {
+    flex: none;
+    margin-inline-start: 2px;
+  }
+
+  .tabstrip-new-control {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tabstrip-owned {
+    display: contents;
+  }
+
+  @media (hover: none) {
+    .tabstrip-tab__audio {
+      opacity: 1;
+
+      + .tabstrip-tab .tabstrip-tab__icon {
+        visibility: hidden;
+      }
+    }
+
+    /* A tap there selects the tab. A button that nobody sees must not close it. */
+    .tabstrip-tab:not([active]) + .tabstrip-tab__close {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.tabstrip-tab, .tabstrip-tab__audio, .tabstrip-tab__close, .tabstrip-separator) {
+      transition: none;
+    }
+
+    .tabstrip-tab.is-connecting .tabstrip-tab__icon {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tabstrip-tab[active] {
+      background: SelectedItem;
+      color: SelectedItemText;
+      forced-color-adjust: none;
+
+      + .tabstrip-tab__close {
+        color: SelectedItemText;
+        forced-color-adjust: none;
+      }
+
+      .tabstrip-tab__status,
+      .tabstrip-tab__badge {
+        border-color: currentColor;
+        color: inherit;
+      }
+
+      &:focus-visible,
+      + .tabstrip-tab__close:focus-visible {
+        outline-color: SelectedItemText;
+      }
+    }
+
+    .tabstrip-separator,
+    .tabstrip-tab::after {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@keyframes panel-tab-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

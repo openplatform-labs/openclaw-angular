@@ -1,0 +1,135 @@
+.session-suggestions {
+  --chat-queue-surface: color-mix(
+    in srgb,
+    var(--text-strong) 4%,
+    var(--composer-attached-surface, var(--chat-composer-surface))
+  );
+
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--chat-composer-hairline);
+  border-radius: var(--composer-radius);
+  corner-shape: superellipse(1.5);
+  background: var(--chat-queue-surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.session-suggestion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  & + .session-suggestion {
+    border-top: 1px solid var(--chat-queue-divider, var(--border));
+  }
+}
+
+.session-suggestion__details {
+  min-width: 0;
+  grid-area: 1 / 1;
+
+  &[open] {
+    grid-column: 1 / -1;
+  }
+}
+
+.session-suggestion__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  list-style: none;
+  white-space: nowrap;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  & .viewer-avatar {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    font-size: 9px;
+  }
+}
+
+/* The row of actions stays at the end of the open summary. */
+.session-suggestion__details[open] .session-suggestion__summary {
+  padding-inline-end: 132px;
+}
+
+.session-suggestion__preview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.session-suggestion__author {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.session-suggestion__details[open] .session-suggestion__text {
+  display: none;
+}
+
+.session-suggestion__body {
+  max-height: 12rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 0 10px 10px 40px;
+  white-space: pre-wrap;
+}
+
+.session-suggestion__actions {
+  display: flex;
+  grid-area: 1 / 2;
+  align-self: start;
+  gap: 2px;
+  padding: 2px 4px 2px 0;
+}
+
+.session-suggestion__state {
+  padding: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.session-suggestion__action {
+  opacity: 0;
+}
+
+.session-suggestion:hover .session-suggestion__action,
+.session-suggestion:focus-within .session-suggestion__action {
+  opacity: 1;
+}
+
+.session-suggestions__more {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--chat-queue-divider, var(--border));
+  padding: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+}
+
+.session-suggestion__summary:hover,
+.session-suggestions__more:hover {
+  background: var(--panel-hover);
+}
+
+.session-suggestion__summary:focus-visible,
+.session-suggestions__more:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@media (hover: none) {
+  .session-suggestion__action {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,25 @@
+/* .sidebar-customize-menu in ui/src/styles/sidebar-menus.css. */
+.oc-menu.sidebar-customize-menu {
+  min-width: 220px;
+  max-width: 264px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.sidebar-customize-menu--beside {
+  --oc-overlay-distance: 8px;
+}
+
+.sidebar-customize-menu__text {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-customize-menu__separator {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--border);
+}

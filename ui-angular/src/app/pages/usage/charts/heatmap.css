@@ -1,0 +1,84 @@
+/* From ui/src/styles/usage.css. */
+.usage-heatmap {
+  padding: var(--space-4);
+  overflow: hidden;
+}
+
+.usage-heatmap__legend {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  white-space: nowrap;
+}
+
+.usage-heatmap__swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2.5px;
+}
+
+.usage-heatmap__svg {
+  display: block;
+  width: min(100%, var(--usage-heatmap-width));
+  height: auto;
+}
+
+.usage-heatmap__month,
+.usage-heatmap__weekday {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.usage-heatmap__weekday {
+  text-anchor: end;
+}
+
+/* A phone scales the year to less than half its size. The names must stay readable. */
+@container (width < 480px) {
+  .usage-heatmap__svg {
+    overflow: visible;
+  }
+
+  .usage-heatmap__month,
+  .usage-heatmap__weekday {
+    font-size: 22px;
+  }
+}
+
+.usage-heatmap__cell--l0 {
+  --level: color-mix(in srgb, var(--text) 7%, var(--panel));
+}
+
+.usage-heatmap__cell--l1 {
+  --level: color-mix(in srgb, var(--accent) 25%, var(--panel));
+}
+
+.usage-heatmap__cell--l2 {
+  --level: color-mix(in srgb, var(--accent) 50%, var(--panel));
+}
+
+.usage-heatmap__cell--l3 {
+  --level: color-mix(in srgb, var(--accent) 75%, var(--panel));
+}
+
+.usage-heatmap__cell--l4 {
+  --level: var(--accent);
+}
+
+.usage-heatmap__cell {
+  fill: var(--level);
+}
+
+.usage-heatmap__swatch {
+  background: var(--level);
+}
+
+@media (forced-colors: active) {
+  .usage-heatmap__cell,
+  .usage-heatmap__swatch {
+    forced-color-adjust: none;
+  }
+}

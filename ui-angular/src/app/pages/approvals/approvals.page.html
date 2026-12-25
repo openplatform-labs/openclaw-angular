@@ -1,0 +1,114 @@
+<app-settings-page-header #header [heading]="'tabs.approvals' | t">
+  <span data-page-subtitle
+    >{{ "subtitles.approvals" | t }} <app-learn-more-link [url]="docsUrl"
+  /></span>
+</app-settings-page-header>
+<app-settings-workspace>
+  <app-settings-page wide>
+    @if (!store.connected()) {
+      <app-inline-alert tone="warning">{{ "approvalHistory.offline" | t }}</app-inline-alert>
+    } @else if (!store.access()) {
+      <app-inline-alert tone="warning">
+        {{ "approvalPage.accessRequiredDescription" | t }} <code>{{ requiredScope }}</code>
+      </app-inline-alert>
+    }
+    @if (store.access()) {
+      @if (historyFailure(); as message) {
+        <app-inline-alert tone="danger">
+          {{ message }}
+          <app-retry-action
+            data-alert-action
+            [disabled]="!store.connected()"
+            (retry)="retry(header)"
+          />
+        </app-inline-alert>
+      }
+      <app-settings-section [description]="'standingGrants.description' | t">
+        <span data-section-heading id="standing-grants-title">{{
+          "standingGrants.title" | t
+        }}</span>
+        @if (store.grantsFailure(); as message) {
+          <app-inline-alert data-section-notice tone="danger">{{ message }}</app-inline-alert>
+        }
+        @if (store.grants(); as grants) {
+          @if (grants.length > 0) {
+            <ul class="standing-grants" role="list" aria-labelledby="standing-grants-title">
+              @for (grant of grants; track grant.grantId) {
+                <li
+                  app-standing-grant-row
+                  [grant]="grant"
+                  [revoking]="store.revocations().get(grant.grantId) === null"
+                  [error]="store.revocations().get(grant.grantId) ?? null"
+                  [disabled]="!store.connected()"
+                  (revoke)="store.revoke(grant.grantId)"
+                ></li>
+              }
+            </ul>
+          } @else {
+            <app-settings-empty>
+              <span
+                class="standing-grants-empty"
+                [attr.data-empty-message]="'standingGrants.empty' | t"
+                ><span>{{
+                  (store.grantsLoaded() ? "standingGrants.empty" : "approvalHistory.unknown") | t
+                }}</span></span
+              >
+            </app-settings-empty>
+          }
+        }
+      </app-settings-section>
+      <app-settings-section>
+        <span data-section-heading id="approval-history-title">{{
+          "standingGrants.historyTitle" | t
+        }}</span>
+        @if (rows(); as rows) {
+          @if (rows.length > 0) {
+            <ul
+              class="approval-log"
+              role="list"
+              aria-labelledby="approval-history-title"
+              [attr.aria-busy]="store.loading() !== null"
+            >
+              @for (row of rows; track row.item.id) {
+                <li
+                  app-approval-history-row
+                  [item]="row.item"
+                  [time]="row.time"
+                  [fullTime]="row.fullTime"
+                ></li>
+              }
+            </ul>
+          } @else {
+            <app-settings-empty
+              [message]="
+                (store.failure() ? 'approvalHistory.unknown' : 'approvalHistory.empty') | t
+              "
+            />
+          }
+          @if (store.nextCursor()) {
+            <div class="approval-more">
+              @if (moreFailure(); as message) {
+                <app-inline-alert tone="danger" compact>{{ message }}</app-inline-alert>
+              }
+              <button
+                appButton
+                type="button"
+                kind="tertiary"
+                [attr.aria-label]="loadingMore() ? ('approvalHistory.loadingMore' | t) : null"
+                [busy]="loadingMore()"
+                [disabled]="!store.connected()"
+                (click)="loadMore($event)"
+              >
+                {{ (moreFailure() ? "common.retry" : "approvalHistory.loadMore") | t }}
+              </button>
+            </div>
+          }
+        } @else if (store.loading()) {
+          <app-settings-skeleton [label]="'approvalHistory.loading' | t" />
+        } @else {
+          <app-settings-empty [message]="'approvalHistory.unknown' | t" />
+        }
+      </app-settings-section>
+    }
+  </app-settings-page>
+</app-settings-workspace>

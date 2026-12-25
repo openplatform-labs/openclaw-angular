@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  min-width: 0;
+  padding: 0 4px 0 6px;
+  color: var(--cds-text-error);
+  font-size: 13.5px;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.copy {
+  flex: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.outcome {
+  color: color-mix(in srgb, var(--cds-text-error) 78%, var(--text));
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: var(--cursor-action);
+}
+
+.review {
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.toggle {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 6px 4px 8px;
+  border-radius: calc(var(--radius-md) * 0.8);
+  font-size: 12.5px;
+
+  &:hover {
+    background: color-mix(in srgb, var(--danger) 9%, var(--bg-content, var(--bg)));
+  }
+
+  svg {
+    width: 13px;
+    height: 13px;
+    transition: rotate var(--duration-fast) var(--ease-out);
+  }
+
+  &[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+}
+
+pre {
+  margin: 10px 0 0;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg-content, var(--bg)));
+  color: color-mix(in srgb, var(--cds-text-error) 82%, var(--text-strong));
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .line {
+    flex-wrap: wrap;
+  }
+
+  .copy {
+    flex-basis: calc(100% - 7px - var(--space-2));
+  }
+
+  .toggle {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle svg {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .toggle,
+  pre {
+    border: 1px solid CanvasText;
+  }
+}

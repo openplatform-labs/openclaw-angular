@@ -1,0 +1,116 @@
+@let worktree = record();
+@let adminOnly = state.canAdmin() ? null : ("worktrees.adminRequiredTooltip" | t);
+<div class="session-row worktree-row" [class.session-row--menu-open]="menu.isOpen()">
+  <span class="session-row__lead">
+    <span class="worktree-row__icon" aria-hidden="true"
+      ><svg [appIcon]="worktree.ownerKind === 'workboard' ? icons.board : icons.branch"></svg
+    ></span>
+  </span>
+  <div class="session-row__main">
+    <span class="session-row__title worktree-row__name" [attr.title]="worktree.name">
+      <span>{{ nameStart() }}</span><span>{{ nameEnd() }}</span>
+    </span>
+    <span class="session-row__facts" [id]="factsId()">
+      <span class="session-row__fact session-row__fact--mono" [attr.title]="worktree.branch">
+        <svg [appIcon]="icons.branch"></svg>
+        {{ worktree.branch }}
+      </span>
+      <span class="session-row__fact" [attr.title]="worktree.repoRoot">
+        {{ state.repositoryLabels().get(worktree.repoRoot) }}
+      </span>
+      @if (owner(); as owner) {
+        <span class="session-row__fact">
+          <a
+            class="worktree-row__owner"
+            [attr.href]="owner.href"
+            [attr.title]="owner.title"
+            (click)="openOwner($event, owner.open)"
+            >{{ owner.label }}</a
+          >
+        </span>
+      } @else if (worktree.ownerKind === "workboard") {
+        <span class="session-row__fact" [attr.title]="worktree.ownerId">
+          {{ "worktrees.ownerWorkboard" | t }}
+        </span>
+      }
+    </span>
+  </div>
+  <span class="session-row__end">
+    @if (worktree.removedAt) {
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        class="worktree-row__restore"
+        [attr.title]="adminOnly"
+        [attr.aria-label]="('worktrees.restore' | t) + ': ' + worktree.name"
+        [attr.aria-describedby]="factsId()"
+        [disabled]="state.actionsDisabled()"
+        (click)="run($event.currentTarget)"
+      >
+        {{ "worktrees.restore" | t }}
+      </button>
+    } @else {
+      <span class="session-row__state">
+        @let now = activity();
+        @if (now.kind === "stopped") {
+          <span class="worktree-row__warning" [attr.title]="now.reason">
+            <svg [appIcon]="icons.stopped"></svg>
+            {{ now.text }}
+            <span class="sr-only">: {{ now.reason }}</span>
+          </span>
+        } @else {
+          <span class="session-row__time">{{ now.text }}</span>
+        }
+      </span>
+      <span class="session-row__actions">
+        @if (stopped()) {
+          <button
+            appButton
+            type="button"
+            kind="ghost"
+            class="worktree-row__hover worktree-row__retry"
+            [attr.title]="adminOnly"
+            [attr.aria-label]="('worktrees.retryCleanup' | t) + ': ' + worktree.name"
+            [attr.aria-describedby]="factsId()"
+            [disabled]="state.actionsDisabled()"
+            (click)="run($event.currentTarget)"
+          >
+            {{ "worktrees.retryCleanup" | t }}
+          </button>
+        } @else {
+          <button
+            appIconButton
+            glyph="row"
+            class="worktree-row__hover"
+            [size]="28"
+            [icon]="icons.trash"
+            [label]="('common.delete' | t) + ': ' + worktree.name"
+            [tooltip]="adminOnly ?? ('worktrees.snapshotAndDelete' | t)"
+            [attr.aria-describedby]="factsId()"
+            [disabled]="state.actionsDisabled()"
+            (click)="run($event.currentTarget)"
+          ></button>
+        }
+        <button
+          appIconButton
+          glyph="row"
+          [id]="'worktree-actions-' + worktree.id + ':trigger'"
+          [size]="28"
+          [icon]="icons.more"
+          [label]="('worktrees.actions' | t) + ': ' + worktree.name"
+          [tooltip]="'worktrees.actions' | t"
+          [appMenuTrigger]="menu"
+        ></button>
+      </span>
+    }
+  </span>
+  <app-menu
+    #menu
+    transient
+    placement="bottom-end"
+    [label]="('worktrees.actions' | t) + ': ' + worktree.name"
+    [items]="items"
+    (itemSelect)="choose($event.detail.id, menu.trigger())"
+  />
+</div>

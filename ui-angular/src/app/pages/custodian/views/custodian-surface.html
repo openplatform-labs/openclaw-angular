@@ -1,0 +1,116 @@
+<ng-template #setupCard>
+  @if (onboarding()) {
+    <openclaw-custodian-setup-card [store]="store()" [actions]="surface.actions().setup" />
+  }
+</ng-template>
+<ng-template #alertCard>
+  @if (surface.alert(); as alert) {
+    <app-custodian-alert-card [alert]="alert" (dismiss)="surface.dismissAlert()" />
+  }
+</ng-template>
+
+@if (surface.mode() === "setup") {
+  <section
+    class="custodian-surface custodian-surface--setup-required"
+    [class.custodian-surface--panel]="compact()"
+  >
+    <ng-container [ngTemplateOutlet]="setupCard" />
+    <ng-container [ngTemplateOutlet]="alertCard" />
+    @if (surface.modelRequired()) {
+      <div class="custodian__setup-state" role="alert">
+        <openclaw-mascot mood="idle" [size]="compact() ? 72 : 96" />
+        <h2>{{ "modelSetup.required.title" | t }}</h2>
+        <p>{{ "modelSetup.required.body" | t }}</p>
+        <div class="custodian__setup-actions">
+          <cds-button size="md" (click)="surface.openModelSetup()">{{
+            "modelSetup.required.action" | t
+          }}</cds-button>
+        </div>
+      </div>
+    }
+    <ng-container [ngTemplateOutlet]="historyContent() ?? null" />
+  </section>
+} @else {
+  @let failure = surface.error();
+  <section
+    class="custodian-surface"
+    [class.custodian-surface--panel]="compact()"
+    [class.custodian-surface--empty-error]="failure?.startup"
+  >
+    <div #transcript class="custodian__messages" aria-live="polite" (click)="useMarkdown($event)">
+      <ng-container [ngTemplateOutlet]="setupCard" />
+      <ng-container [ngTemplateOutlet]="alertCard" />
+      <ng-container [ngTemplateOutlet]="channelOnboardingContent() ?? null" />
+      @if (surface.eventNudge(); as event) {
+        <app-custodian-event-nudge-view
+          [nudge]="event.nudge"
+          [disabled]="event.disabled"
+          (send)="event.send()"
+          (dismiss)="event.dismiss()"
+        />
+      }
+      @if (surface.pluginIntro(); as intro) {
+        <div class="custodian__plugin-intro">
+          <h2>{{ intro.title }}</h2>
+          <div class="custodian__plugin-starters">
+            @for (starter of intro.starters; track $index) {
+              <cds-button size="lg" kind="tertiary" (click)="starter.ask()">{{
+                starter.label
+              }}</cds-button>
+            }
+          </div>
+        </div>
+      }
+      @for (entry of surface.entries(); track entry.id) {
+        <app-custodian-transcript-entry [entry]="entry" [options]="surface.groupOptions()" />
+      }
+      @if (surface.thinking()) {
+        <div class="chat-group assistant custodian__thinking-row" role="status">
+          <div class="chat-avatar assistant custodian__mascot-avatar" aria-hidden="true">
+            <openclaw-mascot mood="thinking" [size]="26" />
+          </div>
+          <div class="chat-group-messages custodian__thinking">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span class="sr-only">{{ "custodian.thinking" | t }}</span>
+          </div>
+        </div>
+      }
+      @if (surface.reconnecting()) {
+        <div class="custodian__catch-up" role="status">
+          <app-spinner [size]="14" />
+          <span class="sr-only">{{ "connection.reconnecting" | t }}</span>
+        </div>
+      }
+      <app-panel-refresh-status
+        class="custodian__transcript-status"
+        [status]="surface.transcriptStatus()"
+      />
+      @if (failure && !failure.startup) {
+        <ng-container [ngTemplateOutlet]="errorNotice" />
+      }
+    </div>
+    <ng-container [ngTemplateOutlet]="historyContent() ?? null" />
+    @if (failure?.startup) {
+      <ng-container [ngTemplateOutlet]="errorNotice" />
+    }
+    <ng-template #errorNotice>
+      <app-inline-alert
+        tone="danger"
+        class="custodian__error"
+        [class.custodian__startup-error]="failure?.startup"
+      >
+        {{ failure?.message }}
+        @if (failure?.retry; as retry) {
+          <cds-button data-alert-action size="sm" kind="tertiary" (click)="retry()">{{
+            "common.retry" | t
+          }}</cds-button>
+        }
+      </app-inline-alert>
+    </ng-template>
+    @if (surface.composer(); as composer) {
+      <app-custodian-composer [surface]="surface" [composer]="composer" />
+    }
+  </section>
+}

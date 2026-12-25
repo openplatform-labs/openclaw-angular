@@ -1,0 +1,22 @@
+/* From ui/src/components/browser/browser-panel.css. */
+app-browser-panel-view {
+  display: contents;
+
+  /* At the bottom no line sets the buttons apart from the tabs. */
+  .bp--bottom .bp-header {
+    --rail-header-height: 46px;
+    --rail-header-padding-start: 8px;
+  }
+
+  .bp-note {
+    flex: none;
+    padding: 2px 4px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .bp-note--error {
+    color: var(--danger);
+  }
+}

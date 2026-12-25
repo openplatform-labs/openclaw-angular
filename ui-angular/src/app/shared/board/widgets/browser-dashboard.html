@@ -1,0 +1,49 @@
+@if (active() || dashboard()) {
+  @if (available()) {
+    <div class="board-browser" data-chat-autotype-exempt>
+      <div class="board-browser__content">
+        @if (open()) {
+          <openclaw-browser-panel [inputs]="inputs" />
+        } @else if (failure()) {
+          <app-board-widget-error retryable [error]="failure()" (retry)="request('open')" />
+        } @else {
+          <p class="board-browser__notice" role="status">{{ statusKey() | t }}</p>
+        }
+      </div>
+      <div class="board-browser__footer">
+        <span>
+          {{ (sessionScoped() ? "browser.dashboardSessionShared" : "browser.dashboardShared") | t }}
+        </span>
+        <div>
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            size="sm"
+            [disabled]="pending()"
+            (click)="request(nextStep().operation)"
+          >
+            {{ nextStep().label | t }}
+          </button>
+          @if (open()) {
+            <button
+              appButton
+              type="button"
+              kind="tertiary"
+              size="sm"
+              [disabled]="pending()"
+              (click)="request('stop')"
+            >
+              {{ "browser.dashboardStop" | t }}
+            </button>
+          }
+        </div>
+      </div>
+      @if (open() && failure()) {
+        <p role="alert" class="board-browser__error">{{ failure() }}</p>
+      }
+    </div>
+  } @else {
+    <p class="board-browser__notice">{{ "browser.dashboardUnavailable" | t }}</p>
+  }
+}

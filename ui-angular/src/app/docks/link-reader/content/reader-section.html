@@ -1,0 +1,51 @@
+<h2>
+  {{ label() }}
+  @if (count() ?? total()) {
+    <span class="lr-count">{{ counted() }}</span>
+  }
+</h2>
+@if (loaded()) {
+  @if (state(); as state) {
+    <p class="lr-section-status" role="status">
+      {{
+        (state === "error" ? "linkReader.sectionRefreshFailed" : "linkReader.sectionRefreshing")
+          | t: { section: label() }
+      }}
+      @if (state === "error") {
+        <button appButton class="lr-retry" type="button" kind="tertiary" (click)="load.emit()">
+          {{ "linkReader.retry" | t }}
+        </button>
+      }
+    </p>
+  }
+  <ng-content />
+  @if (truncated()) {
+    <app-inline-alert compact class="lr-note" tone="warning" role="note">{{
+      (kind() === "files" ? "linkReader.filesTruncated" : "linkReader.commentsTruncated") | t
+    }}</app-inline-alert>
+  } @else if (count() === 0) {
+    <p class="lr-section-status">
+      {{ (kind() === "files" ? "linkReader.noFiles" : "linkReader.noComments") | t }}
+    </p>
+  }
+} @else if (state() === "error") {
+  <p class="lr-section-status">
+    <span role="status">{{ "linkReader.sectionFailed" | t: { section: label() } }}</span>
+    <button appButton class="lr-retry" type="button" kind="tertiary" (click)="load.emit()">
+      {{ "linkReader.retry" | t }}
+    </button>
+  </p>
+} @else {
+  <div
+    class="lr-section-skeleton"
+    role="status"
+    [class.lr-section-skeleton--waiting]="state() === 'idle' && kind() === 'files'"
+  >
+    @if (state() === "loading" || kind() === "comments") {
+      <span class="sr-only">{{ "linkReader.sectionLoading" | t: { section: label() } }}</span>
+    }
+    @for (placeholder of placeholders(); track $index) {
+      <span></span>
+    }
+  </div>
+}

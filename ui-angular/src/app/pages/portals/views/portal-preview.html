@@ -1,0 +1,201 @@
+@let view = preview();
+@let portal = view.portal;
+@let desktopPanel = embedded() && !mobile();
+@if (embedded()) {
+  <header
+    class="session-panel-rail portals-embedded__header"
+    [attr.data-presentation]="mobile() ? 'mobile' : 'desktop'"
+  >
+    <span class="portals-embedded__mark"><svg [appIcon]="icons.panelsTopLeft"></svg></span>
+    <div class="session-panel-rail__identity portals-embedded__identity">
+      <span class="portals-embedded__name" [title]="portal.title"
+        ><bdi>{{ portal.title }}</bdi></span
+      >
+      <span #origin class="portals-embedded__origin" [title]="view.origin"
+        ><span>{{ view.origin }}</span></span
+      >
+    </div>
+    <div class="session-panel-rail__group">
+      @if (!mobile()) {
+        <button
+          type="button"
+          class="session-panel-rail__button portals-embedded__action"
+          [attr.aria-label]="'portalsPage.embeddedRefresh' | t"
+          [title]="'portalsPage.embeddedRefresh' | t"
+          [disabled]="!view.canLaunch || view.status === 'probing'"
+          (click)="model().refreshPortal(portal)"
+        >
+          <svg [appIcon]="icons.refresh"></svg>
+        </button>
+      }
+      <button
+        type="button"
+        class="session-panel-rail__button portals-embedded__action"
+        [attr.aria-label]="'portalsPage.embeddedOptions' | t"
+        [title]="'portalsPage.embeddedOptions' | t"
+        [appMenuTrigger]="options"
+      >
+        <svg [appIcon]="icons.moreHorizontal"></svg>
+      </button>
+      <app-menu
+        #options
+        placement="bottom-end"
+        [label]="'portalsPage.embeddedOptions' | t"
+        [items]="menuItems()"
+        (itemSelect)="select($event)"
+      />
+    </div>
+  </header>
+} @else if (expanded() ? !view.pinned : view.canLaunch) {
+  <header class="portals-preview__header">
+    @if (expanded()) {
+      <span class="portals-preview__title" [title]="portal.title"
+        ><bdi>{{ portal.title }}</bdi></span
+      >
+    } @else {
+      <a
+        class="portals-preview__url"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="view.url"
+        [title]="view.displayUrl"
+      >
+        <span>{{ view.displayUrl }}</span>
+        <svg [appIcon]="pageIcons.launch"></svg>
+        <span class="sr-only">{{ "portalsPage.openNewTab" | t }}</span>
+      </a>
+    }
+    <button
+      appIconButton
+      class="portals-preview__pin"
+      [class.portals-preview__pin--pinned]="view.pinned"
+      [icon]="view.pinned ? pageIcons.pinned : pageIcons.pin"
+      [label]="(view.pinned ? 'nav.unpin' : 'nav.pin') | t"
+      (click)="model().togglePin(portal)"
+    ></button>
+    <button
+      appIconButton
+      class="portals-preview__expand"
+      [icon]="expanded() ? pageIcons.minimize : pageIcons.maximize"
+      [label]="
+        (expanded() ? 'portalsPage.restore' : 'portalsPage.expand') | t: { title: portal.title }
+      "
+      (click)="model().setExpanded(!expanded())"
+    ></button>
+    @if (!expanded()) {
+      <button
+        appIconButton
+        class="portals-preview__close"
+        [icon]="pageIcons.close"
+        [label]="closeLabel()"
+        [tooltip]="false"
+        [disabled]="view.closeDisabled"
+        (click)="model().closePortal(portal)"
+      ></button>
+    }
+  </header>
+}
+@if (!view.canLaunch) {
+  @if (desktopPanel) {
+    <app-panel-empty-state
+      presentation="desktop"
+      [icon]="icons.lock"
+      [heading]="'portalsPage.writeAccessRequiredTitle' | t"
+      [description]="'portalsPage.embeddedWriteAccessBody' | t"
+    />
+  } @else {
+    <div class="portals-preview__notice" role="status">
+      <div class="portals-preview__notice-title">
+        {{ "portalsPage.writeAccessRequiredTitle" | t }}
+      </div>
+      <p>{{ "portalsPage.writeAccessRequiredBody" | t }}</p>
+    </div>
+  }
+} @else {
+  @if (view.error) {
+    <app-inline-alert tone="danger" class="portals-preview__error">{{
+      view.error
+    }}</app-inline-alert>
+  }
+  @if (notice(); as notice) {
+    @let newTab = view.notice === "new-tab-required";
+    @if (desktopPanel) {
+      <app-panel-empty-state
+        presentation="desktop"
+        [icon]="icons.panelsTopLeft"
+        [heading]="'portalsPage.' + notice[1] + 'Title' | t"
+        [description]="'portalsPage.' + notice[1] + 'Body' | t"
+      >
+        <div data-panel-action class="portals-embedded__recovery">
+          @if (newTab) {
+            <cds-button
+              size="sm"
+              linkRole="link"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="view.url"
+            >
+              <span>{{ "portalsPage.openNewTab" | t }}</span><svg
+                slot="icon"
+                [appIcon]="pageIcons.launch"
+              ></svg>
+            </cds-button>
+          }
+          <cds-button
+            size="sm"
+            [kind]="newTab ? 'tertiary' : 'primary'"
+            (click)="model().refreshPortal(portal)"
+            >{{ "portalsPage.retry" | t }}</cds-button
+          >
+          @if (!newTab) {
+            <cds-button
+              size="sm"
+              kind="tertiary"
+              linkRole="link"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="view.url"
+            >
+              <span>{{ "portalsPage.openNewTab" | t }}</span><svg
+                slot="icon"
+                [appIcon]="pageIcons.launch"
+              ></svg>
+            </cds-button>
+          }
+        </div>
+      </app-panel-empty-state>
+    } @else {
+      <div class="portals-preview__notice" role="status">
+        <div class="portals-preview__notice-title">
+          {{ "portalsPage." + notice[0] + "Title" | t }}
+        </div>
+        <p>{{ "portalsPage." + notice[0] + "Body" | t }}</p>
+        <a
+          class="portals-preview__notice-url"
+          target="_blank"
+          rel="noopener noreferrer"
+          [href]="view.url"
+          >{{ view.displayUrl }}</a
+        >
+        <cds-button size="sm" kind="tertiary" (click)="model().refreshPortal(portal)">{{
+          "portalsPage.retry" | t
+        }}</cds-button>
+      </div>
+    }
+  } @else if (view.frameKey) {
+    <!-- Sandbox and referrer policy are those of PORTAL_FRAME_SANDBOX and -_REFERRER_POLICY. -->
+    @for (frame of [view.frameKey]; track frame) {
+      <iframe
+        class="portals-preview__frame"
+        sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+        referrerpolicy="no-referrer"
+        [src]="frameUrl()"
+        [title]="'portalsPage.previewTitle' | t: { title: portal.title }"
+      ></iframe>
+    }
+  } @else {
+    <div class="portals-empty portals-preview__state" role="status" aria-live="polite">
+      <div class="portals-empty__title">{{ "portalsPage.loading" | t }}</div>
+    </div>
+  }
+}

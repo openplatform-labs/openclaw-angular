@@ -1,0 +1,80 @@
+@let view = automation.view();
+<div class="chat-ci__automation">
+  <fieldset
+    class="chat-ci__automation-options"
+    [attr.aria-label]="view.label"
+    [attr.aria-busy]="view.reading ? 'true' : null"
+    [disabled]="view.disabled"
+  >
+    @for (row of view.rows; track row.option) {
+      <div class="chat-ci__automation-row">
+        @if (menuPresentation()) {
+          <button
+            type="button"
+            role="switch"
+            class="chat-ci__automation-option chat-ci__automation-option--menu"
+            [name]="row.option"
+            [attr.aria-label]="row.menuLabel"
+            [attr.aria-describedby]="id + row.option"
+            [attr.aria-checked]="row.checked"
+            [attr.aria-busy]="row.saving ? 'true' : null"
+            (click)="automation.change(row.option, !row.checked)"
+          >
+            <svg [appIcon]="iconFor(row.icon)"></svg>
+            <span class="chat-ci__automation-label" [class.text-shimmer]="view.reading">
+              {{ row.menuLabel }}
+              <span class="chat-ci__automation-description" [id]="id + row.option">{{
+                row.description
+              }}</span>
+            </span>
+            <app-switch-indicator [checked]="row.checked" />
+          </button>
+        } @else {
+          <div class="chat-ci__automation-option">
+            <app-checkbox
+              [name]="row.option"
+              [checked]="row.checked"
+              [disabled]="view.disabled || row.saving"
+              [accept]="changeBox[row.option]"
+            >
+              <span class="chat-ci__automation-label" [class.text-shimmer]="view.reading">{{
+                row.label
+              }}</span>
+            </app-checkbox>
+          </div>
+        }
+        @if (row.problems.length > 0) {
+          <div class="chat-ci__automation-job-error" role="status">
+            @for (problem of row.problems; track $index) {
+              <div>{{ problem }}</div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </fieldset>
+  @if (view.schedulerWarning) {
+    <p class="chat-ci__automation-warning" role="status">{{ view.schedulerWarning }}</p>
+  }
+  @if (view.readingLabel) {
+    <span class="sr-only" role="status">{{ view.readingLabel }}</span>
+  }
+  @if (view.disabledReason) {
+    <div class="chat-ci__automation-status" role="status">{{ view.disabledReason }}</div>
+  }
+  @if (view.error; as error) {
+    <div class="chat-ci__automation-error">
+      <span role="alert">{{ error.message }}</span>
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        class="chat-ci__automation-retry"
+        [disabled]="error.retryDisabled"
+        (click)="automation.retry()"
+      >
+        {{ error.retryLabel }}
+      </button>
+    </div>
+  }
+</div>

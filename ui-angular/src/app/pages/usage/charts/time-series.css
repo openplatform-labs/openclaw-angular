@@ -1,0 +1,189 @@
+/* From ui/src/styles/usage.css. */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.card-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: 600;
+}
+
+.timeseries-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.timeseries-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Time runs from left to right in every language. Only the bars stretch, not the texts. */
+.timeseries-chart-wrapper {
+  display: grid;
+  grid-template: 160px auto / auto minmax(0, 1fr);
+  gap: 4px 6px;
+  direction: ltr;
+}
+
+.ts-axis-label {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ts-axis-label--tokens {
+  flex-direction: column;
+  text-align: end;
+}
+
+.ts-axis-label--time {
+  grid-column: 2;
+}
+
+.ts-plot {
+  position: relative;
+  border: 1px solid var(--border);
+  border-width: 0 0 1px 1px;
+}
+
+.timeseries-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ts-bar {
+  fill: var(--accent);
+  opacity: 0.9;
+  transition: opacity 0.18s var(--ease-out);
+
+  &.usage-token-output {
+    fill: var(--chart-series-2);
+  }
+
+  &.usage-token-input {
+    fill: var(--chart-series-3);
+  }
+
+  &.usage-token-cache-write {
+    fill: var(--chart-series-4);
+  }
+
+  &.usage-token-cache-read {
+    fill: var(--chart-series-1);
+  }
+
+  &.dimmed {
+    opacity: 0.26;
+  }
+}
+
+.ts-selection {
+  fill: var(--accent);
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.chart-handle-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  border-radius: var(--radius-sm);
+  cursor: col-resize;
+  touch-action: none;
+  translate: -50%;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* The edge of the range and its grip. */
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    width: 1px;
+    margin: auto;
+    background: var(--accent);
+    content: "";
+  }
+
+  &::after {
+    width: 8px;
+    height: 18px;
+    border-radius: 3px;
+    background:
+      linear-gradient(
+          90deg,
+          transparent 2px,
+          var(--bg) 2px 3px,
+          transparent 3px 5px,
+          var(--bg) 5px 6px,
+          transparent 6px
+        )
+        center / 8px 8px no-repeat,
+      var(--accent);
+  }
+}
+
+.timeseries-summary {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timeseries-summary__range {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.timeseries-breakdown {
+  display: grid;
+  gap: 8px;
+}
+
+.usage-empty-block {
+  padding: 18px 14px;
+  border: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .timeseries-controls {
+    justify-content: flex-start;
+  }
+}
+
+@media (forced-colors: active) {
+  .ts-bar {
+    forced-color-adjust: none;
+  }
+
+  .chart-handle-zone::before,
+  .chart-handle-zone::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

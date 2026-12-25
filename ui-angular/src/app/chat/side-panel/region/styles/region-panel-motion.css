@@ -1,0 +1,72 @@
+/* From ui/src/styles/chat/startup-layout.css: the panel lies over the grid, so that it can move. */
+@scope (.sidebar-region--desktop) to (.sidebar-region) {
+  :scope [data-region="side"],
+  :scope [data-region-header="side"] {
+    position: absolute;
+    z-index: 3;
+    grid-area: auto;
+    top: calc(var(--desktop-panel-top) + var(--desktop-header-height));
+    inset-inline-start: var(--desktop-panel-start);
+    width: var(--desktop-panel-width);
+    height: var(--desktop-panel-height);
+    opacity: 1;
+    transition:
+      top var(--chat-details-motion),
+      inset-inline-start var(--chat-details-motion),
+      width var(--chat-details-motion),
+      height var(--chat-details-motion),
+      opacity var(--chat-details-motion),
+      display var(--chat-details-motion) allow-discrete;
+  }
+
+  :scope [data-region-header="side"] {
+    top: var(--desktop-panel-top);
+    height: var(--desktop-header-height);
+    min-height: var(--desktop-header-height);
+  }
+
+  :scope:not(.sidebar-region--open) [data-region="side"],
+  :scope:not(.sidebar-region--open) [data-region-header="side"],
+  :scope [data-region="side"][hidden] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.sidebar-region--desktop.sidebar-region--expanded-side.sidebar-region--open {
+  --desktop-panel-start: 0px;
+  --desktop-panel-top: 0px;
+  --desktop-panel-width: 100%;
+  --desktop-panel-height: calc(100% - var(--desktop-header-height));
+}
+
+.sidebar-region--desktop.sidebar-region--expanded-side [data-region="main"][hidden] {
+  display: flex;
+  visibility: hidden;
+}
+
+.sidebar-region--desktop.sidebar-region--expanded-side
+  :is(.sidebar-region__header, .sidebar-column__divider) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sidebar-region--desktop.sidebar-region--expanded-side.sidebar-region--open
+  .side-panel__empty-body {
+  display: flex;
+}
+
+.sidebar-region--desktop[data-sidebar-resizing],
+.sidebar-region--desktop[data-sidebar-resizing] [data-region="side"],
+.sidebar-region--desktop[data-sidebar-resizing] [data-region-header="side"] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-region--desktop,
+  .sidebar-region--desktop .chat-main__conversation-frame,
+  .sidebar-region--desktop [data-region="side"],
+  .sidebar-region--desktop [data-region-header="side"] {
+    transition: none;
+  }
+}

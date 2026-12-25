@@ -1,0 +1,82 @@
+@let state = owner.presentation();
+@let board = layout();
+@if (loading()) {
+  <app-panel-loading-skeleton variant="board" overlay [label]="'common.loading' | t" />
+}
+<section
+  class="board-view"
+  [class.board-view--single-full-width]="board.fullWidth"
+  [class.board-view--page]="board.page"
+  [class.board-view--plugin-page]="board.pluginPage"
+  [class.board-view--loading]="loading()"
+  [attr.aria-label]="'board.label' | t"
+  [attr.aria-busy]="loading()"
+  [inert]="loading()"
+>
+  <app-board-tabs
+    [tabs]="owner.tabs()"
+    [activeTabId]="board.activeTabId"
+    [hoverTabId]="state.hoverTabId"
+    (tabSelect)="owner.selectTab($event)"
+  />
+  @if (snapshot() || board.cells.length) {
+    <div
+      #grid
+      class="board-grid"
+      role="list"
+      [attr.aria-label]="'board.gridLabel' | t"
+      [hidden]="!board.count"
+    >
+      @for (cell of board.cells; track cell.key) {
+        <openclaw-board-widget-cell
+          [cellKey]="cell.key"
+          [widget]="cell.widget"
+          [layoutPreview]="cell.layoutPreview"
+          [boardRevision]="snapshot()?.revision ?? 0"
+          [rect]="cell.rect"
+          [contentHeightPx]="cell.contentHeightPx"
+          [fitAutoContent]="owner.fitAutoContent()"
+          [pageChrome]="cell.pageChrome"
+          [fillsPage]="cell.fillsPage"
+          [tabs]="owner.tabs()"
+          [session]="cell.session"
+          [sessionKey]="cell.sessionKey"
+          [widgetFrameUrl]="widgetFrameUrl()"
+          [callbacks]="owner.cellCallbacks"
+          [active]="active() && cell.present && cell.shown"
+          [bridgeEnabled]="bridgeEnabled()"
+          [dragging]="cell.dragging"
+          [focusTabIndex]="cell.focusTabIndex"
+          [positionInSet]="cell.positionInSet"
+          [setSize]="board.count"
+          [busy]="state.mutation !== null"
+          [canMutate]="canMutate()"
+          [canGrant]="canGrant()"
+          [loadingCovered]="loading()"
+          [hidden]="!cell.shown"
+          [inert]="!cell.shown"
+        />
+      }
+      @if (state.gesture?.mode === "move") {
+        <div class="board-grid__append-zone" aria-hidden="true"></div>
+      }
+    </div>
+    @if (!board.count) {
+      <div class="board-empty" data-test-id="board-empty">
+        <span class="board-empty__mark" aria-hidden="true">＋</span>
+        <strong>{{ "board.emptyTitle" | t }}</strong>
+        <span>{{ "board.emptyHint" | t }}</span>
+      </div>
+    }
+  }
+  @if (state.mutationFailed) {
+    <div class="board-view__error" role="alert">{{ "board.actionFailed" | t }}</div>
+  }
+  <div class="board-announcer" aria-live="polite" aria-atomic="true">
+    @for (revision of [state.announcementRevision]; track revision) {
+      @if (revision) {
+        <span [attr.data-announcement-revision]="revision">{{ state.announcement }}</span>
+      }
+    }
+  </div>
+</section>

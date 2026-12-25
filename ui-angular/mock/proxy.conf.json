@@ -1,0 +1,6 @@
+{
+  "/control-ui-config.json": { "target": "http://127.0.0.1:18989" },
+  "/__openclaw__": { "target": "http://127.0.0.1:18989" },
+  "/__fixtures": { "target": "http://127.0.0.1:18989" },
+  "/api": { "target": "http://127.0.0.1:18989" }
+}

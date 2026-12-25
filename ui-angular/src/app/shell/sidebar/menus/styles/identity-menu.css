@@ -1,0 +1,106 @@
+/* The identity menu in ui/src/styles/sidebar-menus.css and layout.css. */
+.oc-menu.sidebar-customize-menu.sidebar-identity-menu {
+  width: max(304px, var(--sidebar-identity-menu-min-width, 304px));
+  min-width: 0;
+  max-width: calc(100dvw - 16px);
+  max-height: calc(100dvh - 16px);
+}
+
+@media (pointer: coarse) {
+  .oc-menu.sidebar-customize-menu.sidebar-identity-menu {
+    --menu-item-height: 36px;
+  }
+}
+
+.sidebar-identity-menu__avatar {
+  display: inline-grid;
+  height: 26px;
+  place-items: center;
+}
+
+.sidebar-identity-menu__avatar .viewer-avatar--footer {
+  width: 26px;
+  height: 26px;
+  font-size: calc(10px * var(--control-ui-text-scale));
+}
+
+.sidebar-identity-menu__identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.sidebar-identity-menu__name,
+.sidebar-identity-menu__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-identity-menu__name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.sidebar-identity-menu__email {
+  color: var(--muted);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  font-weight: 400;
+}
+
+.sidebar-identity-menu .oc-menu-item__icon {
+  flex: 0 0 26px;
+  width: 26px;
+}
+
+.sidebar-gateway-health {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+
+  &[data-health="ok"] {
+    background: var(--ok);
+  }
+
+  &[data-health="error"] {
+    background: var(--danger);
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+.sidebar-gateway-primary {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sidebar-identity-menu__space {
+  flex: none;
+  height: 10px;
+}
+
+.sidebar-identity-menu__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 8px;
+}
+
+.sidebar-identity-menu__update-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--inbox-attention);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

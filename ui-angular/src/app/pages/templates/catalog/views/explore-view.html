@@ -1,0 +1,118 @@
+<app-plugins-hub-header
+  active="templates"
+  wide
+  class="templates-catalog-header"
+  [subtitle]="'templatesCatalog.exploreDescription' | t"
+  [tabs]="service.hubTabs()"
+  (tabSelect)="service.selectHubTab($event)"
+>
+  <app-template-upload data-header-action />
+</app-plugins-hub-header>
+<app-settings-page wide>
+  <div
+    class="agents-home"
+    [id]="panel().id"
+    [attr.role]="panel().labelledBy ? 'tabpanel' : null"
+    [attr.aria-labelledby]="panel().labelledBy"
+  >
+    <section
+      class="agents-home__explore plugin-catalog-results plugin-catalog-results--rows"
+      data-templates-explore
+      [attr.aria-label]="'tabs.templates' | t"
+    >
+      <app-search-field
+        class="plugin-catalog-search"
+        data-templates-search
+        size="lg"
+        [label]="'templatesCatalog.search' | t"
+        [placeholder]="'templatesCatalog.searchPlaceholder' | t"
+        [query]="explore.query()"
+        [disabled]="explore.searchDisabled()"
+        (queryChange)="explore.search($event)"
+      />
+      <app-catalog-chips class="plugin-catalog-chips" [label]="'templatesCatalog.categories' | t">
+        @for (category of explore.categories(); track category.slug) {
+          <button
+            appCatalogChip
+            class="plugin-catalog-chip"
+            [active]="category.active"
+            [icon]="categoryIcon(category.slug)"
+            (click)="explore.selectCategory(category.slug)"
+          >
+            {{ category.label }}
+          </button>
+        }
+      </app-catalog-chips>
+      <div class="plugin-catalog-results__body">
+        @if (explore.unavailable()) {
+          <app-inline-alert tone="warning" role="status">{{
+            "templatesCatalog.unavailable" | t
+          }}</app-inline-alert>
+        }
+        @let current = state();
+        @switch (current.status) {
+          @case ("loading") {
+            @if (current.overview) {
+              <app-templates-overview-skeleton />
+            } @else {
+              <app-plugin-catalog-skeleton
+                class="outline"
+                [cards]="resultOutlines"
+                [label]="'templatesCatalog.loading' | t"
+              />
+            }
+          }
+          @case ("error") {
+            <app-inline-alert tone="danger" role="alert">
+              {{ current.message }}
+              <cds-button data-alert-action size="sm" kind="tertiary" (click)="explore.retry()">{{
+                "templatesCatalog.retry" | t
+              }}</cds-button>
+            </app-inline-alert>
+          }
+          @case ("ready") {
+            @if (current.emptyText) {
+              <p class="muted agents-home__template-empty">{{ current.emptyText }}</p>
+            }
+            @for (shelf of current.shelves; track shelf.id) {
+              <app-catalog-section
+                [section]="shelf.id"
+                [eager]="$index < 2"
+                [heading]="shelf.title"
+                [viewAllLabel]="shelf.viewAll ? ('templatesCatalog.viewAll' | t) : null"
+                (viewAll)="shelf.viewAll?.()"
+              >
+                @if (shelf.kind === "results") {
+                  @let results = items(shelf);
+                  <app-plugin-catalog-grid data-templates-results [items]="results">
+                    <ng-template [appCatalogCard]="results" let-item>
+                      <article
+                        appTemplateCard
+                        [entry]="item.entry"
+                        (open)="shelf.select($event)"
+                      ></article>
+                    </ng-template>
+                  </app-plugin-catalog-grid>
+                } @else {
+                  <div
+                    appCatalogShelf
+                    [attr.data-templates-featured]="shelf.kind === 'featured' ? '' : null"
+                    [attr.data-templates-category]="shelf.kind === 'category' ? shelf.id : null"
+                  >
+                    @for (entry of shelf.entries; track entry.packageName) {
+                      <article
+                        appTemplateCard
+                        [entry]="entry"
+                        (open)="shelf.select($event)"
+                      ></article>
+                    }
+                  </div>
+                }
+              </app-catalog-section>
+            }
+          }
+        }
+      </div>
+    </section>
+  </div>
+</app-settings-page>

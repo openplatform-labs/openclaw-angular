@@ -1,0 +1,80 @@
+/* From ui/src/styles/templates-catalog.css. */
+app-template-review-card {
+  display: contents;
+}
+
+.template-creator__status {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  background: var(--card-highlight);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+
+  &::before {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+    content: "";
+  }
+
+  .template-steps__title > & {
+    float: inline-end;
+    margin-inline-start: 8px;
+  }
+}
+
+.template-creator__category,
+.template-creator__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.template-creator__entries {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.template-creator__category-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--card-highlight);
+  color: var(--accent);
+
+  > svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.template-creator__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 21px;
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .template-creator__status {
+    border: 1px solid CanvasText;
+
+    &::before {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

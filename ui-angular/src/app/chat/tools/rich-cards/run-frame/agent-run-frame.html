@@ -1,0 +1,66 @@
+<ng-template #body>
+  @for (view of parts(); track view.key) {
+    @if (view.resume(); as resume) {
+      <app-chat-continuation-activity [source]="resume.source" [elapsed]="resume.elapsed" />
+    }
+    @if (view.stream; as inputs) {
+      <ng-container
+        [ngComponentOutlet]="views.streamPart"
+        [ngComponentOutletInputs]="inputs()"
+      />
+    } @else if (view.work; as work) {
+      <app-work-group-summary [item]="work.item" [options]="work.summary()" />
+      @if (!frame().fragment && work.summary().expanded) {
+        @for (group of work.groups; track group.key) {
+          <ng-container
+            [ngComponentOutlet]="views.messageGroupContent"
+            [ngComponentOutletInputs]="group.inputs()"
+          />
+        }
+      }
+    } @else if (view.activity; as inputs) {
+      <ng-container
+        [ngComponentOutlet]="views.activityGroup"
+        [ngComponentOutletInputs]="inputs()"
+      />
+    } @else if (view.group; as inputs) {
+      <ng-container
+        [ngComponentOutlet]="views.messageGroupContent"
+        [ngComponentOutletInputs]="inputs()"
+      />
+    }
+  }
+</ng-template>
+
+<ng-template #content>
+  @if (completedFragment()) {
+    <ng-container [ngTemplateOutlet]="body" />
+  } @else {
+    <div class="chat-agent-run-body" style="display: contents">
+      <ng-container [ngTemplateOutlet]="body" />
+    </div>
+    @if (frame().outcome.kind !== "active") {
+      <app-mcp-connect-cards [groups]="prepared().replyGroups" />
+    }
+  }
+  @if (prepared().sources.length > 0) {
+    <app-chat-import-boundary [source]="sourcePreviews" [inputs]="sourceInputs()" />
+  }
+  @if (frame().outcome.kind === "interrupted") {
+    <div class="chat-tasks-status chat-turn-recap chat-turn-recap--continuation" role="status">
+      {{ "chat.composer.runInterrupted" | t }}
+    </div>
+  }
+</ng-template>
+
+@if (status(); as statusInputs) {
+  <ng-container
+    [ngComponentOutlet]="views.streamGroup"
+    [ngComponentOutletInputs]="statusInputs"
+  />
+} @else {
+  <ng-container
+    [ngComponentOutlet]="views.messageGroup"
+    [ngComponentOutletInputs]="shellInputs()"
+  />
+}

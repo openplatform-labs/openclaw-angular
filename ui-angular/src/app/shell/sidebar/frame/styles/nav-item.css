@@ -1,0 +1,131 @@
+/* .nav-item in ui/src/styles/layout.css. */
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: var(--sidebar-nav-row-height);
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: var(--cursor-action);
+  transition:
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--border) 72%, transparent);
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+.sidebar-shell__body .nav-item:not(.nav-item--child) {
+  padding-inline-start: calc(var(--sidebar-inset) + var(--sidebar-session-row-inset) - 1px);
+}
+
+.nav-item--child {
+  padding-inline-start: calc(var(--space-2) + var(--space-4));
+}
+
+.nav-item-group {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nav-item__children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-item__icon {
+  display: flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 16px;
+  opacity: 0.72;
+  transition:
+    opacity var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  > svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5px;
+  }
+}
+
+.nav-item:hover .nav-item__icon {
+  opacity: 1;
+}
+
+.nav-item__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nav-item__indicator {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+}
+
+.nav-item--active {
+  border-color: var(--navigation-selected-border);
+  background: var(--surface-selected);
+  color: var(--text-strong);
+
+  &:hover {
+    background: var(--surface-selected-hover);
+    color: var(--text-strong);
+  }
+
+  .nav-item__icon {
+    color: var(--navigation-selected-icon, var(--accent));
+    opacity: 1;
+  }
+}
+
+.shell--mobile-nav .nav-item {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 12px 0 8px;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .nav-item--active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item,
+  .nav-item__icon {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .nav-item__indicator {
+    background: Highlight;
+  }
+}

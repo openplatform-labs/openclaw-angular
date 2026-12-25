@@ -1,0 +1,104 @@
+.ocid-access__list {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: var(--composer-radius);
+  background: var(--card);
+  list-style: none;
+
+  > .ocid-access__empty {
+    padding: 10px var(--space-3);
+  }
+}
+
+.ocid-access__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 10px var(--space-3);
+  border-radius: calc(var(--composer-radius) - 5px);
+}
+
+.ocid-access__row--member,
+.ocid-access__row--owner,
+.ocid-access__row--invited {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) fit-content(40%);
+  row-gap: 0;
+}
+
+.ocid-access__person {
+  min-width: 0;
+
+  > .ocid-access__hint {
+    margin-top: 1px;
+    overflow: hidden;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > a {
+    display: block;
+    width: fit-content;
+    margin-top: var(--space-2);
+  }
+}
+
+.ocid-access__recovery-use {
+  flex: 1;
+}
+
+.ocid-access__title {
+  color: var(--text-strong);
+  font-size: calc(13.5px * var(--control-ui-text-scale));
+  font-weight: 550;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* A tag of Carbon cuts its text. The name of a role can have 64 letters and stays readable. */
+.ocid-access__role {
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--secondary);
+  color: var(--muted);
+  font-size: calc(11.5px * var(--control-ui-text-scale));
+  font-weight: 500;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.ocid-access__row-error {
+  grid-column: 2 / -1;
+  min-width: 0;
+
+  .ocid-access__error {
+    margin-top: var(--space-2);
+  }
+}
+
+@media (max-width: 640px) {
+  .ocid-access__list {
+    padding: var(--space-2);
+  }
+
+  .ocid-access__row {
+    padding: var(--space-4);
+  }
+
+  .ocid-access__row-error {
+    grid-column: 1 / -1;
+  }
+
+  .ocid-access__person > .ocid-access__hint {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}

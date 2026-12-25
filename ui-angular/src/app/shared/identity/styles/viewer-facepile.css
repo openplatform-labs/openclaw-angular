@@ -1,0 +1,86 @@
+/* From ui/src/styles/layout.css, components.css and ui/src/pages/chat/chat-pane-header-presence.css. */
+openclaw-viewer-facepile {
+  display: contents;
+}
+
+.viewer-facepile {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.viewer-facepile__tooltip-anchor {
+  display: inline-flex;
+}
+
+.viewer-facepile > .viewer-facepile__tooltip-anchor:not(:first-child) {
+  margin-inline-start: -5px;
+}
+
+.person-activity-avatar-link {
+  display: block;
+  border-radius: var(--radius-full);
+  line-height: 0;
+}
+
+.viewer-avatar.viewer-avatar--overflow {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 18px;
+  aspect-ratio: auto;
+  padding-inline: 2px;
+  background: color-mix(in srgb, var(--text) 12%, var(--sidebar-bg, var(--bg)));
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer-facepile--session {
+  margin-inline-start: 4px;
+}
+
+.viewer-facepile--header {
+  gap: calc(var(--space-1) * 1.5);
+  margin-inline-start: 0;
+  padding: calc(var(--space-1) / 2);
+
+  & > .viewer-facepile__tooltip-anchor:not(:first-child) {
+    margin-inline-start: 0;
+  }
+
+  .viewer-avatar {
+    width: 22px;
+    height: 22px;
+    border-color: var(--panel-strong);
+    font-size: 10px;
+  }
+
+  .person-activity-avatar-link {
+    padding: 1px;
+  }
+
+  .viewer-avatar.viewer-avatar--overflow {
+    min-width: 28px;
+    height: 28px;
+    margin-inline-start: calc(var(--space-1) / 2);
+    border: 0;
+    background: color-mix(in srgb, var(--muted) 12%, var(--panel-strong));
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 500;
+  }
+}
+
+/* A finger needs more room than the avatar has, without moving its neighbours. */
+@media (pointer: coarse) {
+  .viewer-facepile--header .person-activity-avatar-link {
+    position: relative;
+  }
+
+  .viewer-facepile--header .person-activity-avatar-link::after {
+    position: absolute;
+    inset: -10px -3px;
+    content: "";
+  }
+}

@@ -1,0 +1,38 @@
+/* From ui/src/styles/activity.css. */
+.activity-feed__loading {
+  --skeleton-base: var(--skeleton-base-raised);
+}
+
+.activity-feed__sessions--pinned {
+  position: sticky;
+  inset-block-start: 0;
+}
+
+.activity-feed__loading-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.activity-feed__loading-meta {
+  width: 30%;
+  height: 11px;
+  margin-block-start: var(--space-1);
+}
+
+.activity-feed__recap.activity-feed__recap-skeleton {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 88ch;
+}
+
+.activity-profile__loading-heading {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin-block-end: 12px;
+
+  > .skeleton {
+    width: 54px;
+  }
+}

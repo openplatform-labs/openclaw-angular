@@ -1,0 +1,57 @@
+/* From ui/src/styles/sidebar-menus.css, with the look of a Carbon text input. */
+.session-menu__snooze-picker {
+  --oc-popover-padding: 16px;
+
+  width: min(300px, calc(100dvw - 16px));
+
+  p {
+    margin: 8px 0 0;
+    color: var(--cds-text-helper);
+    font-size: calc(12px * var(--control-ui-text-scale));
+    line-height: 1.35;
+  }
+
+  /* The line for the error is always there, so that the buttons stay where they are. */
+  .session-menu__snooze-error {
+    min-height: 1lh;
+    color: var(--cds-text-error);
+  }
+}
+
+.session-menu__snooze-field {
+  display: grid;
+  gap: 8px;
+  color: var(--cds-text-secondary);
+  font-size: calc(12px * var(--control-ui-text-scale));
+
+  > input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--cds-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--cds-field);
+    color: var(--cds-text-primary);
+    color-scheme: inherit;
+    font: inherit;
+    font-size: calc(14px * var(--control-ui-text-scale));
+
+    &:focus-visible {
+      outline: var(--control-ui-focus-ring);
+      outline-offset: -1px;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--cds-support-error);
+    }
+  }
+}
+
+.session-menu__snooze-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

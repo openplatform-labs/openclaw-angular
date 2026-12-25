@@ -1,0 +1,344 @@
+/* The rare moves of the claw, second part, and reduced motion. From ui/src/styles/chat/working-indicator.css. */
+@keyframes chatWorkingClawSouthpaw {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+
+  20%,
+  80% {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes chatWorkingClawSpin {
+  0% {
+    transform: perspective(60px) rotateY(0deg);
+  }
+
+  100% {
+    transform: perspective(60px) rotateY(360deg);
+  }
+}
+
+@keyframes chatWorkingClawBackflip {
+  0%,
+  55% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  62% {
+    transform: translateY(-3px) rotate(-120deg);
+  }
+
+  70% {
+    transform: translateY(-3px) rotate(-240deg);
+  }
+
+  78%,
+  100% {
+    transform: translateY(0) rotate(-360deg);
+  }
+}
+
+@keyframes chatWorkingClawZenBreath {
+  0%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+
+  30% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes chatWorkingClawZenSnip {
+  0%,
+  60%,
+  86%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  70% {
+    transform: rotate(-24deg);
+  }
+
+  76% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes chatWorkingClawDrumRock {
+  0%,
+  30%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  15% {
+    transform: rotate(-8deg);
+  }
+
+  55% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes chatWorkingClawDrumHit {
+  0%,
+  25%,
+  65%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  10%,
+  50% {
+    transform: rotate(-20deg);
+  }
+
+  15%,
+  55% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes chatWorkingClawPeekaboo {
+  0%,
+  55%,
+  84%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  62%,
+  72% {
+    transform: translateY(5px) scale(0.72);
+  }
+
+  78% {
+    transform: translateY(-1.5px) scale(1.06);
+  }
+}
+
+@keyframes chatWorkingClawPeekabooJaw {
+  0%,
+  55%,
+  86%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  62%,
+  72% {
+    transform: rotate(-2deg);
+  }
+
+  78% {
+    transform: rotate(-28deg);
+  }
+}
+
+@keyframes chatWorkingClawNodOff {
+  0%,
+  10%,
+  70%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  35% {
+    transform: translateY(1px) rotate(10deg);
+  }
+
+  55% {
+    transform: translateY(1.4px) rotate(14deg);
+  }
+
+  60% {
+    transform: translateY(1.5px) rotate(15deg);
+  }
+
+  64% {
+    transform: translateY(-0.5px) rotate(-3deg);
+  }
+}
+
+@keyframes chatWorkingClawNodOffJaw {
+  0%,
+  10%,
+  90%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  35% {
+    transform: rotate(-16deg);
+  }
+
+  60% {
+    transform: rotate(-21deg);
+  }
+
+  64% {
+    transform: rotate(-6deg);
+  }
+
+  70% {
+    transform: rotate(-24deg);
+  }
+
+  74%,
+  84% {
+    transform: rotate(4deg);
+  }
+
+  80% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes chatWorkingClawCurious {
+  0%,
+  30%,
+  76%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  40%,
+  62% {
+    transform: rotate(-14deg);
+  }
+
+  70% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes chatWorkingClawCuriousJaw {
+  0%,
+  30%,
+  76%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  40%,
+  62% {
+    transform: rotate(-16deg);
+  }
+
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes chatWorkingClawOmNom {
+  0%,
+  30%,
+  64%,
+  100% {
+    transform: translateX(0);
+  }
+
+  36%,
+  46%,
+  56% {
+    transform: translateX(2.5px);
+  }
+
+  40%,
+  50% {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes chatWorkingClawOmNomJaw {
+  0%,
+  26%,
+  64%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  30%,
+  42%,
+  52% {
+    transform: rotate(-30deg);
+  }
+
+  36%,
+  46%,
+  56% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes chatWorkingClawFakeOut {
+  0%,
+  6%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  10%,
+  55%,
+  62%,
+  70% {
+    transform: rotate(-4deg);
+  }
+
+  58%,
+  66%,
+  74% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes chatWorkingClawFakeOutJaw {
+  0%,
+  6%,
+  80%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  10%,
+  55% {
+    transform: rotate(-26deg);
+  }
+
+  58%,
+  66%,
+  74% {
+    transform: rotate(4deg);
+  }
+
+  62% {
+    transform: rotate(-24deg);
+  }
+
+  70% {
+    transform: rotate(-22deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-working-indicator,
+  .chat-reading-indicator,
+  .chat-reading-indicator--brand,
+  .chat-reading-indicator--neutral > span,
+  .chat-reading-indicator svg,
+  .chat-reading-indicator svg .claw-icon__jaw {
+    animation: none;
+  }
+
+  .chat-reading-indicator::after {
+    content: none;
+  }
+}

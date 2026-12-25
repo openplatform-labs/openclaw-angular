@@ -1,0 +1,65 @@
+/*
+ * The name of a plugin over its id in the text field. From .plugin-draft-* and
+ * .agent-chat__plugin-draft-overlay in ui/src/styles/plugins.css.
+ */
+.plugin-draft-label,
+.plugin-draft-reference {
+  display: inline-block;
+  white-space: pre;
+}
+
+.plugin-draft-label {
+  max-inline-size: 100%;
+}
+
+.plugin-draft-reference {
+  position: absolute;
+  visibility: hidden;
+
+  &::before {
+    content: attr(data-reference);
+  }
+}
+
+.agent-chat__composer-prediction.agent-chat__plugin-draft-overlay {
+  position: absolute;
+  inset: 0;
+  max-height: none;
+  padding-inline-end: var(--chat-composer-editor-inset-inline);
+  color: var(--text-strong);
+}
+
+.agent-chat__composer-combobox
+  > textarea:has(~ .agent-chat__plugin-draft-overlay):not(
+    [data-composer-overflow],
+    [data-native-plugin-draft],
+    [data-composing]
+  ) {
+  color: transparent;
+  text-indent: var(--plugin-mention-offset, 0px);
+  caret-color: var(--text-strong);
+}
+
+.agent-chat__composer-combobox
+  > textarea:is([data-composer-overflow], [data-native-plugin-draft], [data-composing])
+  ~ .agent-chat__plugin-draft-overlay {
+  visibility: hidden;
+}
+
+/* The one line of a phone at rest. */
+[data-composer-resting="true"] .agent-chat__plugin-draft-overlay {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Two texts on top of each other could both be painted here. The id is what will be sent. */
+@media (forced-colors: active) {
+  .agent-chat__composer-combobox > .agent-chat__plugin-draft-overlay {
+    visibility: hidden;
+  }
+
+  .agent-chat__composer-combobox > textarea:has(~ .agent-chat__plugin-draft-overlay) {
+    color: FieldText;
+    text-indent: 0;
+  }
+}

@@ -1,0 +1,45 @@
+/* From ui/src/styles/plugins.css. */
+.plugin-prompt-mention {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+}
+
+.plugin-prompt-mention__icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 4px;
+  vertical-align: middle;
+
+  > :is(img, svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.plugin-prompt-mention--reference {
+  display: inline;
+  border-radius: 3px;
+  background: var(--accent-subtle);
+
+  .plugin-prompt-mention__mark {
+    position: relative;
+  }
+
+  .plugin-prompt-mention__at {
+    visibility: hidden;
+  }
+
+  .plugin-prompt-mention__icon {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 0;
+    width: 100%;
+    height: 1em;
+    transform: translateY(-50%);
+  }
+}

@@ -1,0 +1,194 @@
+/* From layout.css, settings.css and native-embed.css of the original UI. The rows are links of our
+   own: the side navigation of Carbon has no second line, no artwork and no aria-current="location". */
+.settings-sidebar__search::after {
+  position: absolute;
+  bottom: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--border) 62%, transparent);
+  box-shadow: 0 6px 12px color-mix(in srgb, var(--text) 14%, transparent);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) ease;
+  inset-inline: -12px;
+}
+
+.settings-sidebar__search--scrolled::after {
+  opacity: 1;
+}
+
+.settings-sidebar__group-label {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: calc(10.5px * var(--control-ui-text-scale));
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+a.settings-sidebar__item {
+  text-decoration: none;
+  cursor: var(--cursor-action);
+  transition:
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--border) 72%, transparent);
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
+  /* A transparent border shows in these modes. Only the current page has one. */
+  @media (forced-colors: active) {
+    border-color: Canvas;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+a.settings-sidebar__item:is(.settings-sidebar__item--active, .settings-sidebar__subitem--active) {
+  border-color: var(--navigation-selected-border);
+  background: var(--surface-selected);
+  color: var(--text-strong);
+
+  &:hover {
+    background: var(--surface-selected-hover);
+  }
+
+  @media (forced-colors: active) {
+    border-color: Highlight;
+  }
+}
+
+/* The page of the chosen setting gives the mark to the setting. */
+a.settings-sidebar__item--active:not(:hover):has(~ .settings-sidebar__subitem--active) {
+  border-color: transparent;
+  background: transparent;
+
+  @media (forced-colors: active) {
+    border-color: Canvas;
+  }
+}
+
+.settings-sidebar__item-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--list-row-icon-size);
+  height: var(--list-row-icon-size);
+
+  svg {
+    width: var(--list-row-icon-size);
+    height: var(--list-row-icon-size);
+    stroke-width: var(--list-row-icon-stroke);
+  }
+
+  .settings-sidebar__item--active > & {
+    color: var(--navigation-selected-icon, var(--accent));
+  }
+
+  .settings-sidebar__item:not(:hover, .settings-sidebar__item--active)
+    > &:has(openclaw-theme-brand-icon) {
+    opacity: 0.72;
+  }
+}
+
+.settings-sidebar__item-label,
+.settings-sidebar__subitem-label,
+.settings-sidebar__subitem-page {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-sidebar__item-label,
+.settings-sidebar__subitem-label {
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: 500;
+}
+
+a.settings-sidebar__subitem {
+  padding-block: 4px;
+}
+
+.settings-sidebar__subitem-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settings-sidebar__subitem-page {
+  color: var(--muted);
+  font-size: calc(11.5px * var(--control-ui-text-scale));
+}
+
+.native-embed-header > :is(openclaw-settings-save-indicator, app-gateway-status) {
+  margin-inline-start: auto;
+}
+
+.settings-embed-list {
+  .settings-sidebar__agent {
+    padding: 0;
+  }
+
+  .settings-sidebar__agent .picker-select__trigger {
+    padding-inline: var(--space-4);
+  }
+
+  .settings-sidebar__search {
+    margin: var(--space-2) 0 var(--space-3);
+    padding-bottom: 0;
+  }
+
+  .settings-sidebar__nav {
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .settings-sidebar__group {
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+  }
+
+  .settings-sidebar__group-label {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  a.settings-sidebar__item {
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .settings-sidebar__empty {
+    margin-inline: 0;
+  }
+
+  :is(.settings-sidebar__item-label, .settings-sidebar__subitem-label) {
+    font-size: calc(16px * var(--control-ui-text-scale));
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-row__chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-inline-start: auto;
+    color: var(--muted);
+  }
+}

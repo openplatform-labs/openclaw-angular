@@ -1,0 +1,65 @@
+<div class="login-gate" (mousedown)="dragWindow($event)">
+  <openclaw-toast-host />
+  <div class="login-gate__card" [attr.data-mode]="feedback()?.placement ?? 'form'">
+    <header class="login-gate__brand">
+      @if (branding().brandIcon === "claw") {
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" [attr.srcset]="logo().still" />
+          <img class="login-gate__logo" alt="" [src]="logo().moving" />
+        </picture>
+      } @else {
+        <span class="login-gate__logo" aria-hidden="true">
+          <openclaw-theme-brand-icon [branding]="branding()" />
+        </span>
+      }
+      <span class="login-gate__brand-name">{{ branding().brandName }}</span>
+    </header>
+    @if (shownPairCard(); as card) {
+      @if (card.status === "ready") {
+        <ng-container
+          [ngComponentOutlet]="card.value"
+          [ngComponentOutletInputs]="{
+            connection: connection(),
+            basePath: basePath(),
+            leave: leavePairCard,
+          }"
+        />
+      } @else {
+        <app-lazy-view-error
+          inline
+          closable
+          [error]="card.error"
+          [stale]="card.stale"
+          [busy]="card.retrying"
+          (retry)="pairCard.retry()"
+          (dismiss)="pairCard.close()"
+        />
+      }
+    } @else {
+      @let failure = feedback();
+      @if (failure?.placement === "status" && failure) {
+        <app-login-status
+          [connection]="edits()"
+          [feedback]="failure"
+          [refresh]="refresh"
+          [canPair]="canPair()"
+          (pair)="openPairCard()"
+        />
+      } @else {
+        <app-login-start
+          [connection]="edits()"
+          [feedback]="failure"
+          [canPair]="canPair()"
+          (pair)="openPairCard()"
+        />
+      }
+    }
+    @if (offersSettings()) {
+      <footer class="login-gate__recovery">
+        <cds-button kind="ghost" (click)="openSettings.emit()">{{
+          "login.gatewaySettings" | t
+        }}</cds-button>
+      </footer>
+    }
+  </div>
+</div>

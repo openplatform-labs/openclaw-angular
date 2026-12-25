@@ -1,0 +1,225 @@
+.chat-pr__publication-status[open] .chat-pr__publication-chevron {
+  transform: rotate(180deg);
+}
+
+.chat-pr__publication-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+.chat-pr__create {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 1px 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.chat-pr__publication-outcome {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.chat-pr__publication-note {
+  grid-column: 1 / -1;
+}
+
+.chat-pr__publication-status {
+  min-width: 0;
+
+  > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    cursor: var(--cursor-action);
+    list-style: none;
+  }
+
+  > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  > summary:hover {
+    color: var(--text);
+  }
+
+  > summary:focus-visible {
+    border-radius: 4px;
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  [role="alert"] {
+    color: var(--danger);
+  }
+}
+
+.chat-pr__publication-chevron {
+  display: inline-flex;
+}
+
+.chat-pr__publication-more {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.chat-pr__publication-failure {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--danger);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chat-pr__publication-refresh {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+
+  &:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.chat-pr__publication-history {
+  padding: 2px 12px;
+  font-size: 12px;
+
+  & > summary {
+    color: var(--danger);
+    cursor: var(--cursor-action);
+  }
+}
+
+.chat-pr__publication-recovery {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+:is(.chat-pr__accounts-panel, .github-publication-mobile__accounts-panel) .oc-menu-item__check {
+  order: 1;
+  margin-inline-start: auto;
+}
+
+.chat-pr__accounts-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+
+  &:is(:hover:not(:disabled), [aria-expanded="true"]) {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chat-pr-branch-menu .chat-pr__create {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+
+.chat-pr-branch-menu .chat-pr__create:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.chat-pr-account-choice__login {
+  color: var(--muted);
+}
+
+.chat-pr-account-choice {
+  display: grid;
+  gap: 2px;
+}
+
+.chat-pr-branch-menu .oc-menu-item__check {
+  order: 1;
+  margin-inline-start: auto;
+  color: var(--text);
+}
+
+.chat-pr__publication-warning {
+  width: 15px;
+  height: 15px;
+  color: var(--warn);
+}
+
+@media (forced-colors: active) {
+  .chat-pr__create {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+}

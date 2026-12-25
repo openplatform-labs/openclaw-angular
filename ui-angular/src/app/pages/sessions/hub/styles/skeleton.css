@@ -1,0 +1,40 @@
+/* From ui/src/styles/sessions.css. */
+.session-row--skeleton::after {
+  display: none;
+}
+
+.session-skeleton {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  animation: session-skeleton-pulse 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid GrayText;
+  }
+}
+
+.session-skeleton--avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.session-skeleton--title {
+  width: min(320px, 60%);
+  height: 12px;
+}
+
+.session-skeleton--facts {
+  width: min(180px, 40%);
+}
+
+@keyframes session-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

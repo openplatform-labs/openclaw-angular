@@ -1,0 +1,18 @@
+@if (sources().length) {
+  <div
+    class="chat-source-strip"
+    role="group"
+    [attr.aria-label]="'chat.messages.sourcePreviews.label' | t"
+  >
+    <div class="chat-source-strip__label">{{ "chat.messages.sourcePreviews.label" | t }}</div>
+    <div class="chat-source-strip__cards">
+      @for (source of sources(); track source.url) {
+        <app-chat-source-card
+          class="chat-source-strip__item"
+          [source]="source"
+          [fetchFavicon]="fetchFavicon()"
+        />
+      }
+    </div>
+  </div>
+}

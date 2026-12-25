@@ -1,0 +1,57 @@
+.title {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+/* The same height while loading, searching and without a match. */
+.model-provider-login--catalog .oc-dialog__body {
+  height: min(480px, 60dvh);
+  padding-block-start: 0;
+}
+
+.state {
+  margin-block-start: var(--space-3);
+}
+
+.search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: var(--space-3) var(--space-2);
+  background: var(--overlay-modal-surface);
+}
+
+ul {
+  display: grid;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0;
+  list-style: none;
+}
+
+p,
+h3 {
+  margin: 0;
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.methods {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.secondary {
+  margin-inline-end: auto;
+}

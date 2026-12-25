@@ -1,0 +1,174 @@
+@let profileId = row().profile.profileId;
+@if (ordered()) {
+  <span class="model-providers__profile-order">
+    @if (row().reorder.grip) {
+      <button
+        appIconButton
+        class="model-providers__profile-grip"
+        [size]="28"
+        [icon]="draggable"
+        [label]="row().reorder.label"
+        [tooltip]="row().reorder.blocked || ('modelProviders.profiles.reorderHint' | t)"
+        [disabled]="!row().reorder.enabled"
+        [attr.aria-keyshortcuts]="row().reorder.enabled ? 'ArrowUp ArrowDown' : null"
+        (pointerdown)="startDrag($event)"
+        (keydown)="moveByKey($event)"
+      ></button>
+    }
+    @if (row().position; as position) {
+      @let priority = "modelProviders.profiles.priority" | t: { position: position + "" };
+      <span
+        class="model-providers__profile-position"
+        role="img"
+        [attr.aria-label]="priority"
+        [attr.title]="priority"
+        >{{ position }}</span
+      >
+    }
+  </span>
+}
+
+@if (row().rename; as rename) {
+  @if (rename.draft !== null) {
+    <app-account-name-editor
+      class="model-providers__profile-copy"
+      [draft]="rename.draft"
+      [saving]="rename.saving"
+      (draftChange)="profiles().editName(profileId, $event)"
+      (saved)="saveRename()"
+      (cancelled)="cancelRename()"
+    />
+  } @else {
+    <ng-container [ngTemplateOutlet]="identity" />
+  }
+} @else {
+  <ng-container [ngTemplateOutlet]="identity" />
+}
+<ng-template #identity>
+  <div class="model-providers__profile-copy">
+    <div class="name">
+      <strong [attr.title]="profileId">{{ row().identity }}</strong>
+      @if (row().profile.planLabel; as plan) {
+        <cds-tag size="sm">{{ plan }}</cds-tag>
+      }
+    </div>
+    @if (row().meta; as meta) {
+      <span>{{ meta }}</span>
+    }
+  </div>
+</ng-template>
+
+@if (row().status; as status) {
+  <app-settings-status
+    class="model-providers__profile-status"
+    [kind]="status.kind"
+    [label]="status.label"
+    [attr.title]="status.detail"
+  />
+}
+
+<span class="model-providers__profile-actions">
+  @if (slots(); as slots) {
+    <app-settings-select
+      class="slots"
+      [label]="row().reorder.label"
+      [attr.title]="row().reorder.blocked"
+      [disabled]="!row().reorder.enabled"
+      [options]="slots"
+      [value]="profileId"
+      (valueChange)="moveTo($event)"
+    />
+  }
+  @if (row().firstApiKey && keyAction(); as action) {
+    <ng-container [ngTemplateOutlet]="action" />
+  }
+  @if (row().rename && row().rename?.draft === null) {
+    <button
+      #renameButton
+      appButton
+      kind="ghost"
+      type="button"
+      [disabled]="!access().canMutate"
+      [attr.title]="blocked()"
+      [attr.aria-label]="
+        'modelProviders.profiles.renameAccountFor' | t: { account: row().identity }
+      "
+      (click)="profiles().startRename(profileId)"
+    >
+      {{ "modelProviders.profiles.renameAccount" | t }}
+    </button>
+  }
+  @if (row().canSignInAgain) {
+    <button
+      appButton
+      kind="tertiary"
+      type="button"
+      [attr.data-models-sign-in-again]="profileId"
+      [attr.title]="blocked()"
+      [attr.aria-label]="'modelProviders.profiles.signInAgainFor' | t: { account: row().identity }"
+      [disabled]="!access().canMutate || !!access().loginBusy"
+      (click)="profiles().signInAgain(profileId)"
+    >
+      {{ "modelProviders.profiles.signInAgain" | t }}
+    </button>
+  }
+  @if (row().logout; as action) {
+    @if (!action.account) {
+      @let label = "modelProviders.logout.actionFor" | t: { account: row().identity };
+      <button
+        appIconButton
+        class="model-providers__profile-logout"
+        [size]="28"
+        [icon]="logout"
+        [label]="label"
+        [tooltip]="blocked() || label"
+        [disabled]="action.disabled"
+        (click)="profiles().requestLogout(profileId)"
+      ></button>
+    }
+  }
+</span>
+
+@if (row().logout; as action) {
+  @if (action.account; as account) {
+    <div class="model-providers__profile-account-actions">
+      <button
+        appButton
+        kind="tertiary"
+        type="button"
+        [attr.aria-label]="'modelProviders.logout.deviceActionFor' | t: { account: row().identity }"
+        [attr.title]="blocked()"
+        [disabled]="action.disabled"
+        (click)="profiles().requestLogout(profileId)"
+      >
+        {{ "modelProviders.logout.deviceAction" | t }}
+      </button>
+      @if (account.disconnect) {
+        <button
+          appButton
+          kind="ghost"
+          type="button"
+          class="danger"
+          [attr.aria-label]="
+            'modelProviders.disconnect.actionFor'
+              | t: { action: disconnectLabel(), account: row().identity }
+          "
+          [attr.title]="blocked()"
+          [disabled]="action.disabled"
+          (click)="profiles().requestLogout(profileId, true)"
+        >
+          {{ disconnectLabel() }}
+        </button>
+      }
+      @if (account.manage; as manage) {
+        <a [href]="manage.url" target="_blank" rel="noopener noreferrer">{{
+          manage.label || ("modelProviders.disconnect.manage" | t)
+        }}</a>
+      }
+    </div>
+  }
+}
+
+@if (row().usage; as usage) {
+  <app-account-limits [reading]="usage" [charted]="row().charted" />
+}

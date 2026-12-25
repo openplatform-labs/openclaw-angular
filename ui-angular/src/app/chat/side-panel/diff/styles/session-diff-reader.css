@@ -1,0 +1,227 @@
+@container (max-width: 640px) {
+  .session-diff__secondary {
+    display: none;
+  }
+}
+
+:is(.session-diff--desktop) {
+  .session-diff__file {
+    flex: none;
+    overflow: visible;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+  }
+
+  .session-diff__file-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-height: 38px;
+    background: var(--panel);
+  }
+
+  .session-diff__file.is-selected > .session-diff__file-header,
+  .session-diff__file-header:hover {
+    background: var(--bg-hover);
+  }
+
+  .session-diff__file-toggle {
+    align-self: stretch;
+    padding: 8px 4px 8px 12px;
+    gap: 8px;
+  }
+
+  .session-diff__path {
+    align-items: center;
+    gap: 0;
+    font-family: var(--font-body);
+  }
+
+  .session-diff__path > .session-diff__chevron {
+    margin-inline-start: 8px;
+    opacity: 0;
+  }
+
+  .session-diff__file-header:hover .session-diff__chevron,
+  .session-diff__file-toggle:focus-visible .session-diff__chevron,
+  .session-diff__path > .session-diff__chevron--open {
+    opacity: 1;
+  }
+
+  .session-diff__filename {
+    flex-shrink: 1;
+    max-width: none;
+  }
+
+  .session-diff__directory {
+    flex-shrink: 2;
+    font-size: inherit;
+  }
+
+  .session-diff__file-header .session-diff__open-file,
+  .session-diff__file-header .session-diff__file-menu {
+    flex: none;
+  }
+
+  .session-diff__file-header :is(.session-diff__open-file, .session-diff__file-menu) svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .session-diff__file-menu {
+    flex: none;
+    opacity: 1;
+  }
+}
+
+.session-diff__context-toggle,
+.session-diff__context-label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 12px 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: var(--cursor-action);
+}
+
+.session-diff__context-toggle > span:first-child,
+.session-diff__context-label > span:first-child {
+  flex: none;
+  width: 42px;
+  padding-inline-end: 8px;
+  text-align: right;
+}
+
+.session-diff__context-label {
+  cursor: default;
+}
+
+.session-diff__context-toggle:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.session-diff--desktop .chat-diff__row--skip {
+  min-width: 0;
+
+  & > .chat-diff__text {
+    flex: 1;
+  }
+
+  & > .chat-diff__gutter,
+  & > .chat-diff__sign {
+    display: none;
+  }
+}
+
+@container review-reader (max-width: 640px) {
+  .session-diff--desktop .session-diff__directory {
+    display: none;
+  }
+}
+
+.session-diff--desktop :is(.chat-diff, .session-diff-split) {
+  background: transparent;
+  line-height: 22px;
+}
+
+.session-diff--desktop :is(.chat-diff__gutter, .session-diff-split__gutter) {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  border-inline-start: 3px solid transparent;
+}
+
+.session-diff--desktop .chat-diff__row--add .chat-diff__gutter,
+.session-diff--desktop
+  .session-diff-split__side--right.session-diff-split__side--filled
+  .session-diff-split__gutter {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 7%, var(--panel));
+  border-inline-start-color: var(--ok);
+}
+
+.session-diff--desktop .chat-diff__row--del .chat-diff__gutter,
+.session-diff--desktop
+  .session-diff-split__side--left.session-diff-split__side--filled
+  .session-diff-split__gutter {
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 7%, var(--panel));
+  border-inline-start-color: var(--destructive);
+  border-inline-start-style: dashed;
+}
+
+.session-diff--desktop .session-diff-split__row--skip {
+  padding-inline-start: 0;
+}
+
+.session-diff--desktop .session-diff__context-short {
+  display: none;
+}
+
+@container review-reader (max-width: 400px) {
+  .session-diff__tree-sidebar[data-open="true"] + .session-diff__files .session-diff__badge {
+    display: none;
+  }
+
+  /* The tree beside it has the counts. This leaves room for the name. */
+  .session-diff__tree-sidebar[data-open="true"]
+    + .session-diff__files
+    .session-diff__file-toggle
+    > .chat-diffstat {
+    display: none;
+  }
+
+  .session-diff__file-toggle:has(.session-diff__old-path) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 4px;
+
+    & .session-diff__path {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 2px;
+    }
+
+    & .chat-diffstat {
+      grid-column: 2;
+      justify-self: start;
+      margin: 0;
+    }
+  }
+
+  .session-diff__old-path {
+    grid-column: 1 / -1;
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.session-diff__context-toggle, .session-diff__context-label):has(.session-diff__context-short)
+    .session-diff__context-full {
+    display: none;
+  }
+
+  .session-diff--desktop .session-diff__context-short {
+    display: inline;
+    white-space: nowrap;
+  }
+}
+
+/* A transparent border is drawn in these colours. Only a changed line has a mark. */
+@media (forced-colors: active) {
+  .session-diff--desktop :is(.chat-diff__gutter, .session-diff-split__gutter) {
+    border-inline-start-color: Canvas;
+  }
+
+  .session-diff--desktop :is(.chat-diff__row--add, .chat-diff__row--del) .chat-diff__gutter,
+  .session-diff--desktop .session-diff-split__side--filled .session-diff-split__gutter {
+    border-inline-start-color: CanvasText;
+  }
+}

@@ -1,0 +1,100 @@
+/* The picture beside a message. From ui/src/styles/chat/startup-layout.css, grouped.css and identity-avatar.css. */
+.chat-avatar {
+  display: grid;
+  flex-shrink: 0;
+  align-self: flex-start;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  outline: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  outline-offset: -1px;
+  background: var(--panel-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  -webkit-user-select: none;
+  user-select: none;
+
+  &.user {
+    background: var(--accent-subtle);
+    color: var(--accent);
+  }
+
+  &:is(.assistant, .other, .tool) {
+    background: var(--secondary);
+    color: var(--muted);
+  }
+
+  &.chat-avatar--sender-initials {
+    color: white;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .channel-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+img.chat-avatar {
+  object-fit: cover;
+  object-position: center;
+}
+
+.chat-avatar-slot {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  align-self: start;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+
+  &:empty {
+    display: none;
+  }
+
+  & > .chat-avatar {
+    display: grid;
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    margin-bottom: 0;
+  }
+
+  & > img.chat-avatar {
+    z-index: 1;
+  }
+
+  &.is-fallback > :is(img.chat-avatar, .identity-avatar__hat) {
+    display: none;
+  }
+
+  &.is-pending {
+    background: var(--secondary);
+
+    & > * {
+      visibility: hidden;
+    }
+  }
+}
+
+.chat-group.workspace-conflict .chat-avatar {
+  background: color-mix(in srgb, var(--warn) 14%, var(--secondary));
+  color: var(--warn);
+}
+
+@media (forced-colors: active) {
+  .chat-avatar {
+    outline-color: CanvasText;
+  }
+}

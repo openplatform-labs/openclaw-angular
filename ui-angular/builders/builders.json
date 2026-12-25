@@ -1,0 +1,19 @@
+{
+  "builders": {
+    "application": {
+      "implementation": "./application.mjs",
+      "schema": "./schemas/application.json",
+      "description": "@angular/build:application plus ui/src module resolution."
+    },
+    "dev-server": {
+      "implementation": "./dev-server.mjs",
+      "schema": "./schemas/dev-server.json",
+      "description": "@angular/build:dev-server plus ui/src module resolution."
+    },
+    "unit-test": {
+      "implementation": "./unit-test.mjs",
+      "schema": "./schemas/unit-test.json",
+      "description": "@angular/build:unit-test plus ui/src module resolution."
+    }
+  }
+}

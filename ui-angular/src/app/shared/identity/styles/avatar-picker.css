@@ -1,0 +1,162 @@
+/* From ui/src/pages/agents/avatar-picker.css. The tabs, fields and buttons are Carbon's. */
+.avatar-picker {
+  display: block;
+  box-sizing: border-box;
+  width: min(100%, 480px);
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.avatar-picker__tabs {
+  padding: 12px;
+}
+
+.avatar-picker__preview {
+  display: grid;
+  height: 132px;
+  place-items: center;
+}
+
+.avatar-picker__preview > * {
+  width: 100px;
+}
+
+.avatar-picker__preview > .identity-avatar--agent {
+  height: 100px;
+  font-size: 50px;
+}
+
+.avatar-picker__preview .identity-avatar__image {
+  object-fit: contain;
+}
+
+.avatar-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 340px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.avatar-picker__preset {
+  display: grid;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  place-items: center;
+}
+
+.avatar-picker__preset:hover,
+.avatar-picker__preset[aria-pressed="true"] {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.avatar-picker__preset[aria-disabled="true"] {
+  cursor: default;
+}
+
+.avatar-picker__sprite.lobster-pet {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 120 / 105;
+  opacity: 1;
+  pointer-events: none;
+  transform: none;
+}
+
+.avatar-picker__sprite svg {
+  overflow: visible;
+}
+
+.avatar-picker__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px;
+}
+
+.avatar-picker__upload {
+  min-height: 200px;
+  align-content: center;
+  justify-items: center;
+}
+
+.avatar-picker__upload > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.avatar-picker__candidate > p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.avatar-picker__actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.avatar-picker__error {
+  margin: 0;
+  padding: 0 20px 16px;
+  color: var(--cds-text-error);
+  font-size: 13px;
+}
+
+.avatar-picker--embedded {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+
+  .avatar-picker__tabs {
+    margin-inline: auto;
+    padding: 4px 0 8px;
+  }
+
+  .avatar-picker__body {
+    padding: 8px 0;
+  }
+
+  .avatar-picker__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    max-height: 200px;
+    padding: 8px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .avatar-picker__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 12px;
+  }
+
+  .avatar-picker--embedded .avatar-picker__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 8px 10px;
+  }
+}
+
+@media (forced-colors: active) {
+  .avatar-picker__preset[aria-pressed="true"] {
+    border-color: Highlight;
+    background: Highlight;
+  }
+}

@@ -1,0 +1,268 @@
+<aside
+  class="workspace-desktop"
+  [class.workspace-desktop--default]="catalog.plain()"
+  [class.workspace-desktop--session-only]="!catalog.project()"
+  [attr.aria-label]="'chat.workspaceFiles.label' | t"
+  [hidden]="!catalog.treeVisible()"
+>
+  @if (catalog.rootPath(); as path) {
+    <div class="workspace-desktop__notice workspace-desktop__path" [title]="path">{{ path }}</div>
+  }
+  @if (catalog.folder(); as folder) {
+    <div class="workspace-desktop__folder-bar session-panel-rail" data-presentation="desktop">
+      <svg [appIcon]="icons.folder"></svg>
+      <app-workspace-breadcrumb
+        [path]="folder.path"
+        [rootLabel]="folder.rootLabel"
+        (browsePath)="workspace().onBrowsePath($event)"
+      />
+    </div>
+  }
+  <div class="workspace-desktop__toolbar session-panel-rail" data-presentation="desktop">
+    <div class="session-panel-rail__group" [hidden]="catalog.search.open()">
+      <button
+        #searchButton
+        type="button"
+        class="workspace-desktop__search-toggle session-panel-rail__button"
+        [title]="'chat.workspaceFiles.search' | t"
+        [attr.aria-label]="'chat.workspaceFiles.search' | t"
+        (click)="catalog.search.show()"
+      >
+        <svg [appIcon]="icons.search"></svg>
+      </button>
+    </div>
+    <label class="workspace-desktop__search" [hidden]="!catalog.search.open()">
+      <input
+        #searchField
+        type="search"
+        [attr.aria-label]="'chat.workspaceFiles.search' | t"
+        [placeholder]="'chat.workspaceFiles.search' | t"
+        [value]="catalog.search.query()"
+        (input)="catalog.search.setQuery(searchField.value)"
+        (keydown)="catalog.search.keydown($event)"
+      />
+      <button
+        type="button"
+        [hidden]="catalog.plain()"
+        [title]="'chat.workspaceFiles.desktop.closeSearch' | t"
+        [attr.aria-label]="'chat.workspaceFiles.desktop.closeSearch' | t"
+        (click)="catalog.search.close()"
+      >
+        <svg [appIcon]="icons.close"></svg>
+      </button>
+    </label>
+    @if (catalog.filterMenu(); as filter) {
+      <div class="session-panel-rail__group">
+        <button
+          type="button"
+          class="session-panel-rail__button session-panel-rail__button--labelled"
+          [attr.aria-label]="filter.label"
+          [appMenuTrigger]="filterMenu"
+        >
+          <span>{{ filterLabel() }}</span>
+          <svg class="session-panel-rail__chevron" [appIcon]="icons.open"></svg>
+        </button>
+        <app-menu #filterMenu [label]="filter.label" [items]="filterItems()" />
+      </div>
+    }
+    @if (catalog.displayMenu(); as display) {
+      <div class="session-panel-rail__group">
+        <button
+          type="button"
+          class="session-panel-rail__button"
+          [title]="display.label"
+          [attr.aria-label]="display.label"
+          [appMenuTrigger]="displayMenu"
+        >
+          <svg [appIcon]="catalog.display().view === 'grid' ? icons.grid : icons.list"></svg>
+        </button>
+        <app-menu #displayMenu [label]="display.label" [items]="displayItems()" />
+      </div>
+    }
+  </div>
+  @if (catalog.read().loading) {
+    <app-panel-loading-skeleton variant="files" [label]="'chat.workspaceFiles.loading' | t" />
+  } @else {
+    @if (catalog.read().error; as error) {
+      <div class="workspace-desktop__notice workspace-desktop__notice--action">
+        <div role="alert">{{ error }}</div>
+        <button
+          appButton
+          kind="tertiary"
+          type="button"
+          [attr.aria-label]="
+            'chat.attachments.retryFor'
+              | t: { action: ('common.retry' | t), name: ('chat.workspaceFiles.label' | t) }
+          "
+          (click)="catalog.retry()"
+        >
+          {{ "common.retry" | t }}
+        </button>
+      </div>
+    }
+    @if (catalog.hasContents()) {
+      <ng-container [ngTemplateOutlet]="contents" />
+    } @else if (!catalog.read().error) {
+      <app-panel-loading-skeleton variant="files" [label]="'chat.workspaceFiles.loading' | t" />
+    }
+  }
+</aside>
+
+<ng-template #searchNotices>
+  @if (catalog.search.truncated()) {
+    <div class="workspace-desktop__notice workspace-desktop__notice--action">
+      <div role="status">{{ "chat.workspaceFiles.searchIncomplete" | t }}</div>
+      <button appButton kind="tertiary" type="button" (click)="catalog.search.close()">
+        {{ "chat.workspaceFiles.browseFiles" | t }}
+      </button>
+    </div>
+  }
+  @if (catalog.search.empty()) {
+    <div class="workspace-desktop__notice" role="status">
+      {{ "chat.workspaceFiles.noSearchResults" | t }}
+    </div>
+  }
+</ng-template>
+
+<ng-template #contents>
+  @let results = catalog.search.results();
+  <div
+    class="workspace-desktop__results"
+    role="list"
+    [hidden]="results === null"
+    [attr.aria-label]="'chat.workspaceFiles.searchResults' | t"
+  >
+    @for (file of results; track file.key) {
+      <app-rail-row [file]="file" [workspace]="workspace()" [searching]="true" />
+    }
+    @if (hasMatchingAttachments()) {
+      <app-workspace-transcript-attachments
+        presentation="desktop"
+        [view]="catalog.search.attachments"
+      />
+    }
+    @if (results) {
+      <ng-container [ngTemplateOutlet]="searchNotices" />
+    }
+  </div>
+  <div class="workspace-desktop__catalog" [hidden]="results !== null">
+    @if (catalog.session(); as session) {
+      <section class="workspace-desktop__session">
+        @if (session.heading; as heading) {
+          <button
+            type="button"
+            class="workspace-desktop__heading"
+            [attr.aria-expanded]="session.expanded"
+            (click)="session.toggle()"
+          >
+            <span appTextOverflow [title]="heading">{{ heading }}</span>
+            <svg [appIcon]="session.expanded ? icons.open : icons.closed"></svg>
+          </button>
+        }
+        <div class="workspace-desktop__group-content" [hidden]="!session.expanded">
+          <div
+            #sessionScroll
+            class="workspace-desktop__session-scroll"
+            role="list"
+            [class.workspace-desktop__session-scroll--grid]="catalog.display().view === 'grid'"
+            [attr.aria-label]="'chat.workspaceFiles.desktop.sessionFiles' | t"
+            (scroll)="catalog.scrolled('session', sessionScroll.scrollTop)"
+          >
+            @for (entry of session.entries; track entry.key) {
+              @if (entry.kind === "file") {
+                <app-rail-row
+                  [file]="entry.file"
+                  [workspace]="workspace()"
+                  [view]="catalog.display().view"
+                />
+              } @else {
+                <app-transcript-attachment-row
+                  presentation="desktop"
+                  [entry]="entry.entry"
+                  [view]="catalog.display().view"
+                />
+              }
+            }
+          </div>
+          @if (catalog.sessionNotice(); as notice) {
+            <div class="workspace-desktop__notice" [attr.role]="notice.error ? 'alert' : 'status'">
+              {{ notice.message }}
+            </div>
+          }
+        </div>
+      </section>
+    }
+    @let parent = catalog.parentPath();
+    @if (parent !== null) {
+      <button
+        type="button"
+        class="workspace-desktop__notice workspace-desktop__parent"
+        aria-label=".."
+        (click)="workspace().onBrowsePath(parent)"
+      >
+        .. · {{ "chat.workspaceFiles.parentFolder" | t }}
+      </button>
+    }
+    @if (catalog.folderUnavailable()) {
+      <div class="workspace-desktop__notice" role="status">
+        {{ "chat.workspaceFiles.folderUnavailable" | t }}
+      </div>
+    }
+    @if (catalog.project(); as project) {
+      <div
+        #treeScroll
+        class="workspace-desktop__project-scroll"
+        (scroll)="catalog.scrolled('tree', treeScroll.scrollTop)"
+      >
+        <section #treeContent>
+          @if (project.heading; as heading) {
+            <button
+              type="button"
+              class="workspace-desktop__heading"
+              [attr.aria-expanded]="project.expanded"
+              (click)="toggleProject($event)"
+            >
+              <span appTextOverflow [title]="heading">{{ heading }}</span>
+              <svg [appIcon]="project.expanded ? icons.open : icons.closed"></svg>
+            </button>
+          }
+          <app-file-disclosure
+            variant="folder"
+            [open]="project.expanded"
+            [active]="treeShown()"
+            [instant]="projectInstant()"
+          >
+            <ng-template>
+              @if (project.resultsFor; as query) {
+                <div class="workspace-desktop__notice">
+                  {{ "chat.workspaceFiles.searchResults" | t }}: {{ query }}
+                </div>
+              }
+              <app-workspace-rows
+                [rows]="project.rows"
+                [workspace]="workspace()"
+                [childrenByPath]="catalog.childrenByPath()"
+                [viewport]="treeScroll"
+                [content]="treeContent"
+                [active]="project.active"
+              />
+              @if (project.truncated) {
+                <div class="workspace-desktop__notice" role="status">
+                  {{ "chat.workspaceFiles.truncated" | t }}
+                </div>
+              }
+            </ng-template>
+          </app-file-disclosure>
+        </section>
+      </div>
+    }
+    @if (catalog.noFiles()) {
+      <div class="workspace-desktop__notice" role="status">
+        {{ "chat.workspaceFiles.noBrowserFiles" | t }}
+      </div>
+    }
+    @if (catalog.plain() && catalog.search.query().trim()) {
+      <ng-container [ngTemplateOutlet]="searchNotices" />
+    }
+  </div>
+</ng-template>

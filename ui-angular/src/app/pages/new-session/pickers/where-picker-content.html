@@ -1,0 +1,129 @@
+@let view = this.view();
+<div class="new-session-page__picker-root new-session-page__environment-picker">
+  <app-header-search
+    initialFocus="popover"
+    [label]="'newSession.environmentSearchPlaceholder' | t"
+    [query]="params().place.browser.environmentQuery"
+    [disabled]="busy()"
+    (queryChange)="search($event)"
+  >
+    <input appHeaderSearchField appPickerSearch />
+  </app-header-search>
+  <div
+    class="new-session-page__environment-list new-session-page__picker-scroll"
+    [appPickerScroll]="open()"
+    [appPickerScrollContent]="view"
+  >
+    @if (view.showLocal || view.devices.length || view.showAuto) {
+      <app-environment-heading
+        action="connect-machine"
+        [label]="'newSession.yourDevices' | t"
+        [offered]="view.isAdmin"
+        [disabled]="busy()"
+        (act)="params().onConnectMachine()"
+      />
+    }
+    @if (view.showAuto) {
+      <!-- Around the button: its description stays, and a disabled button does not notice the mouse. -->
+      <div
+        class="new-session-page__auto-device"
+        [appTooltip]="autoCard"
+        [appTooltipOptions]="autoCardOptions"
+      >
+        <button
+          appPickerOption
+          type="button"
+          class="session-menu__item new-session-page__environment-option"
+          data-value="auto-device"
+          data-popover="close"
+          [attr.aria-pressed]="params().place.autoDevice"
+          [attr.aria-description]="view.autoHelp"
+          [disabled]="busy() || (!params().place.autoDevice && !!state().autoDeviceDisabledReason)"
+          (click)="params().place.selectDevice('', true)"
+        >
+          <span class="session-menu__icon" aria-hidden="true">
+            <svg [appIcon]="icons.pool"></svg>
+          </span>
+          <span class="session-menu__text">{{ "newSession.autoDeviceChoose" | t }}</span>
+          <span class="session-menu__check" aria-hidden="true">
+            @if (params().place.autoDevice) {
+              <svg [appIcon]="icons.check"></svg>
+            }
+          </span>
+        </button>
+      </div>
+      <ng-template #autoCard>
+        <div class="new-session-page__environment-card">
+          <strong>{{ "newSession.autoDeviceChoose" | t }}</strong>
+          <div class="new-session-page__card-row">
+            <span class="new-session-page__card-icon" aria-hidden="true">
+              <svg [appIcon]="icons.info"></svg>
+            </span>
+            <span>{{ view.autoHelp }}</span>
+          </div>
+        </div>
+      </ng-template>
+    }
+    @if (view.showLocal) {
+      <app-session-menu-item [item]="localItem()" [submitting]="busy()" />
+    }
+    @for (row of deviceItems(); track row.device.deviceId) {
+      <app-session-menu-item [item]="row.item" [submitting]="busy()">
+        <app-environment-device-icon appMenuItemIcon [device]="row.device" />
+      </app-session-menu-item>
+    }
+    @if (inventoryPending() && view.canWrite && view.devices.length === 0) {
+      <app-picker-skeleton section="devices" />
+    }
+    @if (view.hosted.length || view.showHostedSetup) {
+      <app-menu-heading
+        class="new-session-page__environment-heading"
+        [label]="'newSession.hosted' | t"
+      />
+    }
+    @for (item of hostedItems(); track item.value) {
+      <app-session-menu-item hosted [item]="item" [submitting]="busy()" />
+    }
+    @if (view.showHostedSetup && view.hostedLoading) {
+      <app-picker-skeleton />
+    } @else if (view.showHostedSetup && offersHostedSetup()) {
+      <a
+        appPickerOption
+        class="session-menu__item new-session-page__environment-option"
+        href="https://docs.openclaw.ai/plugins/agentsapi"
+        target="_blank"
+        rel="noreferrer"
+        [attr.aria-description]="'newSession.hostedSetupHint' | t"
+      >
+        <span class="session-menu__icon"><svg [appIcon]="icons.info"></svg></span>
+        <span class="session-menu__text">{{ "newSession.hostedSetup" | t }}</span>
+      </a>
+    }
+    @if (cloudHeading() !== "none") {
+      <app-environment-heading
+        action="manage-cloud-workers"
+        [label]="'newSession.cloud' | t"
+        [offered]="view.isAdmin && cloudHeading() === 'shown' && !view.showSuggestion"
+        [disabled]="busy()"
+        (act)="manageCloudWorkers()"
+      />
+    }
+    @if (view.showSuggestion) {
+      <app-session-menu-item [item]="suggestedItem()" [submitting]="busy()">
+        <app-cloud-profile-icon appMenuItemIcon [profile]="view.suggestion" />
+      </app-session-menu-item>
+    }
+    <app-cloud-profile-menu-items [params]="cloudItems()" />
+    @if (profilesPending() && view.isAdmin && view.canWrite && view.cloudProfiles.length === 0) {
+      <app-picker-skeleton section="cloud" />
+    }
+    @if (view.showMissingCloud) {
+      <app-session-menu-item [item]="missingCloudItem()" [submitting]="busy()" />
+    }
+    @if (showEmpty()) {
+      <div class="new-session-page__environment-empty" role="status">
+        {{ "newSession.environmentSearchEmpty" | t }}
+      </div>
+    }
+  </div>
+</div>

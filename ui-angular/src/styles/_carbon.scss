@@ -1,0 +1,108 @@
+// Carbon v12 values at compile time. Nothing here emits CSS on its own.
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "@carbon/styles/scss/border-radius" as radius;
+@use "@carbon/styles/scss/colors";
+@use "@carbon/styles/scss/components/button/tokens" as button;
+@use "@carbon/styles/scss/components/content-switcher/tokens" as content-switcher;
+@use "@carbon/styles/scss/components/icon-indicator/tokens" as icon-indicator;
+@use "@carbon/styles/scss/components/notification/tokens" as notification;
+@use "@carbon/styles/scss/components/tag/tokens" as tag;
+@use "@carbon/styles/scss/layer/layer-tokens";
+@use "@carbon/styles/scss/motion";
+@use "@carbon/styles/scss/spacing";
+@use "@carbon/styles/scss/theme" as carbon-theme;
+@use "@carbon/styles/scss/themes";
+@use "@carbon/styles/scss/type";
+
+@forward "@carbon/styles/scss/border-radius";
+@forward "@carbon/styles/scss/colors" show $orange-70;
+@forward "@carbon/styles/scss/spacing";
+
+$themes: (
+  "white": themes.$white,
+  "g10": themes.$g10,
+  "g90": themes.$g90,
+  "g100": themes.$g100,
+);
+
+$-component-tokens: map.merge(
+  map.merge(button.$button-tokens, content-switcher.$content-switcher-tokens),
+  map.merge(
+    map.merge(icon-indicator.$status-tokens, notification.$notification-tokens),
+    tag.$tag-tokens
+  )
+);
+
+@function -component-value($group, $theme) {
+  @if meta.type-of($group) == "color" {
+    @return $group;
+  }
+  @each $entry in map.get($group, values) {
+    @if map.get($entry, theme) == $theme {
+      @return map.get($entry, value);
+    }
+  }
+  @return map.get($group, fallback);
+}
+
+/// One token of one theme as a literal, for example token("g100", "interactive").
+@function token($theme-name, $token) {
+  $theme: map.get($themes, $theme-name);
+  $value: map.get($theme, $token);
+  @if not $value and map.has-key($-component-tokens, $token) {
+    $value: -component-value(map.get($-component-tokens, $token), $theme);
+  }
+  @if not $value {
+    @error "Unknown Carbon token #{$token} in theme #{$theme-name}.";
+  }
+  @return $value;
+}
+
+@function duration($name) {
+  @return map.get(meta.module-variables("motion"), "duration-#{$name}");
+}
+
+@function easing($name, $mode: "productive") {
+  @return motion.motion($name, $mode);
+}
+
+/// The colour tokens of one theme. With $over, only those that differ from that theme.
+/// The syntax-* set is left out: no Carbon element reads it.
+@mixin theme($theme-name, $over: null) {
+  $theme: map.get($themes, $theme-name);
+  $base: if(sass($over): map.get($themes, $over); else: ());
+  color-scheme: map.get($theme, color-scheme);
+  @each $token, $value in $theme {
+    @if meta.type-of($value) == "color" and
+      string.index($token, "syntax-") != 1 and
+      $value != map.get($base, $token)
+    {
+      --cds-#{$token}: #{$value};
+    }
+  }
+  @each $token, $group in $-component-tokens {
+    $value: -component-value($group, $theme);
+    @if meta.type-of($value) == "color" and not
+      ($over and $value == -component-value($group, $base))
+    {
+      --cds-#{$token}: #{$value};
+    }
+  }
+  @include layer-tokens.emit-layer-tokens(1);
+}
+
+$-type-styles: "caption", "label", "helper-text", "body", "code", "heading", "productive-heading";
+
+/// Carbon's type scale, following the text size setting of the theme store.
+@mixin type-scale {
+  @each $style, $definition in type.$tokens {
+    @each $family in $-type-styles {
+      @if string.index($style, "#{$family}-") == 1 {
+        $size: map.get($definition, font-size);
+        --cds-#{$style}-font-size: calc(#{$size} * var(--control-ui-text-scale, 1));
+      }
+    }
+  }
+}

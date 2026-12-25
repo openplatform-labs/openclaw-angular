@@ -1,0 +1,133 @@
+@let view = preview();
+<div
+  class="chat-attachments-preview"
+  appScrollState="horizontal"
+  [attr.data-disabled]="view.disabled ? 'true' : null"
+>
+  @if (view.comments.length > 0) {
+    @if (comments(); as template) {
+      <ng-container
+        [ngTemplateOutlet]="template"
+        [ngTemplateOutletContext]="{
+          $implicit: {
+            comments: view.comments,
+            editable: view.commentsEditable,
+            disabled: view.commentsDisabled,
+          },
+        }"
+      />
+    } @else {
+      <app-attachment-preview-chip
+        [icon]="icons.messageSquare"
+        [label]="
+          (view.comments.length === 1
+            ? 'chat.messages.annotationCount'
+            : 'chat.messages.annotationsCount'
+          ) | t: { count: view.comments.length + '' }
+        "
+        [removal]="{
+          label: 'chat.messages.removeAnnotations' | t,
+          disabled: view.commentsDisabled,
+          onRemove: view.removeComments,
+        }"
+      />
+    }
+  }
+  @for (tile of view.tiles; track tile.id) {
+    @switch (tile.kind) {
+      @case ("context") {
+        <app-attachment-preview-chip
+          [icon]="icons.panelsTopLeft"
+          [label]="tile.name"
+          [removal]="{ label: tile.removeLabel, disabled: tile.disabled, onRemove: tile.remove }"
+        />
+      }
+      @case ("annotation") {
+        <app-browser-annotation-preview [tile]="tile" />
+      }
+      @case ("pasted-text") {
+        <app-composer-pasted-text [tile]="tile" />
+      }
+      @default {
+        <div
+          class="chat-attachment-thumb"
+          [class.chat-attachment-thumb--preparation]="tile.kind === 'video-preparation'"
+          [class.chat-attachment-thumb--video]="tile.type === 'video'"
+          [class.chat-attachment-thumb--audio]="tile.type === 'audio'"
+          [class.chat-attachment-thumb--file]="tile.type !== 'image'"
+          [class.chat-attachment-thumb--error]="tile.failed"
+          [attr.aria-busy]="tile.busy ? 'true' : 'false'"
+        >
+          @switch (tile.kind) {
+            @case ("video-preparation") {
+              @let preparation = tile.preparation;
+              <app-compact-attachment-file [file]="tile.file" [videoPreparation]="preparation">
+                @if (preparation.action; as action) {
+                  <span class="chat-attachment-file__type">
+                    <button
+                      type="button"
+                      class="chat-attachment-compress"
+                      [attr.aria-label]="action.label"
+                      [attr.title]="action.hint"
+                      [disabled]="tile.disabled"
+                      (click)="action.run()"
+                    >
+                      <span>{{ action.text }}</span>
+                    </button>
+                  </span>
+                } @else {
+                  <span class="chat-attachment-file__type" role="status">{{
+                    preparation.status
+                  }}</span>
+                }
+              </app-compact-attachment-file>
+              @if (preparation.error; as error) {
+                <div class="chat-attachment-error" role="status">{{ error }}</div>
+              }
+            }
+            @case ("image") {
+              <app-attachment-image [image]="tile.image" />
+            }
+            @case ("audio") {
+              <span class="chat-attachment-file__name" [title]="tile.name">{{ tile.name }}</span>
+              <audio
+                controls
+                preload="metadata"
+                [src]="tile.src"
+                [attr.aria-label]="tile.name"
+              ></audio>
+            }
+            @case ("file") {
+              <app-compact-attachment-file [file]="tile.file" />
+            }
+            @case ("reading") {
+              <span
+                class="chat-attachment-loading"
+                data-state="reading"
+                [attr.data-indeterminate]="tile.progress === undefined ? 'true' : 'false'"
+                aria-hidden="true"
+              >
+                <span class="chat-attachment-loading__icon"></span>
+                <span class="chat-attachment-loading__body">
+                  <span class="chat-attachment-loading__title"></span>
+                  <span class="chat-attachment-loading__line"
+                    ><span
+                      [style.transform]="
+                        tile.progress === undefined ? null : 'scaleX(' + tile.progress + ')'
+                      "
+                    ></span
+                  ></span>
+                </span>
+              </span>
+            }
+          }
+          <app-attachment-remove
+            [label]="tile.removeLabel"
+            [disabled]="tile.disabled"
+            (click)="tile.remove()"
+          />
+        </div>
+      }
+    }
+  }
+</div>

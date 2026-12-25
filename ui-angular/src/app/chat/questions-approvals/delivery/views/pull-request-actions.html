@@ -1,0 +1,174 @@
+<span class="chat-pr__actions">
+  <button
+    type="button"
+    class="chat-pr__actions-trigger"
+    [attr.aria-label]="label()"
+    [appMenuTrigger]="panel"
+    [disabled]="blocked()"
+  >
+    <svg [appIcon]="icons.moreHorizontal"></svg>
+  </button>
+</span>
+<app-menu
+  #panel
+  placement="bottom-end"
+  [panelClass]="
+    'chat-pr-menu chat-pr-menu--drill' + (request().pullRequest ? '' : ' chat-pr-menu--compact')
+  "
+  [label]="label()"
+  [items]="items"
+  [open]="menu.open()"
+  [disabled]="blocked()"
+  [escape]="escape"
+  (openChange)="menu.openChanged($event)"
+  (itemSelect)="selected($event.detail.id)"
+/>
+
+<ng-template #facts>
+  @if (menu.view().facts; as facts) {
+    <div class="chat-pr-menu__facts">
+      <div class="chat-pr-menu__repository">
+        <span>{{ facts.repository }}</span>
+        <span>{{ facts.number }}</span>
+      </div>
+      @if (facts.diff; as diff) {
+        <div class="chat-pr-menu__fact">
+          <svg [appIcon]="icons.diff"></svg>
+          <span>{{ diff.label }}</span>
+          <span class="chat-pr-menu__value">
+            @if (diff.values.additions; as additions) {
+              <span class="chat-pr__additions">{{ additions }}</span>
+            }
+            @if (diff.values.deletions; as deletions) {
+              <span class="chat-pr__deletions">{{ deletions }}</span>
+            }
+          </span>
+        </div>
+      }
+      <div class="chat-pr-menu__fact">
+        <svg [appIcon]="iconFor(facts.state.icon)"></svg>
+        <span>{{ facts.state.label }}</span>
+        <span class="chat-pr-menu__value">{{ facts.state.value }}</span>
+      </div>
+      @if (facts.warning) {
+        <span class="chat-pr__stale">{{ facts.warning }}</span>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #pages>
+  @let current = menu.view();
+  @if (request().pullRequest; as pullRequest) {
+    @if (menu.checksVisited()) {
+      <div
+        class="chat-pr-menu__page"
+        role="group"
+        [hidden]="current.page !== 'checks'"
+        [attr.aria-label]="current.checks?.heading"
+      >
+        <div class="chat-pr-menu__checks-heading">
+          <span>{{ current.checks?.heading }}</span>
+          <div class="chat-pr-menu__checks-totals">
+            <app-checks-rows [counts]="current.counts" />
+          </div>
+        </div>
+        <app-chat-ci-details-panel
+          menuControls
+          [pullRequest]="pullRequest"
+          [gateway]="gateway()"
+          [sessionKey]="sessionKey()"
+          [presented]="menu.checksShown()"
+        />
+      </div>
+    }
+    @if (menu.monitoringVisited()) {
+      <div
+        class="chat-pr-menu__page"
+        role="group"
+        [hidden]="current.page !== 'monitoring'"
+        [attr.aria-label]="current.monitoringLabel"
+      >
+        <div class="chat-pr-menu__caption">{{ current.monitoringLabel }}</div>
+        <app-chat-ci-automation-panel
+          menuPresentation
+          [pullRequest]="pullRequest"
+          [gateway]="gateway()"
+          [sessionKey]="sessionKey()"
+          [sessionId]="sessionId()"
+          [presented]="menu.monitoringShown()"
+        />
+      </div>
+    }
+  }
+</ng-template>
+
+<ng-template #back>
+  <button type="button" class="oc-menu-item chat-pr-menu__back" [appMenuRow]="backItem()">
+    <span class="oc-menu-item__icon"><svg [appIcon]="icons.arrowLeft"></svg></span>
+    <span class="oc-menu-item__label">{{ menu.view().backLabel }}</span>
+    <span class="chat-pr-menu__value">{{ menu.view().number }}</span>
+  </button>
+</ng-template>
+
+<ng-template #checks>
+  @if (menu.view().checks; as checks) {
+    <div class="chat-pr-menu__caption">{{ checks.heading }}</div>
+    @switch (checks.kind) {
+      @case ("page") {
+        <button
+          type="button"
+          class="oc-menu-item chat-pr-menu__drill-trigger"
+          [appMenuRow]="checksItem()!"
+        >
+          <app-check-rollup-icon [rollup]="checks.rollup" />
+          <span class="oc-menu-item__label">{{ checks.text }}</span>
+          <span class="chat-pr-menu__value">{{ checks.rollup?.count }}</span>
+          <svg [appIcon]="icons.chevronRight"></svg>
+        </button>
+      }
+      @case ("link") {
+        <a
+          class="oc-menu-item chat-pr-menu__drill-trigger"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-link-reader-preview="off"
+          [href]="checks.href"
+          [appMenuRow]="checksItem()!"
+        >
+          <app-check-rollup-icon [rollup]="checks.rollup" />
+          <span class="oc-menu-item__label">{{ checks.text }}</span>
+          @if (checks.rollup; as rollup) {
+            <span class="chat-pr-menu__value">{{ rollup.count }}</span>
+          }
+          <svg [appIcon]="icons.externalLink"></svg>
+        </a>
+      }
+      @default {
+        <div class="chat-pr-menu__fact">
+          <app-check-rollup-icon [rollup]="checks.rollup" />
+          <span>{{ checks.text }}</span>
+          <span class="chat-pr-menu__value">{{ checks.rollup?.count }}</span>
+        </div>
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #monitoring>
+  <button
+    type="button"
+    class="oc-menu-item chat-pr-menu__drill-trigger"
+    [appMenuRow]="monitoringItem()"
+  >
+    <span class="oc-menu-item__icon"><svg [appIcon]="icons.listChecks"></svg></span>
+    <span class="oc-menu-item__label">{{ menu.view().monitoringLabel }}</span>
+    <svg [appIcon]="icons.chevronRight"></svg>
+  </button>
+</ng-template>
+
+<ng-template #copyError>
+  @if (menu.view().copy.error; as error) {
+    <p class="chat-pr-menu__error" role="alert">{{ error }}</p>
+  }
+</ng-template>

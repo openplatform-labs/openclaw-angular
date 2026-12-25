@@ -1,0 +1,74 @@
+/* From ui/src/styles/skill-workshop.css. */
+.sw-skills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.sw-skills__bar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  /* The sort order is not there for archived skills. */
+  min-height: 40px;
+}
+
+.sw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 28px;
+
+  > .settings-empty,
+  > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  > .sw-row:hover {
+    background: var(--sw-row-hover);
+  }
+
+  .sw-row__aside {
+    min-width: 92px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sw-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sw-skills__bar {
+    > .sw-library__filters {
+      flex: 1 0 auto;
+      flex-wrap: nowrap;
+    }
+
+    > .sw-sort {
+      flex: 0 1 160px;
+    }
+  }
+
+  .sw-grid {
+    margin-inline: -8px;
+
+    > .sw-row:hover {
+      background: transparent;
+    }
+
+    .sw-row__main {
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 8px;
+    }
+
+    .sw-row__aside {
+      align-self: center;
+      min-width: 84px;
+    }
+  }
+}

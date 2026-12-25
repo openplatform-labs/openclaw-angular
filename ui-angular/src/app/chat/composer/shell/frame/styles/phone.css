@@ -1,0 +1,164 @@
+/*
+ * The composer of a phone: its cards float over the conversation, and until the text gets the focus
+ * it is one line. From ui/src/styles/chat/composer-surface.css and composer-mobile.css. The rules for
+ * the text are in the styles of the editor, those for the queue and the banner beside them.
+ */
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .agent-chat__composer-shell {
+    --chat-composer-inline-inset: var(--chat-mobile-edge-inset);
+    --chat-composer-bottom-gap: 6px;
+
+    width: calc(100% - 2 * var(--chat-mobile-edge-inset));
+    margin-block: var(--chat-composer-top-margin, 0px) var(--chat-composer-bottom-gap);
+  }
+}
+
+.agent-chat__composer-shell[data-mobile-composer="true"] {
+  --chat-composer-bottom-gap: 10px;
+  --chat-composer-top-margin: 0px;
+
+  margin-block: 0 var(--chat-composer-bottom-gap);
+  font-family: var(--font-body);
+
+  & > .agent-chat__composer-float {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% + 6px);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 44px;
+    max-height: max(0px, calc(100cqh - 100% - 8px));
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
+    }
+
+    &:has(.agent-chat__mobile-approval) {
+      bottom: calc(100% + 8px);
+    }
+  }
+
+  .chat-activity-pills {
+    flex: 0 0 auto;
+  }
+
+  .agent-chat__mobile-approval {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .agent-chat__composer-input-row {
+    flex-shrink: 0;
+  }
+
+  .agent-chat__composer-combobox > :is(textarea, .agent-chat__composer-placeholder, .cm-editor) {
+    font-family: var(--font-body);
+  }
+}
+
+.agent-chat__composer-shell[data-mobile-composer="true"][data-composer-resting="true"] {
+  .agent-chat__input {
+    --chat-composer-radius: calc(22px * var(--openclaw-corner-radius-scale));
+    --chat-composer-min-height: 52px;
+    --chat-composer-control-size: 32px;
+    --chat-composer-chip-height: 32px;
+    --chat-composer-send-size: 36px;
+
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-rows: max-content 36px;
+    align-content: start;
+    align-items: center;
+    gap: 0 2px;
+    padding: 7px 8px;
+    border-radius: calc(28px * var(--openclaw-corner-radius-scale));
+
+    &:has(.composer-context-strip, .chat-attachments-preview) {
+      border-radius: var(--chat-composer-radius);
+    }
+
+    &:has(.agent-chat__composer-combobox[data-prediction], .agent-chat__dictation-status) {
+      --chat-composer-action-row: 3;
+
+      grid-template-rows: max-content max-content 36px;
+    }
+  }
+
+  .agent-chat__composer-lede {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    align-self: stretch;
+
+    /* The strips and the pictures reach the edge of the box. */
+    &:has(.composer-context-strip) {
+      margin-block-start: -7px;
+    }
+
+    .composer-context-strip {
+      margin-inline: -8px;
+      margin-block-end: 6px;
+    }
+
+    .chat-attachments-preview {
+      width: calc(100% + 16px);
+      max-width: none;
+      margin: calc(-7px - var(--chat-attachment-hit-slop)) -8px 0;
+    }
+  }
+
+  .agent-chat__composer-input-row {
+    grid-row: var(--chat-composer-action-row, 2);
+    grid-column: 2;
+    align-self: center;
+    padding: 0;
+  }
+
+  .agent-chat__input:not(:has(.agent-chat__dictation-status))
+    .agent-chat__composer-input-row:has(.agent-chat__composer-combobox[data-prediction]) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding: 0 6px 6px;
+  }
+
+  :is(.agent-chat__composer-footer, .agent-chat__composer-lead, .agent-chat__composer-trail) {
+    display: contents;
+  }
+
+  .agent-chat__attach-menu {
+    grid-row: var(--chat-composer-action-row, 2);
+    grid-column: 1;
+  }
+
+  .agent-chat__composer-actions {
+    grid-row: var(--chat-composer-action-row, 2);
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .agent-chat__dictation-status {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-block-end: 4px;
+  }
+
+  /* The hosts in these groups set how they are displayed in their style attribute. */
+  .agent-chat__composer-context,
+  .agent-chat__composer-controls,
+  .agent-chat__composer-lead > :not(.agent-chat__attach-menu) {
+    display: none !important;
+  }
+
+  .agent-chat__attach-menu .agent-chat__input-btn--attach {
+    width: 32px;
+    min-width: 32px;
+    height: 36px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}

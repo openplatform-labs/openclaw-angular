@@ -1,0 +1,88 @@
+/* From ui/src/styles/chat/message-layout.css. */
+.chat-image-actions {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.chat-image-frame--small-actions {
+  min-height: 44px;
+}
+
+.chat-image-frame--small > .chat-image-actions {
+  right: auto;
+  inset-inline-start: 0;
+}
+
+.chat-image-actions .oc-menu {
+  min-width: 164px;
+}
+
+.chat-image-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  background: transparent;
+  cursor: var(--cursor-action);
+}
+
+.chat-image-action:hover,
+.chat-image-actions .chat-image-action[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.chat-image-actions--overlay {
+  display: flex;
+  gap: 4px;
+  top: auto;
+  right: 8px;
+  bottom: 2px;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chat-image-frame:hover .chat-image-actions--overlay,
+.chat-image-frame:focus-within .chat-image-actions--overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chat-image-actions--overlay .chat-image-action {
+  width: 30px;
+  height: 30px;
+  color: var(--media-foreground);
+
+  &:hover {
+    color: var(--media-foreground);
+    background: transparent;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .chat-image-actions--overlay {
+    display: none;
+  }
+}
+
+.chat-image-action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.chat-image-action svg {
+  width: 15px;
+  height: 15px;
+}

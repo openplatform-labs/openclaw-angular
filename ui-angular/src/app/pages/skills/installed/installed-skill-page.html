@@ -1,0 +1,129 @@
+<app-plugin-detail-shell
+  class="skill-page"
+  headingId="skill-page"
+  [registerHeading]="focusHeading"
+  [name]="skill().name"
+  [summary]="skill().description || undefined"
+  [backHref]="page().pages.listHref()"
+  [backLabel]="'tabs.skills' | t"
+  (back)="page().pages.close()"
+>
+  <app-skill-tile data-detail-icon [emoji]="skill().emoji" />
+  <div data-detail-identity class="skill-page__byline">
+    <span>{{ linkedOwner() ?? skill().source }}</span>
+    @if (warning(); as label) {
+      <app-settings-status kind="warn" [label]="label" />
+    }
+  </div>
+  <app-skill-enabled-switch data-detail-action [page]="page()" [skill]="skill()" />
+
+  @if (page().updateBlockedReason(); as reason) {
+    <p data-detail-notice class="skill-page__note">{{ reason }}</p>
+  }
+  @if (invalidLink(); as reason) {
+    <app-inline-alert data-detail-notice tone="danger" [heading]="'skillsPage.invalidLink' | t">{{
+      reason
+    }}</app-inline-alert>
+  }
+  @if (missingFiles(); as text) {
+    <app-inline-alert data-detail-notice tone="warning">
+      {{ text }}
+      @if (page().fixInChat.available(skill())) {
+        <button
+          appButton
+          data-alert-action
+          type="button"
+          kind="tertiary"
+          [busy]="page().fixInChat.opening()"
+          (click)="page().fixInChat.run(skill())"
+        >
+          {{ "skillsPage.fixInChat" | t }}
+        </button>
+      }
+    </app-inline-alert>
+  }
+  @if (reasons(); as reasons) {
+    <p data-detail-notice class="skill-page__note">
+      {{ "skillsPage.reason" | t: { reasons } }}
+    </p>
+  }
+
+  @if (hasRequirements()) {
+    <app-skill-page-section [heading]="'skillsPage.requirements' | t">
+      <app-skill-requirement-list [page]="page()" [skill]="skill()" />
+    </app-skill-page-section>
+  }
+  @if (message(); as message) {
+    <app-inline-alert [tone]="message.tone">{{ message.text }}</app-inline-alert>
+  }
+  @if (skill().skillCard?.present) {
+    <app-skill-page-section [heading]="'skillsPage.skillCard' | t">
+      @let card = this.card();
+      @switch (card.status) {
+        @case ("ready") {
+          <app-plugin-readme-well
+            ><app-plugin-readme [source]="card.content"
+          /></app-plugin-readme-well>
+        }
+        @case ("error") {
+          <div class="skill-page__card-state">
+            <app-inline-alert tone="danger">
+              {{ card.error }}
+              <app-retry-action
+                data-alert-action
+                [label]="'skillsPage.retry' | t"
+                (retry)="page().retryCard(skill().skillKey)"
+              />
+            </app-inline-alert>
+          </div>
+        }
+        @default {
+          <div class="skill-page__card-state">
+            <span role="status">{{
+              (card.status === "loading"
+                ? "skillsPage.loadingSkillCard"
+                : "skillsPage.skillCardNotLoaded"
+              ) | t
+            }}</span>
+          </div>
+        }
+      }
+    </app-skill-page-section>
+  }
+
+  <dl data-detail-sidebar class="plugin-metadata__facts plugin-metadata__facts--rail">
+    @if (security(); as security) {
+      <div
+        appSkillSecurityFact
+        [label]="security.label"
+        [tone]="security.tone"
+        [auditHref]="security.auditHref"
+        [note]="security.note"
+      ></div>
+    }
+    @if (package(); as name) {
+      <div class="plugin-metadata__wide">
+        <dt>{{ "skillsPage.package" | t }}</dt>
+        <dd><app-skill-mono-fact [value]="name" /></dd>
+      </div>
+    }
+    <div class="plugin-metadata__wide">
+      <dt>{{ "skillsPage.source" | t }}</dt>
+      <dd class="skill-page__fact-stack">
+        <span>{{ source() }}</span>
+        <app-skill-mono-fact [value]="skill().filePath" [segments]="2" />
+      </dd>
+    </div>
+    @if (homepage(); as link) {
+      <div class="plugin-metadata__wide">
+        <dt>{{ "skillsPage.homepage" | t }}</dt>
+        <dd>
+          <a class="plugin-metadata__link" [href]="link.href" [target]="target" [rel]="rel">
+            <span>{{ link.text }}</span>
+            <svg class="external" [appIcon]="external"></svg>
+          </a>
+        </dd>
+      </div>
+    }
+  </dl>
+</app-plugin-detail-shell>

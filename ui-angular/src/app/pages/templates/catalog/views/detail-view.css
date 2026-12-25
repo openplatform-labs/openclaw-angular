@@ -1,0 +1,125 @@
+/* From ui/src/styles/templates-catalog.css. The parts of the page belong to other components. */
+app-template-detail {
+  display: contents;
+
+  .plugin-catalog-detail__icon:not(.skeleton) {
+    --template-glyph-size: 60%;
+
+    padding: 5px;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    box-shadow: none;
+  }
+
+  .plugin-catalog-detail__icon svg {
+    width: 60%;
+    height: 60%;
+    margin: auto;
+  }
+
+  .plugin-catalog-detail__actions {
+    flex: none;
+  }
+
+  .plugin-capabilities .settings-row .settings-row__desc {
+    -webkit-line-clamp: 1;
+  }
+
+  .plugin-connection-status {
+    white-space: nowrap;
+  }
+}
+
+.templates-detail__back {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text-strong);
+    text-decoration: underline;
+  }
+}
+
+.templates-detail__back + app-inline-alert {
+  margin-top: 16px;
+}
+
+.templates-scripts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  code {
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.templates-personality {
+  --plugin-readme-clamp: 96px;
+}
+
+.templates-personality__label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.templates-personality__file {
+  padding: 2px 7px;
+  border-radius: calc(7px * var(--openclaw-corner-radius-scale));
+  background: color-mix(in srgb, var(--text) 4.5%, transparent);
+  color: var(--muted-strong);
+  font: 11.5px/1.4 var(--mono);
+}
+
+.templates-personality__text {
+  max-width: 680px;
+  margin: 0;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.templates-personality__markdown {
+  display: block;
+  max-width: 680px;
+  font-size: 14.5px;
+  line-height: 1.65;
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    margin: 18px 0 6px;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  h1 {
+    font-size: 16px;
+  }
+}
+
+.templates-personality__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@container (max-width: 560px) {
+  .templates-personality {
+    --plugin-readme-clamp: 120px;
+  }
+}

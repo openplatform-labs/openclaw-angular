@@ -1,0 +1,150 @@
+/* From ui/src/styles/chat/board.css. */
+.chat-dashboard-menu {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin: 6px 12px;
+}
+
+.chat-dashboard-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-hover);
+  color: var(--accent);
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+
+  &:is(:hover, :focus-visible, [aria-expanded="true"]),
+  .sidebar-region--mobile-host & {
+    opacity: 1;
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.65px;
+  }
+
+  & .chat-dashboard-menu__chevron {
+    width: 12px;
+    height: 12px;
+    color: var(--muted);
+    opacity: 0.8;
+  }
+}
+
+/* Beside the tabs of a dashboard it looks like them. */
+.board-session-surface:has(.board-tabs) .chat-dashboard-menu__trigger {
+  border: 1px solid var(--border);
+  background: transparent;
+  opacity: 1;
+}
+
+.chat-dashboard-menu__panel {
+  width: 350px;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border-radius: var(--menu-radius-large);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  line-height: calc(18px * var(--control-ui-text-scale));
+
+  & > .oc-menu-item,
+  & > .oc-submenu > .oc-menu-item {
+    align-items: center;
+    column-gap: 10px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border-radius: var(--menu-item-radius);
+    font: inherit;
+  }
+
+  & .oc-menu-item__icon {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  & .oc-menu-item__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  & .oc-menu-item__check {
+    color: var(--accent);
+  }
+
+  & :is(.session-menu__text, .session-menu__description) {
+    display: block;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  & .session-menu__description {
+    margin-top: 3px;
+    font-size: calc(12px * var(--control-ui-text-scale));
+    line-height: calc(17px * var(--control-ui-text-scale));
+  }
+
+  & > .oc-menu-item[data-value^="dashboard-default"] {
+    align-items: start;
+    padding-block: 8px;
+  }
+
+  & > .chat-dashboard-menu__default-status {
+    opacity: 1;
+  }
+
+  & .board-widget__menu-danger,
+  & .board-widget__menu-danger .oc-menu-item__icon {
+    color: var(--danger);
+  }
+}
+
+.chat-dashboard-menu__sizes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0 6px 5px;
+
+  & .board-widget__preset {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 44px;
+    margin-block-start: 0;
+    padding: 5px 2px;
+    border: 1px solid transparent;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .oc-menu-item__details {
+    margin: 0;
+    color: var(--muted);
+    font-size: calc(12px * var(--control-ui-text-scale));
+  }
+
+  & .is-current {
+    background: var(--menu-selected);
+  }
+
+  & .is-current:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--surface-selected-hover);
+  }
+
+  & .is-current .oc-menu-item__label {
+    color: var(--accent);
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-dashboard-menu__sizes .is-current {
+    border-color: SelectedItem;
+  }
+}

@@ -1,0 +1,65 @@
+@let source = draft();
+<form #form (submit)="save($event)">
+  <app-settings-section
+    [heading]="
+      (source.index === null ? 'meetingCapture.addSource' : 'meetingCapture.editSource') | t
+    "
+  >
+    <app-settings-row
+      class="settings-row--field"
+      setting="communications.meetingSourceProvider"
+      stacked="narrow"
+      [label]="'meetingCapture.fields.providerId' | t"
+    >
+      <app-settings-select
+        required
+        [options]="capture().providerOptions()"
+        [value]="source.providerId()"
+        [disabled]="capture().disabled()"
+        (valueChange)="source.choose($event)"
+      />
+    </app-settings-row>
+    @if (capture().setupUnavailable()) {
+      <app-settings-empty live [message]="'meetingCapture.autoStartUnavailable' | t" />
+    }
+    @for (key of source.fields(); track key) {
+      <app-settings-row
+        class="settings-row--field"
+        stacked="narrow"
+        [setting]="`communications.meetingSourceField.${key}`"
+        [label]="'meetingCapture.fields.' + key | t"
+        [description]="hint(key)"
+      >
+        <input
+          #field
+          class="settings-input"
+          [attr.name]="key"
+          [attr.type]="key === 'meetingUrl' ? 'url' : 'text'"
+          [attr.aria-label]="'meetingCapture.fields.' + key | t"
+          [disabled]="capture().disabled() || (key === 'sessionId' && source.ignoresSessionId)"
+          [required]="source.required(key)"
+          [value]="source.text(key)"
+          (input)="source.edit(key, field.value)"
+        />
+      </app-settings-row>
+    }
+    <app-settings-row
+      info
+      stacked="narrow"
+      [label]="'meetingCapture.locatorsHint' | t"
+      [error]="source.error()"
+    >
+      <button appButton type="button" kind="ghost" (click)="closed.emit()">
+        {{ "common.cancel" | t }}
+      </button>
+      <button
+        appButton
+        type="submit"
+        kind="primary"
+        [disabled]="capture().disabled() || !source.providerId()"
+      >
+        {{ "meetingCapture.saveSource" | t }}
+      </button>
+    </app-settings-row>
+  </app-settings-section>
+</form>

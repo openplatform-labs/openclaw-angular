@@ -1,0 +1,216 @@
+@if (props().compact) {
+  @if (summary(); as current) {
+    <app-sidebar-notification-card
+      [title]="current.title"
+      [detail]="checkingTarget() ? ('updates.sidebar.checking' | t) : current.detail"
+      [detailRole]="
+        !props().refreshRequired && leadingRun() && props().statusBanner?.source === 'read'
+          ? 'alert'
+          : undefined
+      "
+      [timestampMs]="current.timestampMs"
+      [icon]="icon(current.icon)"
+      [severity]="current.severity"
+      [dismissible]="!!props().onDismiss"
+      (dismiss)="props().onDismiss?.()"
+      (expandedChange)="toggled($event)"
+    >
+      <div class="sidebar-update-issue__body">
+        @if (leadingRun() && !props().refreshRequired) {
+          <div class="sidebar-issues-panel__actions">
+            <button
+              appButton
+              appSidebarAttentionFocus
+              type="button"
+              kind="tertiary"
+              class="sidebar-issues-panel__action"
+              (click)="openRun()"
+            >
+              {{ "updates.run.toast.details" | t }}
+            </button>
+          </div>
+        } @else if (compactReason(); as reason) {
+          <div class="sidebar-update-card sidebar-update-card--compact-details">
+            <p class="sidebar-update-card__compact-reason" [attr.title]="reason">{{ reason }}</p>
+            <div class="sidebar-update-card__compact-actions">
+              <button
+                appButton
+                appSidebarAttentionFocus
+                type="button"
+                kind="primary"
+                class="sidebar-update-card__review sidebar-update-card__review--primary"
+                (click)="props().onReviewUpdate?.()"
+              >
+                {{ "updates.reviewUpdate" | t }}
+              </button>
+              <ng-container [ngTemplateOutlet]="holdButton" />
+            </div>
+          </div>
+        } @else {
+          <ng-container [ngTemplateOutlet]="card" />
+        }
+      </div>
+    </app-sidebar-notification-card>
+  }
+} @else {
+  <ng-container [ngTemplateOutlet]="card" />
+}
+
+<ng-template #card>
+  @if (props().refreshRequired) {
+    <div class="refresh-notice" role="status" aria-live="polite">
+      <ng-container [ngTemplateOutlet]="statusLine" />
+      <button
+        appSidebarAttentionFocus
+        type="button"
+        class="refresh-notice__surface"
+        [class.refresh-notice__surface--warn]="refresh().problem === 'unreachable'"
+        [disabled]="refresh().state === 'refreshing'"
+        [attr.data-problem]="refresh().problem"
+        [attr.aria-label]="refresh().label"
+        [attr.aria-busy]="refresh().state === 'refreshing'"
+        (click)="refreshControlUi()"
+      >
+        <span class="refresh-notice__icon" aria-hidden="true">
+          @if (refresh().state === "refreshing") {
+            <app-spinner class="refresh-notice__spinner" [size]="16" />
+          } @else {
+            <svg
+              [appIcon]="icon(refresh().problem === 'unreachable' ? 'alertTriangle' : 'refresh')"
+            ></svg>
+          }
+        </span>
+        <span class="refresh-notice__label">{{ refresh().text }}</span>
+        @if (refresh().state !== "refreshing") {
+          <span class="refresh-notice__action" aria-hidden="true">{{ refresh().action }}</span>
+        }
+      </button>
+    </div>
+  } @else if (leadingRun()) {
+    <ng-container [ngTemplateOutlet]="runCard" />
+  } @else {
+    @if (props().statusBanner || actionable()) {
+      <div
+        class="sidebar-update-card"
+        [attr.role]="planned() ? null : 'status'"
+        [attr.aria-live]="planned() ? null : 'polite'"
+      >
+        <ng-container [ngTemplateOutlet]="statusLine" />
+        @if (!actionable() && props().statusBanner?.source === "read") {
+          <button
+            appButton
+            appSidebarAttentionFocus
+            type="button"
+            kind="tertiary"
+            class="sidebar-update-card__review"
+            [disabled]="checking() || props().connected === false"
+            (click)="checkTarget()"
+          >
+            {{ (checking() ? "updates.sidebar.checking" : "connection.retryNow") | t }}
+          </button>
+        }
+        @if (actionable()) {
+          <div class="sidebar-update-card__actions">
+            <button
+              appSidebarAttentionFocus
+              type="button"
+              class="sidebar-update-card__action"
+              [class.sidebar-update-card__action--busy]="busy() || checking()"
+              [disabled]="busy() || checking()"
+              [attr.aria-disabled]="canUpdate() ? null : 'true'"
+              [attr.aria-busy]="checking()"
+              [appTooltip]="canUpdate() ? null : ('updates.adminRequiredTooltip' | t)"
+              [appTooltipOptions]="{ openOnClick: true }"
+              (click)="startUpdate()"
+            >
+              <span class="sidebar-update-card__icon" aria-hidden="true">
+                <svg [appIcon]="icon(busy() || checking() ? 'refresh' : 'download')"></svg>
+              </span>
+              <span
+                class="sidebar-update-card__text"
+                [attr.role]="countdown() ? 'timer' : null"
+                [attr.aria-live]="countdown() ? 'off' : null"
+                >{{ checking() ? ("updates.sidebar.checking" | t) : actionText() }}</span
+              >
+            </button>
+            <ng-container [ngTemplateOutlet]="holdButton" />
+          </div>
+        }
+        @if (props().statusBanner) {
+          <button
+            appButton
+            appSidebarAttentionFocus
+            type="button"
+            kind="tertiary"
+            class="sidebar-update-card__review"
+            (click)="props().onReviewUpdate?.()"
+          >
+            {{ "updates.reviewUpdate" | t }}
+          </button>
+        }
+        @if (actionable() && !busy() && !checking() && !targetFailed()) {
+          <openclaw-update-git-revisions
+            [schedule]="props().updateSchedule"
+            [updateAvailable]="props().updateAvailable"
+          />
+        }
+      </div>
+    }
+    @if (finishedRunBehindRestart()) {
+      <ng-container [ngTemplateOutlet]="runCard" />
+    }
+  }
+</ng-template>
+
+<ng-template #runCard>
+  @if (recordedRun(); as run) {
+    <div class="sidebar-update-card" role="status" aria-live="polite">
+      @if (leadingRun()) {
+        <ng-container [ngTemplateOutlet]="statusLine" />
+      }
+      <button
+        appSidebarAttentionFocus
+        type="button"
+        class="sidebar-update-card__action"
+        (click)="openRun()"
+      >
+        <span class="sidebar-update-card__icon" aria-hidden="true">
+          <svg [appIcon]="run.icon"></svg>
+        </span>
+        <span class="sidebar-update-card__text sidebar-update-card__text--stacked">
+          <span class="sidebar-update-card__title">{{ run.headline }}</span>
+          @if (run.compactLabel) {
+            <span class="sidebar-update-card__subtitle">{{ run.compactLabel }}</span>
+          }
+        </span>
+      </button>
+    </div>
+  }
+</ng-template>
+
+<ng-template #statusLine>
+  @if (status(); as status) {
+    <div
+      [class]="'sidebar-update-card__status sidebar-update-card__status--' + status.tone"
+      role="alert"
+    >
+      {{ status.text }}
+    </div>
+  }
+</ng-template>
+
+<ng-template #holdButton>
+  @if (holdable(); as campaign) {
+    <button
+      appButton
+      appSidebarAttentionFocus
+      type="button"
+      kind="ghost"
+      class="sidebar-update-card__hold"
+      [disabled]="campaign.busy"
+      (click)="hold(campaign.id)"
+    >
+      {{ "updates.holdOneHour" | t }}
+    </button>
+  }
+</ng-template>

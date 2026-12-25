@@ -1,0 +1,48 @@
+/* From ui/src/styles/roles.css. */
+.roles-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+}
+
+.roles-summary__column {
+  padding: 12px 16px;
+  background: var(--card);
+}
+
+.roles-summary__column h3 {
+  margin: 0 0 6px;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.roles-summary__column ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  list-style: disc;
+}
+
+.roles-summary__muted {
+  color: var(--muted);
+}
+
+.roles-summary__danger {
+  color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .roles-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .roles-summary__column + .roles-summary__column {
+    border-inline-start: 1px solid CanvasText;
+  }
+}

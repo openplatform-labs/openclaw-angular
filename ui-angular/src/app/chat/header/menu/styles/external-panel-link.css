@@ -1,0 +1,27 @@
+.external-panel-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--icon-interactive);
+
+  &:hover {
+    background: var(--session-header-control-hover-bg);
+    color: var(--icon-active);
+  }
+
+  & > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .oc-menu .external-panel-link {
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -1,0 +1,164 @@
+:host {
+  display: grid;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+}
+
+.chip {
+  justify-self: start;
+  padding: 4px 8px;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.question {
+  min-width: 0;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: break-spaces;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+button {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 88px;
+  padding: 13px;
+  border: 1px solid var(--cds-border-tile);
+  border-radius: var(--radius-lg);
+  background: var(--cds-layer);
+  color: var(--cds-text-primary);
+  font: inherit;
+  text-align: start;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+
+  &:hover:where(:not(:disabled)) {
+    background: var(--cds-layer-hover);
+  }
+
+  &[aria-checked="true"] {
+    border-color: var(--cds-border-inverse);
+    background: var(--cds-layer-selected);
+  }
+
+  &:disabled {
+    border-color: var(--cds-border-disabled);
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+  }
+
+  &:disabled .description {
+    color: inherit;
+  }
+}
+
+/* The radio mark of a Carbon radio tile. */
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+
+  [aria-checked="true"] > &::before {
+    width: 8px;
+    height: 8px;
+    border-radius: inherit;
+    background: currentColor;
+    content: "";
+  }
+}
+
+.copy {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+strong {
+  font-size: 14px;
+}
+
+.description {
+  color: var(--cds-text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.recommended {
+  flex: none;
+  padding: 3px 6px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+button:disabled .recommended {
+  background: var(--cds-button-disabled);
+  color: var(--cds-text-on-color-disabled);
+}
+
+.skip {
+  justify-self: start;
+}
+
+@media (max-width: 768px) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  button {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  button[aria-checked="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .mark {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+}

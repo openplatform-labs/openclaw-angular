@@ -1,0 +1,159 @@
+@if (!voiceNote()) {
+  <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{
+    unavailable() ? label() + ": " + ("chat.attachments.previewUnavailable" | t) : ""
+  }}</span>
+}
+@if (!unavailable()) {
+  <div
+    class="chat-assistant-attachment-card chat-assistant-attachment-card--audio"
+    [class.chat-assistant-attachment-card--voice-note]="voiceNote()"
+    [class.chat-voice-clip]="recording()"
+    [appAttachmentContextCopy]="voiceNote() ? null : { name: label(), href: downloadHref() }"
+    [attr.data-openable]="opens() ? '' : null"
+    (click)="cardClicked($event)"
+  >
+    @if (!voiceNote()) {
+      <app-attachment-card-header
+        kind="audio"
+        visualMode="preview-with-favicon"
+        [label]="label()"
+        [mimeType]="mimeType()"
+        [sizeBytes]="sizeBytes()"
+        [downloadHref]="downloadHref()"
+        [onExpand]="onExpand()"
+      />
+    }
+    @if (preparing()) {
+      <div class="chat-media-preparing">
+        {{ "chat.mediaPlayer.preparing" | t }}
+      </div>
+    } @else {
+      <div
+        class="chat-audio-player"
+        role="group"
+        tabindex="0"
+        [attr.aria-label]="voiceNote() ? ('chat.messages.voiceNote' | t) : label()"
+        (keydown)="playerKeydown($event)"
+      >
+        <button
+          appIconButton
+          class="chat-audio-player__toggle"
+          [icon]="playback.playing() ? icons.pause : icons.play"
+          [label]="
+            (playback.playing() ? 'chat.mediaPlayer.pause' : 'chat.mediaPlayer.play') | t
+          "
+          [disabled]="playbackMode() === 'transcode' && playback.readiness() !== 'ready'"
+          (click)="playback.toggle()"
+        ></button>
+        <div class="chat-audio-player__time" aria-live="off">
+          <span>{{ recording() ? clipTime() : timeLabel() }}</span>
+        </div>
+        <div class="chat-audio-player__timeline">
+          @if (playback.peaks()) {
+            <div #waveform class="chat-audio-player__waveform">
+              <svg
+                [attr.viewBox]="'0 0 ' + bars().length + ' 24'"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                @for (bar of bars(); track $index) {
+                  <svg:rect
+                    [class.is-played]="$index / bars().length < playback.progress()"
+                    [attr.x]="$index + 0.25"
+                    [attr.y]="(24 - bar) / 2"
+                    width="0.5"
+                    [attr.height]="bar"
+                    rx="0.25"
+                  />
+                }
+              </svg>
+              <ng-container [ngTemplateOutlet]="seek" />
+            </div>
+          } @else {
+            <ng-container [ngTemplateOutlet]="seek" />
+          }
+        </div>
+        @if (!recording()) {
+          <button
+            appIconButton
+            class="chat-audio-player__volume"
+            [icon]="playback.muted() ? icons.volumeX : icons.volume2"
+            [label]="(playback.muted() ? 'chat.mediaPlayer.unmute' : 'chat.mediaPlayer.mute') | t"
+            (click)="playback.toggleMuted()"
+          ></button>
+        }
+      </div>
+    }
+    @if (recording() && caption()) {
+      <div
+        class="chat-voice-clip__caption"
+        dir="auto"
+        [attr.aria-label]="'chat.composer.voiceTranscript' | t"
+        >{{ caption() }}</div
+      >
+    }
+    <audio
+      #media
+      class="chat-audio-player__media"
+      preload="metadata"
+      [muted]="!recording() && playback.muted()"
+      (loadedmetadata)="metadataLoaded(media)"
+      (durationchange)="playback.durationChanged(media)"
+      (timeupdate)="playback.timeUpdated(media)"
+      (progress)="playback.progressed(media)"
+      (play)="playback.started(media)"
+      (pause)="playback.playing.set(false)"
+      (ended)="playback.ended(media)"
+      (error)="playback.failed(media)"
+    ></audio>
+  </div>
+} @else if (voiceNote()) {
+  <div class="chat-assistant-attachment-card chat-assistant-attachment-card--voice-note">
+    <div
+      class="chat-audio-player"
+      role="group"
+      [attr.aria-label]="'chat.messages.voiceNote' | t"
+    >
+      <span class="chat-assistant-attachment-card__reason" role="status">{{
+        "chat.attachments.previewUnavailable" | t
+      }}</span>
+      @if (downloadHref(); as href) {
+        <a
+          class="chat-assistant-attachment-card__action"
+          [attr.href]="href"
+          [attr.download]="label()"
+          target="_blank"
+          rel="noreferrer"
+          [attr.aria-label]="'chat.mediaPlayer.download' | t: { filename: label() }"
+          ><svg [appIcon]="icons.download"></svg
+        ></a>
+      }
+    </div>
+  </div>
+} @else {
+  <app-compact-attachment-card
+    kind="audio"
+    [label]="label()"
+    [mimeType]="mimeType()"
+    [sizeBytes]="sizeBytes()"
+    [downloadHref]="downloadHref()"
+    [onExpand]="onExpand()"
+  />
+}
+
+<ng-template #seek>
+  <input
+    class="chat-audio-player__seek"
+    [class.chat-audio-player__seek--waveform]="playback.peaks()"
+    type="range"
+    min="0"
+    [max]="playback.duration()"
+    step="0.01"
+    [value]="seekValue()"
+    [attr.aria-label]="'chat.mediaPlayer.seek' | t"
+    [attr.aria-valuetext]="timeLabel()"
+    [style.--chat-audio-progress.%]="playback.progress() * 100"
+    [style.--chat-audio-buffered.%]="playback.buffered() * 100"
+    (input)="seeked($event)"
+  />
+</ng-template>

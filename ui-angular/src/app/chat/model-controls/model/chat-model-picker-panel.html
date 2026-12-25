@@ -1,0 +1,208 @@
+@let model = picker();
+@if (model.lockedLabel(); as locked) {
+  <div
+    class="chat-controls__locked-model"
+    role="group"
+    [attr.aria-label]="'chat.selectors.modelLockedLabel' | t"
+  >
+    <span class="chat-controls__locked-model-value">{{ locked }}</span>
+    <span class="chat-controls__locked-model-badge">{{ "chat.selectors.modelLocked" | t }}</span>
+  </div>
+} @else if (!model.showBrowser()) {
+  <app-chat-model-catalog-state [status]="model.status()" />
+} @else {
+  <div
+    class="chat-controls__model-browser"
+    [attr.data-single-provider]="model.singleProvider() ? '' : null"
+  >
+    @if (model.rail(); as rail) {
+      <app-chat-model-provider-rail [rail]="rail" [disabled]="options().disabled" />
+    }
+    <div
+      class="chat-controls__model-pane"
+      [attr.data-provider-transition]="transition()"
+      [attr.data-auth-blocked]="model.auth() ? '' : null"
+    >
+      <div #list class="chat-controls__model-options" data-chat-model-window appScrollState>
+        <div class="chat-controls__model-virtual-content" [style.height.px]="model.height()">
+          @for (section of model.sections(); track section.id) {
+            <section
+              class="chat-controls__provider-model-group"
+              [attr.data-chat-model-provider-group]="
+                section.kind === 'provider' || section.kind === 'favorites' ? section.id : null
+              "
+              [attr.data-chat-model-target-group]="
+                section.kind === 'target' ? section.id.slice(7) : null
+              "
+              [attr.aria-label]="section.label"
+            >
+              @if (section.heading; as heading) {
+                <div [appPickerRowPlace]="heading.place" [picker]="model">
+                  <div
+                    class="chat-controls__provider-heading"
+                    [attr.data-chat-model-provider]="section.kind === 'target' ? null : section.id"
+                  >
+                    <span [class.chat-controls__provider-label]="section.kind !== 'target'">{{
+                      heading.label
+                    }}</span>
+                    @if (heading.accounts; as accounts) {
+                      <app-chat-model-account-section [accounts]="accounts" [picker]="model" />
+                    } @else if (heading.auth; as auth) {
+                      <span class="chat-controls__auth-meta" [attr.data-auth-kind]="auth.kind"
+                        ><span class="chat-controls__auth-meta-label">{{ auth.label }}</span></span
+                      >
+                    }
+                    @if (heading.cooldown) {
+                      <span class="chat-controls__model-cooldown">{{ heading.cooldown }}</span>
+                    }
+                    @if (heading.configure; as configure) {
+                      <button
+                        appIconButton
+                        class="chat-controls__provider-settings"
+                        data-chat-model-provider-settings
+                        [size]="28"
+                        [tooltip]="false"
+                        [icon]="icons.settings"
+                        [label]="'chat.modelControls.configureModels' | t"
+                        (click)="configure($event)"
+                      ></button>
+                    }
+                  </div>
+                </div>
+              }
+              @for (list of section.lists; track list.id) {
+                @if (list.more && section.moreToggle; as toggle) {
+                  <div [appPickerRowPlace]="toggle.place" [picker]="model">
+                    <button
+                      type="button"
+                      class="chat-controls__inline-select-option chat-controls__model-more-toggle"
+                      data-chat-model-more-toggle
+                      aria-expanded="false"
+                      [attr.aria-controls]="toggle.controls"
+                      [disabled]="toggle.disabled"
+                      (click)="toggle.expand($event)"
+                    >
+                      <span class="chat-controls__model-option-provider" aria-hidden="true"></span>
+                      <span>{{ toggle.label }}</span>
+                      <span class="chat-controls__inline-select-chevron" aria-hidden="true"
+                        ><svg [appIcon]="icons.chevron"></svg
+                      ></span>
+                    </button>
+                  </div>
+                }
+                <div
+                  class="chat-controls__provider-model-list"
+                  data-chat-model-list="true"
+                  role="listbox"
+                  [id]="list.id"
+                  [attr.data-chat-model-more]="list.more ? '' : null"
+                  [attr.aria-label]="list.label"
+                >
+                  @for (row of list.rows; track row.key) {
+                    @if (row.place; as place) {
+                      <div [appPickerRowPlace]="place" [picker]="model">
+                        @switch (row.kind) {
+                          @case ("model") {
+                            <app-chat-model-picker-option
+                              [row]="row"
+                              [picker]="model"
+                              [sessionKey]="options().sessionKey"
+                            />
+                          }
+                          @case ("account") {
+                            <app-chat-model-account-option [row]="row" [picker]="model" />
+                          }
+                          @case ("target") {
+                            <button
+                              type="button"
+                              role="option"
+                              class="chat-controls__inline-select-option chat-controls__model-option"
+                              [picker]="model"
+                              [appPickerRow]="row.key"
+                              [id]="row.id"
+                              [attr.data-chat-model-option]="row.key"
+                              [attr.data-chat-model-key]="row.key"
+                              [attr.data-chat-model-target]="row.value"
+                              [attr.data-chat-model-rank]="row.rank"
+                              [attr.data-chat-model-highlighted]="row.highlighted ? '' : null"
+                              [attr.data-chat-model-name]="row.label.toLocaleLowerCase()"
+                              [attr.data-chat-model-provider-label]="
+                                section.label.toLocaleLowerCase()
+                              "
+                              [attr.aria-keyshortcuts]="row.keyShortcuts"
+                              [attr.aria-posinset]="row.position"
+                              [attr.aria-setsize]="row.size"
+                              aria-selected="false"
+                              [style.--chat-model-rank]="row.rank"
+                              [disabled]="row.disabled"
+                              (click)="row.select($event)"
+                            >
+                              <span
+                                class="chat-controls__model-option-provider chat-controls__target-icon"
+                                aria-hidden="true"
+                                ><span
+                                  class="chat-controls__provider-icon chat-controls__provider-icon--target"
+                                  >›</span
+                                ></span
+                              >
+                              <span class="chat-controls__model-option-copy">
+                                <span class="chat-controls__model-option-title">
+                                  <span class="chat-controls__model-option-name">{{
+                                    row.label
+                                  }}</span>
+                                </span>
+                              </span>
+                            </button>
+                          }
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+              }
+              @if (section.state; as state) {
+                <div [appPickerRowPlace]="state.place" [picker]="model">
+                  <app-chat-model-catalog-state
+                    [status]="state.status"
+                    [target]="section.id.slice(7)"
+                  />
+                </div>
+              }
+              @if (section.error; as error) {
+                <div [appPickerRowPlace]="error.place" [picker]="model">
+                  <app-chat-model-account-error [accounts]="error.accounts" />
+                </div>
+              }
+            </section>
+          }
+        </div>
+      </div>
+      @if (model.auth(); as auth) {
+        <app-chat-model-auth-state [state]="auth" [setup]="model.setup()" />
+      }
+      @if (model.runtimes(); as runtimes) {
+        <app-chat-model-runtime-control
+          [choices]="runtimes"
+          [disabled]="options().disabled"
+          (runtimeSelect)="model.selectRuntime($event)"
+        />
+      }
+      <div
+        class="chat-controls__model-search-empty"
+        data-chat-model-search-empty
+        [hidden]="!model.search.empty()"
+      >
+        {{ "chat.modelControls.noMatchingModels" | t }}
+      </div>
+      <app-chat-model-catalog-state [status]="model.status()" />
+    </div>
+  </div>
+}
+@if (model.lockedAccounts(); as accounts) {
+  <div class="chat-controls__model-settings-block">
+    <app-chat-model-account-section [accounts]="accounts" [picker]="model" />
+  </div>
+}
+@if (model.policyNote(); as note) {
+  <div class="chat-controls__model-policy-note" data-chat-model-policy>{{ note }}</div>
+}

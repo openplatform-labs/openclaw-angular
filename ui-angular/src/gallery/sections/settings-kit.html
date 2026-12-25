@@ -1,0 +1,328 @@
+<gallery-state label="Page header, section with notice, count, help and actions">
+  <app-settings-page-header
+    stacked
+    heading="Voice"
+    subtitle="How the assistant listens and speaks. Changes apply to the next message."
+  >
+    <cds-button data-page-action size="sm" kind="tertiary">Import</cds-button>
+    <cds-button data-page-action size="sm">Add voice</cds-button>
+  </app-settings-page-header>
+  <app-settings-page wide>
+    <app-settings-section
+      heading="Speech"
+      description="Speech stays on this device unless a provider is chosen."
+      [count]="3"
+    >
+      <app-settings-section-help data-section-action section="Speech">
+        <p><strong>Speech</strong> turns replies into sound.</p>
+        <app-learn-more-link url="https://example.com/speech" />
+      </app-settings-section-help>
+      <cds-button data-section-action size="sm" kind="tertiary">Test</cds-button>
+      <app-inline-alert data-section-notice tone="warning" heading="The microphone is blocked">
+        Allow it in the settings of the browser.
+      </app-inline-alert>
+      <app-settings-row label="Voice" description="Used for every spoken reply.">
+        <app-settings-value value="Samantha" />
+      </app-settings-row>
+      <app-settings-row label="Device">
+        <app-settings-status kind="ok" label="Connected" />
+      </app-settings-row>
+    </app-settings-section>
+    <app-settings-section heading="Without a card" description="An empty group draws nothing." />
+  </app-settings-page>
+</gallery-state>
+
+<gallery-state label="Rows of every kind">
+  <app-settings-group>
+    <app-settings-row
+      setting="local.catalogOpenTarget"
+      stacked="narrow"
+      label="Open results in"
+      description="Where a click on a result leads."
+    >
+      <app-settings-segmented [options]="targets" [(value)]="target" />
+    </app-settings-row>
+    <app-settings-toggle-row
+      label="Live activity"
+      description="Shows what the agents are doing."
+      [(checked)]="on"
+    />
+    <app-settings-toggle-row label="With an icon and an action" [(checked)]="on">
+      <svg data-row-icon width="20" height="20" [appIcon]="bell"></svg>
+      <button appIconButton label="Play the sound" [icon]="play"></button>
+    </app-settings-toggle-row>
+    <app-settings-select-row
+      label="Effort"
+      description="How long the model may think."
+      [options]="efforts"
+      [(value)]="effort"
+    />
+    <app-settings-picker-row label="Model" [options]="models" [(value)]="model" />
+    <app-settings-row label="Access token" description="Stored in the keychain of the system.">
+      <app-settings-secret-input [(value)]="secret" />
+    </app-settings-row>
+    <app-settings-row nested label="Nested row" description="Belongs to the row above.">
+      <app-settings-value mono value="sk-…4f2a" />
+    </app-settings-row>
+    <app-settings-row stacked label="Always stacked" description="For wide controls.">
+      <app-settings-select [options]="efforts" [(value)]="effort" />
+    </app-settings-row>
+    <button appSettingsNavRow label="Edit providers" description="Accounts, keys and limits.">
+      <app-settings-value value="4" />
+    </button>
+    <a appSettingsNavRow href="#nav" label="A row that is a link">
+      <app-settings-status kind="warn" label="Update available" />
+    </a>
+    <button appSettingsNavRow disabled label="A row that leads nowhere now"></button>
+    <app-settings-row>
+      <span data-row-label>Markup in the label <kbd>⌘K</kbd></span>
+      <span data-row-description
+        >And in the description, with a
+        <app-docs-link url="https://example.com">link</app-docs-link>.
+        <app-learn-more-link url="https://example.com" />
+      </span>
+      <cds-button size="sm" kind="tertiary">Change</cds-button>
+    </app-settings-row>
+  </app-settings-group>
+</gallery-state>
+
+<gallery-state label="States of a row">
+  <app-settings-group>
+    @for (state of states; track state.label) {
+      <app-settings-toggle-row
+        [label]="state.label"
+        [description]="state.description"
+        [status]="state.status"
+        [error]="state.error"
+        [readOnly]="state.readOnly"
+        [modified]="state.modified"
+        [usingDefault]="state.usingDefault ?? false"
+        [(checked)]="on"
+      />
+    }
+    <app-settings-toggle-row label="Loading" pending [checked]="false" />
+    <app-settings-toggle-row label="Disabled" disabled [checked]="true" />
+  </app-settings-group>
+</gallery-state>
+
+<gallery-state label="States of the other controls">
+  <app-settings-group>
+    @for (state of states; track state.label) {
+      <app-settings-row
+        stacked="narrow"
+        [label]="state.label"
+        [description]="state.description"
+        [status]="state.status"
+        [error]="state.error"
+        [readOnly]="state.readOnly"
+        [modified]="state.modified"
+        [usingDefault]="state.usingDefault ?? false"
+      >
+        <app-settings-segmented [options]="targets" [(value)]="target" />
+        <app-settings-select [options]="efforts" [(value)]="effort" />
+      </app-settings-row>
+    }
+    <app-settings-row label="Loading" description="The control keeps its place." pending>
+      <app-settings-select [options]="efforts" [(value)]="effort" />
+    </app-settings-row>
+    <app-settings-row label="Disabled" stacked="narrow">
+      <app-settings-segmented disabled [options]="targets" [(value)]="target" />
+      <app-settings-select disabled [options]="efforts" [(value)]="effort" />
+    </app-settings-row>
+    <app-settings-picker-row
+      label="Read-only picker"
+      readOnly="Set by the person who manages this Gateway."
+      [options]="models"
+      [(value)]="model"
+    />
+  </app-settings-group>
+</gallery-state>
+
+<gallery-state label="A row that changes its state">
+  <app-settings-group>
+    <app-settings-toggle-row
+      class="moving"
+      label="With a description"
+      description="The error takes its place."
+      [status]="now().status"
+      [error]="now().error"
+      [(checked)]="on"
+    />
+    <app-settings-select-row
+      class="moving"
+      label="Without one"
+      [status]="now().status"
+      [error]="now().error"
+      [options]="efforts"
+      [(value)]="effort"
+    />
+  </app-settings-group>
+  <cds-button class="step" size="sm" kind="tertiary" (click)="step.set(step() + 1)"
+    >Next</cds-button
+  >
+</gallery-state>
+
+<gallery-state label="Buttons instead of radio buttons">
+  <div class="line">
+    <app-settings-segmented-buttons label="Range" [options]="ranges" [(value)]="range" />
+    <app-settings-segmented-buttons label="Range" saving [options]="ranges" [value]="range()" />
+    <app-settings-segmented-buttons label="Range" disabled [options]="ranges" [value]="range()" />
+    <app-settings-segmented-buttons label="Range" size="xs" [options]="ranges" [(value)]="range" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Status, value, nothing to show, loading, retry">
+  <div class="line">
+    @for (kind of kinds; track kind) {
+      <app-settings-status [kind]="kind" [label]="kind" />
+    }
+    <app-settings-status kind="muted" label="Without a dot" [dot]="false" />
+    <app-retry-action />
+    <app-retry-action disabled label="Load again" />
+  </div>
+  <app-settings-section heading="Devices" [count]="0">
+    <app-settings-empty message="No devices are paired." />
+  </app-settings-section>
+  <app-settings-section heading="Providers">
+    <app-settings-empty live message="Providers need an administrator." />
+  </app-settings-section>
+  <app-settings-section heading="Skills">
+    <app-settings-skeleton />
+  </app-settings-section>
+</gallery-state>
+
+<gallery-state label="Disclosures">
+  <div class="stack">
+    <app-settings-disclosure label="Closed" description="The rows inside can still be found." />
+    <app-settings-disclosure class="opened" label="A card of its own" [open]="true">
+      <app-settings-row label="Inside"><app-settings-value value="1" /></app-settings-row>
+      <app-settings-disclosure kind="quiet" label="More about this" [open]="true">
+        <app-settings-row label="Deeper"><app-settings-value value="2" /></app-settings-row>
+      </app-settings-disclosure>
+    </app-settings-disclosure>
+    <app-settings-disclosure kind="sections" label="Whole sections" [open]="true">
+      <app-settings-section heading="First">
+        <app-settings-row label="Row"><app-settings-value value="a" /></app-settings-row>
+      </app-settings-section>
+      <app-settings-section heading="Second">
+        <app-settings-row label="Row"><app-settings-value value="b" /></app-settings-row>
+      </app-settings-section>
+    </app-settings-disclosure>
+    <app-settings-group>
+      <app-settings-details-row
+        class="details"
+        label="Memory"
+        description="Keeps what it learned."
+        detailsLabel="Show the parts of memory"
+      >
+        <app-settings-status data-row-control kind="running" label="Indexing" />
+        <app-settings-toggle-row label="Daily notes" [(checked)]="on" />
+        <app-settings-toggle-row label="People" [(checked)]="on" />
+      </app-settings-details-row>
+    </app-settings-group>
+  </div>
+</gallery-state>
+
+<gallery-state label="Header with tabs">
+  <app-hub-page-header
+    active="sessions"
+    docsUrl="https://example.com"
+    [tabs]="hub"
+    (tabSelect)="opened.set($event)"
+  >
+    <cds-button data-header-action size="sm">New session</cds-button>
+  </app-hub-page-header>
+  <p class="hint">Opened: {{ opened() }}</p>
+  <app-hub-page-header active="usage" heading="Without tabs" subtitle="Its own subtitle." wide />
+</gallery-state>
+
+<gallery-state label="Tabs: page, part, segmented, none selected, too many">
+  <div class="stack">
+    <app-hub-tabs
+      id="g-page"
+      label="Memory"
+      [tabs]="tabs"
+      [active]="tab()"
+      (tabSelect)="tab.set($event)"
+    />
+    <app-hub-tabs
+      id="g-part"
+      variant="sub"
+      label="Files"
+      [tabs]="tabs"
+      [active]="tab()"
+      (tabSelect)="tab.set($event)"
+    />
+    <app-hub-tabs
+      id="g-segments"
+      variant="segmented"
+      label="Plugins"
+      [tabs]="tabs.slice(0, 2)"
+      [active]="tab()"
+      (tabSelect)="tab.set($event)"
+    />
+    <app-hub-tabs id="g-none" label="No access" [tabs]="tabs" [active]="null" />
+    <app-hub-tabs
+      id="g-many"
+      label="Many"
+      [tabs]="many"
+      [active]="last()"
+      (tabSelect)="last.set($event)"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Actions that move into the header on a phone">
+  <div class="line">
+    <span>Page:</span>
+    <app-floating-header-actions>
+      <button appIconButton label="Refresh" [icon]="renew"></button>
+    </app-floating-header-actions>
+    <app-floating-header-actions>
+      <button appIconButton label="Upload" [icon]="add"></button>
+      <cds-button data-header-fallback size="sm" kind="ghost">Upload a template</cds-button>
+    </app-floating-header-actions>
+  </div>
+</gallery-state>
+
+<gallery-state label="Catalog">
+  <div class="stack">
+    <app-search-field size="lg" label="Search plugins" [(query)]="query" />
+    <app-catalog-chips label="Categories">
+      @for (category of categories; track category) {
+        <button
+          appCatalogChip
+          [icon]="category === 'All' ? undefined : tag"
+          [active]="category === chosen()"
+          (click)="chosen.set(category)"
+        >
+          {{ category }}
+        </button>
+      }
+    </app-catalog-chips>
+    <app-catalog-section section="featured" heading="Featured" viewAllLabel="View all" eager>
+      <app-settings-group>
+        <app-settings-row label="Weather" description="Forecasts for every session." />
+      </app-settings-group>
+    </app-catalog-section>
+    <app-catalog-section section="other" heading="Without a button">
+      <app-settings-group>
+        <app-settings-row label="Notes" />
+      </app-settings-group>
+    </app-catalog-section>
+  </div>
+</gallery-state>
+
+<gallery-state label="Option card">
+  <div class="stack">
+    <app-option-card
+      header="Access"
+      question="How may the assistant use this folder?"
+      [options]="answers"
+      (choose)="answer.set($event)"
+      (skip)="answer.set('skipped')"
+    />
+    <p class="hint">Answer: {{ answer() }}</p>
+    <app-option-card disabled question="Answered already" [options]="answers.slice(0, 2)" />
+  </div>
+</gallery-state>

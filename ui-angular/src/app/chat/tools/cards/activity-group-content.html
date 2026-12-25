@@ -1,0 +1,59 @@
+<ng-template #entries let-segment="segment">
+  @for (entry of entriesOf(segment); track entry.key) {
+    @if (entry.operation; as operation) {
+      <app-activity-operation [operation]="operation" />
+    } @else if (entry.message; as message) {
+      <ng-container
+        [ngTemplateOutlet]="renderEntries()"
+        [ngTemplateOutletContext]="{ overrides: message.overrides, groups: [message.group] }"
+      />
+    } @else if (entry.activity; as activity) {
+      @if (activity.compaction; as compaction) {
+        <app-chat-compaction-activity [item]="compaction" />
+      } @else if (activity.kind === "status") {
+        <app-chat-status-note [item]="activity" />
+      } @else {
+        <app-prepared-activity-row
+          [activity]="activity"
+          [options]="{ pluginToolIcons: options().pluginToolIcons }"
+        />
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #body>
+  @for (item of segments(); track item.segment.key) {
+    @let segment = item.segment;
+    @if (segment.standalone) {
+      @if (segment.lifecycle; as kind) {
+        <app-lifecycle-operations [kind]="kind" [operations]="operationsOf(segment)" />
+      } @else {
+        <ng-container [ngTemplateOutlet]="entries" [ngTemplateOutletContext]="{ segment }" />
+      }
+    } @else if (item.prepared; as state) {
+      <app-activity-group-body
+        [state]="state"
+        [options]="segment.context.options"
+        [entries]="entries"
+        [entriesContext]="{ segment }"
+        [inline]="segment.inline ?? false"
+        [working]="$last && isBubbleGroup(segment)"
+        [presentation]="$last ? headline : undefined"
+      />
+    }
+  }
+</ng-template>
+
+@if (data(); as activity) {
+  @if (presentation() === "standalone") {
+    <div
+      class="chat-group tool chat-group--turn-block chat-group--activity chat-group--with-footer"
+      [attr.data-chat-row-key]="activity.firstGroup.key"
+    >
+      <div class="chat-group-messages"><ng-container [ngTemplateOutlet]="body" /></div>
+    </div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="body" />
+  }
+}

@@ -1,0 +1,80 @@
+<header
+  class="topbar"
+  [class.topbar--floating]="floating()"
+  [class.topbar--navigation-locked]="floating() && navigationLocked()"
+>
+  <div class="topnav-shell">
+    @if (floating() && onBack(); as back) {
+      <button
+        type="button"
+        class="mobile-nav-toggle topbar-nav-toggle topbar-back"
+        [attr.aria-label]="'common.back' | t"
+        (click)="back()"
+      >
+        <svg [appIcon]="icons.back"></svg>
+      </button>
+    } @else {
+      <button
+        appMobileNavToggle
+        class="topbar-nav-toggle"
+        [open]="navDrawerOpen()"
+        [status]="floating() ? undefined : gatewayStatus()?.kind"
+        [appTooltip]="toggleHint"
+      ></button>
+      <ng-template #toggleHint>
+        <app-shortcut-hint
+          [label]="(navDrawerOpen() ? 'nav.collapse' : 'nav.expand') | t"
+          [combo]="toggleShortcut"
+        />
+      </ng-template>
+    }
+    <div class="topnav-shell__content" (mousedown)="dragWindow($event)">
+      @if (!floating()) {
+        @if (connecting()) {
+          <div class="mobile-connection-status">
+            <app-gateway-status [status]="gatewayStatus()" />
+          </div>
+        }
+        <div class="topbar-brand" aria-label="OpenClaw">
+          <img class="topbar-brand__logo" loading="lazy" alt="" aria-hidden="true" [src]="logo()" />
+          <span class="topbar-brand__title">OpenClaw</span>
+          @if (environment(); as environment) {
+            <span class="control-ui-environment-pill">{{ environment.label }}</span>
+          }
+        </div>
+      } @else if (navigationLocked()) {
+        <app-gateway-wordmark-text
+          class="topbar-connection-brand"
+          [label]="'connection.workspace.header' | t"
+        />
+      } @else if (pageTitle(); as title) {
+        <span class="topbar-page-title">{{ title }}</span>
+      }
+    </div>
+    <div class="topnav-shell__actions">
+      @if (floating()) {
+        <div #pageActions class="topnav-shell__page-actions"></div>
+      }
+      <ng-content />
+      <button
+        type="button"
+        class="topbar-search"
+        [appTooltip]="searchHint"
+        [attr.aria-label]="'chat.openCommandPalette' | t"
+        (click)="openPalette.emit()"
+      >
+        <svg [appIcon]="icons.search"></svg>
+      </button>
+      <ng-template #searchHint>
+        <app-shortcut-text
+          [text]="('chat.commandPaletteTitle' | t).replace('⌘K', '{shortcut}')"
+          [shortcut]="paletteKeys"
+          >{{ "chat.openCommandPalette" | t }}</app-shortcut-text
+        >
+      </ng-template>
+    </div>
+  </div>
+  @if (notice(); as notice) {
+    <app-mobile-header-notice [notice]="notice" />
+  }
+</header>

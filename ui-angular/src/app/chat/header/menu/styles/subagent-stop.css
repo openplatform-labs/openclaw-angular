@@ -1,0 +1,33 @@
+/* From ui/src/styles/chat/layout.css. */
+.chat-subagent-detail__stop {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(12px * var(--control-ui-text-scale));
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  & svg {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  .chat-subagent-detail__stop {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

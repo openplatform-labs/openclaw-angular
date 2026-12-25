@@ -1,0 +1,54 @@
+p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+app-settings-select {
+  width: 100%;
+}
+
+.agents {
+  display: grid;
+  align-content: start;
+
+  /* Searching does not move the buttons. */
+  height: min(320px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  > p,
+  > app-inline-alert {
+    margin-block: var(--space-2);
+  }
+}
+
+.agent {
+  padding: var(--space-2) 2px;
+  border-block-end: 1px solid var(--cds-border-subtle);
+
+  &:last-child {
+    border: 0;
+  }
+}
+
+.name,
+small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+small {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+.note {
+  flex: 1 1 12rem;
+
+  /* The buttons stay side by side, and do not move when the text comes. */
+  @media (max-width: 640px) {
+    flex-basis: 100%;
+    min-height: 1.5em;
+  }
+}

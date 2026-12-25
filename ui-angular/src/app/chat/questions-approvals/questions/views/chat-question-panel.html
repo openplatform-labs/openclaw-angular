@@ -1,0 +1,210 @@
+<!-- Another request gets other elements, so that nothing typed stays behind. -->
+@for (key of keys(); track key) {
+  @let view = panel.view();
+  @if (view?.collapsed; as collapsed) {
+    <section
+      class="chat-question-panel chat-question-panel--collapsed"
+      [attr.aria-label]="view?.title"
+    >
+      <button
+        #expand
+        type="button"
+        class="chat-question-panel__collapsed-button"
+        aria-expanded="false"
+        [attr.aria-label]="collapsed.expandLabel"
+        (click)="panel.setCollapsed(false)"
+      >
+        <span>
+          @if (collapsed.title) {
+            <strong>{{ collapsed.title }}</strong> ·
+          }
+          {{ collapsed.text }}
+        </span>
+        @if (collapsed.progress) {
+          <span class="chat-question-panel__progress">{{ collapsed.progress }}</span>
+        }
+        <span class="chat-question-panel__chevron"><svg [appIcon]="icons.chevronDown"></svg></span>
+      </button>
+      <ng-container [ngTemplateOutlet]="requestNavigation" />
+    </section>
+  } @else if (view) {
+    <section
+      #section
+      class="chat-question-panel"
+      role="group"
+      tabindex="0"
+      data-chat-autotype-shortcuts="active"
+      [attr.aria-label]="view.title"
+      (keydown)="panel.keydown($event)"
+    >
+      <div #header class="chat-question-panel__header">
+        <div
+          class="chat-question-panel__topline"
+          [class.chat-question-panel__topline--prompt]="view.nonBlocking"
+        >
+          @if (view.nonBlocking) {
+            <app-question-message prompt [message]="view.prompt" />
+          } @else {
+            <div class="chat-question-panel__title">{{ view.title }}</div>
+          }
+          <ng-container [ngTemplateOutlet]="requestNavigation" />
+          <span class="chat-question-panel__progress">{{ view.progress }}</span>
+          <button
+            type="button"
+            class="chat-question-panel__collapse"
+            aria-expanded="true"
+            [attr.aria-label]="view.collapseLabel"
+            (click)="panel.setCollapsed(true)"
+          >
+            <svg [appIcon]="icons.chevronDown"></svg>
+          </button>
+        </div>
+        @if (view.source; as source) {
+          <div class="chat-question-panel__source" role="note">
+            <span>{{ source.label }}</span>
+            <app-session-link
+              titled
+              [sessionKey]="source.sessionKey"
+              [label]="source.name"
+              [href]="source.href"
+              [open]="props()?.onOpenSession ? openSession : undefined"
+            />
+          </div>
+        }
+      </div>
+      <app-question-message [message]="view.message" />
+      @if (!view.nonBlocking && view.prompt) {
+        <div #heading class="chat-question-panel__heading">
+          <app-question-message prompt [message]="view.prompt" />
+        </div>
+      }
+      @if (view.desktop; as desktop) {
+        <div class="chat-question-panel__external">
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            class="chat-question-panel__desktop"
+            [icon]="icons.monitor"
+            [disabled]="desktop.disabled"
+            (click)="panel.openDesktop()"
+          >
+            {{ desktop.label }}
+          </button>
+          <span class="chat-question-panel__hint">{{ desktop.hint }}</span>
+        </div>
+      }
+      @if (view.link; as link) {
+        <div class="chat-question-panel__external">
+          <a
+            appButton
+            kind="tertiary"
+            class="chat-question-panel__link"
+            [icon]="icons.externalLink"
+            [href]="link.url"
+            [target]="link.target"
+            [rel]="link.rel"
+            >{{ link.label }}</a
+          >
+          <span class="chat-question-panel__hint">{{ link.hint }}</span>
+        </div>
+      }
+      @if (view.options; as options) {
+        <app-question-options
+          [view]="options"
+          [disabled]="view.disabled"
+          (choose)="panel.choose($event)"
+        />
+      }
+      @if (view.store; as store) {
+        <app-question-store
+          [view]="store"
+          [disabled]="view.disabled"
+          (hostsInput)="panel.setHosts($event)"
+        />
+      }
+      @if (view.freeText; as freeText) {
+        <app-question-free-text
+          [view]="freeText"
+          [disabled]="view.disabled"
+          (answerInput)="panel.setAnswer($event)"
+          (toggleSecret)="panel.toggleSecret()"
+        />
+      }
+      @if (panel.resource.view(); as resource) {
+        <openclaw-chat-question-resource [view]="resource" [resource]="panel.resource" />
+      }
+      <div class="chat-question-panel__footer">
+        @if (view.notice) {
+          <span class="chat-question-panel__error" role="status">{{ view.notice }}</span>
+        }
+        @if (view.error; as error) {
+          <span class="chat-question-panel__error" role="status">
+            {{ error.text }}
+            @if (error.dismissLabel) {
+              <button
+                type="button"
+                class="chat-question-panel__error-dismiss"
+                [attr.aria-label]="error.dismissLabel"
+                (click)="panel.dismissError()"
+              >
+                <svg [appIcon]="icons.x"></svg>
+              </button>
+            }
+          </span>
+        }
+        @if (view.back; as back) {
+          <button
+            appButton
+            type="button"
+            kind="ghost"
+            class="chat-question-panel__back"
+            [disabled]="back.disabled"
+            (click)="panel.back()"
+          >
+            {{ back.label }}
+          </button>
+        }
+        @if (view.skip; as skip) {
+          <button
+            appButton
+            type="button"
+            kind="ghost"
+            class="chat-question-panel__skip"
+            [disabled]="skip.disabled"
+            (click)="panel.skip()"
+          >
+            {{ skip.label }}
+          </button>
+        }
+        <button
+          appButton
+          type="button"
+          class="chat-question-panel__advance"
+          [disabled]="view.advance.disabled"
+          (click)="panel.advance()"
+        >
+          {{ view.advance.label }}
+        </button>
+      </div>
+    </section>
+  }
+
+  <ng-template #requestNavigation>
+    @if (view?.requests; as requests) {
+      <div class="chat-question-panel__request-nav">
+        <button
+          type="button"
+          [attr.aria-label]="requests.previous"
+          (click)="panel.previousRequest()"
+        >
+          <svg [appIcon]="icons.chevronLeft"></svg>
+        </button>
+        <span class="chat-question-panel__request">{{ requests.position }}</span>
+        <button type="button" [attr.aria-label]="requests.next" (click)="panel.nextRequest()">
+          <svg [appIcon]="icons.chevronRight"></svg>
+        </button>
+      </div>
+    }
+  </ng-template>
+}

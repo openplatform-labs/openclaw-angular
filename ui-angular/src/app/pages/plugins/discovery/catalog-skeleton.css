@@ -1,0 +1,48 @@
+.plugin-catalog-card--skeleton {
+  --skeleton-base: color-mix(in srgb, var(--muted) 8%, transparent);
+
+  pointer-events: none;
+
+  .plugin-catalog-row__text {
+    gap: 8px;
+  }
+}
+
+.plugin-catalog-card__skeleton-art {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+}
+
+.plugin-catalog-card__skeleton-title,
+.plugin-catalog-card__skeleton-action,
+.plugin-catalog-card__skeleton-line {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.plugin-catalog-card__skeleton-title {
+  width: min(60%, 128px);
+  height: 12px;
+}
+
+.plugin-catalog-card__skeleton-line {
+  width: 72%;
+  height: 9px;
+}
+
+.plugin-catalog-card__skeleton-action {
+  flex: none;
+  align-self: center;
+  width: 52px;
+  height: 26px;
+  border-radius: var(--radius-md);
+}
+
+/* As high as a card with a summary of two lines. */
+@media (max-width: 640px) {
+  .plugin-catalog-card--skeleton .plugin-catalog-row__main {
+    min-height: calc(21px + 2.8 * var(--control-ui-text-md));
+  }
+}

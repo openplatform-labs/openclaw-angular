@@ -1,0 +1,38 @@
+.title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: calc(10px * var(--openclaw-corner-radius-scale));
+  background: var(--card);
+  color: var(--muted-strong);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.oc-dialog__body {
+  overflow-wrap: anywhere;
+}
+
+.template-automation-message {
+  white-space: pre-wrap;
+}
+
+@media (forced-colors: active) {
+  .tile {
+    border: 1px solid CanvasText;
+  }
+}

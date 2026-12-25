@@ -1,0 +1,93 @@
+/* When a message was sent, and what its answer cost. From ui/src/styles/chat/grouped.css. */
+.chat-group-timestamp {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.msg-meta {
+  --openclaw-tooltip-max-width: min(36rem, calc(100vw - 32px));
+  display: inline-flex;
+  align-items: center;
+}
+
+.msg-meta__summary {
+  display: inline-flex;
+  align-items: center;
+  margin: -4px -2px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--radius-sm, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  user-select: none;
+
+  & .chat-group-timestamp {
+    text-decoration: underline dotted transparent;
+    text-underline-offset: 3px;
+    transition:
+      color var(--duration-fast) ease-out,
+      opacity var(--duration-fast) ease-out,
+      text-decoration-color var(--duration-fast) ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.msg-meta__summary:is(:hover, :focus-visible) .chat-group-timestamp,
+.msg-meta:has(.tooltip-surface:popover-open) .msg-meta__summary .chat-group-timestamp {
+  color: var(--text);
+  opacity: 0.9;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.msg-meta__details {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+:is(
+  .msg-meta__time,
+  .msg-meta__duration,
+  .msg-meta__tokens,
+  .msg-meta__rate,
+  .msg-meta__cache,
+  .msg-meta__cost,
+  .msg-meta__ctx,
+  .msg-meta__model
+) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.msg-meta__model {
+  padding: 1px 6px;
+  border-radius: var(--radius-sm, 4px);
+  background: var(--bg-hover);
+  font-family: var(--mono);
+}
+
+.msg-meta__cost {
+  color: var(--ok);
+}
+
+.msg-meta__ctx--warn {
+  color: var(--warn);
+}
+
+.msg-meta__ctx--danger {
+  color: var(--danger);
+}

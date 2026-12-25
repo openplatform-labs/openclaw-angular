@@ -1,0 +1,79 @@
+.search-model > .settings-row__control > app-model-picker {
+  width: 220px;
+  max-width: 100%;
+}
+
+.search-query > .settings-row__control > .settings-input {
+  width: 320px;
+  max-width: 100%;
+}
+
+.search-query__error {
+  color: var(--cds-text-error);
+}
+
+/* The outcome reads as the title of its row. */
+.search-test-status.settings-status {
+  color: inherit;
+  font: inherit;
+  white-space: normal;
+}
+
+.settings-row__control > .search-test-button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.search-provider {
+  > .settings-row__control {
+    flex-wrap: nowrap;
+  }
+
+  .settings-row__chevron {
+    transition: rotate var(--duration-fast) var(--ease-out);
+  }
+
+  &[aria-expanded="true"] .settings-row__chevron {
+    rotate: 90deg;
+
+    &:dir(rtl) {
+      rotate: -90deg;
+    }
+  }
+}
+
+/* The setup belongs to the provider above it. */
+.search-setup {
+  display: block;
+  margin-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--cds-border-subtle);
+}
+
+@media not all and (max-width: 640px) {
+  /* The name stands beside the field, not beside what is below the field. */
+  .settings-row.search-credential {
+    align-items: baseline;
+
+    > .settings-row__control {
+      flex: 0 1 60%;
+    }
+  }
+
+  /* Room for an address. */
+  .search-setup .settings-row__control > input.settings-input[type="text"] {
+    width: 320px;
+  }
+}
+
+@media (max-width: 640px) {
+  .search-model > .settings-row__control > app-model-picker,
+  .search-query > .settings-row__control > .settings-input {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-provider .settings-row__chevron {
+    transition: none;
+  }
+}

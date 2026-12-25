@@ -1,0 +1,91 @@
+@let welcome = options();
+@if (welcome.modelSetupRequired) {
+  <div
+    appSessionBackgroundTarget="welcome"
+    class="agent-chat__welcome agent-chat__welcome--setup"
+    role="alert"
+  >
+    <div class="agent-chat__welcome-clawd" aria-hidden="true">
+      <openclaw-mascot mood="idle" [size]="112" />
+    </div>
+    <h2>{{ "modelSetup.required.title" | t }}</h2>
+    <p class="agent-chat__hint">{{ "modelSetup.required.body" | t }}</p>
+    @if (welcome.onModelSetup; as setUp) {
+      <button appButton type="button" kind="primary" size="md" (click)="setUp()">
+        {{ "modelSetup.required.action" | t }}
+      </button>
+    }
+  </div>
+} @else {
+  <div
+    appSessionBackgroundTarget="welcome"
+    class="agent-chat__welcome"
+    style="--agent-color: var(--accent)"
+  >
+    <div class="agent-chat__welcome-identity">
+      @if (assistantAvatarControl(); as control) {
+        <ng-container [ngTemplateOutlet]="control" />
+      } @else {
+        <span class="agent-chat__welcome-avatar" role="img" [attr.aria-label]="agentName()">
+          <openclaw-agent-identity-avatar [agent]="avatar()" />
+        </span>
+      }
+      <div class="agent-chat__welcome-identity-copy">
+        <h2 [class.sr-only]="assistantNameControl()">{{ agentName() }}</h2>
+        @if (assistantNameControl(); as control) {
+          <div #nameElement class="agent-chat__welcome-name">
+            <ng-container [ngTemplateOutlet]="control" />
+          </div>
+        }
+        @if (welcome.description) {
+          <p class="agent-chat__description">{{ welcome.description }}</p>
+        }
+        @if (hintText()) {
+          <p class="agent-chat__hint">{{ hintText() }}</p>
+        } @else if (hintTemplate(); as hint) {
+          <p class="agent-chat__hint"><ng-container [ngTemplateOutlet]="hint" /></p>
+        }
+      </div>
+    </div>
+    @if (composer(); as composer) {
+      <ng-container [ngTemplateOutlet]="composer" />
+    }
+    @if (!welcome.hideSecondaryContent) {
+      <div
+        class="agent-chat__welcome-secondary"
+        [class.agent-chat__welcome-secondary--hidden]="welcome.fadeSecondaryContent"
+        [attr.aria-hidden]="welcome.fadeSecondaryContent ? 'true' : 'false'"
+        [attr.inert]="welcome.fadeSecondaryContent ? '' : null"
+      >
+        <div class="agent-chat__welcome-secondary-inner">
+          @if (recents()?.length) {
+            <div class="agent-chat__recents">
+              <div class="agent-chat__recents-title">{{ "chat.welcome.recentSessions" | t }}</div>
+              @for (row of recents(); track row.key) {
+                <button
+                  type="button"
+                  class="agent-chat__recent"
+                  (click)="welcome.onOpenSession?.(row.key)"
+                >
+                  <span class="agent-chat__recent-name">{{ row.name }}</span>
+                  @if (row.subtitle) {
+                    <span class="agent-chat__recent-sub">{{ row.subtitle }}</span>
+                  }
+                  <span class="agent-chat__recent-time">{{ row.time }}</span>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="agent-chat__suggestions">
+              @for (prompt of suggestions(); track $index) {
+                <button type="button" class="agent-chat__suggestion" (click)="send(prompt)">
+                  {{ prompt }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

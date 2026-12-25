@@ -1,0 +1,62 @@
+@if (!selected()) {
+  <app-settings-page-header
+    [heading]="'rolesPage.title' | t"
+    [subtitle]="'rolesPage.editHint' | t"
+  />
+}
+<app-settings-workspace>
+  <app-settings-page>
+    @if (!roles.canAdmin()) {
+      <app-settings-empty [message]="'rolesPage.adminOnly' | t" />
+    } @else if (roles.loading()) {
+      <app-settings-skeleton [label]="'rolesPage.loading' | t" [rows]="4" />
+    } @else if (roles.loadError(); as error) {
+      <app-inline-alert tone="danger"
+        >{{ "rolesPage.loadFailed" | t }} {{ error
+        }}<app-retry-action data-alert-action (retry)="roles.reload()"
+      /></app-inline-alert>
+    } @else if (definition(); as definition) {
+      @for (name of [selected()]; track name) {
+        <app-role-editor
+          [roles]="roles"
+          [name]="name"
+          [definition]="definition"
+          (back)="open('')"
+          (duplicate)="dialog.set({ kind: 'duplicate', role: name })"
+          (assign)="dialog.set({ kind: 'assign', role: name })"
+          (remove)="dialog.set({ kind: 'delete', role: name })"
+        />
+      }
+    } @else {
+      @if (roles.state().notice; as notice) {
+        <app-inline-alert tone="success">{{ notice }}</app-inline-alert>
+      }
+      @if (!dialog() && roles.state().error; as error) {
+        <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+      }
+      @if (roles.peopleError(); as error) {
+        <app-inline-alert tone="danger"
+          >{{ "rolesPage.peopleLoadFailed" | t }} {{ error
+          }}<app-retry-action data-alert-action (retry)="roles.reloadPeople()"
+        /></app-inline-alert>
+      }
+      @if (selected()) {
+        <app-inline-alert tone="warning">{{ "rolesPage.errors.missing" | t }}</app-inline-alert>
+      }
+      <app-role-list
+        [roles]="roles"
+        (openRole)="open($event)"
+        (create)="dialog.set({ kind: 'create' })"
+        (enableDefault)="dialog.set({ kind: 'enable-default', role: $event })"
+      />
+    }
+  </app-settings-page>
+</app-settings-workspace>
+@if (dialog(); as request) {
+  <app-role-dialogs
+    [roles]="roles"
+    [dialog]="request"
+    [closeDialog]="closeDialog"
+    [openRole]="open"
+  />
+}

@@ -1,0 +1,145 @@
+/* From desktop-panel.css of the original: the controls of a window, below the screen. */
+openclaw-desktop-panel {
+  /* Takes its own place, so that the screen fits above it after a rotation or with a keyboard. */
+  .desktop-touch-toolbar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    order: 3;
+    width: 100%;
+    padding: 5px max(12px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+
+    .desktop-toolbar-action {
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+      white-space: normal;
+    }
+
+    .desktop-audio-label {
+      display: none;
+    }
+  }
+
+  .desktop-touch-actions {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .desktop-touch-action {
+    display: inline-flex;
+    flex: 0 1 auto;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 44px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 11px;
+    white-space: nowrap;
+
+    &[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+    }
+
+    &:is(:disabled, [aria-disabled="true"]) {
+      opacity: 0.5;
+    }
+
+    > svg {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .desktop-touch-action__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      stroke-width: 1.8;
+    }
+  }
+
+  /* Hidden, but it has the focus while a software keyboard types. Smaller text would zoom in. */
+  .desktop-keyboard-input {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (max-width: 560px) {
+    .desktop-touch-toolbar,
+    .desktop-touch-actions {
+      gap: 2px;
+    }
+
+    .desktop-touch-action {
+      min-width: 44px;
+      padding: 0 7px;
+    }
+
+    .desktop-touch-action__label {
+      display: none;
+    }
+
+    .desktop-touch-action--control {
+      padding-inline: 1px;
+
+      .desktop-touch-action__icon {
+        display: none;
+      }
+
+      .desktop-touch-action__label {
+        display: inline;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    :is(.desktop-audio-button, .desktop-picture-in-picture-button).desktop-touch-action:disabled {
+      display: none;
+    }
+
+    .desktop-touch-toolbar select.desktop-sizing {
+      flex: 1 0 44px;
+      min-width: 44px;
+      max-width: 88px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .desktop-touch-action[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

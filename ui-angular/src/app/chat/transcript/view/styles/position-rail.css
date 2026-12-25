@@ -1,0 +1,195 @@
+/* From ui/src/styles/chat/message-layout.css. */
+.chat-position-rail {
+  --chat-position-rail-clearance: 60px;
+  --chat-position-rail-height: min(
+    45vh,
+    calc(var(--chat-position-rail-count) * 10px),
+    calc(var(--chat-position-rail-viewport-height) - 2 * var(--chat-position-rail-clearance))
+  );
+  --chat-position-rail-top: min(
+    calc((var(--chat-position-rail-viewport-height) - var(--chat-position-rail-height)) / 2),
+    calc(
+      360px + var(--chat-thread-padding-top) + var(--chat-thread-padding-bottom) -
+        var(--chat-position-rail-clearance) - 10px
+    )
+  );
+
+  position: sticky;
+  top: calc(var(--chat-position-rail-top) - var(--chat-thread-padding-top));
+  z-index: 4;
+  width: 0;
+  height: 0;
+  contain: layout;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 240ms ease-out;
+
+  &[data-overflow] {
+    opacity: 1;
+    visibility: inherit;
+  }
+}
+
+.chat-thread[data-restoring] .chat-position-rail {
+  transition: none;
+}
+
+/* The engine sets the attribute when there is room beside the messages. */
+.chat-thread:not([data-position-rail-gutter]) .chat-position-rail {
+  display: none;
+}
+
+.chat-position-rail__track {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 4px;
+  width: 44px;
+  height: var(--chat-position-rail-height);
+}
+
+.chat-position-rail__marks {
+  --chat-position-fade-top: 0px;
+  --chat-position-fade-bottom: 0px;
+  --chat-position-marks-height: min(
+    var(--chat-position-rail-height),
+    max(
+      0px,
+      calc(
+        100cqh + var(--chat-thread-padding-top) + var(--chat-thread-padding-bottom) -
+          var(--chat-position-rail-top) - var(--chat-position-rail-clearance)
+      )
+    )
+  );
+
+  position: relative;
+  display: block;
+  max-height: var(--chat-position-marks-height);
+  padding-bottom: max(
+    0px,
+    calc(
+      var(--chat-position-scroll-top, 0px) + var(--chat-position-marks-height) -
+        var(--chat-position-rail-count) * 10px
+    )
+  );
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 60px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &[data-overflow-top] {
+    --chat-position-fade-top: min(60px, 25%);
+  }
+
+  &[data-overflow-bottom] {
+    --chat-position-fade-bottom: min(60px, 25%);
+  }
+
+  &[data-overflow-top],
+  &[data-overflow-bottom] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--text) var(--chat-position-fade-top),
+      var(--text) calc(100% - var(--chat-position-fade-bottom)),
+      transparent
+    );
+  }
+}
+
+.chat-position-rail__virtual-space {
+  position: relative;
+  height: calc(var(--chat-position-rail-count) * 10px);
+}
+
+.chat-position-rail__item {
+  display: contents;
+
+  &[data-hovered] {
+    --chat-position-tick-width: 32px;
+  }
+
+  &[data-hover-distance="1"] {
+    --chat-position-tick-width: 24px;
+  }
+
+  &[data-hover-distance="2"] {
+    --chat-position-tick-width: 16px;
+  }
+
+  &[data-hover-distance="3"] {
+    --chat-position-tick-width: 12px;
+  }
+}
+
+.chat-position-rail__marker {
+  position: absolute;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 40%, transparent);
+  cursor: var(--cursor-action);
+
+  &[data-visible] {
+    color: var(--muted);
+  }
+
+  .chat-position-rail__item[data-hovered] & {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.chat-position-rail__tick {
+  display: block;
+  width: var(--chat-position-tick-width, 8px);
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  pointer-events: none;
+  transition:
+    width var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+@container chat-transcript (max-width: 960px) or (max-height: 360px) {
+  .chat-position-rail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-position-rail,
+  .chat-position-rail__tick {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-position-rail__tick {
+    background: ButtonText;
+  }
+
+  .chat-position-rail__marker:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .chat-position-rail__marker[data-visible] .chat-position-rail__tick {
+    background: Highlight;
+    outline: 1px solid Highlight;
+  }
+}

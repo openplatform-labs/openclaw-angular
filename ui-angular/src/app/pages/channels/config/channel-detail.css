@@ -1,0 +1,68 @@
+/* The dialog keeps its top edge while its content grows and shrinks. */
+.oc-modal-dialog:has(> .oc-modal-dialog__body > .channels-detail) {
+  margin-block: max(24px, calc((100dvh - 680px) / 2)) auto;
+}
+
+.oc-dialog.channels-detail {
+  max-height: min(680px, var(--openclaw-modal-height-limit));
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+
+  .oc-dialog__header {
+    align-items: start;
+    padding-block-end: var(--space-2);
+  }
+
+  .oc-dialog__title {
+    align-items: flex-start;
+    padding-block: calc((var(--overlay-modal-close-size) - 24px) / 2);
+    line-height: 24px;
+  }
+
+  .oc-dialog__body {
+    padding-block-start: var(--space-1);
+  }
+
+  /* The dialog is the card: what is in it has no border of its own. */
+  .settings-group {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .settings-row {
+    padding-inline: 0;
+  }
+
+  .settings-disclosure__summary {
+    width: calc(100% + 2 * var(--space-2));
+    margin-inline: calc(-1 * var(--space-2));
+    padding-inline: var(--space-2);
+    border-radius: var(--menu-item-radius);
+  }
+}
+
+.channels-detail__body {
+  overflow-wrap: anywhere;
+}
+
+.channels-detail__saved {
+  flex: 1 1 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+.channels-detail__decide {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .oc-modal-dialog:has(> .oc-modal-dialog__body > .channels-detail) {
+    margin-block: 24px auto;
+  }
+
+  .oc-dialog.channels-detail {
+    max-height: var(--openclaw-modal-height-limit);
+  }
+}

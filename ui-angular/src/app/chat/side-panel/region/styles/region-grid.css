@@ -1,0 +1,154 @@
+/* From ui/src/styles/chat/startup-layout.css. Not scoped: the rules place parts of other components. */
+.sidebar-region__right-runtime {
+  display: contents;
+}
+
+.sidebar-region {
+  --sidebar-divider-size: 12px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "main-header" "main";
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-region__header {
+  grid-area: main-header;
+  min-width: 0;
+}
+
+:where(.sidebar-region [data-region="main"]),
+:where(.sidebar-region [data-region="side"], .sidebar-region [data-region-header="side"]) > * {
+  --side-panel-width: initial;
+  --side-panel-height: initial;
+  --desktop-side-reserve: initial;
+  --desktop-panel-width: initial;
+  --desktop-panel-height: initial;
+  --desktop-panel-start: initial;
+  --desktop-panel-top: initial;
+}
+
+.sidebar-region__primary,
+.chat-pane-primary-column,
+.side-panel__panel {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-region--open:not(.sidebar-region--expanded) {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, var(--side-panel-width));
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "main-header divider side-header" "main divider side";
+}
+
+.sidebar-region--left.sidebar-region--open:not(.sidebar-region--expanded) {
+  grid-template-columns: minmax(0, var(--side-panel-width)) auto minmax(0, 1fr);
+  grid-template-areas: "side-header divider main-header" "side divider main";
+}
+
+.sidebar-region--bottom.sidebar-region--open:not(.sidebar-region--expanded),
+.sidebar-region--narrow.sidebar-region--open:not(.sidebar-region--expanded) {
+  --side-panel-max-height: calc(
+    (100% - 2 * var(--rail-header-height) - var(--sidebar-divider-size)) * 0.6
+  );
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto minmax(
+      0,
+      min(var(--side-panel-height), var(--side-panel-max-height))
+    );
+  grid-template-areas: "main-header" "main" "divider" "side-header" "side";
+}
+
+.sidebar-region [data-region="main"] {
+  grid-area: main;
+}
+
+.sidebar-region [data-region="side"] {
+  grid-area: side;
+}
+
+.sidebar-region [data-region-header="side"] {
+  grid-area: side-header;
+  height: auto;
+}
+
+.sidebar-region__primary[hidden],
+.sidebar-region:not(.sidebar-region--open) [data-region-header="side"],
+.sidebar-region--expanded:not(.sidebar-region--expanded-side) [data-region-header="side"] {
+  display: none;
+}
+
+.sidebar-region--expanded-side {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "main-header" "side-header" "side";
+}
+
+.sidebar-region--bottom .sidebar-column__divider {
+  width: 100%;
+}
+
+.sidebar-region .sidebar-column__divider {
+  --resize-handle-size: var(--sidebar-divider-size);
+  --resize-handle-line-size: var(--shell-divider-size);
+  --resize-handle-active-line-size: calc(var(--shell-divider-size) * 2);
+
+  z-index: 2;
+  grid-area: divider;
+
+  &::before {
+    inset: 0;
+  }
+
+  /* The line lies on the edge of the side panel, not in the middle of the gap. */
+  &::after {
+    inset-inline: auto 0;
+  }
+
+  &[aria-orientation="horizontal"]::after {
+    inset-block: auto 0;
+    inset-inline: 0;
+  }
+}
+
+.sidebar-region.sidebar-region--left .sidebar-column__divider::after {
+  inset-inline: 0 auto;
+}
+
+.sidebar-region--narrow.sidebar-region--open:not(.sidebar-region--expanded) {
+  grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+}
+
+.sidebar-region__failed-panel {
+  flex-direction: column;
+}
+
+.side-panel,
+.side-panel__body {
+  display: contents;
+}
+
+.side-panel__panel,
+.side-panel__empty-body {
+  background: var(--bg);
+}
+
+.side-panel__empty-body {
+  display: flex;
+  grid-area: side;
+  min-height: 0;
+}
+
+.sidebar-region:not(.sidebar-region--open) .side-panel__empty-body,
+.sidebar-region--expanded .side-panel__empty-body,
+.side-panel__panel[hidden] {
+  display: none;
+}

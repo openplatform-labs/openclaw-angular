@@ -1,0 +1,74 @@
+@if (video(); as video) {
+  <section class="card" [attr.aria-label]="title()">
+    <div class="stage">
+      @if (playing() && canPlay()) {
+        <iframe
+          [title]="'chat.youtube.player' | t: { title: title() }"
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          [src]="playerUrl()"
+        ></iframe>
+      } @else if (canPlay()) {
+        <button
+          #previewButton
+          class="preview"
+          type="button"
+          [attr.aria-label]="'chat.youtube.play' | t: { title: title() }"
+          (click)="start()"
+        >
+          <ng-container [ngTemplateOutlet]="picture" />
+        </button>
+      } @else {
+        <a
+          class="preview"
+          [attr.href]="video.watchUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="'chat.youtube.openVideo' | t: { title: title() }"
+        >
+          <ng-container [ngTemplateOutlet]="picture" />
+        </a>
+      }
+    </div>
+    <div class="footer">
+      <div class="caption">
+        <span class="provider">{{ "chat.youtube.provider" | t }}</span>
+        <p class="title">{{ title() }}</p>
+      </div>
+      <a class="watch" [attr.href]="video.watchUrl" target="_blank" rel="noopener noreferrer">
+        {{ "chat.youtube.open" | t }}
+        <svg [appIcon]="icons.externalLink"></svg>
+      </a>
+      @if (playing()) {
+        <button
+          appIconButton
+          class="close"
+          [label]="'chat.youtube.close' | t"
+          [icon]="icons.x"
+          (click)="close()"
+        ></button>
+      }
+    </div>
+    @if (!canPlay()) {
+      <p class="notice" role="status">{{
+        (enabled() ? "chat.youtube.narrow" : "chat.youtube.strict") | t
+      }}</p>
+    }
+  </section>
+  <ng-template #picture>
+    @if (!thumbnailFailed()) {
+      <img
+        alt=""
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        [src]="video.thumbnailUrl"
+        (error)="thumbnailFailed.set(true)"
+      />
+    }
+    <span class="play" aria-hidden="true">
+      <svg [appIcon]="canPlay() ? icons.play : icons.externalLink"></svg>
+    </span>
+  </ng-template>
+}

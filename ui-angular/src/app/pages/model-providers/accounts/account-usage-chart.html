@@ -1,0 +1,116 @@
+<div class="window">
+  <span class="label">
+    <small
+      class="loading"
+      [class.loading--done]="!chart().loading"
+      [attr.role]="chart().loading ? 'status' : null"
+      >{{ "common.loading" | t }}</small
+    >
+  </span>
+  <div class="model-providers__usage-track">
+    @for (account of chart().accounts; track account.id; let index = $index) {
+      <button
+        type="button"
+        class="model-providers__segment-name"
+        [attr.aria-expanded]="profiles().expandedAccount() === account.id"
+        [attr.aria-description]="account.plan"
+        [attr.aria-keyshortcuts]="columns().enabled() ? 'ArrowLeft ArrowRight' : null"
+        [attr.title]="
+          columns().grabbed() === null
+            ? account.name + (account.plan ? ' · ' + account.plan : '')
+            : null
+        "
+        [attr.data-movable]="columns().enabled() ? '' : null"
+        [attr.data-grabbed]="columns().grabbed() === index ? '' : null"
+        [style.translate]="translate(index)"
+        (pointerdown)="start($event, index)"
+        (keydown)="moveByKey($event, index)"
+        (click)="toggleAccount($event, account.id)"
+      >
+        <span class="sr-only">{{
+          "modelProviders.limits.detailsFor" | t: { account: account.name }
+        }}</span>
+        <span class="name" aria-hidden="true">{{ account.name }}</span>
+        @if (account.planLabel; as plan) {
+          <cds-tag size="sm" aria-hidden="true">{{ plan }}</cds-tag>
+        }
+        @if (account.status; as status) {
+          <app-settings-status
+            [kind]="status.kind"
+            [label]="status.label"
+            [attr.title]="status.detail"
+          />
+        }
+      </button>
+    }
+  </div>
+</div>
+
+@for (track of chart().tracks; track track.label) {
+  <div
+    class="window"
+    [attr.role]="track.reported ? 'group' : null"
+    [attr.aria-label]="track.reported ? track.label : null"
+  >
+    <span class="label">{{ track.reported ? track.label : "" }}</span>
+    <div class="model-providers__usage-track">
+      @for (segment of track.segments; track segment.id; let index = $index) {
+        @if (track.reported && !segment.loading) {
+          <button
+            type="button"
+            class="model-providers__usage-segment"
+            [attr.data-account-segment]="segment.id"
+            [attr.data-known]="segment.percent !== null"
+            [attr.data-tone]="segment.tone"
+            [attr.aria-label]="segment.detail"
+            [attr.aria-pressed]="isSelected(segment.id, track.label)"
+            [attr.aria-keyshortcuts]="columns().enabled() ? 'ArrowLeft ArrowRight' : null"
+            [attr.title]="columns().grabbed() === null ? segment.detail : null"
+            [attr.data-movable]="columns().enabled() ? '' : null"
+            [attr.data-grabbed]="columns().grabbed() === index ? '' : null"
+            [style.translate]="translate(index)"
+            (pointerdown)="start($event, index)"
+            (keydown)="moveByKey($event, index)"
+            (click)="toggleDetail($event, segment.id, track.label)"
+          >
+            <span class="fill" aria-hidden="true" [style.width.%]="segment.percent ?? 0"></span>
+            <strong>{{ segment.percent === null ? "—" : segment.percent + "%" }}</strong>
+          </button>
+        } @else {
+          <span
+            aria-hidden="true"
+            [class.model-providers__usage-segment]="segment.loading"
+            [attr.data-grabbed]="columns().grabbed() === index ? '' : null"
+            [style.translate]="translate(index)"
+          ></span>
+        }
+      }
+    </div>
+  </div>
+}
+
+<div class="window" role="group" [attr.aria-label]="'modelProviders.limits.credits' | t">
+  <span class="label">{{ "modelProviders.limits.credits" | t }}</span>
+  <div class="model-providers__usage-track">
+    @for (credit of chart().credits; track credit.id; let index = $index) {
+      <span
+        class="model-providers__credit"
+        [attr.aria-hidden]="credit.loading ? 'true' : null"
+        [attr.data-grabbed]="columns().grabbed() === index ? '' : null"
+        [style.translate]="translate(index)"
+      >
+        <span class="sr-only">{{ credit.label }}</span>
+        <span aria-hidden="true" class="amount">{{
+          credit.loading ? "" : (credit.amount ?? "—")
+        }}</span>
+      </span>
+    }
+  </div>
+</div>
+
+@for (failure of chart().failures; track failure.id) {
+  <small role="status">{{ failure.text }}</small>
+}
+@if (detail(); as detail) {
+  <small role="status">{{ detail }}</small>
+}

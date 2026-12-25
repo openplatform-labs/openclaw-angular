@@ -1,0 +1,59 @@
+<div
+  #card
+  class="chat-tool-card__preview"
+  data-kind="canvas"
+  [attr.data-content-kind]="contentKind()"
+  [attr.data-has-widget-actions]="hasActions() ? '' : null"
+  [attr.data-widget-inspecting]="annotation.inspecting() ? '' : null"
+  [attr.data-surface]="surface()"
+>
+  @if (hasActions()) {
+    <div class="chat-tool-card__preview-actions" data-widget-actions>
+      @if (canAnnotate()) {
+        <button
+          #pen
+          appIconButton
+          class="chat-tool-card__widget-action"
+          [icon]="penIcon"
+          [label]="'chat.toolCards.annotateWidget' | t"
+          [pressed]="annotation.inspecting()"
+          [disabled]="!annotationSource()"
+          (click)="annotation.toggle()"
+        ></button>
+      }
+      @for (target of pinTargets(); track target) {
+        <app-widget-pin-button [target]="target" [title]="preview().title" />
+      }
+      @if (hasMenu()) {
+        <app-widget-card-menu
+          [canExportImage]="canExportImage()"
+          [hasRawDetails]="hasRawDetails()"
+          [onAction]="runAction"
+        />
+      }
+    </div>
+  }
+  <div
+    #panel
+    class="chat-tool-card__preview-panel"
+    data-side="canvas"
+    style="position: relative"
+  >
+    <app-widget-content
+      [preview]="preview()"
+      [sandbox]="sandbox()"
+      [options]="options()"
+      [onExportSource]="setExportSource"
+    />
+    @if (annotation.outline(); as rect) {
+      <div
+        class="widget-inspect-outline"
+        aria-hidden="true"
+        [style.left.px]="rect.left"
+        [style.top.px]="rect.top"
+        [style.width.px]="rect.width"
+        [style.height.px]="rect.height"
+      ></div>
+    }
+  </div>
+</div>

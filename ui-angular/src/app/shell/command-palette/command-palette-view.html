@@ -1,0 +1,105 @@
+@let shown = current();
+@let composing = shown.mode === "compose";
+@let menu = mentionMenu();
+<app-command-palette-frame (modalCancel)="cancel($event)">
+  <div
+    id="cmd-palette-panel"
+    class="cmd-palette agent-chat__input"
+    role="tabpanel"
+    [class.cmd-palette--prompt]="composing"
+    [attr.aria-labelledby]="'cmd-palette-tab-' + shown.mode"
+    (click)="$event.stopPropagation()"
+    (keydown)="keydown($event)"
+    (keyup)="clearComposition($event)"
+    (compositionend)="recordComposition($event)"
+    (focusout)="clearComposition($event)"
+    (dragenter)="drop.onDragenter($event)"
+    (dragleave)="drop.onDragleave($event)"
+    (dragover)="drop.onDragover($event)"
+    (drop)="drop.onDrop($event)"
+  >
+    @if (attachments(); as controls) {
+      <div class="cmd-palette__attachments" (openclaw-comment-action)="removeComment($event)">
+        <app-attachment-preview [controls]="controls" />
+      </div>
+    }
+    <app-command-palette-input
+      [mode]="shown.mode"
+      [value]="shown.query"
+      [placeholder]="placeholder() | t"
+      [onInputRef]="shown.onInputRef"
+      [busy]="shown.draft.submitting"
+      [readOnly]="shown.draft.messageLocked"
+      [controls]="menu ? menu.listboxId : composing ? null : 'cmd-palette-listbox'"
+      [activeDescendant]="activeDescendant()"
+      [describedBy]="menu ? announcementId() : composing ? null : 'cmd-palette-keys'"
+      (valueChange)="shown.onQueryChange($event.value, $event.event)"
+      (beforeInput)="shown.onBeforeInput($event)"
+      (selectionChange)="shown.onSelectionChange()"
+      (compositionStart)="shown.onCompositionStart()"
+      (compositionEnd)="shown.onCompositionEnd()"
+      (pasted)="palette()().draft.pasteImages($event)"
+    />
+    @if (composing && shown.draft.mentions.length > 0) {
+      <app-palette-mentions
+        [attr.inert]="shown.draft.messageLocked ? '' : null"
+        [text]="shown.query"
+        [mentions]="shown.draft.mentions"
+        [avatarUrls]="shown.mentionMenu.selectedAvatarUrls"
+        (remove)="removeMentions()"
+      />
+    }
+    @if (menu) {
+      <app-palette-mention-menu [menu]="menu" />
+    }
+    <span
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      [id]="announcementId()"
+      >{{ shown.mentionMenu.activeLabel() }}</span
+    >
+    <div
+      class="cmd-palette__search"
+      [attr.inert]="composing ? '' : null"
+      [attr.aria-hidden]="composing || null"
+    >
+      <div class="cmd-palette__search-content">
+        <app-command-palette-search
+          [props]="search()"
+          [palette]="palette()"
+          [results]="results()"
+          [activeIndex]="activeIndex()"
+        />
+      </div>
+    </div>
+    @if (composing) {
+      <app-palette-session-controls [palette]="shown" (mousedown)="keepTarget($event)">
+        <app-palette-submit [palette]="shown" [saving]="action.saving()" (submit)="submit()" />
+      </app-palette-session-controls>
+    }
+  </div>
+  @if (error(); as error) {
+    <div class="cmd-palette__creation-error" role="alert">
+      <svg [appIcon]="shown.draft.error ? icons.error : icons.notice"></svg>
+      <span>{{ error }}</span>
+    </div>
+  }
+  <app-command-palette-dock
+    [mode]="shown.mode"
+    [disabled]="shown.composing || shown.draft.submitting"
+    (modeChange)="shown.onModeChange($event)"
+  >
+    @if (composing) {
+      @if (!mobile) {
+        <app-command-palette-hint [keys]="sendKeys" [label]="'palette.footer.send' | t" />
+      }
+    } @else if (results().items.length > 0 && !shown.query.includes("\n")) {
+      <app-command-palette-hint [keys]="arrowKeys" [label]="'palette.footer.navigate' | t" />
+      <app-command-palette-hint keys="↵" [label]="'palette.footer.select' | t" />
+    }
+  </app-command-palette-dock>
+</app-command-palette-frame>
+<app-connect-machine-dialog [params]="connectMachine()" />
+<openclaw-image-lightbox [item]="image()" (closeRequest)="image.set(null)" />

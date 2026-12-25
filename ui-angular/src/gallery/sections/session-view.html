@@ -1,0 +1,252 @@
+<gallery-state label="Glyphs: quiet, running, queued, unread; round; in pairs; bare; waiting; spinner; dot">
+  <div class="line">
+    <app-session-glyph><app-session-icon icon="braces" /></app-session-glyph>
+    <app-session-glyph running><app-session-icon icon="braces" /></app-session-glyph>
+    <app-session-glyph running queued><app-session-icon icon="braces" /></app-session-glyph>
+    <app-session-glyph unread><app-session-icon icon="braces" /></app-session-glyph>
+    <app-session-glyph running circular runningLabel="Two agents work"
+      ><app-session-icon icon="🦞"
+    /></app-session-glyph>
+    <app-session-glyph running ring="pair"><app-session-icon icon="bot" /></app-session-glyph>
+    <app-session-glyph running queued ring="pair"
+      ><app-session-icon icon="bot"
+    /></app-session-glyph>
+    <app-session-glyph bare running />
+    <app-session-glyph bare running queued />
+    <app-session-message-wait-icon />
+    <span class="session-run-spinner" aria-hidden="true"></span>
+    <span class="session-unread-dot"></span>
+  </div>
+  <div class="line">
+    @for (icon of icons; track icon) {
+      <app-session-icon [icon]="icon" />
+    }
+    @for (item of attentions; track item.label) {
+      <app-session-attention-icon [attention]="item.attention" />
+    }
+    @for (item of attentions; track item.label) {
+      <app-session-attention-icon [attention]="item.attention" [size]="20" />
+    }
+    @for (color of colors; track color) {
+      <app-session-color-dot [value]="color" />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Rows: indicator, name, color, badges, subtitle; a title that is not there yet">
+  <div class="rows">
+    @for (item of owned; track item.row.label) {
+      <div class="row">
+        <span class="start">
+          <app-session-leading-indicator [session]="item.row" [ownerActor]="item.owner" />
+        </span>
+        <span class="name">{{ item.row.label }}</span>
+        <span>
+          <app-session-color-dot [value]="item.row.color" />
+          <app-session-row-badges [session]="item.row" />
+        </span>
+        @if (item.row.subtitle) {
+          <span class="below"><app-sidebar-session-subtitle [subtitle]="item.row.subtitle" /></span>
+        }
+      </div>
+    }
+    <div class="row">
+      <span></span>
+      <span class="name"><app-session-title-placeholder /></span>
+      <span class="below">
+        <app-sidebar-session-subtitle
+          subtitle="Compares both files with those of the last release"
+          narration="Compares both files with those of the last release"
+          toolName="read"
+        />
+      </span>
+    </div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Teams: children, unread, attention, failure">
+  <div class="line">
+    @for (team of teams; track $index) {
+      <app-team-session-slots [rows]="team.rows" [childCount]="team.children" />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Changes: in the hover card, in the chat, in the activity feed, as a button; a link">
+  <div class="line">
+    <app-session-git-diff classPrefix="session-hovercard" [item]="diff" />
+    <app-session-git-diff classPrefix="chat-pr" [item]="diff" />
+    <app-session-git-diff classPrefix="activity-feed" spaced [item]="diff" />
+    <app-session-git-diff classPrefix="chat-pr" [item]="diff" [open]="noop" />
+    <app-session-link sessionKey="agent:main:work" label="Hovercard" [open]="noop" />
+    <app-session-link label="Without a key" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Progress on a board: running, done, failed, a note, nothing">
+  <div class="columns">
+    <app-session-progress-card
+      placement="board"
+      sessionStatus="running"
+      [card]="progress"
+      [startedAt]="startedAt"
+      [hasActiveRun]="true"
+      [onDismiss]="noop"
+    />
+    <app-session-progress-card
+      placement="board"
+      sessionStatus="done"
+      [card]="done"
+      [startedAt]="startedAt"
+      [endedAt]="endedAt"
+      [hasActiveRun]="false"
+    />
+    <app-session-progress-card
+      placement="board"
+      sessionStatus="failed"
+      [card]="plan"
+      [startedAt]="startedAt"
+      [endedAt]="endedAt"
+      [hasActiveRun]="false"
+    />
+    <app-session-progress-card placement="board" [card]="note" [hasActiveRun]="false" />
+    <app-session-progress-card placement="board" [card]="null" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Progress above the composer: open, with a long plan, collapsed, done, delegated">
+  @if (!dismissed()) {
+    <div id="composer-card">
+      <app-session-progress-card
+        placement="composer"
+        sessionStatus="running"
+        [card]="progress"
+        [startedAt]="startedAt"
+        [hasActiveRun]="true"
+        [refreshAction]="refresh()"
+        [onDismiss]="dismiss"
+        [onClearSaved]="dismiss"
+      />
+    </div>
+  }
+  <app-session-progress-card
+    placement="composer"
+    sessionStatus="running"
+    [card]="long"
+    [startedAt]="startedAt"
+    [hasActiveRun]="true"
+  />
+  <app-session-progress-card
+    placement="composer"
+    sessionStatus="running"
+    collapseComposerByDefault
+    [card]="plan"
+    [startedAt]="startedAt"
+    [hasActiveRun]="true"
+  />
+  <app-session-progress-card
+    placement="composer"
+    sessionStatus="done"
+    [card]="done"
+    [startedAt]="startedAt"
+    [endedAt]="endedAt"
+    [hasActiveRun]="false"
+    [onDismiss]="noop"
+  />
+  <app-session-progress-card
+    placement="composer"
+    sessionStatus="done"
+    [card]="plan"
+    [startedAt]="startedAt"
+    [endedAt]="endedAt"
+    [hasActiveRun]="false"
+    [runtime]="runtime"
+  />
+</gallery-state>
+
+<gallery-state label="Progress in the panel beside the chat: in the wide layout, in the narrow one">
+  <div class="columns">
+    <app-session-progress-card
+      placement="details"
+      desktopDetails
+      sessionStatus="running"
+      [card]="progress"
+      [startedAt]="startedAt"
+      [hasActiveRun]="true"
+      [refreshAction]="refresh()"
+      [onDismiss]="noop"
+    />
+    <app-session-progress-card
+      placement="details"
+      sessionStatus="running"
+      [card]="progress"
+      [startedAt]="startedAt"
+      [hasActiveRun]="true"
+      [refreshAction]="refresh()"
+      [onDismiss]="noop"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Hover card">
+  <div class="columns">
+    @for (card of cards; track card.name) {
+      <div>
+        <h3>{{ card.name }}</h3>
+        <div class="card">
+          <app-session-hovercard
+            [row]="card.row"
+            [title]="card.title"
+            [connected]="card.connected"
+            [progressCard]="card.progressCard"
+            [pullRequests]="card.pullRequests"
+          />
+        </div>
+      </div>
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Point at a session or focus it">
+  <openclaw-session-progress-hovercard-provider [sidebar]="sidebar">
+    <div class="rows">
+      @for (key of ["work", "listed", "unlisted", "empty"]; track key) {
+        <div class="sidebar-recent-session" [attr.data-session-key]="'agent:main:' + key">
+          <a class="row sidebar-recent-session__link" href="#" [id]="key">
+            <span></span><span class="name">{{ key }}</span>
+          </a>
+        </div>
+      }
+    </div>
+  </openclaw-session-progress-hovercard-provider>
+</gallery-state>
+
+<gallery-state label="Background: of the theme, a picture, a picture that fills the page; in a session; a preview">
+  <div class="columns">
+    <div class="page new-session-page" appSessionBackgroundLayout>
+      <openclaw-session-background surface="new-session" [context]="themed" />
+      <p>What do you want to do? <small>The theme</small></p>
+      <div class="composer" appSessionBackgroundTarget="composer">Message</div>
+    </div>
+    <div class="page new-session-page" appSessionBackgroundLayout>
+      <openclaw-session-background surface="new-session" [context]="pictured" />
+      <p>What do you want to do? <small>A picture</small></p>
+      <div class="composer" appSessionBackgroundTarget="composer">Message</div>
+    </div>
+    <div class="page new-session-page" appSessionBackgroundLayout>
+      <openclaw-session-background surface="new-session" [context]="bleeding" />
+      <p>What do you want to do? <small>Full bleed</small></p>
+      <div class="composer" appSessionBackgroundTarget="composer">Message</div>
+    </div>
+    <div class="page sidebar-region sidebar-region--background">
+      <openclaw-session-background surface="session" [context]="pictured" />
+      <p>A conversation <small>In a session</small></p>
+      <div class="composer">Message</div>
+    </div>
+    <div class="page" style="position: relative; isolation: isolate">
+      <openclaw-session-background surface="preview" [context]="pictured" />
+      <p>Preview</p>
+    </div>
+  </div>
+</gallery-state>
+<openclaw-toast-host />

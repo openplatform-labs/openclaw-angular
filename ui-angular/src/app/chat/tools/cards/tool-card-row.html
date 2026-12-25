@@ -1,0 +1,126 @@
+@let link = linkedRow();
+
+<ng-template #content>
+  @if (!hasSubagentAvatar()) {
+    <span
+      class="chat-tool-msg-summary__icon"
+      role="img"
+      [attr.aria-label]="display().name"
+      [attr.title]="display().name"
+    >
+      <openclaw-chat-tool-icon [name]="icon()" [tool]="tool()" />
+    </span>
+  }
+  <span class="chat-tool-disclosure__content">
+    @if (launch(); as launch) {
+      @if (launchLimit(); as message) {
+        <span class="chat-tool-row__limit">{{ message }}</span>
+      } @else {
+        <span class="chat-tool-row__verb">{{
+          "chat.toolCards.launch." + launch.kind + "." + launch.phase | t
+        }}</span>
+      }
+      @if (launch.label && !launch.capacity) {
+        @if (canOpenSubagent()) {
+          <button
+            class="chat-tool-row__subagent-link"
+            type="button"
+            [attr.title]="
+              (launch.kind === 'chat'
+                ? 'chat.toolCards.openChildChat'
+                : 'chat.toolCards.openSubagent'
+              ) | t
+            "
+            (click)="openSubagent($event)"
+          >
+            <app-subagent-name [name]="launch.label" [sessionKey]="subagentKey()" />
+          </button>
+        } @else {
+          <span class="chat-tool-row__title chat-tool-row__subagent-name"
+            ><app-subagent-name [name]="launch.label" [sessionKey]="subagentKey()"
+          /></span>
+        }
+      }
+    } @else if (cancelledName(); as name) {
+      <span class="chat-tool-row__title" [class.text-shimmer]="running()"
+        ><span class="chat-tool-row__verb">{{ operationLabel() }}</span
+        >&ngsp;<span class="chat-tool-row__subagent-name">{{ name }}</span></span
+      >
+    } @else if (view().kind === "command" && view().command) {
+      @if (view().target; as machine) {
+        <strong class="chat-tool-row__target" [attr.title]="machine">{{ machine }}</strong>
+      }
+      <span class="chat-tool-row__prompt">{{ promptKey() | t }}</span>
+      <code class="chat-tool-row__cmd" [class.text-shimmer]="running()"
+        ><app-highlighted-command [command]="commandText()"
+      /></code>
+    } @else if (verb() && view().target) {
+      <span class="chat-tool-row__verb" [class.text-shimmer]="running()">{{ verb() }}</span>
+      @if (link === "file" && options().onOpenWorkspaceFile) {
+        <button
+          class="chat-tool-row__file-link"
+          type="button"
+          [attr.title]="'chat.toolCards.openFile' | t"
+          (click)="openFile($event)"
+        >
+          {{ target() }}
+        </button>
+      } @else {
+        <span class="chat-tool-row__target">{{ target() }}</span>
+      }
+      @if (stat(); as stat) {
+        <app-diff-stat-chips [stat]="stat" />
+      }
+      @if (targetDetail(); as detail) {
+        <span class="chat-tool-row__detail">{{ detail }}</span>
+      }
+    } @else {
+      <span class="chat-tool-row__title" [class.text-shimmer]="running()">{{ label() }}</span>
+    }
+  </span>
+  @if (statusKey(); as key) {
+    @if (inline() || blockedImage()) {
+      <span class="chat-command-trail__status" role="status">{{
+        "chat.toolCards." + key | t
+      }}</span>
+    } @else {
+      <span class="chat-activity-group__outcome">{{ "chat.toolCards." + key | t }}</span>
+    }
+  }
+  @if (!options().expanded && !launch()?.capacity) {
+    <app-tool-outcome-summary [card]="card()" />
+  }
+  <span class="chat-tool-row__chevron" aria-hidden="true"><svg [appIcon]="chevron"></svg></span>
+</ng-template>
+
+@if (link) {
+  <div
+    class="chat-inline-disclosure chat-tool-msg-summary chat-tool-row"
+    appToolDisclosure
+    [class.chat-tool-row--running]="running()"
+    [class.chat-tool-row--command]="view().kind === 'command'"
+    [class.chat-tool-row--file]="link === 'file'"
+    [class.chat-tool-row--subagent]="link === 'subagent'"
+  >
+    <button
+      class="chat-tool-row__toggle"
+      type="button"
+      [attr.aria-expanded]="options().expanded"
+      [attr.aria-label]="label()"
+      (click)="toggle()"
+    ></button>
+    <ng-container [ngTemplateOutlet]="content" />
+  </div>
+} @else {
+  <button
+    class="chat-inline-disclosure chat-tool-msg-summary chat-tool-row"
+    type="button"
+    appToolDisclosure
+    [class.chat-tool-row--running]="running()"
+    [class.chat-tool-row--command]="view().kind === 'command'"
+    [attr.aria-expanded]="options().expanded"
+    (click)="toggle()"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+}

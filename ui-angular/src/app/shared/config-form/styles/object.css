@@ -1,0 +1,29 @@
+.cfg-object__summary {
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.cfg-object__chevron {
+  transition: rotate var(--duration-fast) var(--ease-out);
+
+  .cfg-object[open] > .cfg-object__summary & {
+    rotate: 90deg;
+
+    &:dir(rtl) {
+      rotate: -90deg;
+    }
+  }
+}
+
+.cfg-object--quiet:not([open]) > .cfg-object__summary .settings-row__desc {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfg-object__chevron {
+    transition: none;
+  }
+}

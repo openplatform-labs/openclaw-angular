@@ -1,0 +1,106 @@
+<div class="chat-assistant-attachment-card__identity">
+  <app-attachment-file-icon
+    [filename]="label()"
+    [mimeType]="mimeType()"
+    [mode]="visualMode()"
+    [loading]="loading()"
+  />
+  <span
+    class="chat-assistant-attachment-card__details"
+    [class.chat-assistant-attachment-card__details--preview]="view().compactPreview"
+  >
+    <span
+      class="chat-assistant-attachment-card__title"
+      [class.skeleton]="loading()"
+      [title]="label()"
+      >{{ label() }}</span
+    >
+    @if (!view().compactPreview) {
+      <span class="chat-assistant-attachment-card__meta">{{ view().metadata }}</span>
+    } @else if (view().formattedSize; as size) {
+      <span class="chat-assistant-attachment-card__separator" aria-hidden="true">·</span>
+      <span class="chat-assistant-attachment-card__meta" [class.skeleton]="loading()">{{
+        size
+      }}</span>
+    }
+  </span>
+</div>
+<span class="chat-assistant-attachment-card__actions">
+  @if (voiceNote() && !view().compactPreview) {
+    <span class="chat-assistant-attachment-badge">{{ "chat.messages.voiceNote" | t }}</span>
+  }
+  @if (onDownload(); as download) {
+    <button
+      type="button"
+      [class]="view().downloadClass"
+      [disabled]="downloadPending()"
+      [attr.aria-label]="view().downloadTitle"
+      [title]="view().downloadTitle"
+      (click)="download()"
+    >
+      <ng-container [ngTemplateOutlet]="downloadContent" />
+    </button>
+  } @else if (downloadHref() || downloadPending()) {
+    <a
+      #downloadLink
+      [class]="view().downloadClass"
+      [attr.href]="downloadPending() ? null : downloadHref()"
+      [attr.aria-disabled]="downloadPending() ? 'true' : null"
+      [attr.tabindex]="downloadPending() && downloadPendingFocusable() ? 0 : null"
+      role="link"
+      [attr.download]="label()"
+      target="_blank"
+      rel="noreferrer"
+      [attr.aria-label]="view().downloadTitle"
+      [title]="view().downloadTitle"
+      ><ng-container [ngTemplateOutlet]="downloadContent"
+    /></a>
+  }
+  @if (onPlay(); as play) {
+    <button
+      type="button"
+      class="chat-assistant-attachment-card__action chat-assistant-attachment-card__action--labeled"
+      [attr.aria-label]="('chat.mediaPlayer.play' | t) + ': ' + label()"
+      (click)="play()"
+    >
+      <svg [appIcon]="icons.play"></svg>
+      <span class="chat-assistant-attachment-card__action-label">{{
+        "chat.mediaPlayer.play" | t
+      }}</span>
+    </button>
+  }
+  @if (onExpand(); as expand) {
+    <button
+      #expandButton
+      type="button"
+      class="chat-assistant-attachment-card__action chat-assistant-attachment-card__expand"
+      [class.chat-assistant-attachment-card__expand--icon]="view().compactPreview"
+      [class.chat-assistant-attachment-card__action--labeled]="!view().compactPreview"
+      [attr.aria-label]="view().expandLabel"
+      [title]="view().expandLabel"
+      (click)="expand()"
+    >
+      @if (view().compactPreview) {
+        <svg [appIcon]="icons.chevronsUpDown"></svg>
+      } @else {
+        <span class="chat-assistant-attachment-card__action-label">{{
+          "chat.attachments.open" | t
+        }}</span>
+        <svg
+          class="chat-assistant-attachment-card__mobile-action-icon"
+          [appIcon]="icons.chevronRight"
+        ></svg>
+      }
+    </button>
+  }
+</span>
+
+<ng-template #downloadContent>
+  @if (view().downloadLabel; as text) {
+    <span class="chat-assistant-attachment-card__action-label">{{ text }}</span>
+  }
+  <svg
+    [class.chat-assistant-attachment-card__mobile-action-icon]="view().downloadLabel"
+    [appIcon]="icons.download"
+  ></svg>
+</ng-template>

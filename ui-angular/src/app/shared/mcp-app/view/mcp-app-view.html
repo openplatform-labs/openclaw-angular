@@ -1,0 +1,37 @@
+@if (current.displayMode() === "fullscreen" && !current.sidebar()) {
+  <button
+    appButton
+    type="button"
+    kind="tertiary"
+    class="exit-fullscreen"
+    (click)="current.displayMode.set('inline')"
+  >
+    {{ "common.close" | t }}
+  </button>
+}
+@if (state().inactive && current.surface() === "conversation") {
+  <div class="inactive" role="status">
+    <span>{{ (relaunch() ? "mcpApp.sessionEnded" : "mcpApp.reconstructed") | t }}</span>
+    @if (relaunch(); as relaunch) {
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        [disabled]="current.relaunching()"
+        (click)="relaunch()"
+      >
+        {{ "mcpApp.relaunch" | t }}
+      </button>
+    }
+  </div>
+}
+<app-mcp-app-confirmation [confirmation]="owner.confirmation" />
+<div #mount class="mount"></div>
+@if (failure(); as message) {
+  <div class="error">
+    <span>{{ message }}</span>
+    <button appButton type="button" kind="tertiary" [disabled]="!connected()" (click)="retry()">
+      {{ "mcpApp.retry" | t }}
+    </button>
+  </div>
+}

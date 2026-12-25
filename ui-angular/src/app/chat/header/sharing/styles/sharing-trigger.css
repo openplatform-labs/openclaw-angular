@@ -1,0 +1,91 @@
+/* From ui/src/styles/chat/split-view.css and layout.css. */
+.chat-pane__sharing-menu {
+  flex: 0 0 auto;
+}
+
+.chat-pane__sharing-trigger {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 5px 0 7px;
+  border: 1px solid transparent;
+  border-radius: calc(8px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: calc(20px * var(--control-ui-text-scale));
+  white-space: nowrap;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.6px;
+  }
+
+  &:not(:hover, :focus-visible, [aria-expanded="true"]) svg {
+    color: var(--icon-interactive, inherit);
+  }
+
+  @media (hover: none) {
+    &:not(:focus-visible, [aria-expanded="true"], :disabled) svg {
+      color: var(--icon-interactive, inherit);
+    }
+  }
+
+  &:is(button):hover:not(:disabled) {
+    background: var(--session-header-control-hover-bg);
+    color: var(--text);
+  }
+
+  &[aria-expanded="true"]:not(:disabled) {
+    background: var(--session-header-control-surface);
+    color: var(--session-header-control-active-color, var(--text));
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  & .chat-pane__sharing-chevron {
+    width: 14px;
+    height: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    &[aria-expanded="true"] {
+      border-color: Highlight;
+    }
+
+    &:disabled {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}
+
+.chat-pane__sharing-trigger-state {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.chat-pane__draft-indicator {
+  display: inline-flex;
+  color: var(--muted);
+  font-size: 13px;
+
+  & svg {
+    width: 15px;
+    height: 15px;
+  }
+}

@@ -1,0 +1,162 @@
+<div class="oc-dialog session-group-defaults" [attr.aria-busy]="state.saving() ? 'true' : null">
+  <openclaw-dialog-header
+    [title]="state.title()"
+    [description]="'sessionsView.groupDefaultsDescription' | t"
+    [closeDisabled]="state.saving()"
+    (closeRequest)="state.cancel()"
+  />
+  <div class="oc-dialog__body">
+    <div class="session-group-defaults__field">
+      <span>{{ "sessionsView.groupDefaultsCwd" | t }}</span>
+      <button
+        type="button"
+        id="session-group-defaults-folder-trigger"
+        class="session-group-defaults__control"
+        [appPopoverTrigger]="folders"
+        [disabled]="state.saving()"
+        [attr.aria-label]="('sessionsView.groupDefaultsCwd' | t) + ': ' + state.folderLabel()"
+      >
+        <svg [appIcon]="icons.folder"></svg>
+        <span class="session-group-defaults__copy session-group-defaults__copy--line">
+          <strong>{{ state.folderLabel() }}</strong>
+          <small [attr.title]="state.folder() || null">{{ state.folderDetail() }}</small>
+        </span>
+        <svg class="session-group-defaults__chevron" [appIcon]="icons.chevronDown"></svg>
+      </button>
+      <app-popover
+        #folders
+        transient
+        placement="bottom-start"
+        panelClass="session-group-defaults__folder-popover"
+        [label]="('sessionsView.groupDefaultsCwd' | t) + ': ' + state.folderLabel()"
+        (afterHide)="state.leaveBrowser()"
+      >
+        <ng-template appPopoverBody>
+          @if (state.browsing()) {
+            <openclaw-place-browser
+              [model]="browser"
+              [placeholder]="'newSession.gateway' | t"
+            />
+          } @else {
+            <div class="session-group-defaults__folder-root">
+              <button
+                #firstChoice
+                type="button"
+                autofocus
+                class="oc-menu-item"
+                data-value="agent-workspace"
+                [attr.aria-pressed]="!state.folder()"
+                [disabled]="state.saving()"
+                (click)="useAgentWorkspace()"
+              >
+                <span class="oc-menu-item__icon"><svg [appIcon]="icons.folder"></svg></span>
+                <span class="oc-menu-item__label">{{
+                  "sessionsView.groupDefaultsCwdPlaceholder" | t
+                }}</span>
+                <span class="oc-menu-item__check" aria-hidden="true">
+                  @if (!state.folder()) {
+                    <svg [appIcon]="icons.check"></svg>
+                  }
+                </span>
+              </button>
+              <button
+                type="button"
+                class="oc-menu-item"
+                data-value="browse"
+                [disabled]="state.saving()"
+                (click)="state.showBrowser()"
+              >
+                <span class="oc-menu-item__icon"></span>
+                <span class="oc-menu-item__label">{{ "newSession.browse" | t }}</span>
+                <span class="oc-menu-item__submenu-icon" aria-hidden="true">
+                  <svg [appIcon]="icons.chevronRight"></svg>
+                </span>
+              </button>
+            </div>
+          }
+        </ng-template>
+      </app-popover>
+    </div>
+
+    <div class="session-group-defaults__field">
+      <span>{{ "sessionsView.groupDefaultsMode" | t }}</span>
+      <div
+        class="session-group-defaults__environment"
+        aria-live="polite"
+        [attr.data-session-group-environment]="environmentState()"
+      >
+        @let environment = state.environment();
+        @if (state.canChooseEnvironment()) {
+          <button
+            type="button"
+            id="session-group-defaults-mode-trigger"
+            class="session-group-defaults__control"
+            [appMenuTrigger]="environmentMenu"
+            [disabled]="state.saving()"
+            [attr.data-value]="environment.value"
+            [attr.aria-label]="
+              ('sessionsView.groupDefaultsMode' | t) + ': ' + environment.label
+            "
+          >
+            <svg [appIcon]="icons[environment.icon]"></svg>
+            <span class="session-group-defaults__copy">
+              <strong>{{ environment.label }}</strong>
+              <small>{{ environment.description }}</small>
+            </span>
+            <svg class="session-group-defaults__chevron" [appIcon]="icons.chevronDown"></svg>
+          </button>
+        } @else {
+          <div
+            class="session-group-defaults__control session-group-defaults__control--fixed"
+            [attr.role]="state.repository() === 'checking' ? 'status' : null"
+          >
+            <svg [appIcon]="icons[environment.icon]"></svg>
+            <span class="session-group-defaults__copy">
+              <strong>{{ environment.label }}</strong>
+              <small>{{ environment.description }}</small>
+            </span>
+          </div>
+        }
+        <app-menu
+          #environmentMenu
+          panelClass="session-group-defaults__mode-menu"
+          [label]="('sessionsView.groupDefaultsMode' | t) + ': ' + environment.label"
+          [disabled]="state.saving() || !state.canChooseEnvironment()"
+          [items]="environments()"
+          (itemSelect)="chooseEnvironment($event.detail.id)"
+        />
+      </div>
+    </div>
+    <p class="session-group-defaults__error" role="alert">{{ state.error() }}</p>
+  </div>
+  <openclaw-modal-actions class="oc-dialog__footer">
+    @if (state.canRetry()) {
+      <cds-button
+        kind="tertiary"
+        size="md"
+        [disabled]="state.saving()"
+        (click)="state.inspect()"
+        >{{ "common.retry" | t }}</cds-button
+      >
+    }
+    <cds-button
+      kind="secondary"
+      size="md"
+      [disabled]="state.saving()"
+      (click)="state.cancel()"
+      >{{ "common.cancel" | t }}</cds-button
+    >
+    <cds-button size="md" [disabled]="!state.canSave()" (click)="state.save()">{{
+      "common.save" | t
+    }}</cds-button>
+  </openclaw-modal-actions>
+</div>
+
+<ng-template #environmentContent let-item>
+  @if (environmentOf(item.id); as environment) {
+    <span class="session-group-defaults__copy">
+      <strong>{{ environment.label }}</strong>
+      <small>{{ environment.description }}</small>
+    </span>
+  }
+</ng-template>

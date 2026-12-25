@@ -1,0 +1,166 @@
+@let options = composer.options();
+@let state = composer.frame();
+@let input = composer.input();
+<app-composer-frame #frame class="new-session-page__composer">
+  @if (options.dictationError; as error) {
+    <app-inline-alert class="new-session-page__error new-session-page__alert" tone="danger">{{
+      error
+    }}</app-inline-alert>
+  }
+  <app-composer-box
+    #box
+    [textarea]="field()?.nativeElement"
+    [dictating]="!!options.dictationActive"
+    (dismissInvocations)="composer.dismissMenus($event)"
+  >
+    <ng-container ngProjectAs="[composerMenus]">
+      @defer (on idle) {
+        @let pet = composer.pet();
+        <openclaw-lobster-pet
+          [composerElements]="petElements"
+          [seed]="pet.seed"
+          [mode]="pet.mode"
+          [runOutcome]="pet.runOutcome"
+          [visitsEnabled]="pet.visitsEnabled"
+          [residentEnabled]="pet.residentEnabled"
+          [critters]="pet.critters"
+          [critterArtwork]="pet.critterArtwork"
+          [soundsEnabled]="pet.soundsEnabled"
+          [gatewayVersion]="pet.gatewayVersion"
+          [floorEnabled]="pet.floorEnabled"
+          (visitsDisabled)="pet.onVisitsDisabled()"
+        />
+      }
+      @if (menus.slash(); as view) {
+        <app-slash-menu [view]="view" />
+      }
+      @if (menus.skill(); as view) {
+        <app-skill-menu [view]="view" />
+      }
+      @if (menus.mention(); as view) {
+        <app-human-mention-menu [view]="view" />
+      }
+      @if (menus.emoji(); as view) {
+        <app-emoji-menu
+          [view]="view"
+          [paneId]="paneId"
+          [textarea]="field()?.nativeElement ?? null"
+          [registerPopup]="menus.registerEmojiPopup"
+        />
+      }
+    </ng-container>
+
+    <ng-container ngProjectAs="[composerLede]">
+      @if (composer.inviteAccess(); as invite) {
+        @defer {
+          <app-chat-invite-access
+            [text]="invite.text"
+            [mentions]="invite.mentions"
+            [options]="invite.options"
+            (mentionsChange)="invite.change($event)"
+          />
+        }
+      }
+      @if (!options.nativeTerminal) {
+        <app-chat-attachment-inputs
+          [controls]="state.attachmentProps"
+          [inputHandle]="composer.attachmentInputs"
+        />
+      }
+      <app-attachment-preview [controls]="state.attachmentProps" />
+      <app-attachment-read-status [controls]="state.attachmentProps" />
+    </ng-container>
+
+    <app-composer-field composerEditor [placeholder]="input.placeholder">
+      @for (key of [composer.inputKey()]; track key) {
+        <textarea
+          #field
+          class="new-session-page__message"
+          rows="1"
+          enterkeyhint="enter"
+          aria-autocomplete="list"
+          [appNewSessionComposerInput]="composer"
+          [attr.autofocus]="autofocus ? '' : null"
+          [disabled]="input.disabled"
+          [readOnly]="input.readOnly"
+          [placeholder]="input.placeholder"
+          [attr.aria-label]="input.ariaLabel"
+          [attr.aria-keyshortcuts]="input.ariaKeyShortcuts"
+          [attr.aria-controls]="input.ariaControls"
+          [attr.aria-haspopup]="input.ariaHasPopup"
+          [attr.aria-activedescendant]="input.ariaActiveDescendant"
+          [attr.aria-describedby]="input.ariaDescribedBy"
+          [attr.data-composer-mentions]="input.mentions"
+        ></textarea>
+      }
+      <span
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        [id]="input.ariaDescribedBy"
+        >{{ input.activeOption }}</span
+      >
+    </app-composer-field>
+
+    <ng-container ngProjectAs="[composerLead]">
+      @if (composer.plusMenu(); as menu) {
+        <app-chat-composer-plus-menu
+          [attachments]="menu.attachments"
+          [inputHandle]="menu.inputHandle"
+          [capabilities]="capabilities()"
+          [toolOverrides]="menu.toolOverrides"
+          [disabled]="menu.disabled ?? false"
+          [open]="menu.open ?? false"
+          (openChange)="menu.onOpenChange?.($event)"
+          (viewChange)="menu.onViewChange?.($event)"
+        />
+      }
+      @if (permissionControl(); as control) {
+        <app-chat-permission-picker [control]="control" />
+      }
+    </ng-container>
+
+    <ng-container ngProjectAs="[composerControls]">
+      @if (!options.isCatalogTarget) {
+        <div #model class="chat-composer-model-control">
+          <app-new-session-model-control
+            [control]="options.modelControl"
+            [options]="modelOptions()"
+          />
+        </div>
+      }
+    </ng-container>
+
+    <app-composer-dictation-status composerStatus [dictation]="dictation()" />
+
+    <ng-container ngProjectAs="[composerActions]">
+      @if (voice(); as voice) {
+        <app-direct-dictation-controls
+          [control]="voice.control"
+          [ownerKey]="voice.ownerKey"
+          [inputDeviceId]="voice.inputDeviceId"
+          [idleLabel]="dictateLabel()"
+          [recordingControls]="options.nativeTerminal ? undefined : state.attachmentProps"
+          [recording]="voice.recording"
+          [revision]="options"
+        />
+      }
+      @if (!options.dictationActive) {
+        @if (options.onStartTalk; as startTalk) {
+          <app-talk-start-button (start)="startTalk()" />
+        } @else {
+          <app-new-session-start-button
+            [control]="composer.start()"
+            (pressed)="composer.startPressed($event)"
+            (submitted)="composer.submit()"
+          />
+        }
+      }
+    </ng-container>
+  </app-composer-box>
+  <openclaw-composer-width [options]="options" [shell]="frame.element" [field]="box.element" />
+  <div class="new-session-page__context-tray">
+    <div class="new-session-page__triggers"><ng-content /></div>
+  </div>
+</app-composer-frame>

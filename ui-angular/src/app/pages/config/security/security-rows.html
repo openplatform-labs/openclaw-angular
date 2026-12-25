@@ -1,0 +1,72 @@
+<app-settings-page>
+  <app-settings-section [heading]="'quickSettings.security.accessTitle' | t">
+    <button
+      appSettingsNavRow
+      setting="securityPage.gatewayAuth"
+      [label]="'quickSettings.security.gatewayAuth' | t"
+      (navigate)="openPage.emit('infrastructure')"
+    >
+      @let access = auth();
+      @if (access.kind; as kind) {
+        <app-settings-status [kind]="kind" [label]="access.label" />
+      } @else {
+        <app-settings-value [value]="access.label" />
+      }
+    </button>
+    <button
+      appSettingsNavRow
+      setting="securityPage.networkAccess"
+      [label]="'quickSettings.security.networkAccess' | t"
+      [description]="network().detail"
+      (navigate)="openPage.emit('infrastructure')"
+    >
+      @let reach = network();
+      @if (reach.kind; as kind) {
+        <app-settings-status [kind]="kind" [label]="reach.label" />
+      } @else {
+        <app-settings-value [value]="reach.label" />
+      }
+    </button>
+    <button
+      appSettingsNavRow
+      setting="securityPage.devices"
+      [label]="'tabs.devices' | t"
+      (navigate)="openPage.emit('devices')"
+    ></button>
+  </app-settings-section>
+
+  <app-settings-section [heading]="'quickSettings.security.agentsTitle' | t">
+    <button
+      appSettingsNavRow
+      setting="securityPage.execPolicy"
+      [label]="commands().title"
+      [description]="commands().description"
+      (navigate)="openPage.emit('devices')"
+    >
+      <app-settings-value [value]="commands().value" />
+    </button>
+    <app-settings-select-row
+      setting="tools.profile"
+      class="settings-row--stacked-on-narrow"
+      [label]="'quickSettings.security.toolProfile' | t"
+      [description]="profileDescription()"
+      [options]="profiles()"
+      [value]="security().toolProfile"
+      [disabled]="busy()"
+      (valueChange)="toolProfileChange.emit($event)"
+    />
+    <app-settings-toggle-row
+      setting="browser.enabled"
+      [label]="'quickSettings.security.browserEnabled' | t"
+      [checked]="security().browserEnabled"
+      [disabled]="busy()"
+      (checkedChange)="browserEnabledChange.emit($event)"
+    />
+    <button
+      appSettingsNavRow
+      setting="securityPage.approvals"
+      [label]="'tabs.approvals' | t"
+      (navigate)="openPage.emit('approvals')"
+    ></button>
+  </app-settings-section>
+</app-settings-page>

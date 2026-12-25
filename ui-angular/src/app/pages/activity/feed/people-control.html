@@ -1,0 +1,80 @@
+<button
+  #trigger
+  id="activity-feed-people-trigger"
+  type="button"
+  class="activity-feed__select activity-feed__people-trigger"
+  [appPopoverTrigger]="popover"
+  [attr.aria-label]="'activityFeed.peopleButtonLabel' | t"
+>
+  {{ "activityFeed.allSessions" | t }}
+  <svg [appIcon]="chevron"></svg>
+</button>
+<app-popover
+  #popover
+  placement="bottom-end"
+  panelClass="activity-feed__people-popover"
+  [label]="'activityFeed.peopleButtonLabel' | t"
+  (afterShow)="popover.overlay.surface.focus({ preventScroll: true })"
+>
+  <ng-template appPopoverBody>
+    <div class="activity-feed__people-panel">
+      <button
+        type="button"
+        class="oc-menu-item activity-feed__people-row"
+        data-activity-person=""
+        [attr.aria-pressed]="personId() === null"
+        (click)="select(null)"
+      >
+        <app-unknown-person-avatar />
+        <span class="activity-feed__people-name">{{ "activityFeed.allSessions" | t }}</span>
+        <span class="activity-feed__people-count">{{ totalSessions() }}</span>
+      </button>
+      @for (person of resolved(); track person.id) {
+        <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ $implicit: person }" />
+      }
+      @if (unresolved().length > 0) {
+        <div role="separator"></div>
+        <app-menu-heading [label]="'activityFeed.unresolvedIdentities' | t" />
+        <div data-activity-unresolved>
+          @for (person of unresolved(); track person.id) {
+            <ng-container
+              [ngTemplateOutlet]="row"
+              [ngTemplateOutletContext]="{ $implicit: person }"
+            />
+          }
+        </div>
+      }
+      @if (incomplete()) {
+        <p class="activity-feed__footer" role="status">{{ "activityFeed.partialHistory" | t }}</p>
+      }
+    </div>
+  </ng-template>
+</app-popover>
+
+<ng-template #row appPersonRow let-person>
+  <button
+    type="button"
+    class="oc-menu-item activity-feed__people-row"
+    [attr.data-activity-person]="person.id"
+    [attr.aria-pressed]="personId() === person.id"
+    (click)="select(person.id)"
+  >
+    @if (person.unresolved) {
+      <app-unknown-person-avatar />
+    } @else {
+      <openclaw-avatar-status
+        class="activity-feed__person-avatar"
+        labelled
+        [activity]="person.activity"
+      >
+        <openclaw-viewer-avatar
+          variant="footer"
+          [user]="person.viewer"
+          [identity]="{ type: 'profile', id: person.id }"
+        />
+      </openclaw-avatar-status>
+    }
+    <span class="activity-feed__people-name">{{ person.label }}</span>
+    <span class="activity-feed__people-count">{{ person.viewer.count }}</span>
+  </button>
+</ng-template>

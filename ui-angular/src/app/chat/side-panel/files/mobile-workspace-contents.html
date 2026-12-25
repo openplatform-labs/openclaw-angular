@@ -1,0 +1,181 @@
+<section class="chat-workspace-mobile" [attr.aria-label]="'chat.workspaceFiles.label' | t">
+  <div class="chat-workspace-mobile__rail">
+    @if (catalog.folder(); as folder) {
+      <div class="chat-workspace-mobile__folder-header">
+        <button
+          type="button"
+          class="chat-workspace-mobile__back"
+          [attr.aria-label]="folder.backLabel"
+          (click)="folder.back()"
+        >
+          <svg [appIcon]="icons.back"></svg>
+        </button>
+        <div #breadcrumbs class="chat-workspace-mobile__breadcrumbs">
+          @for (crumb of folder.breadcrumbs; track crumb.path; let first = $first) {
+            @if (!first) {
+              <svg [appIcon]="icons.next"></svg>
+            }
+            <button
+              type="button"
+              [attr.aria-current]="crumb.current ? 'location' : null"
+              (click)="crumb.open()"
+            >
+              {{ crumb.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    <label class="chat-workspace-mobile__search">
+      <svg [appIcon]="icons.search"></svg>
+      <input
+        #searchField
+        type="search"
+        [placeholder]="catalog.searchLabel()"
+        [attr.aria-label]="catalog.searchLabel()"
+        [value]="catalog.query()"
+        (input)="catalog.setQuery(searchField.value)"
+      />
+    </label>
+  </div>
+  <div
+    #scroll
+    class="chat-workspace-mobile__scroll"
+    [attr.aria-busy]="catalog.busy()"
+    [attr.data-fade-top]="catalog.fades().top ? '' : null"
+    [attr.data-fade-bottom]="catalog.fades().bottom ? '' : null"
+    (scroll)="catalog.scrolled()"
+  >
+    <div #content class="chat-workspace-mobile__content">
+      @if (!catalog.folder()) {
+        <div
+          class="chat-workspace-mobile__filters"
+          role="group"
+          [attr.aria-label]="'chat.workspaceFiles.filters' | t"
+        >
+          @for (filter of catalog.filters(); track filter.id) {
+            <button type="button" [attr.aria-pressed]="filter.checked" (click)="filter.choose()">
+              {{ filter.label }}
+            </button>
+          }
+        </div>
+      }
+      @let status = catalog.status();
+      @switch (status.kind) {
+        @case ("loading") {
+          <app-panel-loading-skeleton variant="files" [label]="'chat.workspaceFiles.loading' | t" />
+        }
+        @case ("empty") {
+          <app-panel-empty-state
+            presentation="mobile"
+            [icon]="icons.folder"
+            [heading]="status.heading"
+            [description]="status.description"
+          />
+        }
+        @case ("ready") {
+          @for (group of catalog.groups(); track group.kind) {
+            <div class="chat-workspace-mobile__group">
+              @if (!catalog.folder()) {
+                <button
+                  type="button"
+                  class="chat-workspace-mobile__group-heading"
+                  [attr.aria-expanded]="group.expanded"
+                  (click)="group.toggle()"
+                >
+                  <svg [appIcon]="group.expanded ? icons.open : icons.next"></svg>
+                  {{ group.label }}
+                  <span class="chat-workspace-mobile__group-count">{{ group.count }}</span>
+                </button>
+              }
+              @if (group.expanded) {
+                <ul class="chat-workspace-mobile__list">
+                  @for (row of group.rows; track row.key) {
+                    <li class="chat-workspace-mobile__item">
+                      <button
+                        type="button"
+                        class="chat-workspace-mobile__row"
+                        [attr.aria-label]="row.label"
+                        (click)="row.open()"
+                      >
+                        <svg
+                          class="chat-workspace-mobile__file-icon"
+                          [appIcon]="rowIcons[row.kind]"
+                        ></svg>
+                        <span class="chat-workspace-mobile__identity">
+                          <span
+                            class="chat-workspace-mobile__name"
+                            [title]="row.parts.stem + row.parts.extension"
+                          >
+                            <span class="chat-workspace-mobile__stem" appTextOverflow>{{
+                              row.parts.stem
+                            }}</span>
+                            <span class="chat-workspace-mobile__extension">{{
+                              row.parts.extension
+                            }}</span>
+                          </span>
+                          @if (row.parent) {
+                            <span
+                              class="chat-workspace-mobile__directory"
+                              appTextOverflow
+                              [title]="row.parent"
+                              >{{ row.parent }}</span
+                            >
+                          }
+                        </span>
+                        @if (row.detail) {
+                          <span class="chat-workspace-mobile__meta">{{ row.detail }}</span>
+                        }
+                        <svg class="chat-workspace-mobile__chevron" [appIcon]="icons.next"></svg>
+                      </button>
+                    </li>
+                  }
+                </ul>
+                @if (group.notice; as notice) {
+                  <div class="chat-workspace-mobile__notice">
+                    <div role="status">{{ notice.message }}</div>
+                    @if (notice.offersBrowsing) {
+                      <button
+                        appButton
+                        kind="tertiary"
+                        size="md"
+                        type="button"
+                        (click)="catalog.browseFiles()"
+                      >
+                        {{ "chat.workspaceFiles.browseFiles" | t }}
+                      </button>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          }
+        }
+        @default {
+          <div
+            class="chat-workspace-mobile__state"
+            [attr.role]="status.kind === 'error' ? 'alert' : 'status'"
+          >
+            <p>{{ status.message }}</p>
+            <button
+              appButton
+              kind="tertiary"
+              size="md"
+              type="button"
+              [attr.aria-label]="
+                'chat.attachments.retryFor'
+                  | t: { action: ('common.retry' | t), name: ('chat.workspaceFiles.label' | t) }
+              "
+              (click)="catalog.retry()"
+            >
+              {{ "common.retry" | t }}
+            </button>
+          </div>
+        }
+      }
+      @if (catalog.attachments.entries().length || catalog.attachments.notice()) {
+        <app-workspace-transcript-attachments presentation="mobile" [view]="catalog.attachments" />
+      }
+    </div>
+  </div>
+</section>

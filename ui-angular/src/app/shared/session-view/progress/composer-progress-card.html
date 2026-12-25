@@ -1,0 +1,101 @@
+@let card = state().card;
+@let shown = view();
+<details
+  #details
+  class="session-progress-card session-progress-card--composer"
+  data-progress-card-placement="composer"
+  [attr.data-complete]="shown.complete"
+  (click)="disclosure.click($event)"
+>
+  <summary
+    #summary
+    class="session-progress-card__summary"
+    [attr.aria-label]="shown.stepLabel + '. ' + (shown.outcomeLabel ?? shown.countLabel)"
+    (wheel)="disclosure.wheel($event)"
+    (pointerdown)="disclosure.pointerDown($event)"
+    (pointermove)="disclosure.pointerMove($event)"
+    (pointerup)="disclosure.pointerEnd($event)"
+    (pointercancel)="disclosure.pointerEnd($event)"
+    (lostpointercapture)="disclosure.pointerEnd($event)"
+  >
+    <span
+      class="session-progress-card__summary-indicator session-progress-card__current-marker"
+      aria-hidden="true"
+      [class.session-progress-card__summary-indicator--complete]="shown.complete"
+      [attr.data-status]="status()"
+      [attr.data-outcome]="outcome()"
+      [appStepMarker]="shown.complete ? 'completed' : status()"
+      [outcome]="shown.terminalOutcome"
+    ></span>
+    <span class="session-progress-card__summary-collapsed">
+      <span class="session-progress-card__current" appTextOverflow [attr.title]="shown.stepLabel">{{
+        shown.stepLabel
+      }}</span>
+    </span>
+    @if (shown.counts; as counts) {
+      <span
+        class="session-progress-card__summary-count session-progress-card__summary-count--collapsed"
+        [attr.data-outcome]="outcome()"
+        >{{ shown.outcomeLabel ?? shown.currentPosition + "/" + counts.total }}</span
+      >
+    }
+    <span class="session-progress-card__summary-expanded">
+      <span class="session-progress-card__summary-title">{{
+        "sessionProgressCard.composerTitle" | t
+      }}</span>
+      <span class="session-progress-card__heading-actions">
+        <span [appCardActivity]="shown" composer [presented]="presented()"></span>
+      </span>
+    </span>
+    <span class="session-progress-card__summary-controls">
+      <app-progress-card-menu
+        [card]="card"
+        [refreshAction]="refreshAction()"
+        [onDismiss]="onDismiss()"
+        [onClearSaved]="onClearSaved()"
+        [options]="menuOptions()"
+      />
+      <span
+        class="session-progress-card__summary-chevron session-progress-card__chevron"
+        aria-hidden="true"
+      >
+        <svg [appIcon]="iconFor('chevronDown')"></svg>
+      </span>
+    </span>
+    @if (state().runtime; as runtime) {
+      <span
+        [appProgressRuntime]="runtime"
+        [hasActiveRun]="state().hasActiveRun"
+        [sessionStatus]="state().sessionStatus"
+        [terminalOutcome]="shown.runOutcome"
+      ></span>
+    }
+    @if (refreshAction()?.state; as refresh) {
+      <span
+        class="session-progress-card__refresh-status"
+        role="status"
+        [attr.data-state]="refresh"
+        >{{ refreshText() }}</span
+      >
+    }
+  </summary>
+  <div
+    #body
+    class="session-progress-card__body"
+    role="region"
+    appScrollState
+    [attr.aria-label]="shown.countLabel"
+  >
+    @if (card.markdown; as markdown) {
+      <app-progress-card-markdown [markdown]="markdown" />
+    }
+    @if (card.steps?.length) {
+      <ol
+        appProgressSteps
+        [steps]="card.steps ?? []"
+        [hasActiveRun]="shown.hasCurrentRunActivity"
+        [sessionStatus]="shown.effectiveSessionStatus"
+      ></ol>
+    }
+  </div>
+</details>

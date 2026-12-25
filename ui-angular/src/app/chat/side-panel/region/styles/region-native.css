@@ -1,0 +1,92 @@
+/* From ui/src/styles/chat/startup-layout.css: room for the window controls of the native apps. */
+.shell:not(.shell--mobile-nav)
+  .chat-split-view__column:first-child
+  > .chat-split-view__cell:first-child
+  .sidebar-region:not(
+    .sidebar-region--left.sidebar-region--open:not(.sidebar-region--expanded):not(
+        .sidebar-region--narrow
+      )
+  )
+  > .sidebar-region__header
+  .chat-pane__header,
+.shell:not(.shell--mobile-nav)
+  .chat-split-view__column:first-child
+  > .chat-split-view__cell:first-child
+  .sidebar-region:is(
+    .sidebar-region--left.sidebar-region--open:not(.sidebar-region--expanded):not(
+        .sidebar-region--narrow
+      ),
+    .sidebar-region--desktop.sidebar-region--expanded-side.sidebar-region--open
+  )
+  [data-region-header="side"] {
+  --chat-pane-header-inset-start: var(--chat-pane-leading-inset, var(--shell-titlebar-inset));
+  padding-left: var(--chat-pane-header-inset-start);
+}
+
+html:is(.openclaw-native-macos, .openclaw-native-desktop)
+  .shell:not(.shell--mobile-nav)
+  .sidebar-region--desktop {
+  --desktop-header-height: var(--openclaw-native-titlebar-height, 50px);
+}
+
+html.openclaw-native-desktop
+  .shell:not(.shell--mobile-nav)
+  .chat-split-view__column:nth-last-child(
+    1 of .chat-split-view__column:not(.chat-split-view__column--narrow-hidden)
+  )
+  > .chat-split-view__cell:nth-child(
+    1 of .chat-split-view__cell:not(.chat-split-view__cell--narrow-hidden)
+  )
+  .sidebar-region {
+  --desktop-toggle-inset: calc(var(--openclaw-native-window-controls-width, 0px) + 6px);
+  --desktop-header-height: var(--openclaw-native-titlebar-height, 52px);
+
+  &:not(
+      .sidebar-region--open:not(.sidebar-region--expanded):not(.sidebar-region--left):not(
+          .sidebar-region--bottom
+        ):is(.sidebar-region--desktop, :not(.sidebar-region--narrow))
+    )
+    > .sidebar-region__header
+    .chat-pane__header,
+  &:is(
+      .sidebar-region--expanded-side,
+      .sidebar-region--open:not(.sidebar-region--expanded):not(.sidebar-region--left):not(
+          .sidebar-region--bottom
+        ):is(.sidebar-region--desktop, :not(.sidebar-region--narrow))
+    )
+    [data-region-header="side"] {
+    --chat-pane-header-inset-end: calc(
+      var(--openclaw-native-window-controls-width, 0px) + 6px +
+        var(--desktop-side-toggle-reserve, 0px)
+    );
+    padding-right: var(--chat-pane-header-inset-end);
+    min-height: var(--openclaw-native-titlebar-height, 52px);
+  }
+}
+
+html.openclaw-native-macos.openclaw-native-web-chrome
+  .shell:not(.shell--mobile-nav, .shell--embed)
+  .chat-split-view__column
+  > .chat-split-view__cell:first-child
+  .sidebar-region {
+  > .sidebar-region__header,
+  &:not(.sidebar-region--bottom, .sidebar-region--narrow) [data-region-header="side"] {
+    background: var(--sidebar-rail-surface);
+  }
+}
+
+html.openclaw-native-macos.openclaw-native-web-chrome
+  .shell:not(.shell--mobile-nav, .shell--embed)
+  .chat-split-view__column
+  > .chat-split-view__cell:first-child
+  .sidebar-region--desktop.sidebar-region--open:not(
+    .sidebar-region--bottom,
+    .sidebar-region--narrow,
+    .sidebar-region--expanded-side
+  )
+  .sidebar-column__divider {
+  background-image: linear-gradient(
+    var(--sidebar-rail-surface) var(--desktop-header-height),
+    transparent var(--desktop-header-height)
+  );
+}

@@ -1,0 +1,57 @@
+@let shown = comment();
+<header>
+  <span [appReaderAvatar]="shown.author"></span>
+  <strong>{{ shown.author }}</strong>
+  @if (shown.label) {
+    <span class="lr-comment-kind">{{ shown.label }}</span>
+  }
+  <a
+    appReaderLink
+    class="lr-comment-time"
+    [attr.href]="permalink()"
+    [title]="'linkReader.commentPermalink' | t"
+  >
+    @if (shown.createdAt; as date) {
+      <app-reader-date [value]="date" />
+    } @else {
+      <span>{{ "linkReader.commentPermalink" | t }}</span>
+    }
+  </a>
+</header>
+<div class="lr-comment-body">
+  @if (location() || shown.context?.label || reply()) {
+    <p class="lr-review-location">
+      @if (location(); as place) {
+        <a appReaderLink class="lr-review-file" [attr.href]="permalink()">{{ place }}</a>
+      }
+      @if (shown.context?.label; as label) {
+        <span>{{ label }}</span>
+      }
+      @if (reply(); as url) {
+        <a appReaderLink [attr.href]="url">{{
+          shown.context?.replyLabel ?? ("linkReader.replyContext" | t)
+        }}</a>
+      }
+    </p>
+  }
+  @if (shown.context?.diff; as diff) {
+    <details class="lr-review-diff">
+      <summary>
+        <span class="lr-file-chevron" aria-hidden="true"><svg [appIcon]="chevron"></svg></span>
+        {{ "linkReader.reviewContext" | t }}
+      </summary>
+      <pre [appReaderDiff]="diff" [filename]="shown.context?.path ?? ''"></pre>
+      @if (shown.context?.diffTruncated) {
+        <app-inline-alert compact class="lr-note" tone="warning" role="note">{{
+          "linkReader.patchTruncated" | t
+        }}</app-inline-alert>
+      }
+    </details>
+  }
+  <div [appReaderMarkdown]="shown.body" [base]="base()" [loadImage]="loadImage()"></div>
+  @if (shown.bodyTruncated) {
+    <app-inline-alert compact class="lr-note" tone="warning" role="note">{{
+      "linkReader.bodyTruncated" | t
+    }}</app-inline-alert>
+  }
+</div>

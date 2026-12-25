@@ -1,0 +1,168 @@
+@media (hover: hover) and (pointer: fine) {
+  .board-widget {
+    grid-template-rows: minmax(0, 1fr);
+    isolation: isolate;
+  }
+
+  .board-widget__chrome {
+    container-type: inline-size;
+    display: block;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 5;
+  }
+
+  .board-widget__bar {
+    backdrop-filter: blur(6px);
+    background: color-mix(in srgb, var(--board-surface) 92%, transparent);
+    border: 1px solid var(--board-line);
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+    height: 30px;
+    left: 50%;
+    max-width: calc(100% - 176px);
+    opacity: 0;
+    padding: 0 5px;
+    pointer-events: auto;
+    position: absolute;
+    top: 7px;
+    transform: translateX(-50%);
+    transition:
+      opacity 100ms ease,
+      visibility 0s linear 100ms;
+    visibility: hidden;
+    z-index: 5;
+  }
+
+  .board-widget__bar > .board-widget__title {
+    max-width: 200px;
+  }
+
+  /* Only the title gets shorter. */
+  .board-widget__bar > .board-widget__drag-handle,
+  .board-widget__bar > .board-widget__kind,
+  .board-widget__bar > .board-widget__menu {
+    flex-shrink: 0;
+  }
+
+  .board-widget__bar .board-widget__capabilities {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  @container (max-width: 264px) {
+    .board-widget__bar {
+      left: 7px;
+      max-width: max(88px, calc(100% - 96px));
+      transform: none;
+    }
+  }
+
+  @container (max-width: 376px) {
+    .board-widget__bar > .board-widget__title,
+    .board-widget__bar > .board-widget__kind,
+    .board-widget__bar .board-widget__capabilities {
+      display: none;
+    }
+  }
+
+  .board-widget__resize-handle {
+    opacity: 0;
+    transition:
+      opacity 100ms ease,
+      visibility 0s linear 100ms;
+    visibility: hidden;
+  }
+
+  .board-widget:hover .board-widget__bar,
+  .board-widget:hover .board-widget__resize-handle {
+    opacity: 1;
+    transition-delay: 350ms;
+    visibility: visible;
+  }
+
+  .board-widget:focus-within .board-widget__bar,
+  .board-widget:focus-within .board-widget__resize-handle,
+  .board-widget--dragging .board-widget__bar,
+  .board-widget--dragging .board-widget__resize-handle,
+  .board-widget:has(
+      > :where(.board-widget__chrome)
+        > :where(.board-widget__bar)
+        > :where(.board-widget__menu)
+        > .board-widget__menu-trigger[aria-expanded="true"]
+    )
+    .board-widget__bar,
+  .board-widget:has(
+      > :where(.board-widget__chrome)
+        > :where(.board-widget__bar)
+        > :where(.board-widget__menu)
+        > .board-widget__menu-trigger[aria-expanded="true"]
+    )
+    .board-widget__resize-handle {
+    opacity: 1;
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  .board-widget__grant-dot {
+    background: var(--ok);
+    border-radius: 50%;
+    display: block;
+    height: 6px;
+    pointer-events: none;
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    transition: opacity 120ms ease;
+    width: 6px;
+    z-index: 4;
+  }
+
+  .board-widget:hover .board-widget__grant-dot,
+  .board-widget:focus-within .board-widget__grant-dot,
+  .board-widget--dragging .board-widget__grant-dot,
+  .board-widget:has(
+      > :where(.board-widget__chrome)
+        > :where(.board-widget__bar)
+        > :where(.board-widget__menu)
+        > .board-widget__menu-trigger[aria-expanded="true"]
+    )
+    .board-widget__grant-dot {
+    opacity: 0;
+  }
+
+  .board-widget--frameless:not(.board-widget--dragging) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .board-widget--frameless:hover,
+  .board-widget--frameless:focus-within,
+  .board-widget--frameless:has(
+    > :where(.board-widget__chrome)
+      > :where(.board-widget__bar)
+      > :where(.board-widget__menu)
+      > .board-widget__menu-trigger[aria-expanded="true"]
+  ) {
+    border-color: var(--board-line);
+  }
+
+  /* It lies inside the border of the widget. */
+  .board-widget__body {
+    border-radius: calc(var(--radius-lg) - 1px);
+  }
+}
+
+.board-widget--page-chrome {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-widget,
+  .board-widget__bar,
+  .board-widget__resize-handle {
+    transition: none;
+  }
+}

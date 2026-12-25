@@ -1,0 +1,86 @@
+@let setup = view();
+<div class="model-setup__intro" [hidden]="!allowed() || failed()">
+  <cds-button
+    kind="tertiary"
+    size="sm"
+    [class.unavailable]="!canCheckAgain()"
+    [disabled]="!canCheckAgain() || setup.actionsDisabled || setup.detecting"
+    (click)="setup.onDetect()"
+    ><app-steady-label
+      [label]="(setup.detecting ? 'modelSetup.verify.checkingButton' : 'modelSetup.checkAgain') | t"
+      [others]="checkLabels()"
+  /></cds-button>
+  @if (setup.page.phase === "ready" && setup.detecting) {
+    <app-setup-progress>{{ "modelSetup.loading" | t }}</app-setup-progress>
+  }
+</div>
+
+<app-setup-notices [view]="setup" />
+
+@if (result(); as result) {
+  @if (setup.searchError; as error) {
+    <app-inline-alert tone="warning" role="alert">{{ error }}</app-inline-alert>
+  }
+  <app-utility-section [view]="setup" [result]="result" />
+}
+@if (!allowed()) {
+  <app-inline-alert tone="warning" role="note">{{
+    (setup.canAdmin ? "modelSetup.access.gatewayTooOld" : "modelSetup.access.adminRequired") | t
+  }}</app-inline-alert>
+} @else if (result(); as result) {
+  @if (installs().length > 0) {
+    <app-settings-section
+      class="model-setup__empty"
+      [heading]="'modelSetup.empty.title' | t"
+      [description]="'modelSetup.empty.intro' | t"
+    >
+      @for (install of installs(); track install.id) {
+        <app-setup-row
+          class="model-setup__recommendation"
+          [entry]="install"
+          [view]="setup"
+          [label]="install.label"
+          [attr.data-recommended-install]="install.id"
+        >
+          <ng-container ngProjectAs="[data-row-description]"
+            >{{ install.hint }}
+            <a class="hint" [href]="install.website" target="_blank" rel="noopener">{{
+              install.website
+            }}</a></ng-container
+          >
+        </app-setup-row>
+      }
+    </app-settings-section>
+  }
+  <app-candidate-section [view]="setup" [result]="result" />
+  @if (prepareOptions().length > 0) {
+    <app-settings-section
+      [heading]="'modelSetup.prepare.title' | t"
+      [description]="
+        (setup.embedded ? 'modelSetup.prepare.addWithoutSwitching' : 'modelSetup.prepare.intro') | t
+      "
+    >
+      @for (option of prepareOptions(); track option.id) {
+        <app-setup-option-row [option]="option" [view]="setup" />
+      }
+    </app-settings-section>
+  }
+  <app-sign-in-section [view]="setup" [result]="result" />
+  <app-manual-section [view]="setup" [result]="result" />
+} @else if (setup.searchError; as error) {
+  <app-inline-alert tone="danger" role="alert">
+    {{ error }}
+    <cds-button
+      data-alert-action
+      kind="tertiary"
+      size="sm"
+      [disabled]="setup.detecting"
+      (click)="setup.onDetect()"
+      >{{ "modelSetup.retry" | t }}</cds-button
+    >
+  </app-inline-alert>
+} @else {
+  <app-setup-progress class="model-setup__loading">{{
+    "modelSetup.loading" | t
+  }}</app-setup-progress>
+}

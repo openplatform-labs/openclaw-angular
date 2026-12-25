@@ -1,0 +1,20 @@
+/* The mark of a portal in ui/src/styles/sidebar-rail.css. */
+.sidebar-rail__monogram {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.sidebar-rail__monogram.sidebar-portal-glyph--icon {
+  background: transparent;
+  object-fit: contain;
+}

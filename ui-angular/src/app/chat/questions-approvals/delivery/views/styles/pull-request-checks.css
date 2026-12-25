@@ -1,0 +1,212 @@
+.chat-pr__checks-menu-header svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chat-pr__checks[open] .chat-pr__checks-chevron svg {
+  transform: rotate(180deg);
+}
+
+.chat-pr__checks-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+.chat-pr__checks[data-checks="failing"] {
+  color: var(--danger);
+}
+
+.chat-pr__checks[data-checks="passing"] {
+  color: var(--ok);
+}
+
+.chat-pr__checks {
+  color: var(--muted);
+}
+
+.chat-pr__checks[data-checks="pending"] {
+  color: var(--warn);
+}
+
+.chat-pr__checks-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  cursor: var(--cursor-action);
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.chat-pr__checks-pill:hover,
+.chat-pr__checks[open] .chat-pr__checks-pill {
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  background: color-mix(in srgb, currentColor 17%, transparent);
+}
+
+.chat-pr__checks-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chat-pr__checks-chevron {
+  display: flex;
+}
+
+.chat-pr__checks-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.chat-pr__checks-menu {
+  width: 480px;
+  max-width: calc(100vw - 24px);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--menu-radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chat-pr__checks-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+
+  & a {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+
+  & a:hover {
+    color: var(--text);
+  }
+}
+
+.chat-pr__checks-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+
+.chat-pr__checks-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.chat-pr__checks-row-label {
+  color: var(--muted);
+}
+
+.chat-pr__checks-row-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-pr__checks-menu-header a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The menu in it has the border and scrolls, so the overlay only gives it the place. */
+.oc-overlay.chat-pr__checks-overlay {
+  --oc-overlay-max-height: calc(100dvh - 16px);
+
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  position-try-fallbacks:
+    flip-block, --chat-pr-checks-above, --chat-pr-checks-below, --oc-overlay-fit;
+}
+
+/* On a phone the menu is as wide as the page, which no side of the button has room for. */
+@position-try --chat-pr-checks-above {
+  position-area: top span-all;
+  margin: 0 8px 4px;
+}
+
+@position-try --chat-pr-checks-below {
+  position-area: bottom span-all;
+  margin: 4px 8px 0;
+}
+
+.chat-pr__check-symbol,
+.chat-pr__check-symbol > svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.chat-pr__checks-row-count {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-pr__check-symbol {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.chat-pr__check-symbol app-spinner {
+  color: var(--accent);
+}
+
+.chat-pr__checks-row--failed .chat-pr__check-symbol {
+  color: var(--danger);
+}
+
+.chat-pr__checks-row--passed .chat-pr__check-symbol {
+  color: var(--ok);
+}
+
+.chat-pr__checks-row--skipped .chat-pr__check-symbol {
+  color: var(--muted);
+}
+
+.chat-pr__checks-row--skipped .chat-pr__check-symbol::after {
+  position: absolute;
+  width: 11px;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  content: "";
+}
+
+@media (forced-colors: active) {
+  .chat-pr__checks-dot {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}

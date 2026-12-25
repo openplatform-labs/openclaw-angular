@@ -1,0 +1,150 @@
+<app-access-error page [error]="actions.error()" />
+@if (actions.notice(); as notice) {
+  <p role="status" class="ocid-access__notice">{{ notice }}</p>
+}
+@if (blocked(); as reason) {
+  <app-inline-alert tone="info">{{ reason }}</app-inline-alert>
+}
+
+@if (owner() && !params().member) {
+  @if (!request()) {
+    @if (ownerDevices().length) {
+      <section class="ocid-access__section">
+        <h3>{{ "accessPage.yourDevices" | t }}</h3>
+        <app-access-devices
+          [devices]="ownerDevices()"
+          [label]="'accessPage.yourDevices' | t"
+          [toolDeviceKeys]="toolDeviceKeys()"
+          [nowMs]="nowMs()"
+          [reviewKey]="version()"
+          [disabled]="actions.disabled()"
+          (remove)="actions.apply({ action: 'removeDevice', peerKey: $event.peerKey })"
+        />
+      </section>
+    }
+    <app-access-invite-form
+      [roles]="inventory().roles ?? []"
+      [existingProfiles]="inventory().existingProfiles ?? []"
+      [create]="invite"
+      [sandboxSetup]="sandboxSetup()"
+      [disabled]="actions.disabled()"
+      [busy]="actions.busy()"
+    />
+  } @else {
+    <a data-app-route [href]="host.pageHref()">{{ "accessPage.allAccess" | t }}</a>
+    @if (!invites().length && !requestedNode()) {
+      <p role="status">{{ "accessPage.requestGone" | t }}</p>
+    }
+  }
+  @if (invites().length) {
+    <app-access-membership-invites
+      [invites]="invites()"
+      [profiles]="inventory().existingProfiles ?? []"
+      [disabled]="actions.disabled()"
+      (change)="actions.apply($event)"
+    />
+  }
+}
+
+@if (!owner() || !request()) {
+  <section class="ocid-access__section">
+    <h3>{{ (owner() ? "accessPage.members" : "accessPage.yourDevices") | t }}</h3>
+    @if (owner() && params().member) {
+      <a data-app-route [href]="host.pageHref()">{{ "accessPage.allAccess" | t }}</a>
+    }
+    <ul class="ocid-access__list">
+      @for (member of shownMembers(); track member.accountId) {
+        <li
+          appAccessMember
+          [member]="member"
+          [nowMs]="nowMs()"
+          [sessionTitle]="sessionTitle"
+          [reviewKey]="version()"
+          [selectedDevice]="params().device"
+          [self]="!owner()"
+          [disabled]="actions.disabled()"
+          (remove)="actions.apply({ action: 'removeMember', accountId: $event.accountId })"
+          (removeDevice)="actions.apply({ action: 'removeDevice', peerKey: $event.peerKey })"
+        >
+          @if (owner() && inventory().roles?.length) {
+            <app-access-change-role
+              [member]="member"
+              [roles]="inventory().roles ?? []"
+              [reviewKey]="version()"
+              [disabled]="actions.disabled()"
+              (save)="
+                actions.apply({ action: 'setRole', accountId: member.accountId, role: $event })
+              "
+            />
+          }
+          @if (owner() && member.recoveryKit) {
+            <div class="ocid-access__actions ocid-access__kit">
+              <app-access-clear-kit
+                [reviewKey]="version()"
+                [disabled]="actions.disabled()"
+                (clear)="actions.apply({ action: 'clearMemberKit', accountId: member.accountId })"
+              />
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="ocid-access__empty">{{ "accessPage.noMembers" | t }}</li>
+      }
+    </ul>
+    @if (self(); as self) {
+      <p class="ocid-access__hint ocid-access__own-role">
+        {{ "accessPage.yourRole" | t: { role: roleName(self.role) } }}
+      </p>
+      <p class="ocid-access__hint">
+        {{
+          nativeDashboard
+            ? ("accessPage.kitBrowserHandoff" | t: { hostname: inventory().hostname })
+            : ("accessPage.kitHelp" | t)
+        }}
+      </p>
+      <div class="ocid-access__actions">
+        @if (!nativeDashboard) {
+          <cds-button
+            size="sm"
+            kind="tertiary"
+            [disabled]="actions.disabled()"
+            (click)="actions.openKit()"
+            >{{
+              (self.recoveryKit ? "accessPage.kitReplace" : "accessPage.kitSave") | t
+            }}</cds-button
+          >
+        }
+        @if (self.recoveryKit) {
+          <app-access-clear-kit
+            [reviewKey]="version()"
+            [disabled]="actions.disabled()"
+            (clear)="actions.apply({ action: 'setRecoveryKey', recoveryKey: null })"
+          />
+        }
+      </div>
+    }
+  </section>
+  @if (owner()) {
+    <app-access-recovery-uses
+      [uses]="recoveryUses()"
+      [members]="members()"
+      [pageHref]="host.pageHref"
+    />
+  }
+}
+
+@if (owner() && !params().member && (!request() || requestedNode())) {
+  <app-access-nodes
+    canCreate
+    canRevoke
+    [link]="nodes()"
+    [onlyInvite]="requestedNode()"
+    [reviewKey]="version()"
+    [disabled]="actions.disabled()"
+    [error]="actions.error()?.message"
+    [create]="createNode"
+    [decide]="decideNode"
+    (revoke)="actions.apply({ action: 'revokeInvite', inviteId: $event.inviteId })"
+    (remove)="actions.apply({ action: 'removeNode', peerKey: $event.peerKey })"
+  />
+}

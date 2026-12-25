@@ -1,0 +1,119 @@
+<ng-template #details let-context>
+  <app-pane-details
+    [features]="pane.features"
+    [elements]="elements"
+    [context]="context"
+    [goal]="goal()"
+    [onScrollPortRef]="panels.sideRegion.scrollFades.register"
+  />
+</ng-template>
+<ng-template #peopleGrid let-context>
+  <app-chat-mobile-people-grid
+    [people]="context.people"
+    [label]="context.label"
+    [controls]="context.controls"
+    [expanded]="context.expanded"
+    (open)="context.onOpen($event)"
+  />
+</ng-template>
+<ng-template #peoplePage let-context>
+  <app-chat-pane-mobile-people
+    [people]="context.header.mobilePeople"
+    [peopleMentions]="context.header.mobilePeopleMentions"
+    [sharing]="context.header.mobileSharing"
+    [controls]="context.controls"
+    (dismiss)="context.onClose()"
+    (openSharing)="context.onOpenSharing()"
+  />
+</ng-template>
+<ng-template #machinePage let-placement><app-chat-machine [placement]="placement" /></ng-template>
+
+<ng-template #header>
+  @if (reader(); as reader) {
+    <app-subagent-reader-header
+      [sessionKey]="core.host.sessionKey"
+      [title]="core.title()"
+      [stop]="core.runStop()"
+      [desktop]="desktopReader()"
+      [mobile]="panels.sessionPresentation() === 'mobile'"
+      (back)="reader.onBack()"
+    >
+      <ng-container *ngTemplateOutlet="details" />
+    </app-subagent-reader-header>
+  } @else if (showsHeader()) {
+    <app-pane-header
+      [features]="pane.features"
+      [slots]="{ details, peopleGrid, peoplePage, machinePage }"
+    />
+    @if (headerNotices(); as notices) {
+      <app-chat-topbar-notices [notices]="notices" />
+    }
+    <openclaw-plugin-contributions
+      kind="session-header"
+      [sessionKey]="core.host.sessionKey"
+      [agentId]="agentId()"
+      [presented]="core.visuallyPresented()"
+    />
+  }
+</ng-template>
+
+<ng-template #background>
+  @if (conversationMounted()) {
+    <openclaw-session-background surface="session" [presented]="backgroundPresented()" />
+  }
+</ng-template>
+
+<ng-template #primary>
+  @if (conversationMounted()) {
+    <div class="chat-pane-primary-column">
+      <app-chat-view [detailsElements]="elements" />
+    </div>
+  }
+</ng-template>
+
+<ng-template #region>
+  <app-pane-sidebar-region
+    [header]="header"
+    [background]="background"
+    [primary]="primary"
+    [visualPresentation]="headerPresentation"
+    [externalPanelsToggle]="externalPanelsToggle()"
+    [onRegionElementRef]="registerPane"
+    [onHeaderElementRef]="registerHeader"
+  />
+  @if (core.presented()) {
+    <openclaw-image-lightbox
+      [item]="core.host.imageLightbox"
+      (closeRequest)="core.host.handleCloseImage()"
+    />
+    @if (pane.resetConfirmation(); as reset) {
+      @defer (on immediate) {
+        <app-chat-board-reset-confirmation (resolved)="reset.onResolve($event)" />
+      } @error {
+        <openclaw-modal-dialog
+          [label]="'lazyView.errorTitle' | t"
+          (modalCancel)="reset.onResolve(false)"
+        >
+          <app-lazy-view-error
+            closable
+            hideDetail
+            [error]="undefined"
+            [actionLabel]="'common.reload' | t"
+            (retry)="reloadPage()"
+            (dismiss)="reset.onResolve(false)"
+          />
+        </openclaw-modal-dialog>
+      }
+    }
+    <app-chat-provider-review-dialog [owner]="pane.features.providerReview" />
+    @if (pane.capabilityDialogs(); as dialogs) {
+      <app-chat-composer-capability-dialogs [dialogs]="dialogs" />
+    }
+  }
+</ng-template>
+
+@if (reader()) {
+  <section class="chat-subagent-detail"><ng-container *ngTemplateOutlet="region" /></section>
+} @else {
+  <ng-container *ngTemplateOutlet="region" />
+}

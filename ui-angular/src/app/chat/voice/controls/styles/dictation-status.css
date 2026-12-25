@@ -1,0 +1,33 @@
+/* From .agent-chat__dictation-status in ui/src/styles/chat/composer.css. */
+.agent-chat__dictation-status {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding-inline-start: 8px;
+  font-size: 12px;
+
+  & > .agent-chat__voice-activity {
+    flex: 1;
+  }
+}
+
+.agent-chat__dictation-phase {
+  --text-shimmer-duration: 4s;
+
+  color: var(--muted);
+}
+
+/* The moving meter shows it, and there is no room for both. It is still announced. */
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .agent-chat__dictation-phase--listening {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

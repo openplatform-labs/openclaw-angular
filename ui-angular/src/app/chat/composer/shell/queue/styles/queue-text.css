@@ -1,0 +1,56 @@
+/* From composer-queue-content.css, composer-skill-reference.css and text-overflow.css of ui/src. */
+.chat-queue__text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--chat-text);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.chat-queue__mention {
+  display: inline-block;
+  max-width: 100%;
+  line-height: normal;
+}
+
+.chat-queue__text .chat-composer-skill {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 0.2em;
+  border-radius: var(--radius-sm);
+  background: var(--person-reference-bg);
+  color: var(--chat-text-link, var(--link));
+  font-weight: 550;
+  line-height: normal;
+  overflow-wrap: anywhere;
+
+  & > svg {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-end: 0.22em;
+    vertical-align: calc((1cap - 1em) / 2);
+  }
+}
+
+@media (max-width: 560px) {
+  .chat-queue__text {
+    display: block;
+    white-space: nowrap;
+    text-overflow: clip;
+
+    &[data-text-overflow="inline"] {
+      mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+
+      &:dir(rtl) {
+        mask-image: linear-gradient(to left, black calc(100% - 16px), transparent);
+      }
+    }
+  }
+}

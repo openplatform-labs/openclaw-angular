@@ -1,0 +1,232 @@
+@let header = props();
+@let phone = mobile();
+<div
+  #root
+  class="chat-pane__responsive-header"
+  role="group"
+  tabindex="-1"
+  [class.chat-pane__header]="!phone"
+  [class.agent-chat__header--mobile]="phone"
+  [class.mobile-header--incognito]="phone && composition.incognito()"
+  [class.chat-pane__header--mobile]="!phone && header.mergedChrome"
+  [class.chat-pane__header--agent]="!phone && header.agent !== undefined && header.mergedChrome"
+  [class.chat-pane__header--closable]="header.onClosePane !== undefined"
+  [class.chat-pane__header--stacked-status]="stackedStatus()"
+  [attr.inert]="phone && !composition.presented() ? '' : null"
+  [attr.aria-label]="(phone ? undefined : header.agent?.name) ?? header.title"
+  (mousedown)="dragWindow($event)"
+>
+  <ng-template #incognito>
+    @if (composition.incognito()) {
+      <button
+        appIconButton
+        [class]="phone ? 'mobile-header__control mobile-header__incognito' : 'chat-pane__incognito'"
+        [icon]="icons.incognito"
+        [label]="'sessionsView.incognitoLabel' | t"
+        [tooltip]="false"
+        [appTooltip]="'sessionsView.incognitoDescriptionTooltip' | t"
+        [appTooltipOptions]="{ placement: 'bottom', openOnClick: true }"
+      ></button>
+    }
+  </ng-template>
+  <ng-template #navigationHint>
+    <app-shortcut-hint
+      [label]="(header.navDrawerOpen ? 'nav.collapse' : 'nav.expand') | t"
+      [combo]="toggleSidebar"
+    />
+  </ng-template>
+
+  <div [class]="phone ? 'mobile-header__leading' : 'chat-pane__header-leading'">
+    @if (phone) {
+      <button
+        appMobileNavToggle
+        class="mobile-header__navigation"
+        [open]="header.navDrawerOpen ?? false"
+      ></button>
+      <ng-container [ngTemplateOutlet]="incognito" />
+    } @else if (header.mergedChrome) {
+      <button
+        appMobileNavToggle
+        class="chat-pane__nav-toggle"
+        [open]="header.navDrawerOpen ?? false"
+        [status]="header.gatewayStatus?.kind"
+        [appTooltip]="navigationHint"
+      ></button>
+    }
+    @if (phone || !header.agent || !header.mergedChrome || header.editing) {
+      <app-identity-crumbs [header]="header" [mobileHost]="phone" />
+    }
+    @if (slots().peopleGrid; as peopleGrid) {
+      @if (composition.peopleGrid(); as people) {
+        <div class="mobile-header__people">
+          <ng-container
+            [ngTemplateOutlet]="peopleGrid"
+            [ngTemplateOutletContext]="{ $implicit: people }"
+          />
+        </div>
+      }
+    }
+    <div [class]="phone ? 'mobile-header__capsule' : 'chat-pane__identity-actions'">
+      @if (phone) {
+        <app-mobile-header-panel-controls
+          [compactActions]="composition.compactActions()"
+          [panelsOpen]="composition.panelsOpen()"
+          [onOpenDashboard]="header.onOpenDashboard"
+          [onOpenPanels]="composition.openPanels"
+        />
+      }
+      <span [class]="phone ? 'mobile-header__actions' : 'chat-pane__menu-slot'">
+        @if (hasMenu()) {
+          <openclaw-chat-header-session-menu [header]="header" [phone]="composition.menu()" />
+        }
+      </span>
+      @if (offlineMachine(); as machine) {
+        <span #device class="chat-pane__device-offline" role="status" aria-live="polite">
+          <svg [appIcon]="icons.machine"></svg>
+          <app-hover-marquee class="chat-pane__device-name" [host]="device">{{
+            machine
+          }}</app-hover-marquee>
+          <span aria-hidden="true">·</span>
+          <span>{{ "sessionsView.machineOffline" | t }}</span>
+        </span>
+      }
+    </div>
+    @if (!phone && header.publicAccessIndicator; as access) {
+      <app-chat-session-public-indicator [state]="access.state" />
+    }
+    @if (owner(); as owner) {
+      <openclaw-person-avatar-link standalone [link]="owner.link">
+        <openclaw-session-owner-chip
+          size="header"
+          [owner]="owner.actor"
+          [attribution]="owner.attribution"
+          [viewingNow]="header.ownerViewing"
+        />
+      </openclaw-person-avatar-link>
+    }
+    @if (participants(); as participants) {
+      <openclaw-viewer-facepile
+        class="chat-pane__participants"
+        [staticParticipants]="participants"
+        [totalCount]="participantCount()"
+        [maxVisible]="4"
+        [personActivity]="header.personActivity"
+      />
+    }
+    @if (!phone && header.detailsControl?.nativePresentation !== "desktop") {
+      @if (header.placementControl; as placement) {
+        <app-chat-pane-placement [placement]="placement" />
+      }
+    }
+  </div>
+
+  @if (!phone && header.mergedChrome && header.agent; as agent) {
+    <div class="chat-pane__header-agent">
+      <app-agent-crumb [header]="header" [agent]="agent" />
+    </div>
+  }
+
+  <div class="chat-pane__header-trailing">
+    @if (header.panelActionDestinations?.main) {
+      <app-chat-panel-header-actions [headerLink]="layout().mainHeaderLink" />
+    }
+    @if (header.onToggleConversation; as toggle) {
+      <button
+        type="button"
+        class="chat-pane__chat-toggle"
+        [attr.aria-pressed]="header.conversationVisible === true"
+        [title]="
+          (header.conversationVisible ? 'chat.sidePanel.hideChat' : 'chat.sidePanel.showChat') | t
+        "
+        (click)="toggle()"
+      >
+        <svg [appIcon]="icons.conversation"></svg>
+        <span>{{ "chat.sidePanel.conversation" | t }}</span>
+      </button>
+    }
+    <div class="chat-pane__actions">
+      @if (!header.mergedChrome) {
+        <app-pane-connection [status]="header.gatewayStatus" />
+      }
+      @if (!header.narrow && showsSubagents()) {
+        <app-running-subagents [count]="header.runningSubagentCount" />
+      }
+      @if (header.runAction; as run) {
+        <app-pane-subagent-stop (abort)="run.onAbort()" />
+      }
+      @if (!phone) {
+        <ng-container [ngTemplateOutlet]="incognito" />
+      }
+      @if (!header.mergedChrome && header.presence; as presence) {
+        <app-pane-header-presence
+          [staticUsers]="presence.staticUsers"
+          [totalCount]="presence.totalCount"
+          [personActivity]="presence.personActivity"
+        />
+      }
+      @if (header.sharingControl; as sharing) {
+        <app-chat-session-sharing [sharing]="sharing" />
+      } @else if (!header.narrow && header.sharingPlaceholder) {
+        <app-chat-session-sharing-placeholder [display]="header.sharingPlaceholder" />
+      }
+      @if (header.detailsControl && slots().details; as details) {
+        <ng-container
+          [ngTemplateOutlet]="details"
+          [ngTemplateOutletContext]="{ $implicit: composition.details() }"
+        />
+      }
+      @if (
+        !header.session &&
+          (header.mergedChrome || header.detailsControl?.externalTrigger) &&
+          header.onOpenDetails;
+        as openDetails
+      ) {
+        <button
+          #details
+          type="button"
+          class="chat-details-toggle"
+          [attr.aria-label]="'chat.sessionDetails.title' | t"
+          (click)="openDetails(details)"
+        >
+          @if (header.mergedChrome) {
+            <svg [appIcon]="icons.details"></svg>
+            <span>{{ "chat.sessionDetails.title" | t }}</span>
+          } @else {
+            <app-details-glyph />
+          }
+        </button>
+      }
+      @if (header.mergedChrome && !phone) {
+        <app-chat-pane-layout-menu [props]="phoneLayout()" />
+      }
+      @if (!header.mergedChrome && !header.externalPanelsToggle && header.onToggleSidePanel) {
+        <button
+          appIconButton
+          class="chat-pane__panels-toggle"
+          [size]="28"
+          [label]="'chat.sessionHeader.panels' | t"
+          [icon]="sideOpen() ? icons.panelsActive : icons.panels"
+          [attr.aria-expanded]="sideOpen()"
+          (click)="header.onToggleSidePanel()"
+        ></button>
+      }
+    </div>
+    @if (!header.mergedChrome && header.onClosePane; as close) {
+      <button
+        appIconButton
+        class="chat-pane__close"
+        [icon]="icons.close"
+        [label]="'chat.splitView.closePane' | t"
+        [tooltip]="false"
+        [disabled]="header.actionsDisabled === true"
+        (click)="close(header.paneId)"
+      ></button>
+    }
+  </div>
+  @if (composition.notice(); as notice) {
+    <app-mobile-header-notice [notice]="notice" />
+  }
+  @if (!phone && header.narrow && showsSubagents()) {
+    <app-running-subagents [count]="header.runningSubagentCount" />
+  }
+</div>

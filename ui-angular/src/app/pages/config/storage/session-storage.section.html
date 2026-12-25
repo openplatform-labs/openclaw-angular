@@ -1,0 +1,106 @@
+<app-settings-page>
+  <div class="settings-stack" [attr.id]="targetId">
+    <app-settings-section
+      [heading]="'configView.sessionStorage.title' | t"
+      [description]="'configView.sessionStorage.description' | t"
+    >
+      <app-refresh-button
+        data-section-action
+        [label]="'common.refresh' | t"
+        [busy]="storage.pending()"
+        [disabled]="!storage.available()"
+        (refresh)="storage.refresh()"
+      />
+      @if (storage.status(); as status) {
+        <app-storage-inventory [status]="status" />
+      } @else if (storage.missing(); as missing) {
+        <app-settings-empty
+          ><span [attr.role]="missing.failed ? 'alert' : 'status'">{{
+            missing.message
+          }}</span></app-settings-empty
+        >
+      } @else {
+        <app-settings-skeleton [rows]="5" />
+      }
+    </app-settings-section>
+
+    <app-settings-section [heading]="'configView.sessionStorage.automatic' | t">
+      <app-settings-toggle-row
+        setting="session.maintenance.coldStorage.enabled"
+        [label]="'configView.sessionStorage.enabled' | t"
+        [description]="'configView.sessionStorage.enabledHint' | t"
+        [checked]="storage.policy().enabled"
+        [disabled]="storage.disabled()"
+        (checkedChange)="storage.setEnabled($event)"
+      />
+      <app-settings-row
+        setting="session.maintenance.coldStorage.afterDays"
+        stacked="narrow"
+        [label]="'configView.sessionStorage.afterDays' | t"
+        [description]="'configView.sessionStorage.afterDaysHint' | t"
+      >
+        <input
+          #daysField
+          type="number"
+          class="settings-input"
+          min="1"
+          step="1"
+          required
+          [attr.max]="maxDays"
+          [attr.aria-label]="'configView.sessionStorage.afterDays' | t"
+          [disabled]="storage.disabled()"
+          (input)="storage.editDays(daysField.value)"
+          (change)="saveDays()"
+          (blur)="storage.settleDays()"
+        />
+        @if (storage.policy().afterDays !== undefined) {
+          <button
+            appButton
+            type="button"
+            kind="ghost"
+            aria-describedby="session.maintenance.coldStorage.afterDays-title"
+            [disabled]="storage.disabled()"
+            (click)="storage.useDefaultDays()"
+          >
+            {{ "configForm.useDefaultValue" | t: { value: defaultDays } }}
+          </button>
+        }
+      </app-settings-row>
+      <app-settings-row
+        setting="aiAgents.sessionStorageRunNow"
+        [label]="'configView.sessionStorage.runNow' | t"
+        [description]="storage.outcome() ?? ('configView.sessionStorage.runHint' | t)"
+      >
+        <span class="sr-only" role="status">{{
+          storage.running() ? ("configView.sessionStorage.running" | t) : (storage.outcome() ?? "")
+        }}</span>
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [busy]="storage.running()"
+          [disabled]="!storage.canRun() && !storage.running()"
+          (click)="storage.run()"
+        >
+          {{ "configView.sessionStorage.runNow" | t }}
+        </button>
+      </app-settings-row>
+    </app-settings-section>
+
+    <p class="settings-page__intro">
+      {{ "configView.sessionStorage.backupHint" | t }}
+      <app-learn-more-link [url]="docsUrl" />
+    </p>
+    <app-backups-settings />
+  </div>
+</app-settings-page>
+<app-settings-page>
+  <app-settings-disclosure
+    setting="aiAgents.sessionStorageAdvanced"
+    kind="sections"
+    [label]="'configView.sessionStorage.advanced' | t"
+    [open]="page.view.frame()?.advancedExpanded ?? false"
+  >
+    <app-config-editor-form [editor]="page.editor" />
+  </app-settings-disclosure>
+</app-settings-page>

@@ -1,0 +1,177 @@
+openclaw-multi-select {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.multi-select {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--settings-control-height, var(--picker-field-height));
+  padding-block: 2px;
+  padding-inline: var(--field-padding-inline) calc(var(--field-padding-inline) + 24px);
+  color: var(--text);
+  cursor: text;
+
+  /* The field holds the focus, not the bare input in it. */
+  &:has(.multi-select__input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &:where([data-disabled]) {
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+
+    .multi-select__chip {
+      opacity: 0.5;
+    }
+
+    .multi-select__chevron {
+      color: var(--cds-icon-disabled);
+    }
+  }
+
+  /* The chips start where the text of an empty field starts minus their own padding. */
+  &:has(.multi-select__chip) {
+    padding-inline-start: 4px;
+  }
+}
+
+.multi-select__input,
+.multi-select__input:focus-visible {
+  flex: 1 1 120px;
+  min-width: 120px;
+  padding: 3px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--field-font-size);
+
+  @media (pointer: coarse) {
+    font-size: max(var(--field-font-size), var(--control-ui-input-text-size));
+  }
+}
+
+/* Beside the chips there is no placeholder to show. */
+.multi-select__chip ~ .multi-select__input {
+  flex-basis: 64px;
+  min-width: 64px;
+  padding-inline-start: 2px;
+}
+
+.multi-select__input::placeholder {
+  color: var(--cds-text-placeholder);
+  opacity: 1;
+}
+
+.multi-select__chevron {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--field-padding-inline);
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  color: var(--cds-icon-primary);
+  pointer-events: none;
+
+  .multi-select--open & svg {
+    rotate: 180deg;
+  }
+}
+
+/* The look of cds-dismissible-tag, whose close button cannot be used here. */
+.multi-select__chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 24px;
+  padding-inline: 8px 0;
+  border-radius: var(--radius-full);
+  background: var(--cds-tag-background-gray);
+  color: var(--cds-tag-color-gray);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.4;
+}
+
+.multi-select__chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-select__remove {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--cds-tag-hover-gray);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    &::after {
+      position: absolute;
+      inset: -6px -3px;
+      content: "";
+    }
+  }
+}
+
+.picker-select__menu.multi-select__menu.oc-overlay {
+  width: anchor-size(width);
+  max-height: min(320px, calc(100dvh - 16px));
+}
+
+.multi-select__menu {
+  /* Artwork of 16px, as in the chips. */
+  --picker-icon-inset: 24px;
+
+  /* `aria-selected` is the highlighted row here, and a weight that follows it would move the text. */
+  .picker-select__option[aria-selected="true"] .picker-select__label {
+    font-weight: inherit;
+  }
+}
+
+@media (forced-colors: active) {
+  .multi-select:focus-within,
+  .multi-select--open {
+    outline: 2px solid SelectedItem;
+    outline-offset: 2px;
+  }
+
+  .multi-select__chip {
+    border: 1px solid CanvasText;
+  }
+}

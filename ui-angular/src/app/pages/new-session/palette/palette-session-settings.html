@@ -1,0 +1,126 @@
+@let shown = view();
+@let id = session().id;
+<button
+  type="button"
+  class="palette-session-settings__trigger"
+  [id]="id + '-settings-trigger'"
+  [appPopoverTrigger]="settings"
+  [attr.aria-label]="'commandPalette.newSessionSettings' | t"
+  [attr.title]="'commandPalette.newSessionSettings' | t"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 7h8m4 0h4M4 17h2m4 0h10" />
+    <circle cx="14" cy="7" r="2" />
+    <circle cx="8" cy="17" r="2" />
+  </svg>
+</button>
+<app-popover
+  #settings
+  panelClass="palette-session-settings"
+  placement="bottom-start"
+  [panelId]="id + '-settings-popover'"
+  [label]="'commandPalette.newSessionSettings' | t"
+  [open]="settingsOpen()"
+  (openChange)="settingsChanged($event)"
+>
+  <ng-template appPopoverBody>
+    <div class="palette-session-settings__content" (keydown)="keydown($event)">
+      <div class="palette-session-settings__title">
+        {{ "commandPalette.newSessionSettings" | t }}
+      </div>
+      <div class="palette-session-settings__agent">
+        <app-new-session-agent-select [params]="agent()" />
+      </div>
+      <div class="palette-session-settings__footer" [attr.aria-busy]="saving()">
+        <div
+          class="palette-session-settings__remember"
+          [attr.title]="remembered().available ? null : ('commandPalette.rememberUnavailable' | t)"
+        >
+          <app-checkbox
+            [checked]="remembered().checked"
+            [accept]="changeRemember"
+            [disabled]="shown.locked || !remembered().available"
+          >
+            <app-shortcut-text
+              [text]="'commandPalette.rememberSettings' | t: { shortcut: '{shortcut}' }"
+              [shortcut]="paletteKeys"
+              >{{ "commandPalette.rememberSettingsNoShortcut" | t }}</app-shortcut-text
+            >
+          </app-checkbox>
+        </div>
+        @if (remembered().failed) {
+          <div class="palette-session-settings__error" role="alert">
+            <span>{{ "commandPalette.settingsSaveFailed" | t }}</span>
+            <button
+              appButton
+              type="button"
+              kind="secondary"
+              data-settings-control
+              (click)="retry()"
+            >
+              {{ "common.retry" | t }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </ng-template>
+</app-popover>
+<button
+  type="button"
+  class="palette-session-settings__workspace"
+  [id]="id + '-project-trigger'"
+  [appPopoverTrigger]="project"
+  [attr.aria-label]="('sessionHovercard.projectLabel' | t) + ': ' + shown.description"
+  [attr.title]="shown.description"
+  [disabled]="shown.locked"
+>
+  <svg [appIcon]="shown.worktree ? icons.worktree : icons.folder"></svg>
+  <span>{{ shown.project }}</span>
+  <svg class="palette-session-settings__chevron" [appIcon]="icons.chevron"></svg>
+</button>
+<app-popover
+  #project
+  panelClass="palette-session-settings palette-session-project"
+  placement="bottom-start"
+  [panelId]="id + '-project-popover'"
+  [label]="'sessionHovercard.projectLabel' | t"
+  [disabled]="shown.locked"
+  [open]="projectOpen()"
+  (openChange)="projectChanged($event)"
+>
+  <ng-template appPopoverBody>
+    <div class="palette-session-settings__content" (keydown)="keydown($event)">
+      @if (required(); as placement) {
+        <app-required-session-placement [placement]="placement" />
+      } @else {
+        @if (projectOpen()) {
+          <app-palette-places
+            [session]="session()"
+            [(query)]="query"
+            (chosen)="choosePlace($event)"
+          />
+        }
+        @if (shown.worktreeOffered) {
+          <button
+            type="button"
+            role="switch"
+            class="palette-session-settings__row palette-session-settings__worktree"
+            data-settings-control
+            [attr.aria-checked]="shown.worktree"
+            [attr.aria-label]="'newSession.checkoutWorktree' | t"
+            [attr.title]="shown.worktreeReason"
+            [disabled]="shown.worktreeLocked"
+            (click)="toggleWorktree()"
+          >
+            <span class="palette-session-settings__icon" aria-hidden="true">
+              <svg [appIcon]="icons.worktree"></svg>
+            </span>
+            <span>{{ "newSession.checkoutWorktree" | t }}</span>
+            <app-switch-indicator [checked]="shown.worktree" />
+          </button>
+        }
+      }
+    </div>
+  </ng-template>
+</app-popover>

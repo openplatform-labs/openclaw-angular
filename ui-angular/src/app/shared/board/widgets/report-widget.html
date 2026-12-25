@@ -1,0 +1,81 @@
+@if (content().report; as report) {
+  <article
+    class="board-report"
+    [attr.aria-label]="widget()?.title ?? ('board.widget.kindReport' | t)"
+  >
+    @for (block of report.blocks; track $index) {
+      @switch (block.type) {
+        @case ("text") {
+          <section>
+            @if (block.title) {
+              <h3>{{ block.title }}</h3>
+            }
+            <p class="board-report__text">{{ block.text }}</p>
+          </section>
+        }
+        @case ("metrics") {
+          <dl class="board-report__metrics">
+            @for (item of block.items; track $index) {
+              <div>
+                <dt>{{ item.label }}</dt>
+                <dd>{{ item.value }}</dd>
+                @if (item.detail) {
+                  <dd class="board-report__metric-detail">{{ item.detail }}</dd>
+                }
+              </div>
+            }
+          </dl>
+        }
+        @case ("table") {
+          <div class="board-report__table">
+            <table [class.settings-table--stacked]="block.columns.length > 3">
+              @if (block.title) {
+                <caption>
+                  {{ block.title }}
+                </caption>
+              }
+              <thead>
+                <tr>
+                  @for (column of block.columns; track $index) {
+                    <th scope="col">{{ column }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of block.rows; track $index) {
+                  <tr>
+                    @for (cell of row; track $index) {
+                      <td [attr.data-label]="block.columns[$index]">{{ cell }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ("chart") {
+          <app-report-chart [block]="block" />
+        }
+        @case ("links") {
+          <section>
+            @if (block.title) {
+              <h3>{{ block.title }}</h3>
+            }
+            <ul class="board-report__links">
+              @for (item of block.items; track $index) {
+                <li>
+                  <a target="_blank" rel="noopener noreferrer" [href]="item.url">{{ item.label }}</a>
+                  @if (item.detail) {
+                    <span>{{ item.detail }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  </article>
+} @else {
+  <app-board-widget-error [error]="content().error" />
+}

@@ -1,0 +1,209 @@
+.chat-controls__runtime-row {
+  anchor-name: --chat-runtime-bar;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 32px;
+  margin-top: 6px;
+  padding: 0 4px 0 10px;
+  border-radius: min(11px, var(--radius-menu-item));
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.chat-controls__settings-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chat-controls__runtime-segments {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0;
+  background: none;
+}
+
+.chat-controls__runtime-option {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: min(8px, var(--radius-menu-item));
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.chat-controls__runtime-option--active {
+  background: var(--card);
+  color: var(--text-strong);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 0 0 0.5px var(--border);
+}
+
+:root[data-theme-mode="dark"] .chat-controls__runtime-option--active {
+  background: var(--menu-selected);
+  box-shadow: none;
+}
+
+.chat-controls__runtime-option:not(.chat-controls__runtime-option--active):not(
+    [aria-disabled="true"]
+  ):hover {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text-strong);
+}
+
+.chat-controls__runtime-option[aria-disabled="true"] {
+  color: color-mix(in srgb, var(--muted) 42%, transparent);
+  cursor: not-allowed;
+}
+
+.chat-controls__runtime-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--muted) 62%, transparent);
+}
+
+.chat-controls__model-menu .chat-controls__runtime-info svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.75;
+}
+
+.chat-controls__runtime-info:is(:hover, :focus-visible) {
+  color: var(--muted);
+}
+
+.chat-controls__runtime-info[aria-expanded="true"] {
+  color: var(--text);
+}
+
+.chat-controls__settings-popover {
+  &.chat-controls__runtime-details {
+    --oc-overlay-enter-translate: 0 4px;
+    position-area: none;
+    position-try-fallbacks: none;
+    inset: auto;
+    left: anchor(--chat-runtime-bar left);
+    bottom: calc(anchor(--chat-runtime-bar top) + 6px);
+    width: anchor-size(--chat-runtime-bar width);
+    margin: 0;
+    transform-origin: bottom left;
+  }
+}
+
+.chat-controls__runtime-details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 10px 10px;
+}
+
+.chat-controls__runtime-detail-label {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.chat-controls__runtime-detail-copy {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 17px;
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-controls__runtime-option {
+    animation: none;
+    transition: none;
+  }
+}
+
+.chat-controls__runtime-details-header {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .chat-controls__runtime-row {
+    height: 40px;
+  }
+
+  .chat-controls__runtime-segments,
+  .chat-controls__runtime-option {
+    height: 30px;
+  }
+
+  .chat-controls__runtime-option {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .chat-controls__runtime-info {
+    width: 28px;
+    height: 28px;
+    margin: -7px;
+  }
+
+  .chat-controls__model-menu .chat-controls__runtime-info svg,
+  .chat-controls__model-menu .chat-controls__runtime-details-close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .chat-controls__runtime-details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .chat-controls__runtime-details-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--muted);
+
+    &:hover {
+      background: var(--menu-hover);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-controls__runtime-option--active {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

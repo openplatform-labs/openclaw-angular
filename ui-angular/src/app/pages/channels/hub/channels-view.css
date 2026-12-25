@@ -1,0 +1,26 @@
+.channels-empty {
+  display: grid;
+  place-items: center;
+  padding-top: var(--space-4);
+
+  .settings-empty {
+    padding-top: var(--space-1);
+  }
+}
+
+/* As large as the pictures of the channels above it. */
+.channels-browse {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--cds-icon-secondary);
+
+  > svg {
+    width: 20px;
+    height: 20px;
+  }
+}

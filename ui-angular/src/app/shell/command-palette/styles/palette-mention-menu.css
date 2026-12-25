@@ -1,0 +1,111 @@
+/* .mention-menu in the palette, from ui/src/styles/chat/composer.css and mention-menu.css. */
+:host {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(42vh, 336px);
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+
+.list {
+  min-height: 0;
+  margin: 6px;
+  padding-inline-end: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &[data-scrollable] {
+    padding-inline-end: 6px;
+  }
+
+  &[data-scrollable][data-at-start]:not([data-at-end]) {
+    mask-image: linear-gradient(black calc(100% - 10px), transparent);
+  }
+
+  &[data-scrollable]:not([data-at-start], [data-at-end]) {
+    mask-image: linear-gradient(transparent, black 10px calc(100% - 10px), transparent);
+  }
+
+  &[data-scrollable][data-at-end]:not([data-at-start]) {
+    mask-image: linear-gradient(transparent, black 10px);
+  }
+}
+
+.wraps ::ng-deep .oc-menu-heading__label {
+  white-space: normal;
+}
+
+.retry {
+  margin: 8px;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: 22px minmax(0, auto) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: var(--menu-item-radius);
+
+  &[role="option"] {
+    cursor: pointer;
+  }
+
+  &.active {
+    background: var(--surface-hover);
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--chat-composer-control-text);
+
+  & openclaw-viewer-avatar {
+    width: 22px;
+    height: 22px;
+    border: 0;
+  }
+
+  & svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.name,
+.description {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--control-ui-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--text-strong);
+  font-weight: var(--control-ui-font-weight-semibold);
+}
+
+.description {
+  color: var(--muted);
+  text-align: end;
+}
+
+.line {
+  grid-column: 2 / -1;
+  width: 60%;
+  height: 12px;
+}

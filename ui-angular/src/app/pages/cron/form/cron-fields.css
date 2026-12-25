@@ -1,0 +1,61 @@
+.cron-help {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+}
+
+.cron-error {
+  color: var(--cds-text-error);
+  overflow-wrap: anywhere;
+}
+
+.cron-required-marker {
+  margin-inline-start: 3px;
+  color: var(--cds-text-error);
+  font-weight: 600;
+}
+
+/* High enough for a line below the label, so that an error moves nothing. */
+.settings-row.cron-field-row--checked {
+  min-height: calc(
+    2 * var(--space-3) + 1.35 * var(--control-ui-text-md) + 1.45 * var(--control-ui-text-sm)
+  );
+}
+
+.cron-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 280px;
+  min-width: 0;
+  max-width: 100%;
+
+  > .settings-input,
+  > .picker-select,
+  > openclaw-channel-picker {
+    width: 100%;
+  }
+}
+
+.cron-control--wide {
+  align-items: stretch;
+  width: 100%;
+}
+
+.cron-inline-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.settings-input.mono {
+  font-family: var(--mono);
+}
+
+@media (max-width: 640px) {
+  .cron-control {
+    align-items: stretch;
+    width: 100%;
+  }
+}

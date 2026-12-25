@@ -1,0 +1,86 @@
+/* The texts of a request, for the cards and for the inbox. */
+
+.exec-approval-sub {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.exec-approval-command {
+  max-height: min(40dvh, 320px);
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.exec-approval-command:focus-visible {
+  outline-offset: -2px;
+}
+
+.exec-approval-command-span {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--exec-highlight) 34%, transparent);
+  color: var(--text);
+}
+
+.exec-approval-show-all {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+.exec-approval-scope {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.exec-approval-warning {
+  margin-top: 10px;
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.exec-approval-error {
+  margin-top: 10px;
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.exec-approval-review {
+  align-self: flex-start;
+  margin-top: 8px;
+  color: var(--link);
+  font-size: 13px;
+}
+
+.exec-approval-actions > a[aria-disabled="true"],
+.sidebar-approval-row__actions > a[aria-disabled="true"] {
+  background: var(--cds-button-disabled);
+  color: var(--cds-text-on-color-disabled);
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .exec-approval-command {
+    max-height: 40dvh;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  .exec-approval-command-span {
+    background: Mark;
+    color: MarkText;
+  }
+}

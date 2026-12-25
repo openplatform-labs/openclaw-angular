@@ -1,0 +1,144 @@
+@if (setup().authorization(); as step) {
+  @switch (step.kind) {
+    @case ("unavailable") {
+      <app-settings-row info [label]="step.title ?? ''" [description]="step.description">
+        @if (!step.title) {
+          <app-settings-status
+            data-row-label
+            [kind]="step.status.kind"
+            [label]="step.status.label"
+          />
+        } @else {
+          <app-settings-status [kind]="step.status.kind" [label]="step.status.label" />
+        }
+      </app-settings-row>
+    }
+    @case ("starting") {
+      <app-settings-row info [label]="step.title">
+        <app-settings-status [kind]="step.status.kind" [label]="step.status.label" />
+        @if (step.cancel; as cancel) {
+          <cds-button size="sm" kind="tertiary" (click)="cancel.run()">{{
+            cancel.label
+          }}</cds-button>
+        }
+      </app-settings-row>
+    }
+    @case ("code") {
+      <app-settings-row info [label]="step.title">
+        <span data-row-description>
+          {{ step.description }}
+          @if (step.detail) {
+            <app-error-details [error]="step.detail" />
+          }
+        </span>
+        <app-settings-status [kind]="step.status.kind" [label]="step.status.label" />
+        <app-sign-in-link [external]="true" kind="tertiary" size="sm" [url]="step.open.href">{{
+          step.open.label
+        }}</app-sign-in-link>
+      </app-settings-row>
+      <app-settings-row info [label]="step.code.title" [description]="step.code.description">
+        <code class="settings-row__value settings-row__value--mono github-device-code">{{
+          step.code.value
+        }}</code>
+        <app-copy-button [text]="step.code.value" [label]="step.code.copyLabel" />
+      </app-settings-row>
+      <app-settings-row info [label]="step.expires.label">
+        <app-settings-value [value]="step.expires.value" />
+      </app-settings-row>
+      <app-settings-row info>
+        @if (step.cancel; as cancel) {
+          <cds-button size="sm" kind="tertiary" (click)="cancel.run()">{{
+            cancel.label
+          }}</cds-button>
+        }
+      </app-settings-row>
+    }
+    @case ("connect") {
+      <app-settings-row
+        info
+        [label]="step.failure ? '' : step.title"
+        [description]="step.failure ? null : step.hint"
+      >
+        @if (step.failure; as failure) {
+          <app-settings-status
+            data-row-label
+            [kind]="failure.status.kind"
+            [label]="failure.status.label"
+          />
+        }
+        @if (step.failure; as failure) {
+          <span data-row-description>
+            {{ failure.description }}
+            @if (failure.detail) {
+              <app-error-details [error]="failure.detail" />
+            }
+          </span>
+        }
+        <cds-button size="sm" kind="tertiary" (click)="step.start.run()">{{
+          step.start.label
+        }}</cds-button>
+        @if (step.failure && step.token; as token) {
+          <cds-button size="sm" kind="ghost" (click)="token.run()">{{ token.label }}</cds-button>
+        }
+      </app-settings-row>
+      @if (!step.failure && step.token; as token) {
+        <app-settings-row info [label]="token.title" [description]="token.hint">
+          <cds-button size="sm" kind="tertiary" (click)="token.run()">{{ token.label }}</cds-button>
+        </app-settings-row>
+      }
+    }
+  }
+}
+@if (setup().tokenForm(); as form) {
+  <div class="settings-subrows">
+    <app-settings-row
+      info
+      [label]="'agentTools.githubToken' | t"
+      [description]="'agentTools.githubTokenDesc' | t"
+    >
+      <app-settings-secret-input
+        [value]="form.token"
+        [revealed]="form.tokenVisible"
+        [disabled]="form.disabled"
+        (valueChange)="setup().setDraft('token', $event)"
+        (revealedChange)="reveal($event)"
+      />
+    </app-settings-row>
+    <app-settings-row info [label]="'agentTools.githubAuthorName' | t">
+      <cds-text-input
+        class="github-connection__field"
+        hideLabel
+        autocomplete="off"
+        size="sm"
+        [label]="'agentTools.githubAuthorName' | t"
+        [value]="form.name"
+        [disabled]="form.disabled"
+        (valueChange)="setup().setDraft('name', $event)"
+      />
+    </app-settings-row>
+    <app-settings-row info [label]="'agentTools.githubAuthorEmail' | t">
+      <cds-text-input
+        class="github-connection__field"
+        hideLabel
+        autocomplete="off"
+        size="sm"
+        [label]="'agentTools.githubAuthorEmail' | t"
+        [value]="form.email"
+        [disabled]="form.disabled"
+        (valueChange)="setup().setDraft('email', $event)"
+      />
+    </app-settings-row>
+    <app-settings-row info>
+      <cds-button
+        size="sm"
+        kind="secondary"
+        [disabled]="form.saving"
+        (click)="setup().cancelToken()"
+        >{{ "common.cancel" | t }}</cds-button
+      >
+      <cds-button size="sm" [disabled]="form.disabled" (click)="setup().save()">{{
+        form.saveLabel
+      }}</cds-button>
+    </app-settings-row>
+  </div>
+}

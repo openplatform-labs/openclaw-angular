@@ -1,0 +1,81 @@
+@let header = this.header();
+<ng-template #place>
+  @if (agent() || project() || status()) {
+    <div [class]="mobileHost() ? 'mobile-header__project' : 'chat-pane__project-row'">
+      @if (agent(); as agent) {
+        <app-agent-crumb [header]="header" [agent]="agent" />
+      } @else {
+        @if (project()) {
+          <app-project-crumb [header]="header" />
+        }
+        @if (status(); as status) {
+          <div class="mobile-connection-status"><app-gateway-status [status]="status" /></div>
+        }
+      }
+    </div>
+  }
+</ng-template>
+
+@if (mobileHost()) {
+  <div class="mobile-header__identity" [class.mobile-header__identity--title-only]="!project()">
+    <div class="mobile-header__title-row">
+      <button
+        #details
+        type="button"
+        class="mobile-header__title"
+        [disabled]="!header.onOpenDetails"
+        [attr.aria-label]="header.title + ' — ' + ('chat.details' | t)"
+        (click)="header.onOpenDetails?.(details)"
+      >
+        <app-session-title [mobileHost]="true" [header]="header" />
+      </button>
+      @if (header.publicAccessIndicator; as access) {
+        <app-chat-session-public-indicator mobile [state]="access.state" />
+      }
+    </div>
+    <ng-container [ngTemplateOutlet]="place" />
+  </div>
+} @else {
+  <div class="chat-pane__crumbs">
+    <ng-container [ngTemplateOutlet]="place" />
+    <div class="chat-pane__session-trail">
+      @if (agent() || project()) {
+        <app-crumb-separator [merged]="header.mergedChrome" />
+      }
+      @if (header.parentSession; as parent) {
+        <button
+          type="button"
+          class="chat-pane__parent-session"
+          [title]="parent.title"
+          [attr.aria-label]="'chat.sessionHeader.openParent' | t: { title: parent.title }"
+          (click)="header.onOpenParentSession(parent.key)"
+        >
+          <span class="chat-pane__parent-session-text">{{ parent.title }}</span>
+        </button>
+        <app-crumb-separator [merged]="header.mergedChrome" />
+      }
+      @if (header.editing) {
+        <app-session-rename-input
+          [renameValue]="header.renameValue"
+          [renameDisabledReason]="header.renameDisabledReason"
+          (renameInput)="header.onRenameInput($event)"
+          (commitRename)="header.onCommitRename()"
+          (cancelRename)="header.onCancelRename()"
+        />
+      } @else if (readOnly()) {
+        <span class="chat-pane__session-title" [title]="header.renameDisabledReason ?? header.title">
+          <app-session-title [mobileHost]="false" [header]="header" />
+        </span>
+      } @else {
+        <button
+          type="button"
+          class="chat-pane__session-title chat-pane__session-title-button"
+          [attr.aria-label]="'chat.sessionHeader.renameAria' | t: { title: header.title }"
+          (click)="header.onBeginRename()"
+        >
+          <app-session-title [mobileHost]="false" [header]="header" />
+        </button>
+      }
+    </div>
+  </div>
+}

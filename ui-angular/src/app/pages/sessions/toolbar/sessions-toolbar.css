@@ -1,0 +1,102 @@
+/* From ui/src/styles/sessions.css. */
+.sessions-controls {
+  button[appButton].sessions-select,
+  button[appButton].sessions-filter-popover__trigger {
+    padding-inline: 11px;
+  }
+
+  .sessions-state {
+    flex: none;
+  }
+}
+
+/* The look of cds-button on the link that starts a session. */
+.sessions-new-session {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--cds-button-primary);
+  color: var(--primary-foreground);
+  font-size: var(--cds-body-compact-01-font-size);
+  white-space: nowrap;
+
+  &:is(:hover, :active):not([aria-disabled="true"]) {
+    background: var(--cds-button-primary-hover);
+    color: var(--primary-foreground);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  &[aria-disabled="true"] {
+    background: var(--cds-button-disabled);
+    color: var(--cds-text-on-color-disabled);
+    cursor: not-allowed;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid LinkText;
+  }
+}
+
+@media (min-width: 641px) {
+  @container sessions-hub (max-width: 780px) {
+    app-sessions-toolbar .sessions-search {
+      flex: 1 1 calc(100% - 40px);
+      max-width: none;
+    }
+  }
+
+  @container sessions-hub (max-width: 600px) {
+    .sessions-controls__label {
+      display: none;
+    }
+
+    .sessions-controls button[appButton] {
+      &.sessions-select,
+      &.sessions-filter-popover__trigger {
+        padding-inline: 7px;
+      }
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  /* The search and the buttons, then the states over the whole width. */
+  .sessions-controls {
+    .sessions-controls__fill {
+      order: 2;
+      flex: 0 0 100%;
+      height: 0;
+      margin: 0;
+    }
+
+    .sessions-state {
+      order: 3;
+      flex: 1 1 auto;
+    }
+
+    .sessions-new-session {
+      order: 4;
+      height: 40px;
+    }
+  }
+
+  /* The bar at the top of the app starts sessions. Without it the button is here. */
+  :root:not(.openclaw-native-nav, .openclaw-native-web-chrome) .sessions-new-session {
+    display: none;
+  }
+}

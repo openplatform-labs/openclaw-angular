@@ -1,0 +1,90 @@
+<div class="chat-pr__publication-actions">
+  @if (publication(); as current) {
+    @if (inMenu()) {
+      <button
+        type="button"
+        class="chat-pr__create"
+        aria-haspopup="menu"
+        [attr.aria-controls]="hasActions() ? menuId() : null"
+        [attr.aria-expanded]="menu()?.isOpen() ?? false"
+        (click)="openMenu()"
+      >
+        @if (creating() || current.activity !== null) {
+          <app-spinner />
+        } @else if (warns()) {
+          <svg class="chat-pr__publication-warning" [appIcon]="icons.warning"></svg>
+        }
+        {{ stateLabel() }}
+      </button>
+    } @else {
+      <app-github-publication-action
+        [publication]="current"
+        [presented]="shown()"
+        [accountSelector]="false"
+        [publishLabel]="'chat.pullRequests.createPr' | t"
+        [pendingLabel]="'chat.pullRequests.creating' | t"
+      />
+    }
+  } @else if (branch()?.createUrl; as url) {
+    <a class="chat-pr__create" target="_blank" rel="noopener noreferrer" [href]="url">{{
+      "chat.pullRequests.createPr" | t
+    }}</a>
+  }
+  @if (hasActions()) {
+    <span class="chat-pr__actions">
+      <button
+        #trigger
+        type="button"
+        class="chat-pr__actions-trigger"
+        [attr.aria-label]="label()"
+        [appMenuTrigger]="panel"
+        [disabled]="!shown()"
+      >
+        <svg [appIcon]="icons.more"></svg>
+      </button>
+    </span>
+    <app-menu
+      #panel
+      placement="bottom-end"
+      panelClass="chat-pr-menu chat-pr-branch-menu"
+      [label]="label()"
+      [items]="items()"
+      [disabled]="!shown()"
+      (itemSelect)="select($event.detail.id)"
+    />
+  }
+</div>
+
+<ng-template #caption>
+  <div class="chat-pr-menu__caption">{{ "githubPublication.publishAsLabel" | t }}</div>
+</ng-template>
+
+<ng-template #content>
+  @if (publication(); as current) {
+    <div class="chat-pr-branch-menu__publication">
+      @if (inMenu()) {
+        <app-github-publication-action
+          [publication]="current"
+          [presented]="shown()"
+          [accountSelector]="false"
+        />
+      }
+      <app-github-publication-details menuControls [publication]="current" />
+    </div>
+  }
+  <app-pull-request-status-warning [warning]="warning()" />
+  @if (branch() && dismiss()) {
+    <div class="chat-pr-menu__group">
+      <button
+        type="button"
+        class="oc-menu-item"
+        [attr.aria-label]="'chat.pullRequests.dismissBranch' | t: { branch: branchName() }"
+        [disabled]="publication()?.activity != null"
+        (click)="hide()"
+      >
+        <span class="oc-menu-item__icon"><svg [appIcon]="icons.hide"></svg></span>
+        {{ "chat.pullRequests.hide" | t }}
+      </button>
+    </div>
+  }
+</ng-template>

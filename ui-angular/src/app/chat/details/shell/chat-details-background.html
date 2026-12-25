@@ -1,0 +1,153 @@
+<ng-template #activity>
+  @if (presented()) {
+    <app-chat-subagent-activity
+      [rows]="subagents()"
+      [presentation]="cachedActivity()"
+      [limit]="allShown() ? undefined : previewRows"
+      [onOpenSubagent]="details().onOpenSubagent"
+      [onOpenSession]="details().onSessionSelect"
+    />
+  }
+  @if (hidden() > 0) {
+    <button
+      type="button"
+      class="chat-details__more"
+      [attr.aria-expanded]="allShown()"
+      (click)="allShown.set(!allShown())"
+    >
+      {{
+        allShown()
+          ? ("chat.sessionDetails.showLess" | t)
+          : ("chat.sessionDetails.showMore" | t: { count: "" + hidden() })
+      }}
+    </button>
+  }
+  @if (details().onOpenSubagents) {
+    <button
+      type="button"
+      class="chat-details__row chat-details__navigation"
+      (click)="openSubagents()"
+    >
+      <svg [appIcon]="icons.bot"></svg>
+      <span>{{ "chat.sessionDetails.allSubagents" | t }}</span>
+      <svg [appIcon]="icons.chevronRight"></svg>
+    </button>
+  }
+</ng-template>
+
+<ng-template #caption>
+  <span class="chat-details__caption-title">{{ "chat.sessionDetails.subagents" | t }}</span>
+  <span class="chat-details__tally-summary">{{ tallySummary() }}</span>
+  <svg [appIcon]="icons.chevronDown"></svg>
+  @if (total() > 0) {
+    <span
+      class="chat-details__tally"
+      role="img"
+      [attr.aria-label]="('chat.sessionDetails.subagents' | t) + ': ' + tallySummary()"
+    >
+      @for (segment of segments(); track segment.state) {
+        <span
+          class="chat-details__tally-segment"
+          [attr.data-state]="segment.state"
+          [style.flex-grow]="segment.count"
+        ></span>
+      }
+    </span>
+  }
+</ng-template>
+
+@if (shown()) {
+  @let desktop = desktopSubagents();
+  @if (desktop && details().onOpenSubagent && details().onOpenSubagents) {
+    <details
+      appChatDetailsDesktopSection
+      section="subagents"
+      [title]="'chat.sessionDetails.subagents' | t"
+      [expanded]="desktop.expanded"
+      [presented]="presented()"
+      (expandedChange)="desktop.onExpandedChange($event)"
+    >
+      @if (!desktop.expanded) {
+        <app-chat-details-subagents
+          collapsed
+          [mobile]="false"
+          [rows]="roster()"
+          [presentation]="summary()"
+          [workingLabel]="desktop.workingLabel"
+          (openSubagent)="openSubagent($event)"
+          (openSubagents)="openCollection()"
+        />
+      }
+      <ng-template appDetailsContent>
+        <app-chat-details-subagents
+          [mobile]="false"
+          [rows]="roster()"
+          [presentation]="summary()"
+          [workingLabel]="desktop.workingLabel"
+          (openSubagent)="openSubagent($event)"
+          (openSubagents)="openCollection()"
+        />
+      </ng-template>
+    </details>
+  } @else if (desktop) {
+    <app-chat-details-background-group
+      [expanded]="desktop.expanded"
+      [presented]="presented()"
+      (expandedChange)="desktop.onExpandedChange($event)"
+    >
+      <ng-container ngProjectAs="[caption]" [ngTemplateOutlet]="caption" />
+      <ng-container [ngTemplateOutlet]="activity" />
+    </app-chat-details-background-group>
+  } @else {
+    <details class="chat-details__group" data-details-group="subagents" open>
+      <summary class="chat-details__caption chat-details__caption--tally">
+        <ng-container [ngTemplateOutlet]="caption" />
+      </summary>
+      <ng-container [ngTemplateOutlet]="activity" />
+    </details>
+  }
+}
+@if (showProcesses() && (processRows().length > 0 || processError())) {
+  <details class="chat-details__group" data-details-group="processes" open>
+    <summary class="chat-details__caption">
+      <span class="chat-details__caption-title">{{ "chat.sessionDetails.processes" | t }}</span>
+      <svg [appIcon]="icons.chevronDown"></svg>
+    </summary>
+    @if (processError(); as error) {
+      <div class="chat-summary__automation-error">
+        <span role="alert">{{ error }}</span>
+        <button type="button" class="chat-summary__automation-retry" (click)="retryProcesses()">
+          {{ "common.retry" | t }}
+        </button>
+      </div>
+    }
+    @if (processRows().length > 0) {
+      <div role="list" [attr.aria-label]="'chat.sessionDetails.processes' | t">
+        @for (row of processRows().slice(0, 2); track row.instanceId) {
+          <app-chat-details-process-row
+            hoverDescription
+            [row]="row"
+            [presentation]="processPresentation"
+            [disabled]="!presented()"
+            [openable]="!!details().onOpenProcesses"
+            (open)="openProcesses($event)"
+          />
+        }
+      </div>
+      @if (details().onOpenProcesses) {
+        <button
+          class="chat-details-processes__view-all"
+          type="button"
+          [disabled]="!presented()"
+          (click)="openProcesses()"
+        >
+          {{
+            processRows().length > 2
+              ? ("chat.sessionDetails.showMore" | t: { count: "" + (processRows().length - 2) })
+              : ("chat.processesPanel.viewAll" | t)
+          }}
+        </button>
+      }
+    }
+  </details>
+}

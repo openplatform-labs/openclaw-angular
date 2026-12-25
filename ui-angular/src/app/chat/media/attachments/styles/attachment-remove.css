@@ -1,0 +1,51 @@
+/* From ui/src/styles/chat/composer.css. */
+.chat-attachment-remove.chat-attachment-remove {
+  --icon-button-glyph: 12px;
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+  top: -13px;
+  inset-inline-end: -13px;
+  isolation: isolate;
+
+  &:hover:where(:not(:disabled)),
+  &:active:where(:not(:disabled)) {
+    background: transparent;
+  }
+}
+
+.chat-attachment-thumb:is(:hover, :focus-within) .chat-attachment-remove.chat-attachment-remove {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .chat-attachment-remove.chat-attachment-remove {
+    opacity: 1;
+  }
+}
+
+.chat-attachment-remove::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: round;
+  background:
+    linear-gradient(var(--card-highlight), var(--card-highlight)),
+    var(--chat-composer-surface, var(--popover));
+  box-shadow: var(--shadow-sm);
+}
+
+.chat-attachment-remove:hover:not(:disabled)::before {
+  background:
+    linear-gradient(var(--surface-hover), var(--surface-hover)),
+    var(--chat-composer-surface, var(--popover));
+}
+
+.chat-attachment-remove.chat-attachment-remove:disabled {
+  opacity: 0;
+  pointer-events: none;
+}

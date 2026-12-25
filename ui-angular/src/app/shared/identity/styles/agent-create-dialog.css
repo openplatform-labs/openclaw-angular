@@ -1,0 +1,82 @@
+/* From ui/src/styles/agent-create-dialog.css. */
+.oc-dialog.agent-create-dialog {
+  width: 100%;
+  height: 540px;
+  max-height: calc(100dvh - 48px);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  overflow: hidden;
+}
+
+.oc-dialog__header:has(.agent-create-dialog__templates) {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.oc-dialog__header:has(.agent-create-dialog__templates) .oc-dialog__header-actions {
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.agent-create-dialog__templates {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 28px;
+  margin-inline-end: var(--space-1);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 400px) {
+    svg {
+      display: none;
+    }
+  }
+}
+
+.agent-create-dialog__body {
+  gap: 12px;
+}
+
+.agent-create-dialog__preview {
+  display: grid;
+  min-height: 92px;
+  grid-template: 76px / 76px;
+  align-items: center;
+  place-content: center;
+}
+
+.agent-create-dialog__preview > .identity-avatar--agent {
+  width: 76px;
+  height: 76px;
+  font-size: 38px;
+}
+
+.agent-create-dialog__alert:not(:empty) {
+  padding: var(--space-2) var(--overlay-modal-padding) 0;
+}
+
+/* The label changes while a picture is generated, the button does not. */
+.agent-create-dialog__actions > [data-action="submit"] {
+  min-inline-size: 8rem;
+}

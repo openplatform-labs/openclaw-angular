@@ -1,0 +1,54 @@
+<app-settings-section [heading]="'rolesPage.newPeople' | t">
+  <app-settings-row
+    setting="gateway.roles.default"
+    stacked="narrow"
+    [label]="'rolesPage.defaultRole' | t"
+    [description]="'rolesPage.defaultRoleDescription' | t"
+  >
+    <app-settings-select
+      [value]="shownDefault()"
+      [options]="defaultOptions()"
+      [disabled]="!roles().editable()"
+      [accept]="chooseDefault"
+    />
+  </app-settings-row>
+  <app-settings-row
+    info
+    [label]="'rolesPage.githubMappings' | t"
+    [description]="'rolesPage.githubMappingsDescription' | t"
+  >
+    <app-settings-value [value]="'rolesPage.githubMappingsCount' | t: { count: mappings() }" />
+  </app-settings-row>
+</app-settings-section>
+<app-settings-section [heading]="'rolesPage.rolesHeading' | t" [count]="rows().length">
+  <cds-button
+    data-section-action
+    size="sm"
+    [disabled]="!roles().editable()"
+    (click)="create.emit()"
+    >{{ "rolesPage.newRole" | t }}</cds-button
+  >
+  @for (role of rows(); track role.name) {
+    <button appSettingsNavRow info [description]="role.facts" (navigate)="openRole.emit(role.name)">
+      <span data-row-label class="roles-list__title">
+        {{ role.name }}
+        @if (role.name === defaultRole()) {
+          <cds-tag size="sm" type="gray">{{ "rolesPage.defaultBadge" | t }}</cds-tag>
+        }
+        @if (role.admin) {
+          <cds-tag size="sm" type="red">{{ "rolesPage.adminBadge" | t }}</cds-tag>
+        }
+      </span>
+      <span class="roles-list__people">
+        <app-role-facepile [people]="role.people" />
+        <span>{{
+          role.people.length === 1
+            ? ("rolesPage.peopleCountOne" | t)
+            : ("rolesPage.peopleCount" | t: { count: role.people.length.toString() })
+        }}</span>
+      </span>
+    </button>
+  } @empty {
+    <app-settings-empty [message]="'rolesPage.empty' | t" />
+  }
+</app-settings-section>

@@ -1,0 +1,76 @@
+/* From ui/src/styles/chat/side-panel.css. */
+.side-panel__panel
+  :is(
+    openclaw-session-discussion,
+    openclaw-terminal-panel,
+    openclaw-browser-panel,
+    openclaw-desktop-panel
+  ) {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side-panel-type-option__icon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.side-panel-type-option__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text);
+}
+
+.side-panel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  padding: 28px;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.side-panel-empty__types {
+  display: grid;
+  flex-shrink: 0;
+  gap: 6px;
+  width: min(100%, 320px);
+  margin-block: auto;
+}
+
+.side-panel-empty__type {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--menu-item-height);
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--menu-item-radius);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  color: var(--text);
+  font-size: var(--control-ui-text-sm);
+  text-align: start;
+
+  &:is(:hover, :focus-visible) {
+    background: var(--bg-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  .side-panel-empty__type {
+    border: 1px solid ButtonBorder;
+  }
+}

@@ -1,0 +1,63 @@
+/* The owners in a menu of the sidebar, in ui/src/styles/session-menu.css and sidebar-menus.css. */
+.row.session-menu__label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.session-menu__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-session-sort-menu__item {
+  --oc-menu-item-padding-inline: 8px;
+
+  font-size: calc(13px * var(--control-ui-text-scale));
+}
+
+.sidebar-session-choice-submenu {
+  color: var(--text);
+
+  .oc-menu-item__label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+}
+
+.session-menu__shortcut.sidebar-session-owner-selection {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 4px;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  max-width: 96px;
+  margin-inline-end: -2px;
+  font-family: inherit;
+  font-size: var(--control-ui-text-xs);
+  text-align: center;
+
+  .viewer-avatar {
+    flex: 0 0 auto;
+    border-color: var(--bg-elevated);
+  }
+}
+
+.sidebar-session-owner-selection__name {
+  display: block;
+  flex: 1 1 auto;
+  max-width: 72px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,26 @@
+/* The chevron of everything that folds: checks, files and the diffs in comments. */
+:is(.lr-check-group, .lr-file, .lr-review-diff) > summary::-webkit-details-marker {
+  display: none;
+}
+.lr-check-group-chevron,
+.lr-file-chevron {
+  display: flex;
+  color: var(--muted);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+.lr-check-group-chevron svg,
+.lr-file-chevron svg {
+  width: 16px;
+  height: 16px;
+}
+.lr-check-group[open] .lr-check-group-chevron,
+.lr-file[open] > summary .lr-file-chevron,
+.lr-review-diff[open] > summary .lr-file-chevron {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lr-check-group-chevron,
+  .lr-file-chevron {
+    transition: none;
+  }
+}

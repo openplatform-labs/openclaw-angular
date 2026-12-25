@@ -1,0 +1,136 @@
+.plugin-install-action__popup {
+  --oc-overlay-distance: 16px;
+  --oc-popover-padding: 0;
+
+  overflow: visible;
+
+  /* The mouse can cross the space between the button and the progress. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -16px 0;
+  }
+}
+
+.plugin-install-progress {
+  display: block;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: calc(100vw - 24px);
+  max-height: min(var(--oc-overlay-available-height, 420px), calc(100dvh - 16px));
+  padding: 20px;
+  overflow-y: auto;
+  color: var(--text);
+  font-size: 13px;
+
+  .header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+
+    strong {
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+  }
+
+  .duration {
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .recovery,
+  .detail {
+    margin: 16px 0 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .detail {
+    white-space: pre-wrap;
+
+    summary {
+      min-height: 24px;
+      cursor: pointer;
+    }
+
+    p {
+      margin: 4px 0 0;
+    }
+  }
+
+  ol {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 18px 0 0;
+    list-style: none;
+
+    &:empty {
+      padding: 0;
+    }
+  }
+
+  li {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .mark {
+    display: grid;
+    flex: 0 0 16px;
+    place-items: center;
+    box-sizing: border-box;
+    height: 16px;
+    border-radius: 50%;
+
+    svg {
+      width: 10px;
+      height: 10px;
+      stroke-width: 2.5;
+    }
+  }
+
+  [data-status="started"] {
+    color: var(--text-strong);
+    font-weight: 600;
+
+    .mark {
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+  }
+
+  [data-status="completed"] .mark {
+    background: var(--ok);
+    color: var(--bg);
+  }
+
+  [data-status="failed"] {
+    color: var(--warn);
+
+    .mark {
+      border: 1px solid;
+      font-size: 10px;
+      font-weight: 700;
+    }
+  }
+
+  @media (max-width: 400px) {
+    padding: 16px;
+    font-size: 12px;
+  }
+
+  @media (forced-colors: active) {
+    .mark {
+      border: 1px solid CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

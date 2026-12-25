@@ -1,0 +1,166 @@
+@let current = drawn();
+@let place = rect();
+@let actions = callbacks();
+@if (current && place && actions) {
+  <section
+    #root
+    class="board-widget"
+    role="listitem"
+    data-test-id="board-widget"
+    [class.board-widget--page-chrome]="pageChrome()"
+    [class.board-widget--dragging]="dragging()"
+    [class.board-widget--fixed-report]="fixedReport()"
+    [class.board-widget--fit-content]="contribution()?.fitsContent === true"
+    [class.board-widget--card]="presentation() === 'card'"
+    [class.board-widget--frameless]="presentation() === 'frameless'"
+    [class.board-widget--full-bleed]="presentation() === 'full-bleed'"
+    [style.grid-column]="place.x + 1 + ' / span ' + place.w"
+    [style.grid-row]="place.y + 1 + ' / span ' + place.h"
+    [style.--board-widget-rows]="place.h"
+    [style.--board-widget-order]="positionInSet()"
+    [style.height]="exactHeight()"
+    [style.align-self]="exactHeight() ? 'start' : null"
+    [attr.tabindex]="focusTabIndex()"
+    [attr.aria-posinset]="positionInSet()"
+    [attr.aria-setsize]="setSize()"
+    [attr.aria-label]="
+      !canMutate() || pageChrome() ? label() : ('board.widget.cellLabel' | t: { title: label() })
+    "
+    [attr.data-widget-name]="current.name"
+    (focus)="actions.focusChanged(current.name)"
+    (keydown)="keyDown($event)"
+  >
+    @if (!pageChrome()) {
+      <div class="board-widget__chrome">
+        <header class="board-widget__bar" [style.padding-inline-start]="fillsPage() ? '16px' : null">
+          @if (canMutate() && !fillsPage()) {
+            <span
+              class="board-widget__drag-handle"
+              aria-hidden="true"
+              (pointerdown)="actions.movePointerDown(current, $event)"
+            >
+              <span aria-hidden="true">⠿</span>
+            </span>
+          }
+          <span class="board-widget__title" [attr.title]="label()">{{ label() }}</span>
+          @if (current.contentKind !== "plugin" || contribution()) {
+            <span class="board-widget__kind">{{
+              current.contentKind === "mcp-app"
+                ? ("board.widget.kindMcp" | t)
+                : contribution()?.label || ("board.widget.kindHtml" | t)
+            }}</span>
+          }
+          <app-board-granted-badge [widget]="current" />
+          @if (canMutate() && (!fixedReport() || reportEntered())) {
+            <app-board-widget-menu
+              [widget]="layoutPreview() ?? current"
+              [tabs]="tabs()"
+              [disabled]="busy() || actionPending()"
+              (choice)="selectMenuItem($event)"
+            />
+          }
+        </header>
+      </div>
+    }
+    <div
+      class="board-widget__body"
+      [class.board-widget__body--scrollable]="scrollable()"
+      [class.board-widget__body--card]="presentation() === 'card'"
+      [class.board-widget__body--fixed-report]="fixedReport()"
+    >
+      @switch (body()) {
+        @case ("error") {
+          <app-board-widget-error
+            [error]="frameFailure()"
+            [retryable]="frameRetryable()"
+            (retry)="actions.frameLoadFailed(current.name)"
+          />
+        }
+        @case ("app") {
+          <app-board-mcp-app-content
+            [widget]="current"
+            [sessionKey]="sessionKey()"
+            [appView]="app().state"
+            [active]="app().active"
+            [loading]="app().loading"
+            [nearVisible]="app().nearVisible"
+            [busy]="unavailable()"
+            (expired)="resources()?.appView.expire()"
+            (retry)="resources()?.appView.retry()"
+            (remove)="removeWidget()"
+            (retired)="appRetired()"
+          >
+            <ng-container [ngTemplateOutlet]="access" />
+          </app-board-mcp-app-content>
+        }
+        @case ("access") {
+          <ng-container [ngTemplateOutlet]="access" />
+        }
+        @case ("plugin") {
+          <app-board-widget-plugin
+            [widget]="current"
+            [contribution]="contribution()"
+            [session]="session()"
+            [active]="active()"
+            [contentActive]="active() && (!fixedReport() || reportEntered())"
+            [canMutate]="canMutate()"
+            [canGrant]="canGrant()"
+            [busy]="unavailable()"
+            (remove)="removeWidget()"
+          />
+        }
+        @case ("frame") {
+          @if (resources(); as owned) {
+            @if (frameView(); as view) {
+              <app-board-widget-frame [owner]="owned.frame" [widget]="current" [view]="view" />
+            }
+          }
+        }
+      }
+      @if (actionFailure() && current.grantState !== "pending") {
+        <div class="board-widget__error-overlay">
+          <app-board-widget-error action [error]="actionFailure()" />
+        </div>
+      }
+    </div>
+    @if (canMutate() && !pageChrome() && !fillsPage()) {
+      <span
+        class="board-widget__resize-handle"
+        aria-hidden="true"
+        (pointerdown)="actions.resizePointerDown(current, $event)"
+      ></span>
+    }
+    @if (current.grantState === "granted" && !pageChrome()) {
+      <span class="board-widget__grant-dot" aria-hidden="true"></span>
+    }
+  </section>
+
+  <ng-template #access>
+    @if (current.grantState === "pending") {
+      <app-board-pending-capabilities
+        [widget]="current"
+        [disabled]="busy() || actionPending() || !canGrant()"
+        (grant)="grant($event)"
+      >
+        @if (actionFailure(); as failure) {
+          <app-board-widget-error action inline [error]="failure" />
+        }
+      </app-board-pending-capabilities>
+    } @else if (current.grantState === "rejected") {
+      <div class="board-widget__grant board-widget__grant--rejected" data-test-id="board-rejected">
+        <strong>{{ "board.widget.rejected" | t }}</strong>
+        <span>{{ "board.widget.rejectedDetail" | t }}</span>
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          size="sm"
+          [disabled]="unavailable()"
+          (click)="removeWidget()"
+        >
+          {{ "board.widget.remove" | t }}
+        </button>
+      </div>
+    }
+  </ng-template>
+}

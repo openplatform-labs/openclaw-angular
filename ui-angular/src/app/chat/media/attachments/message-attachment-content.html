@@ -1,0 +1,117 @@
+@let file = attachment();
+@let view = model();
+@switch (kind()) {
+  @case ("video-tile") {
+    <app-message-video-preview
+      [posterKey]="tile()?.key ?? ''"
+      [src]="view.safeAttachmentUrl"
+      [native]="view.media?.playback === 'native'"
+      [quickTimeSize]="quickTimeSize()"
+      [gallery]="gallery()"
+      [label]="file.label"
+      [onPoster]="posterChanged"
+      (openRequest)="openVideo()"
+    />
+  }
+  @case ("video-loading") {
+    <div
+      class="chat-video-preview__content chat-video-preview__content--poster"
+      role="img"
+      [attr.aria-label]="title()"
+      aria-busy="true"
+    ></div>
+  }
+  @case ("status") {
+    <app-assistant-attachment-status-card
+      [label]="file.label"
+      [mimeType]="file.mimeType"
+      [badge]="view.resolved?.status === 'unavailable' ? ('chat.attachments.unavailable' | t) : ''"
+      [reason]="view.resolved?.reason"
+      [onRetry]="view.resolved?.onRetry"
+      [retryTarget]="view.imageAttachment ? file.label.trim() : undefined"
+      [onAllow]="view.imageAttachment ? view.resolved?.onAllow : undefined"
+      [path]="path()"
+    />
+  }
+  @case ("pasted-text") {
+    <openclaw-chat-pasted-text
+      [src]="pastedTextSource()"
+      [sizeBytes]="view.media?.sizeBytes ?? file.sizeBytes"
+      [scope]="pastedTextScope()"
+      [onOpen]="view.openAttachmentSidebar"
+      [admission]="admission()"
+    />
+  }
+  @case ("svg") {
+    <openclaw-chat-svg-attachment
+      [src]="view.attachmentUrl"
+      [sourceIdentity]="file.url"
+      [label]="title()"
+      [mimeType]="file.mimeType ?? 'image/svg+xml'"
+      [sizeBytes]="view.media?.sizeBytes"
+      [downloadHref]="svgDownload()"
+      [onOpen]="openSvg"
+      [onExpand]="view.openAttachmentSidebar"
+      (mediaLoaded)="assistantAttachmentLoaded.emit()"
+    />
+  }
+  @case ("no-preview") {
+    <app-assistant-attachment-status-card
+      [label]="file.label"
+      [mimeType]="file.mimeType"
+      [badge]="'chat.attachments.unavailable' | t"
+      [reason]="'chat.attachments.previewUnavailable' | t"
+    />
+  }
+  @case ("audio") {
+    <openclaw-chat-audio-player
+      [src]="view.safeAttachmentUrl"
+      [sourceIdentity]="file.url"
+      [label]="file.label"
+      [mimeType]="file.mimeType"
+      [playback]="view.media?.playback"
+      [authToken]="view.media?.authToken"
+      [sizeBytes]="view.media?.sizeBytes"
+      [serverDurationMs]="view.media?.durationMs"
+      [voiceNote]="file.isVoiceNote === true || item().nativeAudio === true"
+      [recording]="item().nativeAudio === true"
+      [caption]="item().audioCaption"
+      [onExpand]="file.isVoiceNote ? undefined : view.openAttachmentSidebar"
+      (mediaLoaded)="assistantAttachmentLoaded.emit()"
+    />
+  }
+  @case ("video") {
+    <openclaw-chat-video-player
+      [src]="view.safeAttachmentUrl"
+      [sourceIdentity]="file.url"
+      [label]="file.label"
+      [mimeType]="file.mimeType"
+      [playback]="view.media?.playback"
+      [authToken]="view.media?.authToken"
+      [sizeBytes]="view.media?.sizeBytes"
+      [mediaWidth]="view.media?.width"
+      [mediaHeight]="view.media?.height"
+      [autoplay]="!!onPlay()"
+      [onExpand]="view.openVideoOverlay"
+      [onFallbackExpand]="view.openAttachmentSidebar"
+      (mediaLoaded)="assistantAttachmentLoaded.emit()"
+    />
+  }
+  @default {
+    <app-compact-attachment-card
+      [kind]="file.kind"
+      [label]="file.label"
+      [mimeType]="file.mimeType"
+      [sizeBytes]="view.media?.sizeBytes ?? file.sizeBytes"
+      [durationMs]="onPlay() ? (view.media?.durationMs ?? file.durationMs) : undefined"
+      [onPlay]="onPlay()"
+      [downloadHref]="view.safeAttachmentUrl"
+      [downloadPending]="!!admission() && !view.media"
+      [downloadPendingFocusable]="!!admission()"
+      [onExpand]="onPlay() ? undefined : view.openAttachmentSidebar"
+      [voiceNote]="file.isVoiceNote === true"
+      [elementRef]="admission()?.observeElement"
+      (cardFocus)="admission()?.onAdmit()"
+    />
+  }
+}

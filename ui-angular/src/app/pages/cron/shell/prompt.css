@@ -1,0 +1,182 @@
+/* A sheet of paper on a tray, like the message field of the chat. */
+.cron-prompt {
+  --cron-prompt-radius: var(--composer-radius);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cron-prompt__sheet {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 92px;
+  padding: 15px 18px 16px;
+  border-radius: var(--cron-prompt-radius);
+  corner-shape: var(--chat-composer-corner-shape);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent),
+    0 1px 2px rgb(0 0 0 / 4%),
+    0 4px 12px -6px rgb(0 0 0 / 8%);
+
+  &:has(> textarea:focus-visible) {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+
+  > .cron-error,
+  > .cron-prompt__note {
+    margin-top: var(--space-1);
+  }
+
+  > .cron-prompt__preview {
+    margin: var(--space-2) -10px -8px;
+
+    .settings-disclosure__summary {
+      min-height: 40px;
+      padding: var(--space-2) 10px;
+      border-radius: var(--radius-md);
+    }
+  }
+}
+
+.cron-prompt__tray {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin-top: calc(-1 * var(--cron-prompt-radius));
+  padding: calc(var(--cron-prompt-radius) + 7px) 10px 7px;
+  border-radius: 0 0 var(--cron-prompt-radius) var(--cron-prompt-radius);
+  corner-shape: var(--chat-composer-corner-shape);
+  background: color-mix(in srgb, var(--text) 4.5%, var(--bg-content, var(--bg)));
+}
+
+.cron-prompt__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 30px;
+}
+
+.cron-prompt--saved {
+  .cron-prompt__tray {
+    padding-inline-start: 17px;
+  }
+
+  .cron-prompt__controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.cron-prompt__clock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  margin-inline-end: 6px;
+  color: var(--muted);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.cron-prompt__facts {
+  padding-block: calc((32px - 1lh) / 2);
+  color: var(--muted-strong);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.cron-prompt__saved-text {
+  max-height: 8lh;
+  overflow: auto;
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cron-prompt__name,
+.cron-prompt__text {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+
+  /* The sheet shows it. */
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: var(--cds-text-placeholder);
+    opacity: 1;
+  }
+
+  &:disabled {
+    color: var(--muted-strong);
+  }
+}
+
+.cron-prompt__name {
+  margin-bottom: 8px;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.cron-prompt__text {
+  min-height: calc(3 * 1.6em);
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cron-prompt-preview {
+  max-height: 240px;
+  padding: var(--space-1) 10px 8px;
+  overflow: auto;
+}
+
+@media (max-width: 640px) {
+  /* The model stays with the prompt, and the schedule becomes a card of its own. */
+  .cron-prompt--editing {
+    .cron-prompt__tray,
+    .cron-prompt__controls {
+      display: contents;
+    }
+  }
+
+  .cron-prompt__name,
+  .cron-prompt__text {
+    font-size: max(16px, var(--control-ui-text-md));
+  }
+}
+
+@media (forced-colors: active) {
+  .cron-prompt__sheet,
+  .cron-prompt__tray {
+    border: 1px solid CanvasText;
+  }
+}

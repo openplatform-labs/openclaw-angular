@@ -1,0 +1,143 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.provider-usage__group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.provider-usage__fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--space-3);
+  align-items: center;
+  min-width: 0;
+  font-size: var(--control-ui-text-sm);
+}
+
+.provider-usage__label {
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.provider-usage__reading {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+
+  > app-step-sparkline {
+    flex: none;
+    width: 96px;
+    height: 16px;
+  }
+}
+
+.provider-usage__meter {
+  flex: none;
+  width: 96px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-selected);
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--usage-tone, var(--accent-2));
+  }
+}
+
+.provider-usage__value {
+  min-width: 72px;
+  color: var(--usage-tone, var(--text-strong));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.provider-usage__fact[data-tone="warning"] {
+  --usage-tone: var(--warn);
+}
+
+.provider-usage__fact[data-tone="error"] {
+  --usage-tone: var(--danger);
+}
+
+.provider-usage__detail,
+.provider-usage__note,
+.provider-usage__error,
+.provider-usage__trend {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+.provider-usage__detail {
+  grid-column: 1 / -1;
+}
+
+.provider-usage__note,
+.provider-usage__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.provider-usage__error {
+  color: var(--danger);
+}
+
+.provider-usage__rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.provider-usage__row-label {
+  color: var(--text);
+}
+
+.provider-usage__row-value {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.provider-usage__trend {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+
+  > app-step-sparkline {
+    flex: none;
+  }
+
+  > small {
+    font-size: inherit;
+  }
+}
+
+@media (max-width: 640px) {
+  .provider-usage__trend > app-step-sparkline {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .provider-usage__meter {
+    border: 1px solid CanvasText;
+
+    > span {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

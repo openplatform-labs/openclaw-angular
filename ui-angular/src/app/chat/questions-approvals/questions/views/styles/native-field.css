@@ -1,0 +1,39 @@
+/* A field that has to be a native element: its value never passes through a signal. */
+.chat-native-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+
+  & > :is(label, span) {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+.chat-native-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--settings-control-height);
+  padding: 6px var(--field-padding-inline);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--field-font-size);
+
+  &::placeholder {
+    color: var(--cds-text-placeholder);
+  }
+
+  &:focus-visible {
+    border-color: var(--field-focus-border);
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    color: var(--cds-text-disabled);
+  }
+}

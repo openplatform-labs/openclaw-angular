@@ -1,0 +1,12 @@
+/* From ui/src/styles/chat/split-view.css and ui/src/styles/new-session.css. */
+openclaw-pending-session-create .chat-pane__header:not(.chat-pane__header--mobile) {
+  background: transparent;
+}
+
+.pending-session__error {
+  width: fit-content;
+  max-width: min(48rem, calc(100% - 36px));
+  margin: 4px auto 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}

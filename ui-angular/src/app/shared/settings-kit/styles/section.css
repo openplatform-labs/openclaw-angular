@@ -1,0 +1,110 @@
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.settings-section__header {
+  display: flex;
+  gap: var(--space-3) var(--space-5);
+  align-items: flex-start;
+  justify-content: space-between;
+
+  /* Nothing in it. */
+  &:not(:has(> .settings-section__copy > :not(:empty), > .settings-section__actions:not(:empty))) {
+    display: none;
+  }
+}
+
+.settings-section__copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-self: center;
+  min-width: 0;
+
+  > :empty {
+    display: none;
+  }
+}
+
+.settings-section__heading {
+  margin: 0;
+  color: var(--muted-strong);
+  font-size: var(--control-ui-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.settings-section__desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.5;
+}
+
+.settings-section__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+  align-items: center;
+  max-width: 100%;
+  margin-inline-start: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.settings-count {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--cds-tag-background-gray);
+  color: var(--cds-tag-color-gray);
+  font-size: var(--control-ui-text-xs);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-group {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: var(--composer-radius);
+  background: var(--card);
+
+  --skeleton-base: var(--skeleton-base-raised);
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* The focus line follows the corners of the card. */
+.settings-group > .settings-row--nav:focus-visible {
+  &:first-child {
+    border-start-start-radius: calc(var(--composer-radius) - 1px);
+    border-start-end-radius: calc(var(--composer-radius) - 1px);
+  }
+
+  &:last-child {
+    border-end-start-radius: calc(var(--composer-radius) - 1px);
+    border-end-end-radius: calc(var(--composer-radius) - 1px);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Several buttons go below the text instead of squeezing it. */
+  .settings-section__header:has(> .settings-section__actions > :nth-child(2)) {
+    flex-wrap: wrap;
+  }
+}

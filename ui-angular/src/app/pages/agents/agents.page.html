@@ -1,0 +1,90 @@
+@let page = this.page();
+@let panel = this.panel();
+<app-settings-page-header [heading]="heading()" [subtitle]="subtitle() + ' '">
+  <app-learn-more-link data-page-subtitle [url]="docs" />
+  <app-agents-page-actions data-page-action />
+</app-settings-page-header>
+<app-settings-workspace>
+  <app-settings-page wide>
+    <div class="agents-layout">
+      <app-agent-read-notice [read]="page.listRead" />
+      <section class="agents-main">
+        @if (agent(); as agent) {
+          <app-hub-tabs
+            id="agents"
+            [label]="'tabs.agents' | t"
+            [tabs]="tabs()"
+            [active]="access() === 'available' ? panel : null"
+            (tabSelect)="page.onSelectPanel($event)"
+          />
+          <div
+            id="agent-panel"
+            class="settings-stack"
+            role="tabpanel"
+            [attr.aria-labelledby]="access() === 'available' ? 'agents-tab-' + panel : null"
+          >
+            @if (configError(); as message) {
+              <app-inline-alert class="agent-config-error" tone="danger">
+                {{ message }}
+                @if (!page.config.configSnapshot) {
+                  <app-retry-action
+                    data-alert-action
+                    [disabled]="page.config.configLoading"
+                    (retry)="page.onConfigRetry()"
+                  />
+                }
+              </app-inline-alert>
+            }
+            @if (access() === "pending") {
+              <app-settings-skeleton />
+            } @else if (access() === "denied") {
+              <app-settings-empty live [message]="'agents.accessRestricted' | t" />
+            } @else {
+              @switch (panel) {
+                @case ("overview") {
+                  @for (id of [agent.id]; track id) {
+                    <app-agent-overview [page]="page" [agent]="agent" />
+                  }
+                  <ng-container [ngTemplateOutlet]="defaults" />
+                }
+                @case ("files") {
+                  <app-agent-files [page]="page" [agent]="agent" />
+                }
+                @default {
+                  @for (lazy of [panel]; track lazy) {
+                    <app-agent-panel-outlet [panel]="lazy" [page]="page" [agent]="agent" />
+                  }
+                }
+              }
+            }
+          </div>
+        } @else if (page.unavailableAgentId; as id) {
+          <app-settings-empty live>
+            {{ "agents.unavailableTarget" | t: { id } }}
+            <a [href]="agentsHref()" (click)="openAgents($event)">{{
+              "agents.openSettings" | t
+            }}</a>
+          </app-settings-empty>
+        } @else {
+          <app-settings-section [heading]="'agents.selectTitle' | t">
+            <app-settings-empty [message]="'agents.selectSubtitle' | t" />
+          </app-settings-section>
+          <ng-container [ngTemplateOutlet]="defaults" />
+        }
+      </section>
+    </div>
+  </app-settings-page>
+</app-settings-workspace>
+
+<ng-template #defaults>
+  @if (page.access.settings.reads.config) {
+    <app-settings-group>
+      <button
+        appSettingsNavRow
+        setting="agentsPage.defaults"
+        [label]="'agents.defaults.title' | t"
+        (navigate)="page.onOpenAgentDefaults()"
+      ></button>
+    </app-settings-group>
+  }
+</ng-template>

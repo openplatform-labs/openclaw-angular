@@ -1,0 +1,140 @@
+/* From ui/src/styles/chat/sidebar-panels.css. */
+openclaw-chat-files-panel,
+.chat-files-panel__content,
+.chat-files-panel__page:not([hidden]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.chat-files-panel__page[hidden] {
+  display: none;
+}
+
+.chat-files-panel__reader {
+  display: contents;
+}
+.chat-files-panel__fallback-rail {
+  display: none;
+}
+
+.chat-files-panel__content--reading {
+  position: relative;
+  container-type: inline-size;
+  --file-tree-motion: initial;
+  --file-tree-width: min(
+    var(--file-tree-preferred-width, 240px),
+    max(0px, calc(100cqi - var(--file-column-min-width, 176px)))
+  );
+  & > .chat-files-panel__catalog {
+    position: absolute;
+    z-index: 1;
+    inset-block: 40px 0;
+    inset-inline-start: 0;
+    width: var(--file-tree-width);
+    height: auto;
+    transition: var(--file-tree-motion, width 260ms var(--ease-out), opacity 260ms var(--ease-out));
+  }
+}
+/* With the element name, because the divider sets a position of its own. */
+app-resizable-divider.chat-files-panel__tree-divider {
+  position: absolute;
+  z-index: 2;
+  inset-block: 40px 0;
+  inset-inline-start: calc(var(--file-tree-width) - 3px);
+}
+.chat-files-panel__content--reading .chat-files-panel__reader {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.chat-files-panel__content--reading
+  > .chat-files-panel__page:not(:has(.sidebar-file-view--desktop))
+  > .chat-files-panel__fallback-rail {
+  display: flex;
+}
+.chat-files-panel__content--reading
+  .chat-files-panel__reader:not(:has(.sidebar-file-view--desktop)),
+.chat-files-panel__content--reading
+  .sidebar-file-view--desktop
+  > :not(.sidebar-file-view__path-bar) {
+  margin-inline-start: var(--file-tree-width);
+}
+.chat-files-panel__content--reading
+  .sidebar-file-view--desktop
+  > :not(.sidebar-file-view__path-bar) {
+  transition: var(--file-tree-motion, margin-inline-start 260ms var(--ease-out));
+}
+.chat-files-panel__content--reading .file-view__save-notice {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.chat-files-panel__content--reading[data-tree-open="false"] {
+  --file-tree-width: 0px;
+  & > .chat-files-panel__catalog {
+    opacity: 0;
+    border-inline-end-width: 0;
+  }
+}
+.chat-files-panel__content--reading[data-tree-motion="instant"] {
+  --file-tree-motion: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-files-panel__content--reading {
+    --file-tree-motion: none;
+  }
+}
+
+.chat-files-panel__path-bar {
+  position: relative;
+  z-index: 2;
+}
+
+.chat-files-panel__path {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.chat-files-panel__mobile-fallback-rail {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--mobile-panel-rail-background, var(--bg-elevated));
+}
+
+.chat-files-panel__mobile-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The bar of the viewer takes the place. */
+.chat-files-panel__page:has(> .chat-files-panel__reader .sidebar-file-mobile__rail)
+  > .chat-files-panel__mobile-fallback-rail {
+  display: none;
+}
+
+.chat-files-panel__reader > app-inline-alert {
+  margin: 12px;
+}
+
+.chat-files-panel__catalog:focus-visible {
+  outline: var(--control-ui-focus-ring);
+  outline-offset: -2px;
+}

@@ -1,0 +1,291 @@
+/* From ui/src/styles/chat/mobile-host.css and mobile-panel.css: what is in the sheet. */
+.sidebar-region--mobile-host .chat-mobile-host__grabber {
+  position: relative;
+  display: grid;
+  flex: 0 0 10px;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  cursor: ns-resize;
+
+  /* A larger area to grab than the one that takes up space. */
+  &::before {
+    position: absolute;
+    inset: -8px 0;
+    content: "";
+  }
+
+  span {
+    width: 36px;
+    height: 4px;
+    transform: translateY(4px);
+    border-radius: 2px;
+    background: var(--muted);
+    opacity: 0.4;
+  }
+}
+
+.sidebar-region--mobile-host .chat-mobile-host__header {
+  display: flex;
+  flex: 0 0 52px;
+  gap: 8px;
+  align-items: center;
+  min-height: 52px;
+  padding: 8px;
+  touch-action: none;
+}
+
+.chat-mobile-host__circle {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-hover);
+  color: var(--muted);
+
+  &:is(:hover, :focus-visible) {
+    border-color: var(--border-hover);
+    color: var(--text-strong);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.chat-mobile-host__title {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+
+  &[data-details-route="pull-request"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.chat-mobile-host__segments {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  max-width: 240px;
+  margin-inline: auto;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--bg);
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 3px;
+    inset-inline-start: 3px;
+    width: calc(50% - 3px);
+    border-radius: 16px;
+    background: var(--surface-selected);
+    content: "";
+    transition: inset-inline-start var(--motion-sheet);
+  }
+
+  &:has(> :last-child[aria-pressed="true"])::before {
+    inset-inline-start: 50%;
+  }
+
+  button {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+
+    &[aria-pressed="true"] {
+      color: var(--text-strong);
+    }
+  }
+}
+
+.sidebar-region--mobile-host {
+  .chat-mobile-host__panels {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "side-header" "mobile-back" "side";
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .chat-mobile-host__page {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .chat-mobile-host[data-presentation="sheet"] .chat-mobile-host__page {
+    flex: 0 1 auto;
+  }
+
+  .chat-mobile-host__details {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  :is(.chat-mobile-host__panels, .chat-mobile-host__details, .side-panel__body)[hidden] {
+    display: none;
+  }
+
+  .chat-mobile-host__local-back {
+    display: flex;
+    grid-area: mobile-back;
+    gap: 8px;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    background: var(--bg);
+
+    button {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .side-panel__header {
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--popover);
+
+    &:not(.side-panel__header--occupied) {
+      display: none;
+    }
+
+    .tabstrip {
+      scrollbar-width: thin;
+    }
+
+    .tabstrip-tab,
+    .tabstrip-tab__close {
+      height: 30px;
+      border-radius: 10px;
+    }
+
+    .tabstrip-tab {
+      padding-inline: 10px 30px;
+
+      &:is(:hover, [active]) {
+        background: var(--bg-hover);
+      }
+
+      &[active] {
+        box-shadow: inset 0 0 0 1px var(--border-strong);
+      }
+
+      &:not([active]) + .tabstrip-tab__close {
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
+  }
+
+  .side-panel__panel {
+    background: transparent;
+  }
+
+  .chat-mobile-host__panels:has(.chat-subagents-mobile__header) .chat-mobile-host__local-back {
+    display: none;
+  }
+}
+
+/* A step into a page comes from the side, a step back from the other one. */
+.sidebar-region--mobile-host
+  :is(.chat-mobile-host__details, .chat-mobile-host__panels, .chat-mobile-host__page):not(
+    [hidden]
+  ) {
+  translate: 0 0;
+  opacity: 1;
+  transition:
+    opacity 125ms var(--ease-out, ease-out),
+    translate var(--motion-sheet);
+
+  @starting-style {
+    translate: var(--mobile-push-from, 0px) 2px;
+    opacity: 0.92;
+  }
+}
+
+.chat-mobile-host__page {
+  --mobile-push-from: calc(var(--mobile-push, 0) * var(--mobile-push-dir, 1) * 40px);
+}
+
+.chat-mobile-host:dir(rtl) {
+  --mobile-push-dir: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-mobile-host__segments::before {
+    transition: none;
+  }
+
+  .sidebar-region--mobile-host
+    :is(.chat-mobile-host__details, .chat-mobile-host__panels, .chat-mobile-host__page):not(
+      [hidden]
+    ) {
+    transition: none;
+
+    @starting-style {
+      translate: 0 0;
+      opacity: 1;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .sidebar-region--mobile-host .chat-mobile-host__grabber span {
+    background: CanvasText;
+    opacity: 1;
+    forced-color-adjust: none;
+  }
+
+  .sidebar-region--mobile-host .side-panel__header .tabstrip-tab[active] {
+    background: SelectedItem;
+  }
+
+  .chat-mobile-host__segments button[aria-pressed="true"] {
+    border: 1px solid Highlight;
+  }
+}

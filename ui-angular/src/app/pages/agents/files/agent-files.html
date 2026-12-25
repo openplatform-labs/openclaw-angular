@@ -1,0 +1,153 @@
+@let conflict = files.conflict();
+@let entry = files.entry();
+@if (files.error(); as message) {
+  <app-inline-alert tone="danger">
+    {{ message }}
+    @if (conflict) {
+      <ng-container ngProjectAs="[data-alert-action]">
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [attr.aria-disabled]="files.canResolve() ? null : 'true'"
+          (click)="reload($event)"
+        >
+          {{ "common.reload" | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [busy]="files.saving()"
+          [disabled]="!canWrite()"
+          [attr.aria-disabled]="files.canResolve() ? null : 'true'"
+          (click)="overwrite($event)"
+        >
+          {{ "agents.files.overwrite" | t }}
+        </button>
+      </ng-container>
+    }
+  </app-inline-alert>
+}
+
+<app-settings-section
+  [heading]="'agents.files.coreFilesTitle' | t"
+  [description]="
+    ('agents.files.coreFilesSubtitle' | t) +
+    (files.tabs() ? ' ' + ('agents.files.workspace' | t) + ': ' : '')
+  "
+>
+  @if (files.tabs()) {
+    <code data-section-description class="workspace">{{ files.workspace() }}</code>
+  }
+  <app-refresh-button
+    data-section-action
+    [label]="'common.refresh' | t"
+    [busy]="files.loading()"
+    (refresh)="files.refresh()"
+  />
+  @if (!files.tabs()) {
+    @if (page().agentFiles.listLoading) {
+      <app-settings-skeleton [rows]="1" />
+    } @else {
+      <app-settings-empty [message]="'agents.files.loadHint' | t" />
+    }
+  } @else if (tabs().length === 0 && creatable().length === 1) {
+    <app-settings-empty [message]="'agents.files.empty' | t" />
+  } @else {
+    <div class="body">
+      <div class="agent-file-tabs">
+        <app-hub-tabs
+          id="agent-files"
+          variant="sub"
+          [label]="'agents.files.coreFilesTitle' | t"
+          [tabs]="tabs()"
+          [active]="data().agentFileActive"
+          (tabSelect)="files.select($event)"
+        />
+        @if (creatable().length > 1) {
+          <app-settings-select
+            class="agent-tab-add"
+            value=""
+            [label]="'agents.files.addFile' | t"
+            [options]="creatable()"
+            [accept]="addFile"
+            [disabled]="files.loading()"
+          />
+        }
+      </div>
+      <div
+        id="agent-file-panel"
+        role="tabpanel"
+        [attr.aria-labelledby]="entry ? 'agent-files-tab-' + entry.name : null"
+      >
+        @if (entry) {
+          <div class="agent-file-header">
+            <div class="path">{{ entry.path }}</div>
+            <div class="agent-file-actions">
+              <button
+                appButton
+                type="button"
+                kind="ghost"
+                [icon]="viewIcon"
+                [disabled]="!files.hasContent()"
+                (click)="preview.show()"
+              >
+                {{ "agents.files.preview" | t }}
+              </button>
+              <button
+                appButton
+                type="button"
+                kind="tertiary"
+                [disabled]="!files.canReset()"
+                (click)="files.reset()"
+              >
+                {{ "common.reset" | t }}
+              </button>
+              <button
+                #saveButton
+                appButton
+                type="button"
+                [busy]="files.saving()"
+                [disabled]="!files.canSave() && !(files.saving() && files.editable())"
+                [attr.aria-disabled]="files.saving() ? 'true' : null"
+                [attr.aria-label]="files.saving() ? ('common.saving' | t) : null"
+                (click)="files.save()"
+              >
+                {{ "common.save" | t }}
+              </button>
+            </div>
+          </div>
+          @if (files.missingHint(); as hint) {
+            <app-inline-alert tone="info">{{ hint }}</app-inline-alert>
+          }
+          <label for="agent-file-content">{{ "agents.files.content" | t }}</label>
+          <textarea
+            #editor
+            id="agent-file-content"
+            class="agent-file-textarea"
+            spellcheck="false"
+            [disabled]="!files.editable()"
+            [placeholder]="
+              files.hasContent()
+                ? ''
+                : ((files.loading() ? 'common.loading' : 'agents.files.loadHint') | t)
+            "
+            [value]="files.draft()"
+            (input)="files.edit(editor.value)"
+          ></textarea>
+        } @else {
+          <app-settings-empty [message]="'agents.files.selectFile' | t" />
+        }
+        <app-agent-file-preview
+          #preview
+          [file]="files.preview()"
+          [scope]="previewScope()"
+          [editor]="editor()?.nativeElement"
+        />
+      </div>
+    </div>
+  }
+</app-settings-section>
+
+<app-agent-template-scripts [agentId]="canWrite() ? agent().id : null" />

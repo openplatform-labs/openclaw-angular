@@ -1,0 +1,90 @@
+.cfg-subrows {
+  padding-inline-start: var(--space-4);
+}
+
+.cfg-collection-draft__controls {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+
+  > .cfg-field__error {
+    margin-block: calc(-1 * var(--space-1));
+  }
+}
+
+.cfg-collection-draft__actions {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: var(--space-2);
+}
+
+.cfg-map > .cfg-subrows > app-config-map-row > .cfg-collection-row {
+  align-items: flex-start;
+
+  > .settings-row__text > .cfg-field__error {
+    margin-block: 2px -14px;
+  }
+}
+
+/* In the middle of the field beside it. */
+.cfg-array__item > app-config-remove-button > button,
+.cfg-map
+  > .cfg-subrows
+  > app-config-map-row
+  > .cfg-collection-row
+  app-config-remove-button
+  > button {
+  margin-block: 2px;
+
+  @media (pointer: coarse), (max-width: 640px) {
+    margin-block: 6px;
+  }
+}
+
+.cfg-array__item {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--list-row-padding);
+  padding-inline-start: var(--space-7);
+
+  > .cfg-array__value {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    > app-config-node > * > .settings-row {
+      min-height: 0;
+      padding: 0;
+    }
+  }
+
+  /* An entry always needs a value, so every row would say it. */
+  .settings-row__control > .settings-row__desc[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+.cfg-binding-row {
+  flex-wrap: wrap;
+
+  > .cfg-binding-row__identity {
+    flex: 1 0 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .cfg-subrows {
+    padding-inline-start: var(--space-3);
+  }
+
+  .settings-row.cfg-collection-row {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      width: auto;
+      max-width: none;
+    }
+  }
+}

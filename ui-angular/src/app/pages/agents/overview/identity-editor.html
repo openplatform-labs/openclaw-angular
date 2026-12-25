@@ -1,0 +1,58 @@
+<button
+  type="button"
+  class="avatar"
+  [attr.aria-label]="'agents.identity.chooseAvatar' | t"
+  [disabled]="locked() || !uploads()"
+  [appPopoverTrigger]="picker"
+>
+  <openclaw-agent-identity-avatar [agent]="face()" />
+  <span class="edit" aria-hidden="true"><svg [appIcon]="editIcon"></svg></span>
+</button>
+<app-popover #picker transient [disabled]="!uploads()" [label]="'agents.identity.avatarPicker' | t">
+  <ng-template appPopoverBody>
+    <div class="choice">
+      @for (owner of [choiceOwner()]; track owner) {
+        <app-agent-avatar-choice
+          [page]="page()"
+          [agentId]="agent().id"
+          [avatar]="avatar()"
+          [disabled]="locked()"
+          (chosen)="picker.close('return')"
+        />
+      }
+    </div>
+  </ng-template>
+</app-popover>
+<div class="fields">
+  <cds-text-input
+    class="agent-identity-editor__name"
+    autocomplete="off"
+    size="md"
+    [label]="'agents.identity.name' | t"
+    [placeholder]="'agents.identity.namePlaceholder' | t"
+    [maxCount]="nameLimit"
+    [disabled]="locked()"
+    [value]="name()"
+    (valueChange)="rename($event)"
+    (focusout)="save()"
+  />
+  <div class="emoji">
+    <cds-text-input
+      #symbol
+      class="agent-identity-editor__emoji"
+      autocomplete="off"
+      size="md"
+      [label]="'agents.identity.emoji' | t"
+      [maxCount]="nameLimit"
+      [disabled]="locked()"
+      [value]="emoji()"
+      (valueChange)="changeEmoji($event, symbol)"
+      (focusout)="save()"
+    />
+    <openclaw-agent-emoji-picker
+      [value]="emoji()"
+      [disabled]="locked()"
+      (picked)="changeEmoji($event)"
+    />
+  </div>
+</div>

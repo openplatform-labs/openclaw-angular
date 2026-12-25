@@ -1,0 +1,48 @@
+<div class="stack">
+  @for (list of lists; track list.label) {
+    <gallery-state [label]="list.label">
+      <app-chat-pull-requests [props]="list.props" />
+    </gallery-state>
+  }
+  <gallery-state label="Publications of other work above the composer">
+    <app-chat-publication-confirmations [publications]="confirmations" />
+  </gallery-state>
+
+  @for (list of compact; track list.label) {
+    <gallery-state [label]="list.label">
+      <!-- The details of a session give the compact rows their look. -->
+      <div class="chat-details narrow" data-desktop>
+        <app-chat-pull-requests [props]="list.props" />
+      </div>
+    </gallery-state>
+  }
+
+  <gallery-state label="Jobs behind the checks: shown, loading, failed, without access to them">
+    <div class="columns">
+      @for (gateway of gateways; track $index) {
+        <div class="surface">
+          <openclaw-chat-ci-details
+            [gateway]="gateway"
+            [pullRequest]="request"
+            [sessionKey]="sessionKey"
+          />
+        </div>
+      }
+    </div>
+  </gallery-state>
+  <gallery-state label="Automations: in the CI menu, in another menu, view only, failed">
+    <div class="columns">
+      @for (state of automations; track $index) {
+        <div class="surface" [class.chat-pr-menu--drill]="state.menu">
+          <openclaw-chat-ci-automation
+            [gateway]="state.gateway"
+            [pullRequest]="request"
+            [sessionKey]="sessionKey"
+            sessionId="session"
+            [menuPresentation]="state.menu"
+          />
+        </div>
+      }
+    </div>
+  </gallery-state>
+</div>

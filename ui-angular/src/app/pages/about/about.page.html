@@ -1,0 +1,64 @@
+<app-settings-page-header [heading]="'tabs.about' | t" />
+<app-settings-workspace>
+  <app-settings-page>
+    <section class="about-identity">
+      @if (branding().brandIcon !== "claw") {
+        <span class="about-identity__mark" aria-hidden="true">
+          <openclaw-theme-brand-icon [branding]="branding()" />
+        </span>
+      } @else {
+        <button
+          type="button"
+          class="about-identity__clawd"
+          [class.about-identity__clawd--wave]="waving()"
+          [style]="lookStyle"
+          [attr.aria-label]="'aboutPage.waveHello' | t"
+          (click)="poke()"
+        >
+          <svg [appLobster]="look"></svg>
+        </button>
+      }
+      <div class="about-identity__text">
+        <h2 class="about-identity__name">{{ branding().brandName }}</h2>
+        <p class="about-identity__tagline">{{ "aboutPage.tagline" | t }}</p>
+      </div>
+    </section>
+
+    <app-settings-group>
+      <app-about-build-row
+        [heading]="'aboutPage.artifactTitle' | t"
+        [label]="'aboutPage.artifactDetails' | t"
+        [build]="webApp"
+      />
+      <app-about-build-row
+        [heading]="'aboutPage.gateway' | t"
+        [label]="'aboutPage.gateway' | t"
+        [build]="gatewayBuild()"
+      />
+    </app-settings-group>
+
+    @if (branding().communityLinks) {
+      <nav [attr.aria-label]="'aboutPage.linksLabel' | t">
+        <app-settings-group>
+          @for (link of links; track link.href) {
+            <a
+              class="settings-row settings-row--nav about-link"
+              data-settings-info
+              [href]="link.href"
+              [target]="linkTarget"
+              [rel]="linkRel"
+            >
+              <svg class="about-link__icon" [appIcon]="link.icon"></svg>
+              <span class="settings-row__text">
+                <span class="settings-row__title">{{ link.labelKey | t }}</span>
+              </span>
+              <span class="settings-row__chevron"><svg [appIcon]="external"></svg></span>
+            </a>
+          }
+        </app-settings-group>
+      </nav>
+    }
+
+    <p class="about-footer">{{ "aboutPage.license" | t }}</p>
+  </app-settings-page>
+</app-settings-workspace>

@@ -1,0 +1,109 @@
+/* From ui/src/styles/skill-workshop.css. The rows of skills, drafts and changes. */
+.sw-library {
+  --sw-tone: color-mix(in srgb, var(--text) 4.5%, transparent);
+  --sw-row-hover: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.sw-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: calc(14px * var(--openclaw-corner-radius-scale));
+}
+
+.sw-row__main {
+  display: flex;
+  flex: 1 1 0;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+.sw-row__text {
+  display: grid;
+  flex: 1 1 0;
+  gap: 1px;
+  min-width: 0;
+}
+
+:is(.sw-row__name, .sw-row__desc, .sw-row__change, .sw-row__meta) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sw-row__name {
+  min-width: 0;
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: 550;
+  line-height: 20px;
+}
+
+.sw-row__desc {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.sw-row__aside {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+:is(.sw-row__uses, .sw-row__when, .sw-row__meta) {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sw-row cds-tag {
+  flex: none;
+  margin: 0;
+}
+
+/* A card around the drafts, or around the changes of a day. */
+.sw-queue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px;
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+@media (max-width: 640px) {
+  .sw-row__desc {
+    display: -webkit-box;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (forced-colors: active) {
+  .sw-queue {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

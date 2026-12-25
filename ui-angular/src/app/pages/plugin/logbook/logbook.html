@@ -1,0 +1,123 @@
+@let state = model.state;
+<section class="logbook">
+  <header class="logbook__header">
+    <div class="logbook__daynav">
+      <button
+        #previousButton
+        appIconButton
+        [icon]="icons.previous"
+        [label]="'logbook.nav.previousDay' | t"
+        [disabled]="model.offline"
+        (click)="showDay(-1)"
+      ></button>
+      <time class="logbook__day" aria-live="polite" [attr.datetime]="state.day">{{
+        state.day
+      }}</time>
+      <button
+        appIconButton
+        [icon]="icons.next"
+        [label]="'logbook.nav.nextDay' | t"
+        [disabled]="model.offline"
+        [attr.aria-disabled]="isToday() ? 'true' : null"
+        (click)="showDay(1)"
+      ></button>
+      @if (!isToday() || state.todayPending) {
+        <button
+          appButton
+          type="button"
+          kind="ghost"
+          [busy]="state.todayPending"
+          [disabled]="model.offline"
+          [attr.aria-disabled]="state.todayPending ? 'true' : null"
+          (click)="showToday($event)"
+        >
+          {{ "logbook.nav.today" | t }}
+        </button>
+      }
+    </div>
+    @if (actions.status(); as status) {
+      <app-logbook-status-chips
+        class="logbook__status"
+        [status]="status"
+        [captureChanging]="captureChanging()"
+      />
+    }
+    <div class="logbook__actions">
+      @if (actions.status(); as status) {
+        @let changing = actions.capturePending() || state.capturePending;
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [busy]="changing"
+          [disabled]="!status.captureEnabled"
+          [attr.aria-disabled]="changing ? 'true' : null"
+          [attr.title]="'logbook.actions.captureHint' | t"
+          (click)="toggleCapture()"
+        >
+          <!-- The place of the longer text, so that the row keeps its layout. -->
+          <span
+            class="logbook__toggle"
+            [attr.data-other]="
+              (status.capturePaused ? 'logbook.actions.pause' : 'logbook.actions.resume') | t
+            "
+            >{{
+              (status.capturePaused ? "logbook.actions.resume" : "logbook.actions.pause") | t
+            }}</span
+          >
+        </button>
+      }
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        [busy]="state.analysisPending"
+        [disabled]="model.offline"
+        [attr.aria-disabled]="state.analysisPending ? 'true' : null"
+        [attr.aria-describedby]="state.analysisError ? 'logbook-analysis-error' : null"
+        (click)="model.analyze()"
+      >
+        {{ "logbook.actions.analyzeNow" | t }}
+      </button>
+      <app-refresh-button
+        [label]="'common.refresh' | t"
+        [busy]="state.loading"
+        [disabled]="model.offline"
+        (refresh)="model.load()"
+      />
+    </div>
+  </header>
+
+  @if (state.analysisError; as reason) {
+    <app-inline-alert id="logbook-analysis-error" tone="danger">{{ reason }}</app-inline-alert>
+  }
+  @if (state.error; as error) {
+    <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+  }
+
+  <div class="logbook__layout">
+    <div class="logbook__timeline" [attr.aria-busy]="state.loading ? 'true' : null">
+      @if (state.loading && !state.timeline) {
+        <p class="logbook__loading" role="status">{{ "common.loading" | t }}</p>
+      }
+      @if (state.timeline?.cards?.length === 0 && !state.error) {
+        <div class="logbook__empty">
+          <div class="logbook__empty-title">{{ "logbook.empty.title" | t }}</div>
+          <div class="logbook__empty-sub">{{ "logbook.empty.subtitle" | t }}</div>
+        </div>
+      }
+      @if (state.status; as status) {
+        @for (card of state.timeline?.cards; track card.id) {
+          <app-logbook-card [card]="card" [model]="model" [timeZone]="status.timeZone" />
+        }
+      }
+    </div>
+    <aside class="logbook__side">
+      @if (stats(); as stats) {
+        <app-logbook-stats [stats]="stats" />
+      }
+      <app-logbook-standup [model]="model" [actions]="actions" />
+      <app-logbook-ask [model]="model" [actions]="actions" />
+    </aside>
+  </div>
+</section>

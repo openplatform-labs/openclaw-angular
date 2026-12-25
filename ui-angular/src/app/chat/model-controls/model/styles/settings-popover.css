@@ -1,0 +1,38 @@
+.oc-overlay.chat-controls__settings-popover {
+  --oc-overlay-distance: 4px;
+  --oc-overlay-show-duration: 150ms;
+  --overlay-ease-enter: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --oc-overlay-enter-scale: 0.96;
+  --oc-overlay-enter-translate: 0 -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: min(18px, var(--menu-radius));
+  background: var(--popover);
+  box-shadow: var(--menu-shadow);
+  transform-origin: top left;
+
+  &.chat-controls__runtime-details {
+    --oc-overlay-enter-translate: 0 4px;
+    position-area: none;
+    position-try-fallbacks: none;
+    inset: auto;
+    left: anchor(--chat-runtime-bar left);
+    bottom: calc(anchor(--chat-runtime-bar top) + 6px);
+    width: anchor-size(--chat-runtime-bar width);
+    margin: 0;
+    transform-origin: bottom left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-controls__settings-popover {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .oc-overlay.chat-controls__settings-popover {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,108 @@
+/* The owner filter as the title of the session list, in ui/src/styles/sidebar-rail.css. */
+.sidebar-panel-header__title {
+  margin-inline-end: auto;
+  padding-inline-start: 4px;
+}
+
+.sidebar-panel-header__title,
+.sidebar-session-owner-filter .picker-select__trigger .picker-select__label {
+  color: var(--text-strong);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.picker-select.sidebar-session-owner-filter {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  /* The buttons stay at the end. */
+  margin-inline-end: auto;
+
+  .picker-select__trigger {
+    flex: 0 1 auto;
+    gap: 8px;
+    justify-content: flex-start;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 28px;
+    padding: 0 6px 0 4px;
+    border: 0;
+    border-radius: var(--radius-md);
+    corner-shape: superellipse(1.5);
+    background: transparent;
+    font-weight: 600;
+
+    &:hover {
+      background: var(--bg-hover);
+    }
+
+    .picker-select__copy {
+      flex: 0 1 auto;
+    }
+
+    .picker-select__chevron {
+      margin-inline-start: -2px;
+      color: var(--muted);
+
+      svg {
+        width: 12px;
+        height: 12px;
+        stroke-width: 1.75px;
+      }
+    }
+  }
+
+  .picker-select__leading .viewer-avatar {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* In the drawer the owners cover the head of the sidebar. */
+.sidebar-session-owner-filter.picker-select--sheet {
+  .picker-select__trigger {
+    &[aria-expanded="true"] {
+      box-shadow: none;
+    }
+
+    .picker-select__chevron {
+      transform: rotate(90deg);
+    }
+  }
+
+  .picker-select__menu {
+    inset: var(--space-2) var(--space-2) auto;
+    max-height: calc(100% - var(--space-2) * 2);
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--overlay-modal-radius);
+    background: var(--menu-surface);
+    box-shadow: var(--menu-shadow);
+    backdrop-filter: var(--menu-backdrop);
+  }
+
+  .picker-select__option {
+    --owner-fade: to right;
+
+    .picker-select__copy {
+      flex: 1 1 auto;
+    }
+
+    .picker-select__label {
+      text-overflow: clip;
+      white-space: nowrap;
+      mask-image: linear-gradient(
+        var(--owner-fade),
+        black calc(100% - 48px),
+        rgb(0 0 0 / 45%) calc(100% - 20px),
+        transparent
+      );
+    }
+
+    &:dir(rtl) {
+      --owner-fade: to left;
+    }
+  }
+}

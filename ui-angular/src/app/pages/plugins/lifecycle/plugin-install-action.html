@@ -1,0 +1,52 @@
+<button
+  #button
+  type="button"
+  class="action"
+  [attr.data-look]="look()"
+  [class.failed]="failed() && !retriesInRow()"
+  [class.retry]="retriesInRow()"
+  [disabled]="disabled() && (!active() || canRetry())"
+  [attr.title]="tooltip() || null"
+  [attr.aria-label]="name()"
+  [attr.aria-busy]="active() && !failed() ? 'true' : null"
+  [attr.aria-expanded]="progress() ? shown() : null"
+  [attr.aria-controls]="panelId()"
+  (click)="press($event)"
+>
+  @if (active() && !failed()) {
+    <app-spinner />
+  }
+  <span class="label">{{ label() }}</span>
+  @if (progress() && !retriesInRow()) {
+    <svg [appIcon]="chevron"></svg>
+  }
+</button>
+@if (retriesInRow()) {
+  <button
+    type="button"
+    class="touch-details"
+    [attr.aria-controls]="panelId()"
+    [attr.aria-expanded]="shown()"
+    (click)="toggleDetails()"
+  >
+    {{ "pluginsPage.installProgress.details" | t }}
+  </button>
+}
+@if (progress(); as progress) {
+  <app-popover
+    panelClass="plugin-install-action__popup"
+    placement="bottom-start"
+    [label]="'pluginsPage.installProgress.title' | t"
+    [dismissOutsidePointer]="retriesInRow()"
+    [dismissOutsideFocus]="false"
+    (openChange)="openChanged($event)"
+  >
+    <ng-template appPopoverBody>
+      <app-plugin-install-progress
+        [progress]="progress"
+        [canRetry]="canRetry()"
+        [showDetail]="retriesInRow()"
+      />
+    </ng-template>
+  </app-popover>
+}

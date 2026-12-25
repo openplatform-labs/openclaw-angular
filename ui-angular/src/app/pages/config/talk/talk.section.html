@@ -1,0 +1,47 @@
+<section class="talk-page" (click)="revealOpened($event)">
+  <app-settings-page>
+    @if (talk.disclosed()) {
+      <app-talk-mode-section />
+      <app-talk-agent-settings />
+    } @else {
+      <app-settings-section>
+        <app-settings-empty live [message]="'configView.readRestricted' | t" />
+      </app-settings-section>
+    }
+
+    <app-talk-device-section />
+
+    @if (talk.disclosed()) {
+      @if (speechToText()) {
+        <app-talk-transcription callRows voiceNotes />
+        @if (split()) {
+          <app-talk-split-voice />
+        }
+      } @else {
+        <app-talk-live-voice />
+        <app-talk-transcription voiceNotes />
+      }
+
+      <app-settings-disclosure
+        info
+        kind="sections"
+        [label]="(speechToText() ? 'talkPage.voiceSection.title' : 'talkPage.revamp.split') | t"
+      >
+        @if (speechToText()) {
+          <app-talk-live-voice />
+        } @else {
+          <app-talk-transcription callRows />
+          <app-talk-split-voice />
+        }
+      </app-settings-disclosure>
+    }
+
+    <app-talk-chimes-section [splitMode]="split()" />
+
+    @if (talk.disclosed()) {
+      <app-settings-disclosure info kind="sections" [label]="'talkPage.revamp.advanced' | t">
+        <app-config-editor [editor]="page.editor" />
+      </app-settings-disclosure>
+    }
+  </app-settings-page>
+</section>

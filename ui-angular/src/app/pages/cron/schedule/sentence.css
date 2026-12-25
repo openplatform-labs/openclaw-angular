@@ -1,0 +1,218 @@
+.cron-sentence {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* On a wide page the parts stand in a line, and the panel names them. */
+.cron-sentence__row {
+  display: contents;
+}
+
+.cron-sentence__label {
+  display: none;
+}
+
+.cron-sentence__part {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: calc(var(--radius-md) * 0.8);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: var(--cursor-action);
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+
+  &:focus-visible {
+    outline-offset: -1px;
+  }
+
+  &:disabled {
+    background: none;
+    color: var(--cds-text-disabled);
+    cursor: default;
+  }
+}
+
+.cron-sentence__text {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: var(--muted);
+  }
+}
+
+.cron-sentence__menu {
+  min-width: 180px;
+  padding: 6px;
+}
+
+.cron-sentence__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cron-sentence__choice {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(var(--radius-md) * 0.7);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--cds-layer-selected);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.cron-sentence__days {
+  display: flex;
+  gap: 4px;
+}
+
+.cron-sentence__day {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--cds-button-primary);
+    color: var(--primary-foreground);
+  }
+}
+
+.cron-sentence__field {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  color: var(--text);
+  font-size: 13px;
+
+  > :is(app-settings-select, .settings-input) {
+    flex: none;
+    width: 132px;
+  }
+}
+
+.cron-sentence__range {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .cron-sentence__choice {
+    min-height: 40px;
+  }
+
+  .cron-sentence__day {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cron-sentence {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .cron-sentence__row {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 4px 16px;
+  }
+
+  .cron-sentence__label {
+    display: inline;
+    color: var(--text-strong);
+    white-space: nowrap;
+  }
+
+  .cron-sentence__part {
+    min-width: 0;
+    max-width: 100%;
+    height: 40px;
+    margin-inline-start: auto;
+    padding-inline: 12px;
+    border-radius: var(--radius-md);
+    background: var(--cron-phone-control);
+    font-size: var(--control-ui-text-md);
+  }
+
+  .cron-sentence__text {
+    min-width: 0;
+    text-align: end;
+
+    svg {
+      display: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .cron-sentence__part,
+  .cron-sentence__choice,
+  .cron-sentence__day {
+    border: 1px solid ButtonText;
+  }
+
+  :is(.cron-sentence__choice, .cron-sentence__day)[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

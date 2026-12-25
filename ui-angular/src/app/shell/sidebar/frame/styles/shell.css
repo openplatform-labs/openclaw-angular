@@ -1,0 +1,254 @@
+/* From .shell and .content in ui/src/styles/layout.css and layout.mobile.css. */
+.shell {
+  background-color: var(--bg-content, var(--bg));
+
+  --shell-nav-expanded-width: 258px;
+  --shell-nav-width: var(--shell-nav-expanded-width);
+  --shell-chrome-controls-inset: 10px;
+  --shell-chrome-control-size: 32px;
+  --shell-chrome-controls-gap: 4px;
+  --shell-sidebar-footer-height: 53px;
+  --shell-native-titlebar-controls-inset: var(--openclaw-native-controls-inset, 92px);
+  --shell-native-titlebar-controls-width: 60px;
+  --shell-content-leading-inset: 20px;
+  --shell-native-titlebar-controls-left: var(--shell-native-titlebar-controls-inset);
+  --shell-chrome-controls-left: calc(var(--shell-nav-width) + var(--shell-chrome-controls-inset));
+  --shell-controls-width: 104px;
+  --shell-chrome-safe-area-left: 12px;
+  --shell-topbar-height: 0px;
+  --shell-dock-reserve-bottom: calc(
+    var(--oc-terminal-reserve-bottom, 0px) + var(--oc-browser-reserve-bottom, 0px) +
+      var(--oc-link-reader-reserve-bottom, 0px) + var(--oc-assistant-reserve-bottom, 0px)
+  );
+  --shell-dock-reserve-right: calc(
+    var(--oc-terminal-reserve-right, 0px) + var(--oc-browser-reserve-right, 0px) +
+      var(--oc-link-reader-reserve-right, 0px) + var(--oc-assistant-reserve-right, 0px)
+  );
+  --shell-focus-duration: 200ms;
+  --shell-focus-ease: var(--ease-out);
+  height: var(--shell-content-height);
+  display: grid;
+  grid-template-columns: var(--shell-nav-width) minmax(0, 1fr);
+  grid-template-rows: var(--shell-topbar-height) auto minmax(0, 1fr);
+  grid-template-areas:
+    "nav topbar"
+    "nav notice"
+    "nav content"
+    "nav save-status";
+  gap: 0;
+  transition: grid-template-columns var(--shell-focus-duration) var(--shell-focus-ease);
+  overflow: hidden;
+}
+
+.shell--nav-resizing {
+  transition: none;
+}
+
+.shell--nav-collapsed {
+  --shell-nav-width: 0px;
+  --shell-chrome-safe-area-left: calc(var(--shell-controls-width) + 18px);
+}
+
+.shell--nav-page-hidden,
+.shell--nav-page-hidden .shell-nav,
+.shell--nav-page-shown .shell-nav {
+  transition: none;
+}
+
+.shell--onboarding {
+  --shell-nav-width: 0px;
+  transition: none;
+}
+
+div.shell.shell--onboarding {
+  grid-template-rows: 0 auto minmax(0, 1fr);
+}
+
+.shell.shell--onboarding .topbar,
+.shell--onboarding .shell-nav {
+  display: none;
+}
+
+.shell--onboarding :where(main).content {
+  padding-top: 0;
+}
+
+.shell--chat {
+  --shell-content-leading-inset: 12px;
+}
+
+.shell--settings:not(.shell--mobile-nav) {
+  --settings-content-block-start-padding: 44px;
+  --settings-content-inline-padding: clamp(28px, 5vw, 72px);
+  grid-template-rows: 0 auto minmax(0, 1fr);
+}
+
+.shell--settings:not(.shell--mobile-nav) :where(main).content {
+  padding: var(--settings-content-block-start-padding) var(--settings-content-inline-padding) 72px;
+}
+
+.shell--settings.shell--mobile-nav {
+  --settings-content-block-start-padding: 4px;
+}
+
+.shell--settings:not(.shell--mobile-nav) .content--custodian {
+  padding: 0;
+}
+
+.shell-config-read-only {
+  grid-area: notice;
+  margin: 0 var(--shell-dock-reserve-right) 0 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.shell--nav-collapsed:not(.shell--mobile-nav) .shell-config-read-only {
+  padding-inline-start: var(--shell-chrome-safe-area-left);
+}
+
+.shell-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  z-index: 250;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-md), var(--focus-ring);
+  transform: translate(-50%, -160%);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.shell-skip-link:focus {
+  transform: translate(-50%, 0);
+}
+
+/* These styles are global, and shared components have a class "content" of their own inside. */
+:where(main).content {
+  grid-area: content;
+  grid-column: 1 / -1;
+  border-inline-start: var(--shell-nav-width) solid transparent;
+  --content-inline-padding: 20px;
+  padding: 16px var(--content-inline-padding) 32px;
+  display: block;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-bottom: var(--shell-dock-reserve-bottom);
+  margin-right: var(--shell-dock-reserve-right);
+  transition:
+    margin-bottom 0.16s ease,
+    margin-right 0.16s ease;
+}
+
+:where(main).content:focus {
+  outline: none;
+}
+
+:where(main).content > :where(:not(:first-child)) {
+  margin-top: 20px;
+}
+
+:where(main).content > app-shell-floating-notices:empty + * {
+  margin-top: 0;
+}
+
+.shell--settings
+  :where(main).content:not(
+    .content--chat,
+    .content--custodian,
+    .content--workboard,
+    .content--plugin-embed,
+    .content--logs-page,
+    .content--terminal-page
+  ) {
+  scrollbar-gutter: stable;
+}
+
+/* On a phone the page stands in the middle of the screen, also beside a classic scrollbar. */
+.shell--settings.shell--mobile-nav
+  :where(main).content:not(
+    .content--chat,
+    .content--custodian,
+    .content--workboard,
+    .content--plugin-embed,
+    .content--logs-page,
+    .content--terminal-page
+  ) {
+  scrollbar-gutter: stable both-edges;
+}
+
+.content--chat,
+.content--custodian,
+.content--workboard,
+.content.content--plugin-embed {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.content--chat {
+  gap: 2px;
+  padding-block: 0;
+}
+
+.content--chat.content--workbench {
+  padding-inline: 0;
+}
+
+.content--chat > :where(:not(:first-child)),
+.content--custodian > :where(:not(:first-child)) {
+  margin-top: 0;
+}
+
+.content--custodian,
+.content.content--plugin-embed {
+  padding: 0;
+}
+
+.content--workboard {
+  padding-inline-start: var(--space-7);
+  padding-bottom: 0;
+}
+
+.content--workboard > :where(:not(:first-child)) {
+  margin-top: 14px;
+}
+
+.content--chat > openclaw-router-outlet,
+.content--workboard > openclaw-router-outlet,
+.content--custodian > openclaw-router-outlet,
+.content.content--systems > openclaw-router-outlet {
+  display: contents;
+}
+
+.content--connecting > openclaw-router-outlet {
+  display: none;
+}
+
+.content.content--plugin-embed {
+  gap: 0;
+}
+
+.content.content--plugin-embed > openclaw-router-outlet {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+openclaw-router-outlet {
+  display: block;
+  min-height: 100%;
+}
+
+/* The splash of the root component was on screen until now. */
+.shell-splash.shell-splash {
+  animation: none;
+}
+
+openclaw-toast-host {
+  grid-area: content;
+  pointer-events: none;
+}

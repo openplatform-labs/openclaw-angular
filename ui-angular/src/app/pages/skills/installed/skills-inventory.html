@@ -1,0 +1,85 @@
+<div class="skills-toolbar">
+  <app-search-field
+    class="skills-toolbar__search"
+    [label]="'common.search' | t"
+    [placeholder]="'skillsPage.filterPlaceholder' | t"
+    [query]="page().state().skillsFilter"
+    (queryChange)="page().inventory.setFilter($event)"
+  />
+  <app-settings-select
+    class="skills-toolbar__status"
+    [label]="'skillsPage.title' | t"
+    [options]="filters()"
+    [value]="page().state().skillsStatusFilter"
+    (valueChange)="page().inventory.setStatusFilter($event)"
+  />
+  <app-refresh-button
+    [label]="'common.refresh' | t"
+    [busy]="page().inventory.pending() || page().loading()"
+    [disabled]="page().inventory.refreshDisabled()"
+    (refresh)="page().inventory.refresh()"
+  />
+  @if (!page().pages.open()) {
+    <app-skill-library-page-menu
+      [library]="library()"
+      (search)="page().pages.openDiscovery()"
+      (workshop)="page().pages.openWorkshop()"
+    />
+  }
+</div>
+@if (page().inventory.error(); as error) {
+  <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+}
+@for (group of groups(); track group.id) {
+  <details
+    class="settings-section skills-group"
+    open
+    [attr.aria-busy]="visible.pending() ? 'true' : null"
+  >
+    <summary class="skills-group__summary">
+      <h2 class="settings-section__heading">
+        {{ group.label }}<span class="settings-count">{{ group.total }}</span>
+      </h2>
+      <svg class="skills-group__chevron" [appIcon]="chevron"></svg>
+    </summary>
+    <app-settings-group>
+      @for (row of group.rows; track row.skill.skillKey) {
+        <div
+          class="settings-row settings-row--nav skill-inventory-row"
+          [id]="'skills.entries.' + row.skill.skillKey"
+          (click)="openFrom($event, row.skill.skillKey)"
+        >
+          <app-skill-tile [emoji]="row.skill.emoji" />
+          <a
+            class="settings-row__text skill-inventory-row__link"
+            [attr.aria-label]="'skillsPage.openDetails' | t: { name: row.skill.name }"
+            [href]="page().pages.installedHref(row.skill.skillKey)"
+            (click)="follow($event, row.skill.skillKey)"
+          >
+            <span class="settings-row__title">
+              <span class="skill-inventory-row__name">{{ row.skill.name }}</span>
+              @if (row.owner) {
+                <span class="skill-inventory-row__owner">{{ row.owner }}</span>
+              }
+            </span>
+            <span class="settings-row__desc">{{ row.description }}</span>
+          </a>
+          <div class="settings-row__control">
+            <app-skill-state-status showLabel [skill]="row.skill" [verdict]="row.verdict" />
+            @if (row.origin; as origin) {
+              <app-settings-status [kind]="origin.kind" [label]="origin.label" />
+            }
+          </div>
+        </div>
+      }
+    </app-settings-group>
+  </details>
+}
+@if (loadingFirst()) {
+  <app-settings-group
+    ><app-settings-skeleton [label]="'common.loading' | t" [rows]="5"
+  /></app-settings-group>
+}
+@if (emptyText(); as text) {
+  <app-settings-group><app-settings-empty [message]="text" /></app-settings-group>
+}

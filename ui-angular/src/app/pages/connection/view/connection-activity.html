@@ -1,0 +1,69 @@
+<app-settings-section [heading]="'connection.activity.title' | t">
+  <div class="connection-activity">
+    @if (store.connected()) {
+      <div class="connection-metric connection-ping">
+        <app-sparkline
+          class="connection-ping__trend"
+          layout="row"
+          [label]="'connection.ping.latest' | t"
+          [samples]="view().pingSamples"
+          [format]="formatPing"
+          [floorMax]="100"
+        />
+        <dl class="connection-ping__stats" [attr.aria-label]="'connection.ping.title' | t">
+          @for (metric of pingMetrics(); track metric.name) {
+            <div [title]="'connection.ping.' + metric.name + 'Hint' | t">
+              <dt>{{ "connection.ping." + metric.name | t }}</dt>
+              <dd>
+                @if (metric.value === undefined) {
+                  —
+                } @else {
+                  {{ metric.value.toFixed(1) }} <span>{{ "connection.ping.unit" | t }}</span>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+        <p
+          class="connection-ping__error"
+          role="status"
+          [class.connection-ping__error--failed]="view().pingFailed"
+        >
+          {{ pingNotice() }}
+        </p>
+      </div>
+      @if (showsCpu()) {
+        <app-gateway-cpu-vital layout="row" [status]="status()" [history]="view().statusHistory" />
+      }
+      @if (showsMemory()) {
+        <app-gateway-memory-vital
+          layout="row"
+          [status]="status()"
+          [history]="view().statusHistory"
+        />
+      }
+      @if (showsDelay()) {
+        <app-gateway-delay-vital
+          layout="row"
+          [status]="status()"
+          [history]="view().statusHistory"
+        />
+      }
+    }
+    @if (!view().systemInfoUnavailable && view().statusFailed) {
+      <p class="settings-row__desc connection-activity__note" role="status">
+        {{ "connection.activity.failed" | t }}
+      </p>
+    }
+    @if (store.connected() && view().systemInfoUnavailable) {
+      <p class="settings-row__desc connection-activity__note" role="status">
+        {{ "connection.activity.unavailable" | t }}
+      </p>
+    }
+    @if (!store.connected() && !view().statusFailed) {
+      <p class="settings-row__desc connection-activity__note">
+        {{ "connection.activity.offline" | t }}
+      </p>
+    }
+  </div>
+</app-settings-section>

@@ -1,0 +1,89 @@
+/* From ui/src/styles/settings.css. */
+.settings-tab-icon {
+  display: block;
+}
+
+.settings-tab-icon__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.settings-tab-icon__pick {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  transition: box-shadow var(--duration-fast) ease;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent);
+  }
+
+  &[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 4px var(--text-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"]:focus-visible {
+    outline-offset: 5px;
+  }
+}
+
+.settings-tab-icon__preview,
+.settings-tab-icon__preview img,
+.settings-tab-icon__lobster {
+  width: 24px;
+  height: 24px;
+}
+
+.settings-tab-icon__preview svg {
+  width: 16px;
+  height: 16px;
+}
+
+.settings-tab-icon__preview[data-avatar-shape="square"] {
+  border-radius: 0;
+
+  img {
+    object-fit: contain;
+  }
+}
+
+.settings-tab-icon__lobster {
+  --lob-glint: var(--lob-glint-seed);
+
+  pointer-events: none;
+
+  &,
+  & * {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .settings-tab-icon > .settings-row .settings-row__desc {
+    min-height: calc(2 * 1.45em);
+  }
+}
+
+@media (forced-colors: active) {
+  .settings-tab-icon__pick {
+    border: 1px solid ButtonBorder;
+
+    &[aria-pressed="true"] {
+      border: 3px solid Highlight;
+    }
+  }
+}

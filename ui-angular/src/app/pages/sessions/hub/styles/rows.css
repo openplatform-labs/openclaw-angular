@@ -1,0 +1,286 @@
+/* From ui/src/styles/sessions.css. */
+.session-list {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: 20px;
+}
+
+.session-list__heading {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  height: 48px;
+  margin: 0;
+  padding-block-end: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+
+  .session-list__group:first-child &,
+  .session-list--skeleton > & {
+    height: 24px;
+  }
+}
+
+.session-list__count {
+  margin-inline-start: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-list__rows,
+.session-row-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-row {
+  --session-row-surface: transparent;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+
+  /* The surface is wider than the text, which stays in line with the headings. */
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 -12px;
+    border-radius: var(--radius-md);
+    background: var(--session-row-surface);
+    content: "";
+  }
+
+  &:is(:hover, :focus-within),
+  &.session-row--menu-open {
+    --session-row-surface: var(--surface-hover);
+  }
+
+  &.session-row--selected {
+    --session-row-surface: var(--surface-selected);
+  }
+
+  &.session-row--archived {
+    opacity: 0.6;
+  }
+
+  .session-row-item + .session-row-item > &::after {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 44px 0;
+    border-block-start: 1px solid var(--border);
+    content: "";
+    pointer-events: none;
+  }
+
+  .session-row-item:is(:hover, :focus-within) > &::after,
+  .session-row-item:is(:hover, :focus-within) + .session-row-item > &::after,
+  &.session-row--selected::after {
+    border-color: transparent;
+  }
+}
+
+.session-row__lead {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--icon-interactive);
+  pointer-events: none;
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.session-row__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+
+  /* The whole row opens it. */
+  &:is(a, button)::after {
+    position: absolute;
+    z-index: 0;
+    inset: 0 -12px;
+    border-radius: var(--radius-md);
+    content: "";
+  }
+
+  &:is(a, button):hover {
+    text-decoration: none;
+  }
+
+  &:is(button) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.session-row__title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  mask-image: linear-gradient(90deg, black calc(100% - 36px), transparent);
+
+  &:dir(rtl) {
+    mask-image: linear-gradient(-90deg, black calc(100% - 36px), transparent);
+  }
+
+  .session-row--unread & {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+}
+
+.session-row__facts {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent);
+
+  &:dir(rtl) {
+    mask-image: linear-gradient(-90deg, black calc(100% - 28px), transparent);
+  }
+}
+
+.session-row__fact {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+
+  &:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  & + &::before {
+    margin-inline: 6px 2px;
+    opacity: 0.7;
+    content: "·";
+  }
+
+  svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.session-row__fact--mono {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+}
+
+.session-row__end {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 28px;
+  height: 28px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.session-row__state {
+  display: flex;
+  align-items: center;
+}
+
+/* They take the place of the state while the pointer or the focus is in the row. */
+.session-row__actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -6px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  opacity: 0;
+  pointer-events: auto;
+
+  .session-row:is(:hover, :focus-within) &,
+  .session-row--menu-open & {
+    opacity: 1;
+  }
+
+  /* Without a pointer that hovers they need a place of their own. */
+  @media (hover: none) {
+    position: static;
+    margin-inline-start: 4px;
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .session-row:is(:hover, :focus-within, .session-row--menu-open):not(.session-row--selecting) {
+    .session-row__state {
+      visibility: hidden;
+    }
+
+    .session-row__main {
+      padding-inline-end: 28px;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .session-row {
+    min-height: 68px;
+  }
+
+  .session-row__title {
+    font-size: 15px;
+  }
+
+  .session-row__facts {
+    font-size: 12.5px;
+  }
+}
+
+@media (forced-colors: active) {
+  .session-row--selected::before {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

@@ -1,0 +1,22 @@
+/* From ui/src/styles/debug-data.css. */
+.debug-overlay__table-wrap {
+  max-height: 250px;
+  overflow: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+.command-lanes-table.command-lanes-table--compact {
+  font-size: 11px;
+
+  :is(th, td) {
+    padding: 6px 8px;
+  }
+
+  th {
+    font-size: 11px;
+  }
+}

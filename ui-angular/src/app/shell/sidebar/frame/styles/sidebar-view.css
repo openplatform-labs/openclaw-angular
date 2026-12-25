@@ -1,0 +1,19 @@
+/* From ui/src/styles/layout.css. */
+.sidebar-view-loading__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.sidebar-session-tree__loading .skeleton-line {
+  height: 10px;
+  max-inline-size: 12rem;
+}
+
+.sidebar-session-error {
+  flex: 0 0 auto;
+  font-size: var(--control-ui-text-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}

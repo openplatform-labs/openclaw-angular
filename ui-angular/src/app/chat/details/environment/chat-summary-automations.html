@@ -1,0 +1,109 @@
+<ng-template #content>
+  <div class="chat-summary__automations" [attr.aria-busy]="pending()">
+    <app-session-automation-error [inventory]="source()" />
+    @for (job of rows(); track job.id) {
+      <a
+        #link
+        class="chat-summary__automation"
+        [attr.data-job-id]="job.id"
+        [attr.href]="job.href"
+        [appTooltip]="job.nextRun"
+        (click)="openJob($event, job)"
+      >
+        <span
+          appAutomationIcon
+          [attention]="job.autoDisabled === true"
+          [paused]="job.disabled === true"
+        ></span>
+        <span class="chat-summary__automation-copy">
+          <app-hover-marquee class="chat-summary__automation-title" [host]="link">{{
+            job.title
+          }}</app-hover-marquee>
+          @if (job.state) {
+            <span class="chat-summary__automation-state" [class.is-attention]="job.autoDisabled">
+              @if (job.running) {
+                <span class="session-run-spinner" aria-hidden="true"></span>
+                <span class="sr-only">{{ job.state }}</span>
+              } @else {
+                <span class="chat-summary__automation-metadata" appTextOverflow>{{
+                  job.state
+                }}</span>
+              }
+            </span>
+          }
+        </span>
+      </a>
+    }
+    @if (more()) {
+      <button
+        #moreButton
+        type="button"
+        class="chat-summary__automation-more"
+        [attr.aria-disabled]="cannotRevealMore() || null"
+        (click)="reveal(moreButton)"
+      >
+        {{ "chat.sessionDetails.automationShowMore" | t }}
+      </button>
+    }
+  </div>
+</ng-template>
+
+@if (source().readable() || saved()) {
+  @if (hasRows()) {
+    @if (desktop(); as section) {
+      <details
+        appChatDetailsDesktopSection
+        section="automations"
+        [title]="'chat.sessionDetails.automations' | t"
+        [expanded]="section.expanded"
+        [presented]="presented()"
+        (expandedChange)="section.onExpandedChange($event)"
+      >
+        @if (section.expanded) {
+          <span
+            class="chat-summary__automation-actions"
+            [appSessionAutomationActions]="source()"
+          ></span>
+        }
+        <ng-template appDetailsContent><ng-container [ngTemplateOutlet]="content" /></ng-template>
+      </details>
+    } @else {
+      <details class="chat-details__group" data-details-group="automations" open>
+        <summary class="chat-details__caption">
+          {{ "chat.sessionDetails.automations" | t }}
+          <svg [appIcon]="icons.chevronDown"></svg>
+          <span
+            class="chat-summary__automation-actions"
+            [appSessionAutomationActions]="source()"
+          ></span>
+        </summary>
+        <ng-container [ngTemplateOutlet]="content" />
+      </details>
+    }
+  }
+  @if (source().read().error?.readDenied) {
+    <div class="chat-summary__automations" [attr.aria-busy]="source().read().pending">
+      @if (source().connected()) {
+        <div class="chat-summary__automation-error" appReportDesktopDetailsContent>
+          <span role="status">
+            {{
+              (source().loaded()
+                ? "chat.sessionDetails.automationUpdateError"
+                : "chat.sessionDetails.automationError"
+              ) | t
+            }}
+          </span>
+          <button
+            #retryButton
+            type="button"
+            class="chat-summary__automation-retry"
+            [attr.aria-disabled]="source().read().pending"
+            (click)="retry(retryButton)"
+          >
+            {{ "common.retry" | t }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+}

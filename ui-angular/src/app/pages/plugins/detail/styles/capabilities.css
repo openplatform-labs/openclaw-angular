@@ -1,0 +1,145 @@
+/* From ui/src/styles/plugins.css. */
+.plugin-capabilities {
+  display: block;
+  min-width: 0;
+
+  .settings-section {
+    gap: 10px;
+  }
+
+  .settings-group {
+    padding: 6px;
+    border: 0;
+    border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+    background: var(--plugin-detail-tone, color-mix(in srgb, var(--text) 4.5%, transparent));
+  }
+
+  .settings-row {
+    gap: 14px;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: calc(12px * var(--openclaw-corner-radius-scale));
+  }
+
+  .settings-row--nav:hover {
+    background: var(--plugin-detail-tone, var(--cds-layer-hover));
+  }
+
+  .settings-row__title {
+    font-weight: 600;
+  }
+
+  .settings-row__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.plugin-capability {
+  display: block;
+}
+
+.plugin-capability__icon {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: calc(10px * var(--openclaw-corner-radius-scale));
+  background: var(--card);
+  color: var(--muted-strong);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.plugin-capability__disclosure {
+  > summary {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] .settings-row__chevron {
+    rotate: 90deg;
+  }
+}
+
+.plugin-capability__details {
+  padding: 0 var(--space-4) var(--space-4);
+  font-size: var(--control-ui-text-sm);
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0;
+    color: var(--muted);
+  }
+}
+
+.plugin-connection-status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: var(--ok);
+  }
+}
+
+/* The rows of the settings put their controls below the text here. These stay beside it. */
+@media (max-width: 640px) {
+  .plugin-capability > .settings-row:not(.settings-row--nav, .settings-row--toggle) {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      flex-wrap: nowrap;
+      width: auto;
+      max-width: 50%;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .plugin-capabilities .settings-group {
+    padding: 4px;
+  }
+
+  .plugin-capability .settings-row {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .plugin-capability > .settings-row:not(.settings-row--nav, .settings-row--toggle) {
+    > .settings-row__control {
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .plugin-capabilities .settings-group,
+  .plugin-capability__icon {
+    border: 1px solid CanvasText;
+  }
+}

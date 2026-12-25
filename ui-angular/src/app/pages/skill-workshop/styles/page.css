@@ -1,0 +1,30 @@
+/* From ui/src/styles/skill-workshop.css. */
+.sw-panel:focus {
+  outline: none;
+}
+
+/* The shell has the title of the page in its bar, and the menu of the learning mode the link. */
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .sw-hub-header {
+    .hub-page-header.hub-page-header--untabbed {
+      grid-template-areas: "actions";
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hub-page-header:not(.hub-page-header--untabbed) {
+      grid-template-areas:
+        "title title"
+        "tabs tabs"
+        "actions actions";
+    }
+
+    .hub-page-header__title {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    .hub-page-header__actions {
+      width: 100%;
+    }
+  }
+}

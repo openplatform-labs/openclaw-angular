@@ -1,0 +1,106 @@
+/* From ui/src/components/browser/browser-panel.css. */
+.bp-viewport {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg);
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  /* The picture of the page lies above that outline. */
+  &:focus-visible .bp-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--ring);
+    border-bottom: 0;
+    pointer-events: none;
+  }
+
+  .bp-stage {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .bp-stage--native {
+    flex: 1 1 auto;
+    min-height: 100px;
+  }
+
+  .bp-native-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .bp-native-loading {
+    display: block;
+    padding: var(--space-2);
+    color: var(--muted);
+    font-size: var(--control-ui-text-xs);
+  }
+
+  .bp-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .bp-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .bp-overlay--annotate {
+    cursor: crosshair;
+  }
+
+  .bp-overlay--inspect {
+    cursor: default;
+  }
+
+  /* Drawn by the page itself, so nothing of the field may show. */
+  .bp-input {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    caret-color: transparent;
+    color: transparent;
+    cursor: default;
+    outline: none;
+    resize: none;
+  }
+
+  .bp-status {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+  }
+}

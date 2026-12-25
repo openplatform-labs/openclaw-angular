@@ -1,0 +1,144 @@
+/*
+ * Around the composer. From ui/src/styles/chat/composer-surface.css, composer-queue.css and
+ * composer-mobile.css. The class names stay, because pages and scripts of ui/src look for them.
+ */
+.chat-footer,
+.agent-chat__composer-shell {
+  --chat-composer-radius: var(--composer-radius);
+  --chat-composer-light-outline: rgb(0 0 0 / 6%);
+  --composer-attached-surface: color-mix(
+    in srgb,
+    var(--chat-composer-surface) 60%,
+    var(--background, var(--bg))
+  );
+  --chat-composer-hairline: color-mix(in srgb, var(--text-strong) 16%, transparent);
+}
+
+.agent-chat__composer-shell {
+  --chat-queue-divider: color-mix(in srgb, var(--text-strong) 6%, transparent);
+  --chat-stack-header-height: 40px;
+  --chat-stack-icon-size: 14px;
+  --chat-stack-leading-inset: 13px;
+  --chat-stack-trailing-control-size: 24px;
+  --chat-stack-trailing-inset: 8px;
+
+  container: chat-composer / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 6px;
+  width: calc(100% - var(--chat-composer-side-inset, 36px));
+  max-width: var(--chat-thread-max-width, 48rem);
+  margin: var(--chat-composer-top-margin, 8px) auto var(--chat-composer-bottom-gap, 14px);
+}
+
+:root[data-theme-mode="dark"] :is(.chat-footer, .agent-chat__composer-shell) {
+  --chat-composer-hairline: color-mix(in srgb, var(--text-strong) 9%, transparent);
+}
+
+/* In a conversation the frame gets as high as there is room, and what stands above the text scrolls. */
+.chat-footer .agent-chat__composer-shell {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  max-height: calc(
+    var(--chat-footer-max-height, 100dvh) - var(--chat-composer-top-margin, 0px) -
+      var(--chat-composer-bottom-gap, 0px)
+  );
+
+  & > :not(.agent-chat__composer-float, .chat-footer__context) {
+    flex-shrink: 0;
+  }
+}
+
+.agent-chat__composer-float {
+  display: contents;
+}
+
+.chat-footer__context {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding-block-start: 8px;
+  overflow-y: auto;
+
+  & > * {
+    flex-shrink: 0;
+  }
+
+  /* Nothing in it draws anything: the hosts of the parts have no class. */
+  &:not(:has([class]:not(.agent-chat__composer-notices))) {
+    display: none;
+  }
+}
+
+.chat-activity-pills[data-navigates]:not([hidden]) + .chat-footer__context {
+  padding-block: 0 4px;
+}
+
+.agent-chat__composer-notices {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  &:not(:has([class])) {
+    display: none;
+  }
+
+  :is(
+    .chat-composer-neighbor-card,
+    .agent-chat__composer-alert,
+    .agent-chat__talk-status,
+    .agent-chat__composer-status
+  ) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  :is(.chat-composer-neighbor-card, .agent-chat__composer-alert, .agent-chat__talk-status) {
+    border-radius: var(--chat-composer-radius);
+    corner-shape: var(--chat-composer-corner-shape);
+  }
+
+  :is(.agent-chat__composer-alert, .agent-chat__talk-status) {
+    border-color: var(--chat-composer-hairline);
+    background: var(--composer-attached-surface);
+  }
+
+  .compaction-indicator {
+    margin: 0;
+  }
+}
+
+.chat-footer__context
+  :is(.session-progress-card__body, .chat-queue__scroll, .agent-chat__goal-detail-objective) {
+  overscroll-behavior: auto;
+}
+
+:root[data-theme-mode="light"] .agent-chat__composer-shell {
+  .session-progress-card--composer:not(.session-progress-card--details) {
+    border-color: var(--chat-composer-light-outline);
+  }
+
+  .agent-chat__goal--active {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--chat-composer-light-outline);
+  }
+}
+
+@container chat-conversation (max-height: 320px) {
+  .agent-chat__composer-shell {
+    --chat-composer-top-margin: 0px;
+    --chat-composer-bottom-gap: 0px;
+
+    gap: 0;
+  }
+}

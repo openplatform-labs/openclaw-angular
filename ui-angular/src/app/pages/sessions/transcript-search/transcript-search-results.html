@@ -1,0 +1,65 @@
+<div class="status" aria-live="polite" [attr.aria-busy]="pending()">
+  @if (error(); as error) {
+    <div class="notice danger">
+      <span>{{ "sessionsView.transcriptSearchError" | t }}: {{ error }}</span>
+      <app-retry-action
+        [label]="'sessionsView.transcriptSearchRetry' | t"
+        (retry)="store.runTranscriptSearch()"
+      />
+    </div>
+  } @else if (found(); as found) {
+    @if (found.indexing) {
+      <div class="notice">
+        <span>{{ "sessionsView.transcriptSearchIndexing" | t }}</span>
+        <app-retry-action
+          [label]="'sessionsView.transcriptSearchRetry' | t"
+          [disabled]="pending()"
+          (retry)="store.runTranscriptSearch()"
+        />
+      </div>
+    }
+    @if (found.archivedTranscriptsExcluded; as count) {
+      <div class="notice">
+        {{ "sessionsView.transcriptSearchArchivedExcluded" | t: { count: "" + count } }}
+      </div>
+    }
+    @if (hits().length > 0) {
+      <div class="summary">
+        <strong>{{
+          "sessionsView.transcriptSearchMatches" | t: { count: "" + hits().length }
+        }}</strong>
+        @if (found.truncated) {
+          <span class="muted">{{ "sessionsView.transcriptSearchTruncated" | t }}</span>
+        }
+      </div>
+      <div class="list">
+        @for (hit of hits(); track $index) {
+          <a
+            class="sessions-transcript-search__result"
+            [attr.href]="hit.target.href"
+            (click)="open($event, hit.target.options)"
+          >
+            <span class="header">
+              <strong>{{ hit.title }}</strong>
+              <span class="muted" [attr.title]="hit.date">{{ hit.role }} · {{ hit.time }}</span>
+            </span>
+            <span class="snippet">{{ hit.snippet }}</span>
+            @if (hit.key; as key) {
+              <span class="key">{{ key }}</span>
+            }
+          </a>
+        }
+      </div>
+    } @else if (!found.indexing) {
+      <div class="empty">
+        {{
+          found.truncated
+            ? ("sessionsView.transcriptSearchEmptyRecent" | t)
+            : ("sessionsView.transcriptSearchEmpty" | t)
+        }}
+      </div>
+    }
+  } @else if (pending()) {
+    <span class="muted">{{ "sessionsView.transcriptSearchSearching" | t }}</span>
+  }
+</div>

@@ -1,0 +1,6 @@
+/* The gallery only, so that an unfinished section never stops the production build. */
+{
+  "extends": "../../tsconfig.app.json",
+  "include": ["main.ts", "../**/*.d.ts", "../../generated/substitute-types.ts"],
+  "exclude": []
+}

@@ -1,0 +1,119 @@
+/*
+ * The arrow for the menu of the microphones. From .chat-talk-input-picker in
+ * ui/src/styles/chat/composer.css. It is there on hover, focus and use, and always on touch screens.
+ */
+.chat-talk-input-picker {
+  display: inline-flex;
+  align-self: center;
+  width: 0;
+  min-width: 0;
+  transition: width var(--duration-normal) var(--ease-out) var(--duration-fast);
+
+  .chat-talk-control--holding > &,
+  .chat-talk-control:has(:focus-visible) > &,
+  &[open] {
+    width: var(--chat-microphone-picker-width, 28px);
+    transition: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chat-talk-control:hover:not(:has(> .chat-send-btn:disabled)) > &:not([open]) {
+      width: var(--chat-microphone-picker-width, 28px);
+      transition-delay: var(--chat-microphone-reveal-delay, 0ms);
+    }
+  }
+
+  @media (hover: none) {
+    width: var(--chat-microphone-picker-width, 28px);
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.chat-talk-input-picker__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: var(--chat-composer-control-size, 28px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--chat-composer-secondary, var(--muted));
+  cursor: var(--cursor-action);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-out) var(--duration-fast),
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  & > svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    stroke-width: 2px;
+  }
+
+  .chat-talk-control--holding > .chat-talk-input-picker > &,
+  .chat-talk-control:has(:focus-visible) > .chat-talk-input-picker > &,
+  .chat-talk-input-picker[open] > & {
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  .chat-talk-input-picker[open] > & {
+    color: var(--text-strong);
+
+    & > svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  .chat-talk-control:has(> .chat-send-btn:disabled) > .chat-talk-input-picker > & {
+    color: var(--chat-composer-tertiary, var(--muted));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chat-talk-control:hover:not(:has(> .chat-send-btn:disabled))
+      > .chat-talk-input-picker:not([open])
+      > & {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: var(--chat-microphone-reveal-delay, 0ms), 0ms, 0ms;
+    }
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--text-strong) 7%, transparent);
+      color: var(--text-strong);
+    }
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

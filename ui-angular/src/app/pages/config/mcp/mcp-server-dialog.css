@@ -1,0 +1,29 @@
+.mcp-server-form__body {
+  gap: var(--space-4);
+}
+
+.mcp-server-form__field {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.mcp-server-form__label {
+  color: var(--cds-text-secondary);
+  font-size: var(--cds-label-01-font-size);
+  line-height: var(--cds-label-01-line-height);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+}
+
+/* Room for a message, so that the dialog keeps its size when one appears. */
+.mcp-server-form__message {
+  min-block-size: 3.5rem;
+  margin-inline: calc(var(--menu-item-padding-inline, 8px) * -1);
+}
+
+@media (max-width: 480px) {
+  .mcp-server-form__message {
+    min-block-size: 4.75rem;
+  }
+}

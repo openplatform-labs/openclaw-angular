@@ -1,0 +1,121 @@
+@if (edit.editing()) {
+  <div class="sidebar-file-mobile__capsule sidebar-file-mobile__editing">
+    <button
+      type="button"
+      class="sidebar-file-mobile__button sidebar-file-mobile__text-action"
+      [disabled]="edit.saving()"
+      (click)="edit.discard()"
+    >
+      {{ "chat.detailPanel.discard" | t }}
+    </button>
+    <span class="sidebar-file-mobile__divider" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="sidebar-file-mobile__button sidebar-file-mobile__text-action sidebar-file-mobile__save"
+      [disabled]="!canEdit() || !edit.dirty() || edit.saving() || edit.loadingEditor()"
+      [attr.aria-busy]="edit.saving()"
+      [attr.aria-label]="(edit.saving() ? 'common.saving' : 'common.save') | t"
+      (click)="edit.save()"
+    >
+      {{ "common.save" | t }}
+    </button>
+  </div>
+} @else if (search.open()) {
+  <div
+    #searchBar
+    class="sidebar-file-mobile__capsule sidebar-file-mobile__find"
+    role="search"
+    [attr.aria-label]="'chat.detailPanel.searchInFile' | t"
+    (keydown)="closeByKey($event)"
+  >
+    <input
+      #field
+      appDetailElement="searchInput"
+      class="sidebar-file-mobile__query"
+      type="search"
+      [attr.aria-label]="'chat.detailPanel.searchInFile' | t"
+      [placeholder]="'common.search' | t"
+      [value]="search.query()"
+      (blur)="clearCompositionEnd($event)"
+      (compositionend)="recordCompositionEnd($event)"
+      (keyup)="clearCompositionEnd($event)"
+      (input)="search.setQuery(field.value)"
+      (keydown)="searchKeydown($event)"
+    />
+    @if (search.query()) {
+      <span class="sidebar-file-mobile__counter" role="status">{{ counter() }}</span>
+      <button
+        type="button"
+        class="sidebar-file-mobile__button"
+        [attr.aria-label]="'chat.detailPanel.previousMatch' | t"
+        [appTooltip]="'chat.detailPanel.previousMatch' | t"
+        [disabled]="!search.matches().length"
+        (click)="search.move(-1)"
+      >
+        <svg [appIcon]="icons.previous"></svg>
+      </button>
+      <button
+        type="button"
+        class="sidebar-file-mobile__button"
+        [attr.aria-label]="'chat.detailPanel.nextMatch' | t"
+        [appTooltip]="'chat.detailPanel.nextMatch' | t"
+        [disabled]="!search.matches().length"
+        (click)="search.move(1)"
+      >
+        <svg [appIcon]="icons.next"></svg>
+      </button>
+    }
+    <button
+      type="button"
+      class="sidebar-file-mobile__button"
+      [attr.aria-label]="'common.close' | t"
+      [appTooltip]="'common.close' | t"
+      (click)="search.close('close')"
+    >
+      <svg [appIcon]="icons.close"></svg>
+    </button>
+  </div>
+} @else {
+  @if (mode(); as mode) {
+    <div
+      class="sidebar-file-mobile__capsule sidebar-file-mobile__mode"
+      [class.sidebar-file-mobile__mode--source]="mode.id === 'preview'"
+    >
+      <button
+        type="button"
+        class="sidebar-file-mobile__button"
+        [attr.aria-label]="mode.label"
+        [appTooltip]="mode.label"
+        (click)="mode.run()"
+      >
+        <svg [appIcon]="mode.id === 'preview' ? icons.preview : icons.source"></svg>
+      </button>
+    </div>
+  }
+  <div class="sidebar-file-mobile__capsule sidebar-file-mobile__reading">
+    @if (canEdit()) {
+      <button
+        type="button"
+        class="sidebar-file-mobile__button"
+        [attr.aria-label]="'chat.detailPanel.editFile' | t"
+        [appTooltip]="'chat.detailPanel.editFile' | t"
+        [disabled]="edit.loadingEditor()"
+        (click)="edit.edit()"
+      >
+        <svg [appIcon]="icons.edit"></svg>
+      </button>
+      <span class="sidebar-file-mobile__divider" aria-hidden="true"></span>
+    }
+    <button
+      #searchButton
+      type="button"
+      class="sidebar-file-mobile__button"
+      [attr.aria-label]="'chat.detailPanel.searchInFile' | t"
+      [appTooltip]="'chat.detailPanel.searchInFile' | t"
+      [disabled]="edit.loadingEditor()"
+      (click)="search.toggle()"
+    >
+      <svg [appIcon]="icons.search"></svg>
+    </button>
+  </div>
+}

@@ -1,0 +1,45 @@
+/* From ui/src/styles/templates-catalog.css. */
+app-template-preview {
+  display: contents;
+}
+
+.template-preview {
+  .template-preview__creator {
+    color: var(--muted);
+  }
+
+  .template-preview__contents {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .template-preview__description {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  app-template-add-feedback:not(:empty) {
+    display: block;
+    margin-top: 16px;
+  }
+}
+
+.template-preview__detail {
+  padding-bottom: 24px;
+  overflow-wrap: anywhere;
+
+  > h3 {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  > p {
+    margin: 0 0 28px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}

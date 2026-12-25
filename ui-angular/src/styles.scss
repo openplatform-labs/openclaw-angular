@@ -1,0 +1,10 @@
+@use "styles/theme";
+@use "styles/bridge";
+@use "styles/named-themes";
+@use "styles/base";
+@use "../generated/theme-backgrounds/theme-backgrounds";
+
+// Its absence tells installMissingStylesheetRecovery() of ui/src that this file did not load.
+:root {
+  --openclaw-css-ok: 1;
+}

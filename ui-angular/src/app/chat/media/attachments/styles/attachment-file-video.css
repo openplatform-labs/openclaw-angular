@@ -1,0 +1,83 @@
+/* From ui/src/styles/chat/composer.css. */
+.chat-attachment-file__preview {
+  position: relative;
+}
+
+.chat-attachment-video__placeholder,
+.chat-attachment-video__play {
+  display: grid;
+  place-items: center;
+}
+
+.chat-attachment-video__placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: transparent;
+  outline: none;
+}
+
+.chat-attachment-video__play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--media-bg) 60%, transparent);
+  color: var(--media-foreground);
+
+  & svg {
+    fill: currentColor;
+    stroke: none;
+
+    width: 8px;
+    height: 8px;
+  }
+}
+
+.chat-attachment-file__preview img {
+  border-radius: inherit;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+:is(.chat-attachment-video__placeholder > svg, .chat-attachment-file__preview > svg) {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.chat-attachment-video__placeholder--error {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+
+  & > svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75px;
+  }
+}
+
+.chat-attachment-video__placeholder > .chat-attachment-compression-progress {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+}
+
+.chat-attachment-compression-progress__track {
+  stroke: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.chat-attachment-file__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

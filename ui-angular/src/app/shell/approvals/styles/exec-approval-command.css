@@ -1,0 +1,281 @@
+/* A request to run a command: a sentence, a terminal, the notes and the buttons. */
+
+.exec-approval-card--command {
+  gap: 10px;
+  padding: 14px 16px;
+  border-color: var(--border);
+  background: var(--card);
+}
+
+.exec-approval-card--command .exec-approval-header {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.exec-approval-card--command .exec-approval-heading {
+  flex: 1;
+}
+
+.exec-approval-card--command .exec-approval-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 400;
+  line-height: 24px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.exec-approval-card--command .exec-approval-header-status {
+  flex-shrink: 0;
+}
+
+.exec-approval-card--command .exec-approval-countdown {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.exec-approval-card--command openclaw-approval-countdown[data-urgent="true"] {
+  color: var(--link);
+}
+
+.exec-approval-sentence {
+  max-width: 100%;
+}
+
+.exec-approval-request {
+  color: color-mix(in srgb, var(--text) 90%, transparent);
+}
+
+.exec-approval-identity {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  gap: 6px;
+  vertical-align: baseline;
+}
+
+.exec-approval-identity .exec-approval-agent {
+  align-self: flex-start;
+}
+
+.exec-approval-agent-name,
+.exec-approval-automation-name {
+  font-weight: 500;
+}
+
+.exec-approval-fallback-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 6px;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  vertical-align: top;
+  corner-shape: superellipse(1.5);
+}
+
+.exec-approval-fallback-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.exec-approval-terminal,
+.exec-approval-mobile-summary,
+.exec-approval-fallback-icon,
+.exec-approval-status-label {
+  background: color-mix(in srgb, var(--text) 6%, var(--card));
+}
+
+.exec-approval-terminal {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 10px 48px 10px 12px;
+  border-radius: var(--radius-md);
+}
+
+.exec-approval-shell {
+  max-height: min(40dvh, 320px);
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.exec-approval-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  margin-bottom: 2px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: none;
+}
+
+.exec-approval-host {
+  font-family: var(--font-body);
+}
+
+.exec-approval-cwd,
+.exec-approval-sigil {
+  color: var(--muted);
+}
+
+.exec-approval-sigil {
+  user-select: none;
+}
+
+.exec-approval-command-line {
+  display: grid;
+  grid-template-columns: 1ch minmax(0, 1fr);
+  gap: 8px;
+}
+
+.exec-approval-command-line .exec-approval-command {
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.exec-approval-terminal .exec-approval-info {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+
+.exec-approval-info--error::after,
+.exec-approval-mobile-summary--error::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  content: "";
+}
+
+.exec-approval-details.oc-popover {
+  --oc-popover-padding: 12px;
+
+  max-width: calc(100dvw - 32px);
+  max-height: min(420px, calc(100dvh - 16px));
+  margin: 0;
+  font-size: var(--control-ui-text-sm);
+}
+
+.exec-approval-details.oc-popover .exec-approval-meta {
+  margin: 0;
+  font-size: inherit;
+}
+
+.exec-approval-details.oc-popover .exec-approval-meta-row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.exec-approval-details.oc-popover .exec-approval-meta-row > span:last-child {
+  text-align: start;
+}
+
+.exec-approval-card--command .exec-approval-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.exec-approval-card--command .exec-approval-notes:not(:has(*)) {
+  display: none;
+}
+
+.exec-approval-card--command :is(.exec-approval-sub, .exec-approval-warning, .exec-approval-scope) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.exec-approval-card--command :is(.exec-approval-warning, .exec-approval-scope) {
+  font-size: inherit;
+}
+
+.exec-approval-card--command .exec-approval-error {
+  margin: 0;
+  font-size: var(--control-ui-text-xs);
+}
+
+.exec-approval-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.exec-approval-footer .exec-approval-actions {
+  max-width: 100%;
+  margin-top: 0;
+  margin-inline-start: auto;
+}
+
+.exec-approval-more {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.exec-approval-more:hover {
+  color: var(--text);
+}
+
+.exec-approval-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+.exec-approval-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.exec-approval-status-label svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (forced-colors: active) {
+  .exec-approval-terminal,
+  .exec-approval-status-label {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+
+  .exec-approval-info--error::after,
+  .exec-approval-mobile-summary--error::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

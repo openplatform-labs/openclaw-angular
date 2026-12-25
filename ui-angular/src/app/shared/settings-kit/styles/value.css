@@ -1,0 +1,65 @@
+.settings-status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  white-space: nowrap;
+
+  &[data-kind="ok"] {
+    --status: var(--ok);
+
+    color: var(--text);
+  }
+
+  &[data-kind="warn"] {
+    --status: var(--warn);
+  }
+
+  &[data-kind="danger"] {
+    --status: var(--danger);
+  }
+
+  &[data-kind="accent"] {
+    --status: var(--accent);
+  }
+
+  &[data-kind="running"] {
+    --status: var(--status-running);
+  }
+}
+
+.settings-status__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--status, var(--muted));
+}
+
+.settings-row__value {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.settings-row__value--mono {
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+}
+
+.settings-empty {
+  display: block;
+  padding: var(--space-5) var(--space-4);
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .settings-status__dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,86 @@
+@let shown = content();
+@let browser = panel.browser();
+@switch (shown.kind) {
+  @case ("native") {
+    <app-browser-native-stage />
+  }
+  @case ("empty") {
+    <app-panel-empty-state
+      [presentation]="mobile() ? 'mobile' : 'desktop'"
+      [icon]="icons.globe"
+      [heading]="shown.heading"
+      [description]="shown.description"
+    >
+      <app-error-details [error]="shown.details" />
+      @if (shown.action; as action) {
+        <button
+          appButton
+          data-panel-action
+          type="button"
+          kind="tertiary"
+          [icon]="action.kind === 'retry' ? icons.refresh : undefined"
+          [disabled]="action.disabled"
+          (click)="run(action.kind)"
+        >
+          {{ action.label }}
+        </button>
+      }
+    </app-panel-empty-state>
+  }
+  @case ("status") {
+    <div class="bp-status" role="status">{{ shown.text }}</div>
+  }
+  @case ("loading") {
+    <app-panel-loading-skeleton variant="browser-viewport" [label]="'browser.loading' | t" />
+  }
+  @case ("page") {
+    <div class="bp-stage" [terminalRef]="adopt.stage">
+      <img
+        class="bp-shot"
+        [src]="browser.view?.dataUrl"
+        [attr.alt]="browser.view?.metrics?.title || ''"
+      />
+      <canvas
+        class="bp-overlay"
+        [class.bp-overlay--annotate]="browser.mode === 'annotate'"
+        [class.bp-overlay--inspect]="browser.mode === 'inspect'"
+        [terminalRef]="adopt.overlay"
+        (click)="remoteInput()?.handleStageClick($event)"
+        (pointerdown)="input().handleOverlayPointerDown($event)"
+        (pointermove)="panel.browser().handleOverlayPointerMove($event)"
+        (pointerup)="input().handleOverlayPointerUp($event)"
+        (pointercancel)="input().handleOverlayPointerUp($event)"
+        (lostpointercapture)="input().handleOverlayPointerUp($event)"
+      ></canvas>
+      @if (browser.mode === "interact") {
+        <textarea
+          class="bp-overlay bp-input"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          [terminalRef]="adopt.input"
+          [attr.aria-label]="'browser.inputLabel' | t"
+          (mousedown)="keepFocus($event)"
+          (click)="remoteInput()?.handleStageClick($event)"
+          (contextmenu)="remoteInput()?.handleStageClick($event)"
+          (beforeinput)="input().handleTextInput($event)"
+          (input)="type($event)"
+          (compositionstart)="input().handleCompositionStart()"
+          (compositionend)="input().handleCompositionEnd($event)"
+          (pointerdown)="input().handleTouchPointerDown($event)"
+          (pointermove)="input().handleTouchPointerMove($event)"
+          (pointerup)="input().handleTouchPointerEnd($event)"
+          (pointercancel)="input().handleTouchPointerEnd($event)"
+          (lostpointercapture)="input().handleTouchPointerEnd($event)"
+        ></textarea>
+      }
+      @for (menu of selectMenus(); track menu) {
+        <app-browser-select [menu]="menu" />
+      }
+      @if (inspected(); as inspected) {
+        <app-browser-inspect-tooltip [node]="inspected.node" [pointer]="inspected.pointer" />
+      }
+    </div>
+  }
+}

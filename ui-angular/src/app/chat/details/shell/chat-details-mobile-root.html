@@ -1,0 +1,254 @@
+@let view = content();
+@let chat = details();
+<div class="chat-details-mobile-root">
+  @if (view.people || sharingOptions()) {
+    <section
+      class="chat-details-mobile-root__section"
+      data-details-group="people"
+      [attr.aria-label]="'chat.mobileDetails.people' | t"
+    >
+      <div class="chat-details-mobile-root__group">
+        @if (view.people) {
+          <button
+            appMobileRootEntry="people"
+            [label]="'chat.sessionHeader.people' | t"
+            [icon]="icons.users"
+            [disabled]="!presented()"
+            (open)="view.onNavigate({ kind: 'people' })"
+          >
+            <span class="chat-details-mobile-root__metadata">
+              <span class="chat-details-mobile-root__avatars">
+                @for (person of peoplePreview().visible; track person.key) {
+                  <span class="chat-details-mobile-root__avatar">
+                    <app-chat-author-avatar hideTooltip [sender]="person.sender" />
+                  </span>
+                }
+                @if (peoplePreview().overflow; as overflow) {
+                  <span
+                    class="chat-details-mobile-root__people-overflow"
+                    role="img"
+                    [attr.aria-label]="
+                      'chat.sessionHeader.morePeople' | t: { count: '' + overflow }
+                    "
+                    >+{{ overflow }}</span
+                  >
+                }
+              </span>
+            </span>
+          </button>
+        }
+        @if (sharingOptions(); as options) {
+          <app-chat-session-sharing-options
+            [visibility]="options.visibility"
+            [publicShare]="options.publicShare"
+            [openDisabledReason]="options.openDisabledReason"
+            (open)="options.onOpen()"
+          />
+        }
+      </div>
+    </section>
+  }
+
+  @if (progress() || chat.progressCardError === "access-denied") {
+    <section
+      class="chat-details-mobile-root__section"
+      data-details-group="task-progress"
+      [attr.aria-label]="'sessionProgressCard.composerTitle' | t"
+    >
+      <h3 class="chat-details-mobile-root__heading">
+        {{ "sessionProgressCard.composerTitle" | t }}
+      </h3>
+      <div class="chat-details-mobile-root__group">
+        @if (progress(); as progress) {
+          <button
+            appMobileRootEntry="task-progress"
+            [label]="progress.label"
+            [metadata]="progress.position"
+            [disabled]="!presented()"
+            (open)="view.onNavigate({ kind: 'task-progress' })"
+          >
+            @if (progress.status; as status) {
+              <span leading class="chat-details-mobile-root__leading" aria-hidden="true">
+                <span class="chat-details-mobile-root__step-marker" [attr.data-status]="status">
+                  <span [appStepMarker]="status" [outcome]="progress.outcome"></span>
+                </span>
+              </span>
+            }
+          </button>
+        }
+        @if (chat.progressCardError === "access-denied") {
+          <div class="chat-details-mobile-root__notice" role="status">
+            {{ "sessionProgressCard.widgetAccessDenied" | t }}
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (hasSubagents()) {
+    <section
+      class="chat-details-mobile-root__section"
+      data-details-group="subagents"
+      [attr.aria-label]="'chat.sessionDetails.subagents' | t"
+    >
+      <h3 class="chat-details-mobile-root__heading">{{ "chat.sessionDetails.subagents" | t }}</h3>
+      <app-chat-details-subagents
+        mobile
+        [rows]="subagents()"
+        [workingLabel]="'chat.subagentsPanel.desktopWorking' | t"
+        (openSubagent)="view.onOpenSubagent($event)"
+        (openSubagents)="view.onOpenSubagents()"
+      />
+    </section>
+  }
+
+  <app-chat-details-environment-mobile
+    [details]="chat"
+    [presented]="presented()"
+    [placement]="chat.environment?.placement"
+    [uncommitted]="chat.environment?.uncommitted"
+    [onOpenMachine]="chat.environment?.onOpenMachine"
+    [onOpenUncommitted]="chat.environment?.onOpenUncommitted"
+    [onRequestUncommitted]="chat.environment?.onRequestUncommitted"
+  />
+
+  @if (hasWork()) {
+    <section
+      class="chat-details-mobile-root__section"
+      data-details-group="pull-requests"
+      [attr.aria-label]="'sessionHovercard.pullRequests' | t"
+    >
+      <h3 class="chat-details-mobile-root__heading">{{ "sessionHovercard.pullRequests" | t }}</h3>
+      <div class="chat-details-mobile-root__group">
+        @if (view.pullRequests; as requests) {
+          @for (row of requestRows(); track row.id) {
+            <app-chat-pull-request-mobile-row [row]="row" (open)="requests.onOpen($event)" />
+          }
+          @if (requests.pullRequests.length > 3) {
+            <button
+              appMobileRootEntry="pull-requests"
+              [label]="'sessionHovercard.pullRequests' | t"
+              [icon]="icons.gitPullRequest"
+              [disabled]="!presented()"
+              (open)="view.onNavigate({ kind: 'pull-requests' })"
+            ></button>
+          }
+          <app-chat-pull-request-mobile-recovery
+            collection
+            [status]="requests.status"
+            [hasSnapshot]="requests.hasSnapshot"
+            [retrying]="requests.retrying"
+            (retry)="requests.onRetry()"
+          />
+        }
+        @if (publication()) {
+          <button
+            appMobileRootEntry="publication"
+            [label]="'chat.activityPills.publication.review' | t"
+            [icon]="icons.gitPullRequest"
+            [disabled]="!presented()"
+            (open)="view.onNavigate({ kind: 'publication' })"
+          ></button>
+        }
+      </div>
+    </section>
+  }
+
+  @if (automationsTotal() > 0 || automationNotice()) {
+    <section
+      class="chat-details-mobile-root__section"
+      data-details-group="automations"
+      [attr.aria-label]="'chat.sessionDetails.automations' | t"
+    >
+      @if (automationsTotal() === 1) {
+        <h3 class="chat-details-mobile-root__heading">
+          {{ "chat.sessionDetails.automations" | t }}
+        </h3>
+      }
+      <div class="chat-details-mobile-root__group">
+        @if (automationsTotal() > 1) {
+          <button
+            appMobileRootEntry="automations"
+            [label]="'chat.sessionDetails.automations' | t"
+            [icon]="icons.clock"
+            [disabled]="!presented()"
+            (open)="view.onNavigate({ kind: 'automations' })"
+          ></button>
+        } @else {
+          @for (job of automationRows(); track job.id) {
+            <button
+              appMobileRootEntry="automation"
+              [label]="job.name"
+              [description]="job.state"
+              [icon]="icons.clock"
+              [disabled]="!presented()"
+              (open)="view.onNavigate({ kind: 'automation', jobId: job.id })"
+            ></button>
+          }
+        }
+        @if (automationNotice(); as notice) {
+          <div class="chat-details-mobile-root__notice" role="status">
+            <span>{{ notice }}</span>
+            <button
+              appButton
+              kind="tertiary"
+              type="button"
+              [disabled]="!presented() || view.inventory.read().pending"
+              (click)="view.inventory.refresh()"
+            >
+              {{ "common.retry" | t }}
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (chat.outputs) {
+    <section
+      class="chat-details-mobile-root__section"
+      data-details-group="outputs"
+      [attr.aria-label]="'chat.mobileDetails.generatedFiles' | t"
+    >
+      <div class="chat-details-mobile-root__group">
+        <button
+          appMobileRootEntry="outputs"
+          [label]="'chat.mobileDetails.outputs' | t"
+          [metadata]="outputsCount()"
+          [icon]="icons.fileText"
+          [disabled]="!presented()"
+          (open)="view.onNavigate({ kind: 'outputs' })"
+        ></button>
+      </div>
+    </section>
+  }
+
+  @if (view.versions && view.versions.count !== 0) {
+    <section
+      class="chat-details-mobile-root__section"
+      data-details-group="session"
+      [attr.aria-label]="'chat.sessionDetails.session' | t"
+    >
+      <h3 class="chat-details-mobile-root__heading">{{ "chat.sessionDetails.session" | t }}</h3>
+      <div class="chat-details-mobile-root__group">
+        <button
+          appMobileRootEntry="versions"
+          [label]="'chat.sessionHeader.branches' | t"
+          [metadata]="view.versions.count === undefined ? undefined : '' + view.versions.count"
+          [icon]="icons.history"
+          [disabled]="!presented()"
+          (open)="view.onNavigate({ kind: 'versions' })"
+        ></button>
+      </div>
+    </section>
+  }
+
+  @if (view.processes; as processes) {
+    <app-chat-details-mobile-processes
+      [data]="processes"
+      [presented]="presented()"
+      [openable]="!!chat.onOpenProcesses"
+      (open)="chat.onOpenProcesses?.($event)"
+    />
+  }
+</div>

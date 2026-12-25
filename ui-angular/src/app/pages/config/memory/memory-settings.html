@@ -1,0 +1,134 @@
+@let engine = memory().engine;
+<app-settings-page>
+  <app-settings-section
+    [heading]="'memoryPage.engine.title' | t"
+    [description]="'memoryPage.engine.description' | t"
+  >
+    <app-settings-row
+      setting="plugins.slots.memory"
+      stacked="narrow"
+      [label]="'memoryPage.engine.rowTitle' | t"
+      [description]="unavailable()"
+      [status]="engine.saving() ? 'saving' : null"
+      [error]="engineError()"
+    >
+      @if (engine.available()) {
+        <app-settings-select
+          style="width: 280px"
+          [options]="engine.options()"
+          [value]="engine.value()"
+          [disabled]="engine.blocked()"
+          [accept]="engine.choose"
+        />
+      } @else {
+        <app-settings-value mono [value]="engine.value() || ('memoryPage.engine.off' | t)" />
+      }
+    </app-settings-row>
+    @if (engine.available()) {
+      @if (engine.disabled()) {
+        <app-settings-row
+          setting="memoryPage.enableEngine"
+          [label]="'memoryPage.engine.disabledTitle' | t"
+          [description]="'memoryPage.engine.disabledHint' | t"
+        >
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [disabled]="engine.blocked()"
+            (click)="engine.enable()"
+          >
+            {{ "memoryPage.engine.enable" | t }}
+          </button>
+        </app-settings-row>
+      }
+      @if (engineWarning(); as warning) {
+        <app-settings-row
+          info
+          role="status"
+          [label]="'pluginsPage.needsAttention' | t"
+          [description]="warning"
+        >
+          <app-settings-status kind="warn" [label]="'pluginsPage.needsAttention' | t" />
+        </app-settings-row>
+      }
+    }
+  </app-settings-section>
+
+  <app-settings-section
+    [heading]="'memoryPage.addons.title' | t"
+    [description]="'memoryPage.addons.description' | t"
+  >
+    @for (addon of memory().addons(); track addon.id) {
+      @if (addon.checked !== null) {
+        <app-settings-toggle-row
+          [setting]="`memoryPage.addons.${addon.id}`"
+          [label]="addon.label"
+          [switchLabel]="'memoryPage.addons.toggleAriaLabel' | t: { plugin: addon.label }"
+          [description]="addon.description"
+          [checked]="addon.checked"
+          [status]="addon.saving ? 'saving' : null"
+          [error]="addonError(addon)"
+          [accept]="addon.change"
+        />
+      } @else {
+        <app-settings-row
+          info
+          [label]="addon.label"
+          [description]="addon.description"
+          [error]="addonError(addon)"
+        >
+          <app-settings-status
+            [kind]="addon.state === 'enabled' ? 'ok' : 'muted'"
+            [label]="stateOf(addon)"
+          />
+        </app-settings-row>
+      }
+      @if (addon.notice; as notice) {
+        <app-settings-row
+          info
+          role="status"
+          [label]="'pluginsPage.needsAttention' | t"
+          [description]="notice"
+        >
+          <app-settings-status kind="warn" [label]="'pluginsPage.needsAttention' | t" />
+        </app-settings-row>
+      }
+    }
+    <a
+      appSettingsNavRow
+      class="memory-page__nav-row"
+      data-app-route
+      setting="memoryPage.allPlugins"
+      [label]="'memoryPage.addons.manage' | t"
+      [href]="page.view.links.memoryPlugins"
+    ></a>
+  </app-settings-section>
+</app-settings-page>
+
+<app-config-editor [editor]="page.editor" />
+
+<app-settings-page>
+  <app-settings-section [heading]="'memoryPage.import.title' | t">
+    @if (memory().admin()) {
+      <a
+        appSettingsNavRow
+        class="memory-page__nav-row"
+        data-app-route
+        setting="memoryPage.importMemory"
+        [label]="'tabs.memoryImport' | t"
+        [description]="'subtitles.memoryImport' | t"
+        [href]="importHref()"
+      ></a>
+    } @else {
+      <app-settings-row
+        info
+        stacked="narrow"
+        [label]="'tabs.memoryImport' | t"
+        [description]="'subtitles.memoryImport' | t"
+      >
+        <app-settings-value [value]="'memoryImport.adminRequired' | t" />
+      </app-settings-row>
+    }
+  </app-settings-section>
+</app-settings-page>

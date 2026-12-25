@@ -1,0 +1,114 @@
+@if (inputs().recommendation && model.card(); as card) {
+  <app-chat-clawhub-card-row [cardId]="card.id" [busy]="model.busy()">
+    <button class="chat-clawhub-card__listing" type="button" (click)="openListing()()">
+      <span
+        class="chat-clawhub-card__icon"
+        [class.skeleton]="model.iconPending()"
+        aria-hidden="true"
+      >
+        @if (model.icon(); as src) {
+          <img
+            alt=""
+            [src]="src"
+            [hidden]="model.iconPending()"
+            (load)="model.imageLoaded(src)"
+            (error)="model.imageFailed(src)"
+          />
+        } @else if (!model.iconPending()) {
+          <svg [appIcon]="plug"></svg>
+        }
+      </span>
+      <span class="chat-clawhub-card__identity">
+        <span class="chat-clawhub-card__name">
+          <span class="text-ellipsis" [attr.title]="card.name">{{ card.name }}</span>
+          @if (publisher(); as publisher) {
+            <span class="text-ellipsis plugin-card-author" [attr.title]="publisher">{{
+              publisher
+            }}</span>
+          }
+          @if (card.official) {
+            <app-plugin-official-badge />
+          }
+        </span>
+        <span class="chat-clawhub-card__status" aria-live="polite">
+          @if (model.checking()) {
+            <span class="chat-clawhub-card__status-skeleton">
+              @if (model.online()) {
+                <app-spinner [size]="12" />
+              }
+              <span class="text-ellipsis">{{
+                (model.online() ? "chat.clawhub.checking" : "chat.clawhub.statusUnavailable") | t
+              }}</span>
+            </span>
+          } @else {
+            <span
+              class="chat-clawhub-card__status-content"
+              [class.chat-clawhub-card__installed]="model.status()?.installed"
+            >
+              @if (model.working()) {
+                <app-spinner [size]="12" />
+              }
+              @if (model.settled()) {
+                <svg class="chat-clawhub-card__tick" [appIcon]="check"></svg>
+              }
+              <span class="text-ellipsis" [attr.title]="model.statusLabel()">{{
+                model.statusLabel()
+              }}</span>
+            </span>
+          }
+        </span>
+      </span>
+    </button>
+    <div class="chat-clawhub-card__actions">
+      @if (!model.authorizing()) {
+        <button
+          appButton
+          kind="ghost"
+          type="button"
+          class="chat-clawhub-card__details chat-clawhub-card__secondary"
+          [attr.title]="'chat.clawhub.details' | t"
+          [attr.aria-label]="'chat.clawhub.details' | t"
+          (click)="openListing()()"
+        >
+          <svg [appIcon]="info"></svg>
+          <span>{{ "chat.clawhub.details" | t }}</span>
+        </button>
+      }
+      @if (model.primary(); as primary) {
+        <button
+          appButton
+          type="button"
+          class="chat-clawhub-card__primary"
+          [kind]="primary.emphasis ? 'primary' : 'tertiary'"
+          [class.chat-clawhub-card__install]="primary.install"
+          [class.chat-clawhub-card__installing]="primary.installing"
+          [class.chat-clawhub-card__sign-in]="primary.signIn"
+          [class.chat-clawhub-card__retry]="primary.retry"
+          [class.chat-clawhub-card__manage]="primary.manage"
+          [disabled]="primary.disabled"
+          (click)="model.runPrimary()"
+        >
+          {{ primary.label }}
+        </button>
+      }
+      @if (model.authorizationUrl(); as url) {
+        <a
+          appButton
+          class="chat-clawhub-card__reopen"
+          data-link-reader-external
+          target="_blank"
+          rel="noopener noreferrer"
+          [href]="url"
+          >{{ "chat.clawhub.reopenAuthorization" | t }}</a
+        >
+      }
+    </div>
+  </app-chat-clawhub-card-row>
+}
+@if (model.interactiveAuth()) {
+  <app-wizard-login [login]="model.login" />
+} @else if (model.authorizing()) {
+  @if (model.cancellationNotice(); as notice) {
+    <p class="chat-clawhub-card__notice" role="status">{{ notice }}</p>
+  }
+}

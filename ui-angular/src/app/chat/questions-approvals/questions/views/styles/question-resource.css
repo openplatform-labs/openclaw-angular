@@ -1,0 +1,64 @@
+openclaw-chat-question-resource {
+  display: block;
+  min-width: 0;
+}
+
+.chat-question-panel__resource-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  font-size: var(--control-ui-text-sm);
+  overflow-wrap: anywhere;
+
+  & > * {
+    max-width: 100%;
+  }
+
+  & input[type="file"] {
+    min-width: 0;
+    max-width: 100%;
+
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.chat-question-panel__resource-preview {
+  justify-self: stretch;
+  max-height: 320px;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--mono);
+  white-space: pre-wrap;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+.chat-question-panel__resource-image {
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+
+.chat-question-panel__resource-error {
+  color: var(--danger);
+}
+
+.chat-question-panel__selected-resource {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  justify-self: stretch;
+
+  & > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

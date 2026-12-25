@@ -1,0 +1,139 @@
+/* One result of the palette in ui/src/styles/command-palette.css. */
+.cmd-palette__item .nav-item__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--chat-composer-control-icon);
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.cmd-palette__plugin-icon {
+  display: grid;
+  flex: 0 0 26px;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+
+  & img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.cmd-palette__avatar {
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+}
+
+.cmd-palette__avatar .identity-avatar__text {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.cmd-palette__avatar--archived {
+  opacity: 0.55;
+}
+
+.cmd-palette__owner {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 21px;
+  height: 21px;
+  overflow: hidden;
+  border: 2px solid var(--chat-composer-surface);
+  border-radius: var(--radius-full);
+  background: var(--chat-composer-surface);
+
+  & .viewer-avatar {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    font-size: 9px;
+  }
+}
+
+.cmd-palette__item-copy {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  min-width: 0;
+}
+
+.cmd-palette__item-heading {
+  display: contents;
+}
+
+.cmd-palette__item-title {
+  min-width: 0;
+  color: var(--text-strong);
+  font-weight: var(--control-ui-font-weight-normal);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.cmd-palette__item-title--archived {
+  color: var(--muted);
+}
+
+.cmd-palette__item-time {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.cmd-palette__item-meta,
+.cmd-palette__item-desc {
+  display: block;
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.cmd-palette__item-meta > span {
+  padding-inline: 3px;
+}
+
+.cmd-palette__item-desc {
+  display: -webkit-box;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cmd-palette__item--session .cmd-palette__item-desc {
+  margin-top: 4px;
+}
+
+.cmd-palette mark {
+  border-radius: 3px;
+  background: var(--accent-subtle);
+  color: inherit;
+
+  /* The mix above would keep its transparency. */
+  @media (forced-colors: active) {
+    background: Mark;
+  }
+}

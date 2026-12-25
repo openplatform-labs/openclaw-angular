@@ -1,0 +1,124 @@
+<openclaw-modal-dialog
+  class="plugins-consent-modal"
+  width="min(560px, calc(100vw - 32px))"
+  [label]="name()"
+  (modalCancel)="dismiss.emit()"
+>
+  <section class="oc-dialog" [attr.data-plugin-consent]="consent().intent.kind">
+    <header class="oc-dialog__header header">
+      <app-plugin-art-tile
+        [registerIcon]="registerIcon()"
+        [slug]="consent().pluginId"
+        [name]="name()"
+        [iconUrl]="iconUrl()"
+        [loading]="iconLoading()"
+      />
+      <div class="identity">
+        <div class="title">
+          <h2>{{ name() }}</h2>
+          @if (version(); as version) {
+            <span class="version">{{ "v" + version }}</span>
+          }
+        </div>
+        @if (summary(); as summary) {
+          <p class="description">{{ summary }}</p>
+        }
+      </div>
+      <button
+        appIconButton
+        class="oc-dialog__close close"
+        [icon]="closeIcon"
+        [size]="28"
+        [label]="'common.close' | t"
+        [tooltip]="false"
+        (click)="dismiss.emit()"
+      ></button>
+    </header>
+    <div class="oc-dialog__body" [attr.aria-busy]="loading() ? 'true' : null">
+      @if (loading()) {
+        <p class="hint" role="status">{{ "pluginConsent.loading" | t }}</p>
+      } @else if (error(); as error) {
+        <app-plugin-retry-error [error]="error" (retry)="retry.emit()" />
+      } @else if (declared(); as declared) {
+        @if (provenance(); as source) {
+          <div class="provenance">
+            @if (source.spec; as spec) {
+              <span>{{ spec }}</span>
+            }
+            @if (source.integrity; as integrity) {
+              <span [title]="integrity.value"
+                >{{ integrity.label }}: <code>{{ integrity.short }}</code></span
+              >
+            }
+          </div>
+          @if (source.integrity) {
+            <p class="hint">{{ "pluginConsent.pinnedArtifact" | t }}</p>
+          }
+        }
+        @if (trust(); as trust) {
+          <section class="trust">
+            <app-settings-status [kind]="trust.kind" [label]="trust.label" />
+            @if (trust.reasons.length) {
+              <ul>
+                @for (reason of trust.reasons; track $index) {
+                  <li>{{ reason }}</li>
+                }
+              </ul>
+            }
+            @if (trust.checked) {
+              <p class="hint">{{ trust.checked }}</p>
+            }
+          </section>
+        }
+        @if (widened(); as widened) {
+          <app-settings-section
+            [heading]="'pluginConsent.widenedTitle' | t"
+            [description]="'pluginConsent.widenedDescription' | t"
+          >
+            @if (widened.acceptedAt; as date) {
+              <span data-section-description>
+                {{ "pluginConsent.previouslyAccepted" | t: { date } }}</span
+              >
+            }
+            <app-consent-rows [rows]="widened.rows" />
+          </app-settings-section>
+        }
+        <app-settings-section
+          [heading]="'pluginConsent.declaredTitle' | t"
+          [description]="'pluginConsent.declaredDescription' | t"
+        >
+          @if (declared.empty) {
+            <app-settings-row info [label]="'pluginConsent.declaredEmpty' | t" />
+          }
+          <app-consent-rows [rows]="declared.rows" />
+        </app-settings-section>
+        <app-settings-section
+          [heading]="'pluginConsent.grantsTitle' | t"
+          [description]="'pluginConsent.grantsDescription' | t"
+        >
+          <app-consent-rows [rows]="grants()" />
+        </app-settings-section>
+      } @else {
+        <p class="description">{{ "pluginConsent.fallback" | t }}</p>
+      }
+    </div>
+    <openclaw-modal-actions class="oc-dialog__footer">
+      <button appButton type="button" kind="secondary" size="md" (click)="dismiss.emit()">
+        {{ "pluginsPage.cancel" | t }}
+      </button>
+      <button
+        appButton
+        type="button"
+        class="confirm"
+        size="md"
+        [appTooltip]="blockedReason()"
+        [appTooltipOptions]="reachable"
+        [disabled]="unavailable() && !blockedReason()"
+        [attr.aria-disabled]="canMutate() ? null : 'true'"
+        (click)="confirm()"
+      >
+        {{ action() }}
+      </button>
+    </openclaw-modal-actions>
+  </section>
+</openclaw-modal-dialog>

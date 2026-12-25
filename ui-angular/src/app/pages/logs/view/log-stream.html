@@ -1,0 +1,43 @@
+<div
+  #stream
+  class="log-stream log-stream--windowed"
+  role="region"
+  tabindex="0"
+  [attr.aria-label]="'gatewayLogs.title' | t"
+  [style.--log-time-width]="timeWidth()"
+>
+  <!-- Always here, so that the text is read out when it appears. -->
+  <div role="status">
+    @if (store.emptyMessage(); as message) {
+      <app-settings-empty [message]="message" />
+    }
+  </div>
+  @if (store.status().hasLoaded) {
+    <div
+      class="log-stream__rows"
+      role="list"
+      [class.log-stream__rows--empty]="store.rows().length === 0"
+      [style.height.px]="height()"
+    >
+      @for (row of rows(); track row.id) {
+        <div
+          #row
+          class="log-row"
+          role="listitem"
+          [class]="row.level"
+          [attr.aria-posinset]="row.index + 1"
+          [attr.aria-setsize]="store.rows().length"
+          [attr.data-index]="row.index"
+          [style.transform]="row.offset"
+        >
+          <div class="log-time">{{ row.time }}</div>
+          <div class="log-level">{{ row.level }}</div>
+          <div class="log-subsystem" [attr.title]="row.subsystem || null">{{ row.subsystem }}</div>
+          <div class="log-message">{{ row.text }}</div>
+        </div>
+      }
+    </div>
+  } @else if (store.loading()) {
+    <app-loading-state />
+  }
+</div>

@@ -1,0 +1,105 @@
+:host {
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+  background:
+    linear-gradient(var(--cds-field), var(--cds-field)) padding-box,
+    linear-gradient(
+        to bottom,
+        var(--cds-border-subtle) calc(100% - 4px),
+        var(--cds-border-strong) 100%
+      )
+      border-box;
+  color: var(--cds-text-primary);
+  font: inherit;
+  font-size: var(--field-font-size);
+}
+
+input::placeholder {
+  color: var(--cds-text-placeholder);
+  opacity: 1;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  input {
+    min-height: 40px;
+  }
+}
+
+@media (pointer: coarse) {
+  input {
+    font-size: var(--control-ui-input-text-size);
+  }
+}
+
+input:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The height stays when fewer emoji match, so the popover does not jump. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 42px;
+  gap: 4px;
+  align-content: start;
+  height: min(230px, 40vh);
+  margin: -2px;
+  padding: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 24px;
+  line-height: 1;
+}
+
+button:hover {
+  background: var(--cds-background-hover);
+}
+
+button:focus-visible {
+  outline-offset: -2px;
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--cds-background-selected);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 12px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}

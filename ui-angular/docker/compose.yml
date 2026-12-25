@@ -1,0 +1,41 @@
+name: openclaw-angular
+
+services:
+  gateway:
+    build: .
+    image: openclaw-angular-gateway:2026.12.14
+    container_name: openclaw-angular-gateway
+    init: true
+    restart: "no"
+    ports:
+      - "127.0.0.1:${OPENCLAW_ANGULAR_GATEWAY_PORT:-18889}:18789"
+    environment:
+      OPENCLAW_DISABLE_BONJOUR: "1"
+    secrets:
+      - gateway_token
+    volumes:
+      - state:/home/node/.openclaw
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    pids_limit: 512
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch("http://127.0.0.1:18789/readyz").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+
+secrets:
+  gateway_token:
+    file: ./.secrets/gateway-token
+
+volumes:
+  state:
+    name: openclaw-angular-gateway-state

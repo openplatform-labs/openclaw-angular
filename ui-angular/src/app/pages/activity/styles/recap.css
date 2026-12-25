@@ -1,0 +1,123 @@
+/* From ui/src/styles/activity.css. */
+.activity-feed__recap {
+  display: block;
+  min-width: 0;
+  margin-block-start: 8px;
+  padding-inline-start: calc(32px + var(--space-3));
+  color: var(--muted-strong);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.activity-feed__recap-text {
+  display: -webkit-box;
+  max-width: 680px;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: pretty;
+
+  /* A row that runs says less, so that all of them fit on the screen. */
+  .activity-feed__session-row:has([data-state="running"]) & {
+    -webkit-line-clamp: 1;
+  }
+}
+
+.activity-feed__session-headline {
+  color: var(--text);
+
+  &[data-health="grinding"] {
+    color: var(--accent);
+  }
+
+  &[data-health="stuck"],
+  &[data-health="waiting-on-user"] {
+    color: var(--warn);
+  }
+
+  &[data-health="failed"] {
+    color: var(--danger);
+  }
+}
+
+.activity-feed__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block-start: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+
+  .activity-feed__recap > &:first-child {
+    margin-block-start: 0;
+  }
+
+  .activity-feed__recap[data-state="unavailable"] > & {
+    flex-wrap: nowrap;
+    min-width: 0;
+    white-space: nowrap;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+span:has(+ .activity-feed__note-action)::after {
+  margin-inline: 6px;
+  color: var(--muted);
+  opacity: 0.7;
+  content: "·";
+}
+
+.activity-feed__note-action {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-strong);
+  font: inherit;
+  font-weight: 500;
+  cursor: var(--cursor-action);
+
+  &:is(:hover, :focus-visible) {
+    color: var(--text-strong);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: var(--muted);
+    text-decoration: none;
+    cursor: default;
+  }
+}
+
+@media (max-width: 640px) {
+  .activity-feed__recap:not(.activity-feed__recap-skeleton) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+
+  .activity-feed__recap-text {
+    min-width: 0;
+  }
+
+  .activity-feed__session-headline {
+    font-size: var(--control-ui-text-sm);
+  }
+}

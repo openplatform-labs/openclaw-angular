@@ -1,0 +1,140 @@
+@let shown = view();
+<div
+  class="sidebar-panel-host--fill"
+  [class.sidebar-panel-host--mobile-reader]="mobileReader()"
+  (click)="panel.click($event)"
+  (keydown)="panel.keydown($event)"
+>
+  <div
+    class="sidebar-panel"
+    [attr.data-file-entry-id]="panel.linkOwner().entryId"
+    [attr.data-file-session-key]="panel.linkOwner().sessionKey"
+  >
+    @if (!props().embedded && !mobileReader()) {
+      <div class="sidebar-header">
+        <div class="sidebar-title">{{ panel.title() }}</div>
+        <div class="sidebar-header__actions">
+          <button
+            appIconButton
+            type="button"
+            [label]="'chat.detailPanel.close' | t"
+            [icon]="icons.close"
+            (click)="context.close()"
+          ></button>
+        </div>
+      </div>
+    }
+    @if (mobile() && content()?.kind === "image") {
+      <div
+        appSidebarFileMobileRail
+        [name]="panel.title()"
+        [identity]="panel.title()"
+        [back]="props().fileBack"
+        [actions]="attachActions()"
+      ></div>
+    }
+    <div
+      class="sidebar-content"
+      [class.sidebar-file-mobile__body]="mobileMedia()"
+      [attr.data-flush]="flush() ? '' : null"
+    >
+      @if (failure(); as failure) {
+        <app-lazy-view-error
+          [error]="failure.error"
+          [stale]="failure.stale"
+          (retry)="panel.edit.retryEditor()"
+        />
+        @if (panel.canShowRawText()) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            class="sidebar-panel__raw-button"
+            (click)="panel.showRawText()"
+          >
+            {{ "chat.detailPanel.viewRawText" | t }}
+          </button>
+        }
+      } @else {
+        @switch (shown.kind) {
+          @case ("mcp-app-preview") {
+            @if (shown.content.view; as view) {
+              <div [appMcpAppSidebarTarget]="view"></div>
+            }
+          }
+          @case ("mcp-app") {
+            <app-sidebar-mcp-app [content]="shown.content" />
+          }
+          @case ("svg-file") {
+            <div [appSidebarSvgFile]="shown.content"></div>
+          }
+          @case ("file") {
+            <section [appSidebarFile]="shown.content"></section>
+          }
+          @case ("session-diff") {
+            <app-chat-import-boundary [source]="sessionDiff" [inputs]="sessionDiffInputs()" />
+          }
+          @case ("image-file") {
+            <section [appSidebarImage]="shown.content" [onOpenImage]="openImage()"></section>
+          }
+          @case ("file-fallback") {
+            <section [appSidebarFileFallback]="shown.file" [name]="panel.title()"></section>
+          }
+          @case ("canvas") {
+            <div class="chat-tool-card__preview" data-kind="canvas">
+              <div [appCanvasPreview]="shown.content" [title]="panel.title()"></div>
+              @if (hasRawText()) {
+                <div class="sidebar-panel__raw-canvas">
+                  <button appButton type="button" kind="tertiary" (click)="panel.showRawText()">
+                    {{ "chat.detailPanel.viewRawText" | t }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+          @case ("image") {
+            <div class="chat-tool-card__preview" data-kind="image">
+              <div class="chat-tool-card__preview-panel" data-side="front">
+                <button
+                  type="button"
+                  class="chat-tool-card__preview-image-button"
+                  [attr.aria-label]="'chat.imageLightbox.open' | t: { title: panel.title() }"
+                  (click)="expand()"
+                >
+                  <img
+                    class="chat-tool-card__preview-image"
+                    [src]="shown.content.src"
+                    [alt]="panel.title()"
+                  />
+                </button>
+              </div>
+              @if (mobileMedia() && openImage()) {
+                <div
+                  appSidebarFileMobileImageControls
+                  [name]="panel.title()"
+                  [onExpand]="expand"
+                ></div>
+              }
+              @if (hasRawText()) {
+                <div class="sidebar-panel__raw-image">
+                  <button appButton type="button" kind="tertiary" (click)="panel.showRawText()">
+                    {{ "chat.detailPanel.viewRawText" | t }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+          @case ("attachment") {
+            <div [appSidebarAttachment]="shown.content"></div>
+          }
+          @case ("markdown") {
+            <section [appSidebarMarkdown]="shown.content"></section>
+          }
+          @default {
+            <div class="muted">{{ "chat.detailPanel.noContent" | t }}</div>
+          }
+        }
+      }
+    </div>
+  </div>
+</div>

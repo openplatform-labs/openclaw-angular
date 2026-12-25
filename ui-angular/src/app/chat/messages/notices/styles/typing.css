@@ -1,0 +1,229 @@
+/* People who type in the session. From ui/src/styles/chat/grouped.css. */
+/* The bubbles bring the styles of .chat-group. Without a bubble on the page these apply. */
+:where(.chat-group--typing) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-block: 0 16px;
+  padding-inline: 50px;
+
+  :where(.chat-bubble) {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: var(--secondary);
+  }
+
+  :where(.chat-group-footer__meta) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+  }
+
+  :where(.chat-sender-name) {
+    color: var(--muted);
+    font-size: 12px;
+  }
+}
+
+.agent-chat__typing-indicator {
+  .viewer-avatar.chat-author-avatar {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    font-size: 8px;
+  }
+
+  .viewer-avatar.chat-avatar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: auto calc(100% + var(--chat-avatar-gap, 10px));
+    width: var(--chat-avatar-column, 36px);
+    height: var(--chat-avatar-column, 36px);
+    border: 0;
+    font-size: 13px;
+  }
+}
+
+.agent-chat__typing-indicator {
+  display: grid;
+  min-width: 0;
+}
+
+.agent-chat__typing-row {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  opacity: 1;
+  transition:
+    grid-template-rows var(--duration-normal) var(--ease-out),
+    opacity var(--duration-normal) linear;
+}
+
+.agent-chat__typing-row-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.agent-chat__typing-row[data-exiting] {
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity calc(var(--chat-typing-exit-duration) * 0.4) linear,
+    grid-template-rows calc(var(--chat-typing-exit-duration) * 0.6)
+      calc(var(--chat-typing-exit-duration) * 0.4) var(--ease-in-out);
+}
+
+.chat-group.user.chat-group--typing .chat-bubble {
+  background: color-mix(in srgb, var(--chat-bubble-background) 65%, var(--bg));
+}
+
+.agent-chat__typing-state {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.agent-chat__typing-overflow {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.agent-chat__typing-identities {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  height: 20px;
+}
+
+.agent-chat__typing-person {
+  display: inline-flex;
+  flex: 0 0 20px;
+
+  & + .agent-chat__typing-person {
+    margin-inline-start: -6px;
+  }
+
+  & .chat-author-avatar {
+    border-color: var(--bg);
+    box-shadow: 0 0 0 1px var(--bg);
+  }
+}
+
+.agent-chat__typing-overflow--no-avatars {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.agent-chat__typing-summary {
+  min-width: 0;
+  min-block-size: 2lh;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.agent-chat__typing-name {
+  display: inline-block;
+  max-inline-size: 30cqi;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: var(--text);
+}
+
+.agent-chat__typing-preview-text {
+  display: block;
+  white-space: pre-wrap;
+
+  &::after {
+    content: "\200b";
+  }
+}
+
+.agent-chat__typing-caret {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    background: currentColor;
+    animation: chat-typing-pulse 1s step-end infinite;
+  }
+}
+
+.agent-chat__typing-preview-text[data-paused] .agent-chat__typing-caret::after {
+  animation: none;
+  opacity: 0;
+}
+
+.agent-chat__typing-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: calc(var(--chat-text-size) * 1.5);
+  color: var(--muted);
+
+  & > span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: chat-typing-pulse 1.2s ease-in-out infinite;
+  }
+
+  & > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  & > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes chat-typing-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-chat__typing-row,
+  .agent-chat__typing-row[data-exiting] {
+    transition: none;
+  }
+
+  .agent-chat__typing-row[data-exiting] {
+    grid-template-rows: minmax(0, 1fr);
+    opacity: 1;
+  }
+
+  .agent-chat__typing-caret::after,
+  .agent-chat__typing-bubble > span {
+    animation: none;
+  }
+}
+
+/* Drawn as backgrounds, which this mode removes. */
+@media (forced-colors: active) {
+  .agent-chat__typing-caret::after,
+  .agent-chat__typing-bubble > span {
+    background: CanvasText;
+  }
+}

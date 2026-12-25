@@ -1,0 +1,184 @@
+<gallery-state label="Pictures: one, wide, tall, tiny">
+  <div class="messages">
+    <app-message-images [images]="[pictures[0]!]" [options]="options" />
+    <app-message-images [images]="[wide]" [options]="options" />
+    <div class="row">
+      <app-message-images [images]="[tall]" [options]="options" />
+      <app-message-images [images]="[tiny]" [options]="options" />
+    </div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Pictures: two, three, five; a person's message is at the end of the line">
+  <div class="messages">
+    <app-message-images [images]="pictures.slice(0, 2)" [options]="options" />
+    <app-message-images [images]="pictures.slice(0, 3)" [options]="options" />
+    <div class="chat-group user person">
+      <app-message-images [images]="pictures" [options]="options" />
+    </div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Pictures of the gateway: loading, shown with copy and save, failed">
+  <div class="messages">
+    <app-message-images [images]="[stored('wait')]" [options]="gateway" />
+    <app-message-images [images]="[stored('ok')]" [options]="gateway" />
+    <app-message-images [images]="[stored('fail')]" [options]="gateway" />
+    <app-message-images
+      [images]="[stored('ok'), stored('wait'), stored('fail')]"
+      [options]="gateway"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Videos: a tile alone and among pictures, a video that is checked">
+  <div class="messages">
+    <div class="chat-image-frame chat-video-preview tile">
+      <app-message-attachment
+        [item]="video"
+        [options]="options"
+        presentation="preview"
+        [onOpenSidebar]="open"
+      />
+    </div>
+    <app-message-images [images]="pictures.slice(0, 2)" [options]="options" [previews]="1">
+      <div class="chat-image-frame chat-video-preview">
+        <app-message-attachment
+          [item]="video"
+          [options]="options"
+          presentation="preview"
+          [gallery]="true"
+          [onOpenSidebar]="open"
+        />
+      </div>
+    </app-message-images>
+    <div class="chat-image-frame chat-video-preview tile">
+      <app-message-attachment
+        [item]="checkedVideo"
+        [options]="gateway"
+        presentation="preview"
+        [onOpenSidebar]="open"
+      />
+    </div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Files of an answer: each kind, long name, waiting, players">
+  <div class="messages">
+    <app-assistant-attachments [attachments]="files" [options]="gateway" [onOpenSidebar]="open" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Files that nothing can open, and a file with its length">
+  <div class="messages">
+    <app-assistant-attachments [attachments]="files.slice(0, 2)" [options]="options" />
+    <app-compact-attachment-card
+      kind="video"
+      label="demo.mp4"
+      mimeType="video/mp4"
+      [sizeBytes]="18_400_000"
+      [durationMs]="94_000"
+      downloadHref="/demo.mp4"
+      [onPlay]="open"
+    />
+    <app-compact-attachment-card kind="document" label="Loading.pdf" [loading]="true" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Files that are not there: checked, retry, not sent, find in the files">
+  <div class="messages">
+    <app-assistant-attachment-status-card label="notes.pdf" badge="" />
+    <app-assistant-attachments
+      [attachments]="failures"
+      [options]="gateway"
+      [onOpenSidebar]="open"
+    />
+    <app-assistant-attachment-status-card
+      label="chart.png"
+      badge="Unavailable"
+      reason="Outside of the allowed folders"
+      path="/Users/me/chart.png"
+      [onAllow]="open"
+      [onOpen]="open"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Left out of the history, and expired pairing codes">
+  <div class="messages">
+    <app-omitted-media [items]="omitted" />
+    <app-pairing-qr-notices [count]="2" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Texts of a person: read, waiting, with a file">
+  <div class="messages chat-group user person">
+    <app-assistant-attachments
+      [attachments]="texts"
+      [options]="gateway"
+      [onOpenSidebar]="open"
+      [inlinePlayback]="false"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Beside the chat: loading, no preview, a picture">
+  <div class="messages">
+    <app-attachment-state-card
+      kind="document"
+      label="report.pdf"
+      [imagePreview]="false"
+      [downloadPending]="true"
+    />
+    <app-attachment-state-card
+      kind="document"
+      label="report.pdf"
+      downloadHref="/report.pdf"
+      [imagePreview]="false"
+      error="The gateway is not connected."
+      [onRetry]="open"
+    />
+    <app-attachment-state-card
+      kind="image"
+      label="Lake.png"
+      [downloadHref]="pictures[0]!.url"
+      [imagePreview]="true"
+      previewRatio="3 / 2"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Draft: pictures, files, videos, a recording">
+  <div class="composer"><app-attachment-preview-strip [preview]="draft" /></div>
+</gallery-state>
+
+<gallery-state label="Draft: files that are read, a video to make smaller">
+  <div class="composer"><app-attachment-preview-strip [preview]="progress" /></div>
+</gallery-state>
+
+<gallery-state label="Draft: comments, context, a marked page, a pasted text">
+  <div class="composer"><app-attachment-preview-strip [preview]="texted" /></div>
+</gallery-state>
+
+<gallery-state label="Draft: locked while the message is sent">
+  <div class="composer"><app-attachment-preview-strip [preview]="locked" /></div>
+</gallery-state>
+
+<gallery-state label="Camera">
+  <div class="row">
+    @for (entry of cameras; track entry.name) {
+      <button
+        appButton
+        type="button"
+        kind="secondary"
+        [attr.data-camera]="entry.name"
+        (click)="camera.set(entry)"
+      >
+        {{ entry.name }}
+      </button>
+    }
+  </div>
+  @if (camera(); as camera) {
+    <app-camera-dialog [camera]="camera.capture" />
+  }
+</gallery-state>

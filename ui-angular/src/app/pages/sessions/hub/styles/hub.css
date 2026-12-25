@@ -1,0 +1,109 @@
+/* From ui/src/styles/sessions.css. The controls in the toolbar are Carbon's or shared. */
+.sessions-hub {
+  container: sessions-hub / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 20px;
+}
+
+/* As high with the choice of an agent as without it. */
+.sessions-hub-header {
+  grid-template-rows: minmax(32px, auto);
+}
+
+.sessions-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+
+  > app-search-field {
+    flex: 1 1 180px;
+    min-width: 180px;
+    max-width: 288px;
+  }
+}
+
+/* The first line is as high alone as above the search in the chats, so that it stays in place. */
+@media (min-width: 641px) {
+  .sessions-controls::before {
+    height: 40px;
+    margin-inline-end: -8px;
+    content: "";
+  }
+}
+
+.sessions-controls__fill {
+  margin-inline-start: auto;
+}
+
+/* A message stands below the controls, so that it moves none of them. */
+.sessions-hub > app-inline-alert {
+  margin-block-start: var(--space-4);
+}
+
+/* Below the row of the controls, so that it moves none of them. */
+.sessions-controls__status {
+  flex: 1 0 100%;
+  order: 12;
+}
+
+.sessions-empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--muted);
+  text-align: center;
+}
+
+.sessions-empty__message {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.sessions-load-more {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-4);
+}
+
+@container sessions-hub (max-width: 440px) {
+  .sessions-controls > app-search-field {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .sessions-controls {
+    gap: 8px 4px;
+
+    > app-search-field {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+  }
+
+  /* The tabs share the width of a phone. */
+  .sessions-hub-header {
+    grid-template-areas:
+      "title"
+      "tabs";
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+
+    .hub-page-header__actions {
+      display: none;
+    }
+  }
+}

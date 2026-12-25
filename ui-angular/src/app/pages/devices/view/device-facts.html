@@ -1,0 +1,144 @@
+@let row = facts();
+@if (row.managedByOpenClawId) {
+  <div appDeviceFact [label]="'devices.inventory.openclawIdLabel' | t">
+    {{ "devices.inventory.openclawIdManaged" | t }}
+    <a [href]="accessHref" (click)="openAccess($event)">{{
+      "devices.inventory.openclawIdOpen" | t
+    }}</a>
+  </div>
+}
+@for (warning of explained(); track warning.kind) {
+  <div appDeviceFact [label]="warning.label">
+    {{ warning.detail }}
+    @if (warning.recovery; as recovery) {
+      <div>
+        {{ recovery.instructions }}
+        <app-docs-link [url]="recovery.docsUrl">{{
+          "devices.inventory.backgroundStopUpdateGuide" | t
+        }}</app-docs-link>
+      </div>
+    }
+  </div>
+}
+@if (row.desktopUnavailable) {
+  <div appDeviceFact [label]="'devices.inventory.desktop' | t">
+    {{ "devices.inventory.desktopEnableHint" | t }}
+  </div>
+}
+@if (row.resources; as host) {
+  @for (resource of host.resources; track resource.name; let last = $last) {
+    <div
+      appDeviceFact
+      [class]="'device-resource device-resource--' + resource.name"
+      [label]="resource.label"
+    >
+      <span class="device-meter" [attr.title]="resource.title">
+        <span class="device-resource__label">{{ resource.value }}</span>
+        <app-capacity-meter
+          [value]="{ percent: resource.percent }"
+          [tone]="resource.tone"
+          [label]="resource.title"
+        />
+      </span>
+      @if (last && host.lastKnown) {
+        <span class="device-resource__note">{{ host.lastKnown }}</span>
+      }
+    </div>
+  }
+}
+@if (capacity(); as capacity) {
+  <div appDeviceFact class="device-capacity" [label]="'devices.inventory.capacity' | t">
+    <span class="device-meter">
+      @if (capacity.slots) {
+        <span>{{ capacity.label }}</span>
+      }
+      <app-worker-capacity [capacity]="capacity" />
+    </span>
+  </div>
+}
+@if (row.tokens?.length) {
+  <div appDeviceFact class="device-fact--wide" [label]="'devices.inventory.tokens' | t">
+    <app-device-tokens
+      [device]="{ id: row.id ?? '', name: row.name ?? '' }"
+      [tokens]="row.tokens ?? []"
+    />
+  </div>
+}
+@if (row.roles) {
+  <div appDeviceFact [label]="'devices.inventory.rolesLabel' | t">
+    <details>
+      <summary>{{ "devices.inventory.showDetails" | t }}</summary>
+      {{ row.roles }}
+    </details>
+  </div>
+}
+@if (row.scopes) {
+  <div appDeviceFact [label]="'devices.inventory.scopesLabel' | t">
+    <details>
+      <summary>{{ "devices.inventory.showDetails" | t }}</summary>
+      {{ row.scopes }}
+    </details>
+  </div>
+}
+@if (row.requestedAccess; as lines) {
+  <div appDeviceFact [label]="'devices.inventory.requestedAccessLabel' | t">
+    @for (line of lines; track $index) {
+      <span class="device-fact__line">{{ line }}</span>&ngsp;
+    }
+  </div>
+}
+@if (row.approvedAccess; as lines) {
+  <div appDeviceFact [label]="'devices.inventory.approvedAccessLabel' | t">
+    @for (line of lines; track $index) {
+      <span class="device-fact__line">{{ line }}</span>&ngsp;
+    }
+  </div>
+}
+@if (row.capabilities?.length) {
+  <div appDeviceFact [label]="'devices.inventory.capabilities' | t">
+    <span class="device-capabilities">
+      @for (capability of row.capabilities; track $index) {
+        <ng-container>{{ $first ? "" : ", " }}</ng-container>
+        <span class="device-capability" [title]="capability.title">{{ capability.label }}</span>
+      }
+    </span>
+  </div>
+}
+@if (row.commands) {
+  <div appDeviceFact mono [label]="'devices.inventory.commands' | t">
+    <details>
+      <summary>{{ "devices.inventory.showDetails" | t }}</summary>
+      {{ row.commands }}
+    </details>
+  </div>
+}
+@if (row.permissions) {
+  <div appDeviceFact mono [label]="'devices.inventory.permissions' | t">{{ row.permissions }}</div>
+}
+@if (row.model) {
+  <div appDeviceFact [label]="'devices.inventory.modelLabel' | t">{{ row.model }}</div>
+}
+@if (row.versions?.length) {
+  <div appDeviceFact [label]="'devices.inventory.versionLabel' | t">
+    <app-device-meta [parts]="row.versions ?? []" />
+  </div>
+}
+@if (row.lastInput) {
+  <div appDeviceFact [label]="'devices.inventory.lastInputLabel' | t">{{ row.lastInput }}</div>
+}
+@if (row.approval?.length) {
+  <div appDeviceFact [label]="'devices.inventory.approvedLabel' | t">
+    <app-device-meta [parts]="row.approval ?? []" />
+  </div>
+}
+@if (row.id; as id) {
+  <div appDeviceFact [label]="'devices.inventory.deviceIdLabel' | t" [valueTitle]="id">
+    <span class="device-fact__id">
+      <span>{{ id }}</span>
+      <app-copy-button bare [text]="id" [label]="'devices.inventory.copyDeviceId' | t" />
+    </span>
+  </div>
+}
+@if (row.remoteIp) {
+  <div appDeviceFact mono [label]="'devices.inventory.remoteIpLabel' | t">{{ row.remoteIp }}</div>
+}

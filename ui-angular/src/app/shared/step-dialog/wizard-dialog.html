@@ -1,0 +1,160 @@
+@if (phase() !== "idle") {
+  <openclaw-modal-dialog
+    [label]="copy().dialog | t"
+    [returnFocusFallback]="returnFocusFallback()"
+    (modalCancel)="dismiss($event)"
+  >
+    <div
+      class="oc-dialog wizard"
+      [class.wizard--auth]="wizard().mode === 'auth'"
+      [class.wizard--done]="phase() === 'done'"
+      [class.wizard--sign-in]="signIn()"
+    >
+      @if (signIn()) {
+        <button
+          appIconButton
+          class="corner"
+          [icon]="close"
+          [size]="28"
+          [label]="'modelSetup.wizard.cancelSignIn' | t"
+          (click)="dismiss()"
+        ></button>
+      } @else if (phase() !== "done") {
+        <div class="oc-dialog__header">
+          <h2 class="oc-dialog__title">{{ title() }}</h2>
+          <button
+            appIconButton
+            class="oc-dialog__close"
+            [icon]="close"
+            [size]="28"
+            [label]="(cancelable() ? 'common.cancel' : 'common.close') | t"
+            [tooltip]="false"
+            [attr.data-modal-primary-focus]="cancelable() ? null : ''"
+            (click)="dismiss()"
+          ></button>
+        </div>
+      }
+
+      <div class="oc-dialog__body body">
+        @for (notice of notices(); track $index) {
+          <app-inline-alert tone="warning" role="alert">{{ notice }}</app-inline-alert>
+        }
+
+        @if (handoff()) {
+          <app-browser-sign-in
+            [step]="current()?.step"
+            [waiting]="true"
+            [browserHandoff]="true"
+            [icon]="signInIcon()"
+            [providerLabel]="state().authLabel"
+          />
+        } @else if (phase() === "starting") {
+          <app-step-progress>{{ copy().starting | t }}</app-step-progress>
+        } @else if (phase() === "done") {
+          <div class="done" role="status">
+            <span class="done-mark" aria-hidden="true"><svg [appIcon]="checkmark"></svg></span>
+            <h2>
+              {{
+                wizard().doneMessage ??
+                  ((wizard().mode === "auth"
+                    ? "modelSetup.wizard.connected"
+                    : "modelSetup.wizard.checking"
+                  ) | t)
+              }}
+            </h2>
+            @if (wizard().doneDescription; as description) {
+              <p>{{ description }}</p>
+            }
+            <ng-content />
+          </div>
+        } @else if (failure(); as failure) {
+          @if (wizard().mode === "auth" && failure.phase === "error") {
+            <app-inline-alert tone="danger" role="alert">
+              <p class="failure">{{ failure.message }}</p>
+              @if (advice(); as advice) {
+                <p class="failure">{{ advice | t }}</p>
+              }
+              <app-copy-button
+                data-alert-action
+                [text]="failure.message"
+                [label]="'modelSetup.wizard.copy' | t"
+              />
+            </app-inline-alert>
+          } @else {
+            <app-inline-alert tone="danger" role="alert">{{ failure.message }}</app-inline-alert>
+          }
+        } @else if (current(); as current) {
+          @defer (on immediate) {
+            <app-step-controls
+              presentation="model-setup"
+              inputId="model-setup-wizard-text-input"
+              [step]="current.step"
+              [value]="wizard().value"
+              [busy]="busy()"
+              [validationError]="fieldError()"
+              [validationErrorId]="fieldError() ? 'model-setup-wizard-validation-error' : undefined"
+              [externalAuthInput]="current.externalAuthInput ?? false"
+              [brandId]="state().authBrandId"
+              [providerLabel]="state().authLabel"
+              [signInIcon]="signInIcon()"
+              [confirmAffirmativeLabel]="
+                wizard().mode === 'prepare' ? ('modelSetup.wizard.continue' | t) : undefined
+              "
+              [leading]="offersCancel() ? cancel : undefined"
+              (valueChange)="wizard().onValueChange($event)"
+              (answer)="wizard().onAnswer($event)"
+            />
+          } @placeholder {
+            <div role="status" aria-busy="true">{{ "common.loading" | t }}</div>
+          } @error {
+            <app-inline-alert tone="danger" role="alert">
+              {{ "modelSetup.wizard.controlsLoadFailed" | t }}
+              <button data-alert-action appButton type="button" kind="tertiary" (click)="reload()">
+                {{ "common.reload" | t }}
+              </button>
+            </app-inline-alert>
+          }
+        }
+      </div>
+
+      @if (phase() === "done") {
+        @let action = wizard().doneAction;
+        <openclaw-modal-actions class="oc-dialog__footer footer">
+          <cds-button
+            kind="secondary"
+            size="md"
+            [attr.data-modal-primary-focus]="action ? null : ''"
+            (click)="wizard().onClose()"
+            >{{ "common.close" | t }}</cds-button
+          >
+          @if (action) {
+            <button
+              appButton
+              type="button"
+              size="md"
+              data-login-start-chat
+              data-modal-primary-focus
+              [busy]="action.disabled ?? false"
+              (click)="action.onClick()"
+            >
+              {{ action.label }}
+            </button>
+          }
+        </openclaw-modal-actions>
+      } @else if (recoveryLabel(); as label) {
+        <openclaw-modal-actions class="oc-dialog__footer">
+          <cds-button kind="secondary" size="md" (click)="wizard().onClose()">{{
+            "common.close" | t
+          }}</cds-button>
+          <cds-button size="md" (click)="recover()">{{ label | t }}</cds-button>
+        </openclaw-modal-actions>
+      }
+    </div>
+  </openclaw-modal-dialog>
+}
+
+<ng-template #cancel>
+  <cds-button kind="secondary" size="md" (click)="wizard().onCancel()">{{
+    "common.cancel" | t
+  }}</cds-button>
+</ng-template>

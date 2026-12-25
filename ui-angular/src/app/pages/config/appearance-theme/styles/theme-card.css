@@ -1,0 +1,167 @@
+/* From ui/src/styles/config.css. The variables of a theme come from ../theme-chips.ts. */
+.settings-theme-grid {
+  --settings-theme-tile: calc(96px * var(--control-ui-text-scale));
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--settings-theme-tile), 100%), 1fr));
+  gap: var(--space-4) var(--space-3);
+  width: 100%;
+}
+
+.settings-theme-card {
+  /* stylelint-disable-next-line color-no-hex */
+  --theme-chip-ink: light-dark(#000, #fff);
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--muted-strong);
+  font: inherit;
+  text-align: start;
+  cursor: var(--cursor-action);
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.settings-theme-card--active {
+  color: var(--text-strong);
+}
+
+.settings-theme-card__swatch {
+  position: relative;
+  display: grid;
+  height: calc(56px * var(--control-ui-text-scale));
+  padding: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--theme-chip-bg, var(--bg-hover));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  transition: box-shadow var(--duration-fast) ease;
+
+  .settings-theme-card:hover & {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent);
+  }
+
+  &:has(.settings-theme-card__icon) {
+    place-items: center;
+    background: var(--bg-hover);
+  }
+
+  .settings-theme-card.settings-theme-card--active & {
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 4px var(--text-strong);
+  }
+
+  .settings-theme-card:focus-visible & {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* The outline of the focus stands outside the ring of the chosen theme. */
+  .settings-theme-card--active:focus-visible & {
+    outline-offset: 5px;
+  }
+}
+
+.settings-theme-card__icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.settings-theme-card__check {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--text-strong);
+  color: var(--bg);
+
+  > svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.settings-theme-card__label {
+  font-size: var(--control-ui-text-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.settings-theme-card__palette {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 4px;
+  align-content: space-between;
+  justify-items: start;
+  min-width: 0;
+}
+
+.settings-theme-card__line {
+  width: 62%;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--theme-chip-ink) 45%, transparent);
+}
+
+.settings-theme-card__line--short {
+  width: 38%;
+  background: color-mix(in srgb, var(--theme-chip-ink) 22%, transparent);
+}
+
+.settings-theme-card__chips {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  align-self: end;
+}
+
+.settings-theme-card__chip {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.settings-theme-card__chip--accent {
+  width: 18px;
+  background: var(--theme-chip-accent);
+}
+
+.settings-theme-card__chip--accent-2 {
+  background: var(--theme-chip-accent-2);
+}
+
+@media (forced-colors: active) {
+  /* The colours are what the picture is about. */
+  .settings-theme-card__swatch {
+    border: 1px solid ButtonBorder;
+    forced-color-adjust: none;
+
+    .settings-theme-card--active & {
+      border: 3px solid Highlight;
+    }
+
+    .settings-theme-card:focus-visible & {
+      outline-color: Highlight;
+    }
+  }
+
+  .settings-theme-card__check {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

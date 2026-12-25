@@ -1,0 +1,175 @@
+/*
+ * From ui/src/components/browser/browser-panel.css. While nobody edits the address, a text that can
+ * fade out at its end lies over the field, whose own text is then transparent.
+ */
+app-browser-toolbar {
+  .bp-toolbar-location {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    border-radius: var(--radius-sm);
+
+    &:focus-within {
+      outline: 1px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    &[data-invalid="true"] {
+      outline-color: var(--danger);
+    }
+
+    &:not(:focus-within) .bp-toolbar-go {
+      display: none;
+    }
+  }
+
+  .bp-toolbar-hint,
+  .bp-toolbar-go {
+    position: absolute;
+    z-index: 2;
+    inset: calc(100% + 6px) 0 auto;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .bp-toolbar-hint {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .bp-toolbar-go {
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bp-toolbar-favicon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--session-rail-icon);
+    height: var(--session-rail-icon);
+
+    > :is(img, svg) {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    > img {
+      border-radius: 3px;
+    }
+  }
+
+  .bp-toolbar-address {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .bp-toolbar-address-text {
+    position: absolute;
+    inset: 0;
+    display: block;
+    align-content: center;
+    overflow: hidden;
+    color: var(--text);
+    pointer-events: none;
+    white-space: nowrap;
+
+    &[data-overflow="true"] {
+      mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+    }
+
+    &:has(+ .bp-url:placeholder-shown) {
+      color: var(--muted);
+    }
+  }
+
+  .bp-url {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: transparent;
+    font: inherit;
+    outline: none;
+
+    &::placeholder {
+      color: transparent;
+    }
+  }
+
+  [data-editing="true"] {
+    .bp-toolbar-address-text {
+      visibility: hidden;
+    }
+
+    .bp-url {
+      color: var(--text);
+    }
+
+    .bp-url::placeholder {
+      color: var(--muted);
+    }
+  }
+
+  &[data-mobile="false"] {
+    .bp-toolbar-location {
+      align-self: stretch;
+      min-height: var(--session-rail-target);
+    }
+
+    .bp-url {
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  &[data-mobile="true"] {
+    .bp-toolbar-location {
+      height: 36px;
+    }
+
+    .bp-toolbar-favicon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .bp-toolbar-address-text {
+      line-height: 36px;
+    }
+
+    /* A smaller text would make a phone zoom in. */
+    .bp-url {
+      font-size: 16px;
+    }
+  }
+
+  /* A transparent text would still be drawn there, over the other one. */
+  @media (forced-colors: active) {
+    .bp-toolbar-location:focus-within {
+      outline: 2px solid Highlight;
+    }
+
+    .bp-toolbar-address-text {
+      visibility: hidden;
+    }
+  }
+}

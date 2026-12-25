@@ -1,0 +1,115 @@
+/* From ui/src/styles/components.css. What only the sidebar changes stays with the sidebar. */
+openclaw-session-owner-chip {
+  display: inline-flex;
+  flex: none;
+}
+
+.session-owner-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid hsl(var(--owner-hue) 52% 18% / 0.9);
+  border-radius: var(--radius-full);
+  background: hsl(var(--owner-hue) 58% 26%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.24);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.session-owner-chip,
+.session-owner-stack__overflow {
+  transition:
+    filter var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+}
+
+.session-owner-chip--away,
+.session-owner-stack:has(.session-owner-chip--away) .session-owner-stack__overflow {
+  filter: grayscale(0.8);
+  opacity: 0.45;
+}
+
+.session-owner-chip__initials,
+.session-owner-stack__count,
+openclaw-session-owner-chip .viewer-avatar__initials {
+  text-box: trim-both cap alphabetic;
+}
+
+.session-owner-chip .viewer-avatar {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  font-size: inherit;
+}
+
+.session-owner-stack {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  width: 28px;
+  height: 20px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.session-owner-stack__back {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+}
+
+.session-owner-stack__back .viewer-avatar,
+.session-owner-stack__overflow {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--sidebar-bg, var(--bg));
+  border-radius: var(--radius-full);
+  font-size: 9px;
+}
+
+.session-owner-stack__overflow {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(color-mix(in srgb, var(--text-strong) 16%, transparent) 0 0),
+    linear-gradient(var(--session-row-bg, transparent) 0 0), var(--sidebar-bg, var(--bg));
+  color: var(--text-strong);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.session-owner-stack__front {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+}
+
+/* The count goes in front, because half a number means nothing. */
+.session-owner-stack--overflow {
+  justify-content: flex-start;
+}
+
+.session-owner-stack--overflow .session-owner-stack__back {
+  right: 0;
+  left: auto;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-owner-chip,
+  .session-owner-stack__overflow {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .session-owner-chip {
+    forced-color-adjust: none;
+  }
+}

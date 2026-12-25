@@ -1,0 +1,60 @@
+<app-settings-page-header [heading]="heading()">
+  <span data-page-subtitle>{{ subtitle() }} <app-learn-more-link [url]="docs" /></span>
+  @if (connected()) {
+    <app-refresh-button
+      data-page-action
+      class="profile-refresh"
+      [label]="(store.loading() ? 'common.refreshing' : 'common.refresh') | t"
+      [busy]="store.loading()"
+      [disabled]="!store.canRefresh()"
+      (refresh)="store.refresh()"
+    />
+  }
+</app-settings-page-header>
+<app-settings-workspace>
+  <app-settings-page>
+    @let phase = store.phase();
+    @if (phase === "offline" || phase === "connecting") {
+      <app-settings-group>
+        @if (phase === "connecting") {
+          <app-settings-empty live [message]="'profilePage.access.connecting' | t" />
+        } @else {
+          <app-settings-empty [message]="'profilePage.offline' | t" />
+        }
+      </app-settings-group>
+    } @else {
+      <app-profile-hero />
+      @if (store.readFailed()) {
+        <app-inline-alert tone="danger">
+          {{ store.identityError() }}
+          <app-retry-action
+            data-alert-action
+            [disabled]="!store.canRefresh()"
+            (retry)="store.refresh()"
+          />
+        </app-inline-alert>
+      }
+      <app-profile-identity />
+    }
+    <!-- It stays while the page has nothing to show, because it keeps unsaved text. -->
+    <openclaw-personal-instructions [concealed]="phase !== 'ready'" />
+    @if (phase === "ready") {
+      <openclaw-model-accounts id="settings-profile-model-accounts" />
+      <openclaw-github-connections />
+      <app-profile-attribution />
+    }
+    <app-profile-access />
+    @if (phase === "ready") {
+      <app-settings-group>
+        <a
+          appSettingsNavRow
+          setting="profile.usageStatistics"
+          [href]="navigation.href('usage')"
+          [label]="'profilePage.usageStatistics' | t"
+          [description]="'profilePage.usageStatisticsDescription' | t"
+          (navigate)="navigation.navigate('usage')"
+        ></a>
+      </app-settings-group>
+    }
+  </app-settings-page>
+</app-settings-workspace>

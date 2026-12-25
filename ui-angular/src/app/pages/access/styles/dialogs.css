@@ -1,0 +1,61 @@
+.ocid-node-dialog__body,
+.ocid-node-dialog__part,
+.ocid-code-mode-dialog__body {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--control-ui-text-sm);
+    font-weight: 600;
+  }
+}
+
+.ocid-node-dialog__part > cds-button {
+  justify-self: start;
+}
+
+.ocid-node-dialog__command {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+
+  .ocid-access__details > & {
+    margin-block: var(--space-2);
+  }
+}
+
+.ocid-node-dialog__compare {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ocid-node-dialog__code {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+.ocid-node-dialog__surface {
+  margin: 0;
+  padding-left: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.ocid-code-mode-dialog__changes {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,48 @@
+/* .mcp-app-panel in ui/src/styles/mcp-app-extensions.css. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.mcp-app-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 240px;
+
+  > :not(.mcp-app-panel__toolbar) {
+    margin-block: 0;
+    margin-inline: 16px;
+  }
+
+  > button {
+    align-self: flex-start;
+  }
+
+  > p {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+
+    &[role="alert"] {
+      color: var(--danger);
+    }
+  }
+}
+
+.mcp-app-panel__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 16px 0;
+
+  > strong {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  > .muted {
+    color: var(--muted);
+  }
+}

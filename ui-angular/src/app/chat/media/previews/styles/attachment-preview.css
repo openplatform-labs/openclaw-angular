@@ -1,0 +1,85 @@
+/* The body of a file in the side panel. The panel around it can load this file too. */
+.sidebar-attachment-preview {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+
+  &:has(.chat-html-preview:not([hidden])),
+  &:has(.sidebar-pdf-preview) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+  }
+}
+
+.sidebar-attachment-preview__text {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+/* The keyframes name no end state, so the outline has to be visible without them. */
+.sidebar-attachment-preview .sidebar-attachment-preview__loading {
+  opacity: 1;
+  animation-fill-mode: backwards;
+}
+
+.sidebar-attachment-preview__unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  color: var(--muted);
+}
+
+.sidebar-attachment-preview__markdown {
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.sidebar-panel-host--fill:not(.sidebar-panel-host--mobile-reader) .sidebar-attachment-preview {
+  .sidebar-attachment-preview__markdown,
+  .chat-assistant-attachment-card,
+  openclaw-chat-text-attachment > [role="status"]:not(.sidebar-attachment-preview__loading) {
+    margin-inline: 16px;
+  }
+
+  .chat-assistant-attachment-card {
+    width: auto;
+    margin-block: 16px;
+  }
+}
+
+.sidebar-panel-host--mobile-reader .sidebar-attachment-preview {
+  position: static;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sidebar-panel-host--mobile-reader
+  :is(.sidebar-attachment-preview__text, .sidebar-attachment-preview__markdown) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}

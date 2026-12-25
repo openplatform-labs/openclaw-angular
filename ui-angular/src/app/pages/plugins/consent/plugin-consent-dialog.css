@@ -1,0 +1,80 @@
+.header {
+  grid-template-columns: auto minmax(0, 1fr) var(--overlay-modal-close-size);
+  column-gap: var(--space-3);
+  padding-block-start: var(--overlay-modal-padding);
+}
+
+.close {
+  align-self: start;
+  margin-block-start: calc(12px - var(--overlay-modal-padding));
+}
+
+.identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.version {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+}
+
+.description,
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.5;
+}
+
+.hint {
+  font-size: var(--control-ui-text-xs);
+}
+
+.provenance,
+.trust {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text);
+  font-size: var(--control-ui-text-sm);
+  overflow-wrap: anywhere;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+}
+
+ul {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  color: var(--muted);
+}
+
+/* The body has the look of the installation of a package: sections without wide gaps. */
+app-settings-section {
+  margin-block-start: var(--space-3);
+}
+
+/* The reason in the tooltip has to stay reachable, so the button only looks disabled. */
+.confirm[aria-disabled="true"] {
+  background: var(--cds-button-disabled);
+  color: var(--cds-text-on-color-disabled);
+  cursor: not-allowed;
+}

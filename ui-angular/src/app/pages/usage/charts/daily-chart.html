@@ -1,0 +1,82 @@
+<div class="daily-chart-header">
+  <h2 class="card-title">
+    {{ (metric() === "tokens" ? "usage.daily.tokensTitle" : "usage.daily.costTitle") | t }}
+  </h2>
+  <div class="daily-chart-range">{{ rangeLabel() }}</div>
+</div>
+@if (dates().length > 0) {
+  <div class="daily-chart">
+    <div class="daily-chart-scale" aria-hidden="true">
+      @for (label of axis(); track $index) {
+        <span>{{ label }}</span>
+      }
+    </div>
+    <div class="daily-chart-plot" (pointerleave)="active.set(null)">
+      <div class="daily-chart-bars" [style.--daily-columns]="dates().length">
+        @for (bar of bars(); track $index) {
+          <button
+            type="button"
+            class="daily-bar-wrapper"
+            [class.selected]="bar.selected"
+            [class.daily-bar-wrapper--dim]="active() === null ? bar.faded : active() !== $index"
+            [class.daily-bar-wrapper--pending]="bar.pending"
+            [attr.aria-pressed]="bar.selected"
+            [attr.aria-label]="bar.name"
+            (pointerenter)="active.set($index)"
+            (focus)="active.set($index)"
+            (blur)="active.set(null)"
+            (keydown)="keydown($event, bar.date)"
+            (click)="select($event, bar.date)"
+          >
+            <span
+              class="daily-bar"
+              [class.daily-bar--empty]="bar.empty"
+              [style.height]="bar.height"
+            >
+              @for (segment of bar.segments; track segment.id) {
+                <span
+                  class="cost-segment"
+                  [style.background]="segment.color"
+                  [style.flex-grow]="segment.value"
+                ></span>
+              }
+            </span>
+            <span class="daily-bar-label" [class.daily-bar-label--hidden]="!bar.shortLabel">{{
+              bar.shortLabel
+            }}</span>
+          </button>
+        }
+      </div>
+      @if (tip(); as tip) {
+        <div
+          class="daily-chart-tip"
+          role="status"
+          [style.left]="tip.left"
+          [style.transform]="tip.transform"
+        >
+          <strong>{{ tip.title }}</strong>
+          @for (row of tip.rows; track row.id) {
+            <span>
+              <i [style.background]="row.color"></i>{{ row.label }}<b>{{ row.value }}</b>
+            </span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  @if (legend().length > 0) {
+    <ul class="daily-chart-legend">
+      @for (entry of legend(); track entry.id) {
+        <li>
+          <span class="daily-chart-legend__key" [style.background]="entry.color"></span
+          >{{ entry.label }}
+          @if (entry.percent) {
+            <b>{{ entry.percent }}</b>
+          }
+        </li>
+      }
+    </ul>
+  }
+} @else {
+  <div class="usage-empty-block">{{ "usage.empty.noData" | t }}</div>
+}

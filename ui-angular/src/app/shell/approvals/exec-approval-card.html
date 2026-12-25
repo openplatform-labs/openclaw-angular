@@ -1,0 +1,248 @@
+@if (props(); as card) {
+  <div
+    #element
+    class="exec-approval-card"
+    [class.exec-approval-card--inline]="!modal()"
+    [class.exec-approval-card--modal]="modal()"
+    [class.exec-approval-card--severity-info]="severity() === 'info'"
+    [class.exec-approval-card--severity-warning]="severity() === 'warning'"
+    [class.exec-approval-card--severity-danger]="severity() === 'danger'"
+    [class.exec-approval-card--mobile]="mobile()"
+    [class.exec-approval-card--command]="command()"
+    [attr.data-approval-id]="card.approval.id"
+  >
+    <!-- Another request gets other elements: no open detail and no focused button stays. -->
+    @for (approval of [card.approval]; track approval.id) {
+      @if (modal()) {
+        <div class="exec-approval-modal-content">
+          <ng-container [ngTemplateOutlet]="content" />
+        </div>
+      } @else {
+        <ng-container [ngTemplateOutlet]="content" />
+      }
+
+      @if (command()) {
+        @if (decisionError()) {
+          <div class="exec-approval-error" role="alert">
+            {{ "execApproval.decisionUnconfirmed" | t }}
+          </div>
+        }
+        <div class="exec-approval-footer">
+          @if (!modal() && card.pendingCount && card.onOpenPending) {
+            <button
+              #more
+              type="button"
+              class="exec-approval-more"
+              (click)="card.onOpenPending(more)"
+            >
+              {{ "execApproval.morePending" | t: { count: card.pendingCount.toString() } }}
+            </button>
+          }
+          @if (!card.connected) {
+            <div class="exec-approval-status" role="status">
+              {{ "execApproval.offline" | t }}
+            </div>
+          }
+          @if (!card.connected || canGrant()) {
+            <ng-container [ngTemplateOutlet]="footer" />
+          } @else {
+            <div class="exec-approval-status" role="status">
+              <span class="exec-approval-status-label">
+                <svg [appIcon]="lockIcon"></svg>
+                {{ "execApproval.viewOnly" | t }}
+              </span>
+              <span>{{ "execApproval.reviewOnly" | t }}</span>
+            </div>
+          }
+        </div>
+        <ng-container [ngTemplateOutlet]="card.pendingQueue ?? null" />
+      } @else {
+        <ng-container [ngTemplateOutlet]="footer" />
+      }
+
+      <ng-template #content>
+        <div class="exec-approval-header">
+          <div
+            #heading
+            class="exec-approval-heading"
+            role="heading"
+            tabindex="-1"
+            [attr.aria-level]="modal() ? 2 : 3"
+            [attr.aria-label]="fullTitle()"
+          >
+            <div class="exec-approval-title" [attr.title]="fullTitle()">
+              @if (!command()) {
+                {{ title() }}
+              } @else if (sentence(); as sentence) {
+                <span class="exec-approval-sentence">
+                  @for (part of sentence.parts; track $index) {
+                    @if ($index > 0) {
+                      <span class="exec-approval-identity">
+                        <app-approval-agent-avatar [agentId]="sentence.agent.id" />
+                        <span class="exec-approval-agent-name">{{ sentence.agent.name }}</span>
+                      </span>
+                    }
+                    <span class="exec-approval-request">
+                      @for (text of part; track $index) {
+                        @if ($index > 0) {
+                          <span class="exec-approval-automation-name">{{ automation() }}</span>
+                        }
+                        <span [textContent]="text"></span>
+                      }
+                    </span>
+                  }
+                </span>
+              } @else {
+                <span class="exec-approval-request exec-approval-sentence">
+                  <span class="exec-approval-fallback-icon" aria-hidden="true">
+                    <svg [appIcon]="terminalIcon"></svg>
+                  </span>
+                  <span [class.exec-approval-automation-name]="automation()">{{ title() }}</span>
+                </span>
+              }
+              <span [textContent]="sessionSuffix()"></span>
+            </div>
+            @if (!command() && (plugin() || (modal() && agent()))) {
+              <div class="exec-approval-chips">
+                @if (plugin(); as plugin) {
+                  <span class="exec-approval-chip mono" data-approval-chip="plugin">{{
+                    plugin
+                  }}</span>
+                }
+                @if (modal() && agent(); as agent) {
+                  <span
+                    class="exec-approval-chip"
+                    data-approval-chip="agent"
+                    [class.mono]="agent.name === agent.id"
+                    [attr.title]="agent.name === agent.id ? null : agent.id"
+                    >{{ agent.name }}</span
+                  >
+                }
+              </div>
+            }
+            @if (!command()) {
+              <openclaw-approval-countdown
+                class="exec-approval-sub exec-approval-countdown"
+                role="timer"
+                [expiresAtMs]="approval.expiresAtMs"
+              />
+            }
+          </div>
+          @if (command()) {
+            <div class="exec-approval-header-status">
+              <openclaw-approval-countdown
+                class="exec-approval-sub exec-approval-countdown"
+                role="timer"
+                compact
+                [expiresAtMs]="approval.expiresAtMs"
+              />
+            </div>
+          } @else if (card.queueCount && card.queueCount > 1) {
+            <div class="exec-approval-queue">
+              {{ "execApproval.pending" | t: { count: card.queueCount.toString() } }}
+            </div>
+          }
+        </div>
+        @if (requestedBy(); as session) {
+          <div class="exec-approval-warning" role="note">
+            {{ "execApproval.requestedBySession" | t: { session } }}
+          </div>
+        }
+        <app-approval-turn-label [actor]="approval.request.turnActor" />
+        @if (mobile()) {
+          <app-mobile-exec-approval-body
+            [request]="approval.request"
+            [nodeDisplayName]="card.nodeDisplayName"
+            [lastError]="decisionError()"
+          />
+        } @else if (command()) {
+          <app-exec-approval-body
+            [request]="approval.request"
+            [variant]="card.variant"
+            [nodeDisplayName]="card.nodeDisplayName"
+            [positionAnchor]="element"
+            [lastError]="decisionError()"
+          />
+        } @else {
+          <app-plugin-approval-body [approval]="approval" [variant]="card.variant" />
+          @if (approval.kind === "plugin") {
+            <a class="exec-approval-review" [attr.href]="reviewPath()">{{
+              "execApproval.details" | t
+            }}</a>
+          }
+        }
+        <div class="exec-approval-notes">
+          @if (command()) {
+            @if (approval.request.warningText; as warning) {
+              <div class="exec-approval-warning" role="note">{{ warning }}</div>
+            }
+            @if (scope(); as scope) {
+              <div class="exec-approval-scope">{{ scope }}</div>
+            }
+          } @else if (card.connected && !canGrant()) {
+            <div
+              [class]="grantError() ? 'exec-approval-error' : 'exec-approval-warning'"
+              [attr.role]="grantError() ? 'alert' : 'note'"
+            >
+              {{ "execApproval.reviewOnly" | t }}
+            </div>
+          }
+        </div>
+        @if (!command()) {
+          @if (card.error && !grantError()) {
+            <div class="exec-approval-error" role="alert">{{ card.error }}</div>
+          }
+          <ng-container [ngTemplateOutlet]="card.pendingQueue ?? null" />
+        }
+      </ng-template>
+
+      <ng-template #footer>
+        @if (modal()) {
+          <openclaw-modal-actions class="exec-approval-actions">
+            <ng-container [ngTemplateOutlet]="actions" />
+          </openclaw-modal-actions>
+        } @else {
+          <div class="exec-approval-actions">
+            <ng-container [ngTemplateOutlet]="actions" />
+          </div>
+        }
+      </ng-template>
+
+      <ng-template #actions>
+        @for (button of decisions(); track button.decision) {
+          @if (button.review) {
+            <a
+              appButton
+              kind="primary"
+              [attr.href]="reviewPath()"
+              [attr.aria-disabled]="blocked() ? 'true' : null"
+              (click)="review($event)"
+              >{{ button.label }}</a
+            >
+          } @else {
+            <button
+              appButton
+              type="button"
+              [attr.data-decision]="button.decision"
+              [kind]="button.kind"
+              [busy]="isPending(button.decision)"
+              [disabled]="!isPending(button.decision) && (blocked() || !canGrant())"
+              [attr.title]="button.title"
+              [attr.aria-label]="button.label"
+              (click)="decide(approval.id, button.decision)"
+            >
+              <span>{{ button.label }}</span>
+              @if (button.shortcut) {
+                <kbd
+                  class="exec-approval-shortcut"
+                  aria-hidden="true"
+                  [appKbd]="modifiedEnter"
+                ></kbd>
+              }
+            </button>
+          }
+        }
+      </ng-template>
+    }
+  </div>
+}

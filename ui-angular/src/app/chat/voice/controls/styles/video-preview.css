@@ -1,0 +1,61 @@
+/* From .agent-chat__video-preview in ui/src/styles/chat/composer.css. The composer is its frame. */
+.agent-chat__video-preview {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 24;
+  width: min(240px, 45vw);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--media-bg);
+  box-shadow: var(--overlay-shadow);
+  transform: translateX(-50%);
+
+  & > video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  & > .agent-chat__video-preview-mirrored {
+    transform: scaleX(-1);
+  }
+}
+
+.agent-chat__video-preview-switch {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, white 28%, transparent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--media-bg) 68%, transparent);
+  color: white;
+  cursor: var(--cursor-action);
+  backdrop-filter: blur(8px);
+
+  & > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--media-bg) 82%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}

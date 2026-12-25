@@ -1,0 +1,40 @@
+<textarea
+  #text
+  rows="1"
+  [value]="options().comment"
+  [readOnly]="saving()"
+  [placeholder]="'chat.messages.annotationComment' | t"
+  [attr.aria-label]="'chat.messages.annotationComment' | t"
+  (input)="typed()"
+  (compositionend)="recordCompositionEnd($event)"
+  (keyup)="clearCompositionEnd($event)"
+  (blur)="clearCompositionEnd($event)"
+></textarea>
+<button
+  #control
+  appButton
+  type="button"
+  class="chat-annotation-editor__confirm"
+  [icon]="sending() ? icons.send : icons.confirm"
+  [busy]="saving()"
+  [attr.aria-label]="actionLabel()"
+  [attr.title]="options().sideChat ? actionLabel() : null"
+  (click)="save()"
+></button>
+<div class="chat-annotation-editor__controls">
+  <button
+    #control
+    appIconButton
+    type="button"
+    class="chat-annotation-editor__delete"
+    [icon]="icons.remove"
+    [label]="'chat.messages.deleteAnnotation' | t"
+    (click)="remove()"
+  ></button>
+  <button #control appButton type="button" kind="ghost" (click)="cancel()">
+    {{ "common.cancel" | t }}
+  </button>
+  <button #control appButton type="button" [busy]="saving()" (click)="save()">
+    {{ "common.save" | t }}
+  </button>
+</div>

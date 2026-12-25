@@ -1,0 +1,99 @@
+/* From ui/src/styles/usage.css. */
+:host {
+  display: block;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.usage-insight-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.usage-insight-empty {
+  color: var(--muted);
+}
+
+.usage-list {
+  display: grid;
+}
+
+.usage-list-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px var(--space-3);
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  font-size: var(--control-ui-text-md);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.usage-list-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.usage-list-value {
+  color: var(--text-strong);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-list-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--border) 55%, transparent);
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+.usage-list-item--lead > .usage-list-bar > span {
+  background: var(--accent);
+}
+
+.usage-list-sub {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-list--error {
+  .usage-list-value {
+    color: var(--danger);
+  }
+
+  .usage-list-bar > span {
+    background: color-mix(in srgb, var(--danger) 50%, transparent);
+  }
+
+  .usage-list-item--lead > .usage-list-bar > span {
+    background: var(--danger);
+  }
+}
+
+@media (forced-colors: active) {
+  .usage-list-item > .usage-list-bar > span {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

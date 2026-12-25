@@ -1,0 +1,212 @@
+/* From ui/src/styles/logbook.css. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.logbook-card {
+  display: grid;
+  grid-template-columns: max-content 4px minmax(0, 1fr);
+  column-gap: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--muted) 18%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.logbook-card__header {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  /* The card cuts what is outside of it. */
+  &:focus-visible {
+    z-index: 1;
+    border-radius: var(--radius-md);
+    outline-offset: -2px;
+  }
+
+  &:hover {
+    background: color-mix(in oklab, var(--panel) 60%, transparent);
+  }
+}
+
+.logbook-card__time {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.logbook-card__time-sep {
+  padding: 0 2px;
+}
+
+.logbook-card__stripe {
+  width: 4px;
+  height: 100%;
+  min-height: 30px;
+  border-radius: 2px;
+  background: hsl(var(--logbook-hue, 200) 65% 55%);
+}
+
+.logbook-card__content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.logbook-card__heading {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.logbook-card__title,
+.logbook-card__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logbook-card__title {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.logbook-card__summary {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+.logbook-card--expanded :is(.logbook-card__title, .logbook-card__summary) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.logbook-card__meta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.logbook-card__category {
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: hsl(var(--logbook-hue, 200) 60% 50% / 0.15);
+  color: var(--text);
+  font-size: calc(10px * var(--control-ui-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.logbook-card__app {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.logbook-card__duration {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.logbook-card__body {
+  display: flex;
+  flex-direction: column;
+  grid-column: 3 / -1;
+  gap: 10px;
+  padding: 0 12px 12px 0;
+}
+
+.logbook-card__keyframe {
+  display: block;
+  max-width: 100%;
+  border: 1px solid color-mix(in oklab, var(--muted) 20%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.logbook-card__keyframe--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+.logbook-card__detail {
+  margin: 0;
+  font-size: calc(13px * var(--control-ui-text-scale, 1));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.logbook-card__distractions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.logbook-card__distractions-label {
+  color: var(--warn);
+  font-size: calc(10px * var(--control-ui-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.logbook-card__distraction {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--warn) 12%, transparent);
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+@media (max-width: 768px) {
+  .logbook-card {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .logbook-card__time,
+  .logbook-card__meta {
+    display: none;
+  }
+
+  .logbook-card__body {
+    grid-column: 1 / -1;
+    padding-inline-start: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  .logbook-card__stripe {
+    forced-color-adjust: none;
+  }
+
+  .logbook-card__category,
+  .logbook-card__distraction {
+    border: 1px solid CanvasText;
+  }
+}

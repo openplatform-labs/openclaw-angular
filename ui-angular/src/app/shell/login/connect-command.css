@@ -1,0 +1,63 @@
+/* From ui/src/components/solid/connect-command.css. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host(.text) {
+  display: inline;
+}
+
+.login-gate__command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 4px 0 2px;
+  padding: 5px 8px 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  cursor: copy;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+}
+
+.login-gate__command--hero {
+  margin: 0;
+  padding: 12px 10px 12px 14px;
+  border-color: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-accent);
+
+  & code {
+    font-size: 13px;
+    color: var(--text-strong);
+
+    &::before {
+      content: "$ ";
+      color: var(--muted);
+      user-select: none;
+    }
+  }
+}
+
+.login-gate__command--text {
+  display: inline-flex;
+  max-width: 100%;
+  margin: 1px 2px;
+  padding: 0 0 0 8px;
+  vertical-align: middle;
+}

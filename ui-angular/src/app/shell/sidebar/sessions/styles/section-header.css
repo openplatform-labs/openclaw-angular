@@ -1,0 +1,78 @@
+/* The heading of a section in ui/src/styles/layout.css. */
+.sidebar-recent-sessions__head {
+  --sidebar-session-group-action-size: 24px;
+
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 30px;
+  padding-inline: calc(var(--sidebar-inset) + 2px) 8px;
+  border-radius: var(--radius-md);
+  corner-shape: superellipse(1.5);
+  color: color-mix(in srgb, var(--muted) 72%, var(--text) 28%);
+  transition:
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  .sidebar-recent-sessions__label-text {
+    transition: color var(--duration-fast) ease;
+  }
+
+  &:where(:hover, :has(:focus-visible)),
+  &:where(:hover, :has(:focus-visible)) .sidebar-recent-sessions__label-text {
+    color: var(--text);
+  }
+}
+
+.shell--mobile-nav .sidebar-recent-sessions__head {
+  padding-inline: calc(var(--sidebar-inset) + var(--sidebar-session-row-inset));
+}
+
+.sidebar-recent-sessions__head--draggable {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.sidebar-recent-sessions__label-text {
+  color: var(--muted);
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sidebar-session-group-status {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-inline-end: 4px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+
+  > .sidebar-session-group-count {
+    order: 1;
+    min-width: 24px;
+    text-align: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-recent-sessions__head,
+  .sidebar-recent-sessions__head .sidebar-recent-sessions__label-text {
+    transition: none;
+  }
+}

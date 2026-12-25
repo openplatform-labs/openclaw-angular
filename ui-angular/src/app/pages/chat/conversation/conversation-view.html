@@ -1,0 +1,298 @@
+@let chat = view.props();
+@let failure = view.history.notice();
+
+<ng-template #savedInputs>
+  @if (view.companion.savedInputs(); as saved) {
+    <div class="chat-pending-inputs chat-pending-inputs--history">
+      @for (button of saved.buttons; track button.page) {
+        <button
+          appButton
+          type="button"
+          kind="secondary"
+          size="sm"
+          [disabled]="saved.loading"
+          (click)="button.run()"
+        >
+          {{ button.label }}
+        </button>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #transcriptCompanion>
+  @if (view.companion.replacementNotice(); as notice) {
+    <div class="chat-conversation-notices">
+      <app-chat-notice
+        [item]="notice.item"
+        [modelCatalog]="notice.modelCatalog"
+        [recovery]="notice.recovery"
+      />
+    </div>
+  }
+</ng-template>
+<ng-template #composerCompanion>
+  <app-chat-composer-companion [view]="view" [composer]="composer" />
+</ng-template>
+
+<section
+  class="chat"
+  [class.chat--bubbles]="view.bubbles()"
+  [attr.data-chat-session-key]="chat.sessionKey"
+  [style]="view.widths()"
+  (drop)="view.frame.attachmentDropHandlers.onDrop($event)"
+  (dragenter)="view.frame.attachmentDropHandlers.onDragenter($event)"
+  (dragleave)="view.frame.attachmentDropHandlers.onDragleave($event)"
+  (dragover)="view.frame.attachmentDropHandlers.onDragover($event)"
+  (click)="view.interactions.onClick($event)"
+  (keydown)="view.interactions.onKeydown($event)"
+>
+  @if (!chat.suggestionComposer) {
+    <openclaw-chat-comment-controller
+      [props]="chat"
+      [disabled]="!chat.canSend"
+      [sessionKey]="chat.sessionKey"
+      [paneId]="chat.paneId"
+      [presented]="view.presented()"
+      [onFocusComposer]="focusComposer()"
+      [visiblePin]="visiblePin()"
+      [sourceBubbles]="view.frame.commentSourceBubbles"
+    />
+  }
+  @if (view.usageLimit.view()) {
+    <app-chat-import-boundary [source]="usageLimitView" [inputs]="usageLimitInputs()" />
+  }
+  <div class="chat-workbench">
+    <div class="chat-workbench__main">
+      <div class="chat-split-container">
+        <div class="chat-main">
+          <div class="chat-main__conversation-column">
+            @if (!view.noticesInGutter()) {
+              <app-chat-topbar-notices [notices]="view.notices.topbar()" />
+            }
+            <openclaw-plugin-contributions
+              kind="header"
+              [sessionKey]="chat.sessionKey"
+              [agentId]="chat.currentAgentId ?? undefined"
+              [presented]="view.presented()"
+            />
+            <app-transcript-search
+              [transcript]="chat.transcript"
+              [props]="view.frame.transcriptProps()"
+            />
+            <div
+              #frame
+              class="chat-main__conversation-frame"
+              (focusout)="view.history.releaseFrame($event)"
+            >
+              <div
+                class="chat-main__conversation"
+                [appSkillFileHovercard]="skillFileScope()"
+                (skillFileOpened)="openSkillFile($event)"
+              >
+                @if (view.interactions.skipToComposer(); as skip) {
+                  <a
+                    class="shell-skip-link chat-composer-skip-link"
+                    [href]="'#' + composerTargetId"
+                    (wheel)="view.interactions.onWheel($event)"
+                    (click)="view.interactions.onSkipToComposer($event)"
+                    >{{ skip.label }}</a
+                  >
+                }
+                <app-chat-conversation-notices [notices]="view.notices.conversation()" />
+                @if (failure?.placement === "inline") {
+                  <div
+                    class="chat-history-error chat-history-error--inline"
+                    role="status"
+                    (wheel)="view.interactions.onWheel($event)"
+                  >
+                    <span>{{ failure!.body }}</span>
+                    <button
+                      #inlineRetry
+                      appButton
+                      type="button"
+                      kind="tertiary"
+                      size="sm"
+                      (click)="retryHistory()"
+                    >
+                      {{ failure!.retryLabel }}
+                    </button>
+                  </div>
+                }
+                @if (view.history.transcriptShown()) {
+                  <ng-template
+                    [appPluginSurface]="'transcript'"
+                    [surfaceProps]="view.surfaces.transcript()"
+                    [presented]="view.presented()"
+                    [companion]="transcriptCompanion"
+                  >
+                    @if (view.companion.pinnedNotice(); as notice) {
+                      <div class="chat-conversation-notices">
+                        <app-chat-notice
+                          [item]="notice.item"
+                          [modelCatalog]="notice.modelCatalog"
+                          [recovery]="notice.recovery"
+                        />
+                      </div>
+                    }
+                    <app-chat-thread
+                      [props]="view.companion.transcriptProps()"
+                      [transcript]="chat.transcript"
+                      [bindViewport]="bindThread"
+                      [historySupplement]="
+                        view.companion.savedInputs()
+                          ? { content: savedInputs, height: savedInputsHeight }
+                          : undefined
+                      "
+                      [mobile]="chat.mobileComposer"
+                      [onTranscriptAnnouncementRef]="chat.onTranscriptAnnouncementRef"
+                    >
+                      @if (view.companion.previewImage(); as image) {
+                        <figure class="chat-thread-inner" [attr.aria-label]="image.fileName">
+                          <app-message-images
+                            [images]="[image]"
+                            [options]="{
+                              onRequestOpenImage: chat.onRequestOpenImage,
+                              onOpenImage: view.frame.openImage,
+                            }"
+                          />
+                        </figure>
+                      }
+                      @for (entry of view.companion.attachments(); track entry.file) {
+                        <div class="chat-thread-inner">
+                          <app-compact-attachment-card
+                            kind="document"
+                            [label]="entry.file.name"
+                            [mimeType]="entry.file.mimeType"
+                            [sizeBytes]="entry.file.sizeBytes"
+                            [downloadPending]="entry.downloading"
+                            [onDownload]="entry.download"
+                          />
+                        </div>
+                      }
+                    </app-chat-thread>
+                  </ng-template>
+                } @else {
+                  <div class="chat-history-error" role="alert">
+                    <app-chat-conversation-history-error
+                      [message]="failure?.message ?? ''"
+                      [bindRetry]="view.elements.retry.bind"
+                      (retry)="view.history.retry($event)"
+                    />
+                  </div>
+                }
+                @let latest = view.interactions.scrollToLatest();
+                <app-chat-scroll-to-latest
+                  [visible]="latest.visible"
+                  [label]="latest.label"
+                  [bindButton]="view.elements.scrollToLatest.bind"
+                  (wheel)="view.interactions.onWheel($event)"
+                  (pressed)="view.interactions.onScrollToLatest($event)"
+                />
+                @if (view.noticesInGutter()) {
+                  <div class="chat-gutter-stack" (wheel)="view.interactions.onWheel($event)">
+                    <div class="chat-gutter-header">
+                      <app-chat-topbar-notices [notices]="view.notices.topbar()" />
+                    </div>
+                  </div>
+                }
+                <div
+                  #footer
+                  class="chat-footer"
+                  [id]="composerTargetId"
+                  (focusout)="$event.target === footer && view.elements.releaseFooter()"
+                  (wheel)="view.interactions.onWheel($event)"
+                >
+                  @if (setup.composer(); as owner) {
+                    @if (setup.visible()) {
+                      @for (creation of [owner]; track creation) {
+                        <app-chat-import-boundary
+                          [source]="setupComposerView"
+                          [inputs]="{ composer: creation, openImage: view.frame.openImage }"
+                        />
+                      }
+                    }
+                  } @else {
+                    <ng-template
+                      [appPluginSurface]="'composer'"
+                      [surfaceProps]="view.surfaces.composer()"
+                      [presented]="view.presented()"
+                      [companion]="composerCompanion"
+                      [replacementRef]="view.elements.replacementComposer.bind"
+                    >
+                      <app-chat-composer
+                        [composer]="composer"
+                        [pluginActions]="pluginMenu()"
+                        [resourceCatalog]="resourceCatalog()"
+                      >
+                        @if (chat.sessionAdmitted !== false && appsOffered()) {
+                          <app-chat-import-boundary
+                            composerApps
+                            inline
+                            [source]="appCatalogView"
+                            [inputs]="appCatalogInputs()"
+                          />
+                        }
+                        @if (chat.sessionAdmitted !== false) {
+                          <openclaw-mcp-app-context-strip
+                            composerAppContext
+                            [sessionKey]="chat.sessionKey"
+                            [agentId]="chat.currentAgentId"
+                          />
+                        }
+                        @if (activityPills(); as pills) {
+                          <app-chat-activity-pills composerActivities [pills]="pills" />
+                        }
+                        <ng-container ngProjectAs="[composerFooter]">
+                          <app-chat-footer-notices [view]="view" />
+                          <app-composer-plugin-actions
+                            kind="composer"
+                            [chat]="chat"
+                            [tasks]="composer.tasks.tasks"
+                            [presented]="view.presented()"
+                          />
+                        </ng-container>
+                        <app-composer-plugin-actions
+                          composerToolbar
+                          kind="composer-toolbar"
+                          [chat]="chat"
+                          [tasks]="composer.tasks.tasks"
+                          [presented]="view.presented()"
+                          [bindActionMenu]="composer.mobile() ? bindPluginMenu : undefined"
+                        />
+                        <app-chat-composer-notices
+                          composerNotices
+                          [notices]="view.notices.composer()"
+                        />
+                        @if (view.footer.mobileApproval(); as approval) {
+                          <div composerApproval class="agent-chat__mobile-approval">
+                            <app-chat-inline-approval composer [approval]="approval" />
+                          </div>
+                        }
+                        @if (chat.composerRecovery; as recovery) {
+                          <openclaw-chat-outbox-recovery
+                            composerRecovery
+                            [state]="recovery.state"
+                            [identity]="recovery.identity"
+                            (restored)="recovery.onRestored()"
+                          />
+                        }
+                        @if (welcome.due(); as due) {
+                          <app-member-welcome-step
+                            composerWelcome
+                            [due]="due"
+                            [answer]="welcome.answer"
+                          />
+                        }
+                      </app-chat-composer>
+                    </ng-template>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

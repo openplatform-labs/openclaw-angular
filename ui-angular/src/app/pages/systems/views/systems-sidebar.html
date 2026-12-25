@@ -1,0 +1,158 @@
+@if (store.current()) {
+  <section class="systems-sidebar" [attr.aria-label]="'systems.inventory' | t">
+    <div class="systems-filter">
+      <span aria-hidden="true"><svg [appIcon]="icons.search"></svg></span>
+      <input
+        #search
+        type="search"
+        [attr.aria-label]="'systems.search' | t"
+        [placeholder]="'systems.search' | t"
+        [value]="store.query()"
+        (input)="store.setQuery(search.value)"
+      />
+      <button
+        type="button"
+        class="systems-filter__sort systems-small-icon systems-focus"
+        [class.systems-filter__sort--filtered]="store.statusFilter() !== 'all'"
+        [attr.aria-label]="'systems.filterSort' | t"
+        [title]="'systems.filterSort' | t"
+        [appMenuTrigger]="filterMenu"
+      >
+        <svg [appIcon]="icons.filter"></svg>
+      </button>
+      <app-menu
+        #filterMenu
+        placement="bottom-end"
+        [label]="'systems.filterSort' | t"
+        [items]="filterItems"
+        (itemSelect)="choose($event)"
+      />
+      <button
+        type="button"
+        class="systems-filter__refresh systems-small-icon systems-focus"
+        [attr.aria-label]="'systems.refresh' | t"
+        [disabled]="refreshDisabled()"
+        (click)="store.refresh('manual')"
+      >
+        <svg [appIcon]="icons.refresh"></svg>
+      </button>
+    </div>
+    <div #list class="systems-sidebar__list" [attr.aria-busy]="store.inventoryPending()">
+      @if (store.inventory() === null) {
+        @if (store.inventoryPending()) {
+          <p class="systems-sidebar__empty" role="status">{{ "systems.loading" | t }}</p>
+        }
+      } @else {
+        @let list = view();
+        <button
+          type="button"
+          class="systems-machine systems-machine--overview systems-focus"
+          [attr.aria-pressed]="store.overviewSelected()"
+          (click)="store.selectOverview()"
+        >
+          <span class="systems-machine__glyph" aria-hidden="true">
+            <svg [appIcon]="icons.overview"></svg>
+          </span>
+          <span class="systems-machine__text">
+            <span class="systems-machine__name text-ellipsis">{{ "systems.overview" | t }}</span>
+            <span class="systems-machine__meta text-ellipsis">{{ list.summary }}</span>
+          </span>
+        </button>
+        @if (list.offlineFirst) {
+          <ng-container [ngTemplateOutlet]="offlineGroup" />
+        }
+        @if (list.machines.length) {
+          <section class="systems-group" data-group="machines">
+            <h3>{{ "systems.machines" | t }}</h3>
+            <ng-container
+              [ngTemplateOutlet]="rows"
+              [ngTemplateOutletContext]="{ $implicit: list.machines }"
+            />
+          </section>
+        }
+        @if (list.workspaces.length) {
+          <section class="systems-group" data-group="workspaces">
+            <h3>{{ "systems.workspaces" | t }}</h3>
+            @for (workspace of list.workspaces; track workspace.hostId) {
+              <button
+                type="button"
+                class="systems-machine systems-focus"
+                data-status="available"
+                aria-pressed="false"
+                (click)="store.select(workspace.hostId)"
+              >
+                <i class="systems-dot" data-status="available" aria-hidden="true"></i>
+                <span class="systems-machine__text">
+                  <span class="systems-machine__name text-ellipsis">{{ workspace.label }}</span>
+                  <span class="systems-machine__meta text-ellipsis">{{
+                    "systems.workspacesHint" | t
+                  }}</span>
+                </span>
+              </button>
+            }
+          </section>
+        }
+        @if (list.workers.length) {
+          <section class="systems-group" data-group="workers">
+            <h3>{{ "systems.workers" | t }}</h3>
+            <ng-container
+              [ngTemplateOutlet]="rows"
+              [ngTemplateOutletContext]="{ $implicit: list.workers }"
+            />
+          </section>
+        }
+        @if (!list.offlineFirst) {
+          <ng-container [ngTemplateOutlet]="offlineGroup" />
+        }
+        @if (list.empty; as empty) {
+          <p class="systems-sidebar__empty">{{ empty }}</p>
+        }
+      }
+    </div>
+  </section>
+}
+
+<ng-template #offlineGroup>
+  @let offline = view().offline;
+  @if (offline.length) {
+    <details
+      class="systems-group systems-group--offline"
+      data-group="offline"
+      [open]="view().offlineOpen"
+    >
+      <summary class="systems-focus">
+        <svg [appIcon]="icons.group"></svg
+        >{{ "systems.offlineGroup" | t: { count: "" + offline.length } }}
+      </summary>
+      <ng-container [ngTemplateOutlet]="rows" [ngTemplateOutletContext]="{ $implicit: offline }" />
+    </details>
+  }
+</ng-template>
+
+<ng-template #rows appSystemsRows let-machines>
+  @for (row of machines; track row.id) {
+    <button
+      type="button"
+      class="systems-machine systems-focus"
+      [attr.data-status]="row.status"
+      [attr.aria-pressed]="row.selected"
+      [attr.aria-description]="row.description"
+      (click)="store.select(row.id)"
+    >
+      <i
+        class="systems-dot"
+        [attr.data-status]="row.onDemand ? 'on-demand' : row.status"
+        aria-hidden="true"
+      ></i>
+      <span class="systems-machine__text">
+        <span class="systems-machine__name text-ellipsis">{{ row.name }}</span>
+        @if (row.meta) {
+          <span class="systems-machine__meta text-ellipsis">{{ row.meta }}</span>
+        }
+      </span>
+      @if (row.busyPercent !== undefined) {
+        <span class="systems-machine__busy systems-num">{{ row.busyPercent }}%</span>
+      }
+    </button>
+  }
+</ng-template>

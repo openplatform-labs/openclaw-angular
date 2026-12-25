@@ -1,0 +1,144 @@
+@if (!profile()) {
+  <div class="activity-feed__toolbar">
+    <app-search-field
+      size="sm"
+      class="activity-feed__search"
+      [label]="'activityFeed.searchPlaceholder' | t"
+      [query]="view().searchInputValue"
+      (queryChange)="changeSearch($event)"
+    />
+    <div class="activity-feed__feedback"><ng-container [ngTemplateOutlet]="feedbackRegion" /></div>
+    <app-activity-people-control
+      [people]="people()"
+      [personId]="view().filters.personId"
+      [totalSessions]="projection().timeCount"
+      [incomplete]="view().result?.peopleIncomplete === true"
+      [revision]="view().presentationRevision"
+      (personSelect)="selectPerson($event)"
+    />
+    <app-activity-period-menu [time]="view().filters.time" (timeChange)="selectTime($event)" />
+  </div>
+}
+
+<div
+  #main
+  class="activity-feed__main"
+  [class.activity-profile]="profile()"
+  [style.--activity-profile-hue]="hue()"
+  [style.overflow-anchor]="restoring() ? 'none' : null"
+>
+  @if (profile()) {
+    <div class="activity-profile__wash" aria-hidden="true"></div>
+    <nav class="activity-profile__crumb" [attr.aria-label]="'activity.profile.breadcrumb' | t">
+      <a data-app-route [href]="backHref()" (click)="back($event)">
+        <svg [appIcon]="backIcon"></svg>
+        {{ "activity.profile.back" | t }}
+      </a>
+    </nav>
+    @if (shownPerson(); as person) {
+      <app-activity-profile-header [person]="person" [revision]="view().presentationRevision" />
+    } @else if (pendingProfile()) {
+      <app-activity-profile-skeleton />
+    }
+    @if (identity() || pendingProfile()) {
+      <app-activity-usage-block [person]="identity()" [time]="view().filters.time" />
+      <div class="activity-profile__toolbar">
+        <app-search-field
+          size="sm"
+          class="activity-feed__search"
+          [label]="profileSearchLabel()"
+          [query]="view().searchInputValue"
+          (queryChange)="changeSearch($event)"
+        />
+        <div class="activity-feed__feedback activity-profile__feedback">
+          <ng-container [ngTemplateOutlet]="feedbackRegion" />
+        </div>
+        <app-activity-period-menu [time]="view().filters.time" (timeChange)="selectTime($event)" />
+      </div>
+    } @else {
+      <div class="activity-feed__feedback activity-profile__feedback">
+        <ng-container [ngTemplateOutlet]="feedbackRegion" />
+      </div>
+      @if (view().result) {
+        <section class="activity-feed__not-found" role="status">
+          <h2>{{ "activityFeed.notFoundTitle" | t }}</h2>
+          <p>{{ "activity.profile.notFound" | t }}</p>
+        </section>
+      }
+    }
+  }
+
+  @if (loading(); as loading) {
+    <app-activity-loading-rows
+      [profile]="profile()"
+      [busy]="loading === 'busy'"
+      [offset]="profile() ? profileOffset() : listReturn().offset"
+    />
+  }
+
+  @if (view().result && (!profile() || identity())) {
+    @for (day of days(); track day.key) {
+      <section class="activity-feed__day">
+        <h3 class="activity-feed__heading">
+          {{ (day.key === "running" ? "activityFeed.running" : "activityFeed.recent") | t }}
+        </h3>
+        <app-activity-day-sessions
+          [sessions]="day.sessions"
+          [scope]="scope()"
+          [reading]="readingScope() === scope()"
+          [viewingKeys]="viewing()"
+          [summaryRetry]="view().onSummaryRetry"
+        />
+        @if (day.key === "running") {
+          @if (view().runningUnavailable) {
+            <div class="activity-feed__note" data-activity-running-unavailable>
+              <span role="alert">{{ "activityFeed.runningUnavailable" | t }}</span>
+              <button
+                type="button"
+                class="activity-feed__note-action"
+                [attr.aria-label]="'activityFeed.runningRetry' | t"
+                [disabled]="view().runningRetrying || view().retrying"
+                (click)="retryRunning()"
+              >
+                {{ "common.retry" | t }}
+              </button>
+            </div>
+          }
+          @if (view().runningLimit; as limit) {
+            <p class="activity-feed__footer" role="status">
+              {{
+                "activityFeed.runningLimit"
+                  | t: { shown: day.sessions.length.toString(), total: limit.total.toString() }
+              }}
+            </p>
+          }
+        }
+      </section>
+    } @empty {
+      @if (!pendingRows()) {
+        <section class="activity-feed__empty" role="status">{{ emptyText() }}</section>
+      }
+    }
+    @if (pendingRows()) {
+      <app-activity-loading-rows [offset]="listReturn().offset" />
+    }
+    @if (projection().matchedCount > shownCount()) {
+      <p class="activity-feed__footer">
+        {{
+          "activityFeed.showing"
+            | t: { shown: shownCount().toString(), total: projection().matchedCount.toString() }
+        }}
+      </p>
+    }
+  }
+</div>
+
+<ng-template #feedbackRegion>
+  @let state = feedback();
+  <span [attr.role]="state.error ? 'alert' : 'status'" [attr.title]="state.error">{{
+    state.error ?? (view().retrying && state.pending ? ("common.refreshing" | t) : "")
+  }}</span>
+  @if (state.error || view().retrying) {
+    <app-retry-action [disabled]="state.pending" (retry)="view().onRetry()" />
+  }
+</ng-template>

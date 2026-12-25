@@ -1,0 +1,76 @@
+@if (error()) {
+  <p class="provider-usage__error">{{ error() }}</p>
+}
+
+@for (group of groups(); track group.label) {
+  <div class="provider-usage__group" role="group" [attr.aria-label]="group.label || null">
+    @if (group.label) {
+      <div class="provider-usage__note">{{ group.label }}</div>
+    }
+    @for (limit of group.limits; track $index) {
+      <div class="provider-usage__fact provider-usage__window" [attr.data-tone]="limit.tone">
+        <span class="provider-usage__label">{{ limit.label }}</span>
+        <span class="provider-usage__reading">
+          <span
+            class="provider-usage__meter"
+            role="meter"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-label]="limit.label"
+            [attr.aria-valuenow]="limit.remaining"
+            [attr.aria-valuetext]="limit.value"
+          >
+            <span [style.width.%]="limit.remaining"></span>
+          </span>
+          <strong class="provider-usage__value">{{ limit.value }}</strong>
+        </span>
+        @if (limit.resets) {
+          <small class="provider-usage__detail">{{ limit.resets }}</small>
+        }
+      </div>
+    }
+  </div>
+}
+
+@let history = cost();
+@if (compact()) {
+  @for (entry of billing(); track $index) {
+    <div class="provider-usage__fact">
+      <span class="provider-usage__label">{{ entry.label }}</span>
+      <strong class="provider-usage__value">{{ entry.value }}</strong>
+    </div>
+  }
+  @if (history) {
+    <div class="provider-usage__fact">
+      <span class="provider-usage__label">{{ history.fact.label }}</span>
+      <span class="provider-usage__reading">
+        <app-step-sparkline [values]="history.days" [label]="'usage.providerUsage.dailyCost' | t" />
+        <strong class="provider-usage__value">{{ history.fact.value }}</strong>
+      </span>
+      @if (history.fact.detail) {
+        <small class="provider-usage__detail">{{ history.fact.detail }}</small>
+      }
+    </div>
+  }
+} @else if (billing().length > 0 || history) {
+  <div class="provider-usage__rows">
+    @for (row of billing(); track $index) {
+      <span class="provider-usage__row-label">{{ row.label }}</span>
+      <span class="provider-usage__row-value">{{ row.value }}</span>
+    }
+    @if (history) {
+      @for (row of history.rows; track $index) {
+        <span class="provider-usage__row-label">{{ row.label }}</span>
+        <span class="provider-usage__row-value">{{ row.value }}</span>
+      }
+      <div class="provider-usage__trend">
+        <app-step-sparkline [values]="history.days" [label]="'usage.providerUsage.dailyCost' | t" />
+        <small>{{ history.tokens }}</small>
+      </div>
+    }
+  </div>
+}
+
+@if (usage().summary; as summary) {
+  <p class="provider-usage__note">{{ summary }}</p>
+}

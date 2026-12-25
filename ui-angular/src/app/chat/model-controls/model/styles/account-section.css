@@ -1,0 +1,207 @@
+.chat-controls__account-selection {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-controls__account-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chat-controls__model-menu .chat-controls__account-trigger svg {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+}
+
+.chat-controls__account-section {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.chat-controls__account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 64px;
+  height: 22px;
+  padding: 0 5px 0 9px;
+  border: 0;
+  border-radius: min(11px, var(--radius-menu-item));
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+
+  &:is(:hover, [aria-expanded="true"]) {
+    background: var(--menu-selected);
+  }
+
+  &.chat-controls__account-trigger--locked {
+    min-width: 0;
+    padding: 0;
+    background: none;
+  }
+}
+
+.chat-controls__account-popover {
+  position-area: none;
+  position-try-fallbacks: none;
+  inset: auto;
+  top: calc(anchor(bottom) + 4px);
+  left: anchor(left);
+  right: calc(anchor(--chat-model-panel right) + 4px);
+  width: auto;
+  max-width: 316px;
+  max-height: 330px;
+  margin: 0;
+  overflow-y: auto;
+  gap: 6px;
+
+  .chat-controls__provider-model-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .chat-controls__account-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    column-gap: 12px;
+    min-height: 34px;
+    padding: 4px 2px 4px 8px;
+    border-radius: min(12px, var(--radius-menu-item));
+  }
+
+  .chat-controls__account-row[data-has-description] {
+    min-height: 44px;
+  }
+
+  .chat-controls__account-row[hidden] {
+    display: none;
+  }
+
+  .chat-controls__model-option-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .chat-controls__model-option-name {
+    color: var(--text-strong);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .chat-controls__auth-meta {
+    min-width: 0;
+    margin: 0;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .chat-controls__auth-meta .chat-controls__model-option-name {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+  }
+
+  .chat-controls__model-option-action {
+    width: 24px;
+    margin: 0;
+  }
+
+  .chat-controls__inline-select-check svg {
+    color: var(--accent);
+  }
+
+  .chat-controls__account-row[aria-selected="true"] {
+    background: var(--menu-selected);
+  }
+
+  .chat-controls__account-row:hover {
+    background: var(--menu-hover);
+  }
+
+  .chat-controls__account-manage {
+    min-height: 36px;
+    padding: 0 12px 0 8px;
+    gap: 8px;
+  }
+}
+
+.chat-controls__account-gear {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  color: var(--muted);
+}
+
+.chat-controls__account-popover .chat-controls__account-gear svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-controls__account-footer {
+  margin-top: 2px;
+  padding-top: 6px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+@media (max-width: 640px) {
+  .chat-controls__account-popover {
+    max-width: calc(100dvw - 24px);
+  }
+}
+
+.chat-controls__account-spinner {
+  color: var(--muted);
+}
+
+/* The next accounts load as soon as this place comes near. */
+.chat-controls__account-page {
+  position: relative;
+  height: 34px;
+}
+
+.chat-controls__account-page-sentinel {
+  position: absolute;
+  inset: -12px 0 auto;
+  height: 1px;
+  pointer-events: none;
+}
+
+.chat-controls__account-page-loader {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.chat-controls__account-page-skeleton {
+  justify-self: start;
+  width: 42%;
+  height: 12px;
+  margin-inline-start: 8px;
+  border-radius: 4px;
+  background: var(--skeleton-base-raised);
+}

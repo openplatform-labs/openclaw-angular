@@ -1,0 +1,271 @@
+/* From ui/src/styles/activity.css: a thin curve of somebody's tokens per day. */
+.activity-profile__usage {
+  --skeleton-base: var(--skeleton-base-raised);
+
+  margin-block-start: 36px;
+  padding-block-end: 22px;
+  border-block-end: 1px solid var(--border);
+}
+
+.activity-profile__usage-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 24px;
+}
+
+.activity-profile__usage-toggle {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 24px;
+  margin-inline-end: auto;
+  padding-block: 0;
+  padding-inline: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: var(--cursor-action);
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+    opacity: 0;
+    transition:
+      opacity 0.12s ease,
+      rotate 0.16s ease;
+  }
+
+  .activity-profile__usage:hover & svg,
+  .activity-profile__usage--collapsed & svg,
+  &:focus-visible svg {
+    opacity: 1;
+  }
+
+  .activity-profile__usage--collapsed & svg {
+    rotate: -90deg;
+
+    &:dir(rtl) {
+      rotate: 90deg;
+    }
+  }
+
+  @media (hover: none) {
+    svg {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
+}
+
+.activity-profile__usage-summary {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+
+  b {
+    color: var(--text);
+    font-weight: 500;
+  }
+}
+
+.activity-profile__usage-placeholder {
+  display: grid;
+  grid-template-columns: minmax(0, 72px) minmax(0, 88px) minmax(0, 64px);
+  gap: 8px;
+  align-items: center;
+  width: 240px;
+
+  > .skeleton {
+    height: 10px;
+  }
+}
+
+.activity-profile__plot {
+  position: relative;
+  height: var(--activity-profile-plot-height, 40px);
+  margin-block-start: 14px;
+  /* The curve runs from left to right in every language. */
+  direction: ltr;
+}
+
+.activity-profile__curve {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.activity-profile__curve-line {
+  fill: none;
+  stroke: var(--activity-profile-color);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.activity-profile__curve-stop-top {
+  stop-color: var(--activity-profile-color);
+  stop-opacity: 0.16;
+}
+
+.activity-profile__curve-stop-middle {
+  stop-color: var(--activity-profile-color);
+  stop-opacity: 0.05;
+}
+
+.activity-profile__curve-stop-bottom {
+  stop-color: var(--activity-profile-color);
+  stop-opacity: 0;
+}
+
+.activity-profile__plot-placeholder {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--skeleton-base);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.activity-profile__hover-line {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: color-mix(in srgb, var(--activity-profile-color) 40%, transparent);
+  pointer-events: none;
+}
+
+.activity-profile__hover-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--activity-profile-color);
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+}
+
+.activity-profile__tip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--popover, var(--bg-elevated));
+  box-shadow: var(--shadow-md);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  &[data-edge="start"] {
+    transform: none;
+  }
+
+  &[data-edge="end"] {
+    transform: translateX(-100%);
+  }
+
+  b {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+}
+
+.activity-profile__tip-value {
+  margin-block-start: 3px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.activity-profile__axis {
+  position: relative;
+  display: block;
+  height: 14px;
+  margin-block-start: 6px;
+  color: var(--muted);
+  direction: ltr;
+  font-size: 10.5px;
+  line-height: 14px;
+
+  > span {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+  }
+}
+
+.activity-profile__axis.activity-profile__axis-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  > .skeleton {
+    width: 32px;
+    height: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .activity-profile__usage {
+    margin-block-start: 24px;
+  }
+
+  .activity-profile__usage-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .activity-profile__usage-toggle {
+    height: 32px;
+
+    svg {
+      opacity: 1;
+    }
+  }
+
+  .activity-profile__usage-summary {
+    flex-basis: 100%;
+    min-height: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  .activity-profile__curve-line {
+    stroke: CanvasText;
+  }
+
+  .activity-profile__hover-line,
+  .activity-profile__hover-dot {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .activity-profile__tip {
+    border: 1px solid CanvasText;
+  }
+}

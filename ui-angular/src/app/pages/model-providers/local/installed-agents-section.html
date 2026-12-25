@@ -1,0 +1,111 @@
+@if (state().available) {
+  <app-settings-section [heading]="'modelProviders.installedAgents.title' | t">
+    <span data-section-description>
+      {{ "modelProviders.installedAgents.description" | t }}
+      @if (state().blockedReason; as reason) {
+        <span class="blocked">{{ reason }}</span>
+      }
+    </span>
+    <app-refresh-button
+      data-section-action
+      class="model-providers__refresh-button"
+      [label]="
+        (state().checking
+          ? 'modelProviders.installedAgents.checking'
+          : 'modelProviders.installedAgents.check'
+        ) | t
+      "
+      [busy]="state().checking"
+      [disabled]="state().refreshDisabled"
+      (refresh)="agents().refresh()"
+    />
+
+    @if (state().failure; as failure) {
+      <app-settings-row info>
+        <span data-row-description class="error" role="alert">{{ failure }}</span>
+        <button
+          appButton
+          kind="tertiary"
+          type="button"
+          [attr.aria-label]="
+            ('common.retry' | t) + ': ' + ('modelProviders.installedAgents.title' | t)
+          "
+          (click)="agents().retry()"
+        >
+          {{ "common.retry" | t }}
+        </button>
+      </app-settings-row>
+    }
+    @if (state().loaded) {
+      @for (row of rows(); track row.agent.id) {
+        <div class="model-providers__installed-agent" [attr.data-installed-agent]="row.agent.id">
+          <app-settings-toggle-row
+            [setting]="row.setting"
+            [label]="row.agent.name"
+            [switchLabel]="'modelProviders.installedAgents.toggle' | t: { name: row.agent.name }"
+            [checked]="row.enabled"
+            [disabled]="row.blocked"
+            [status]="row.saving ? 'saving' : null"
+            [accept]="row.accept"
+          >
+            @if (hasBrand(row.agent.id)) {
+              <app-provider-icon data-row-icon [provider]="row.agent.id" [size]="26" />
+            } @else {
+              <span data-row-icon class="icon" aria-hidden="true"
+                ><svg [appIcon]="terminal"></svg
+              ></span>
+            }
+            <span data-row-description class="state">
+              @if (row.saving) {
+                <app-settings-status kind="muted" [label]="'modelProviders.saving' | t" />
+              } @else {
+                <app-settings-status [kind]="row.status.kind" [label]="row.status.label" />
+                @if (row.hint; as hint) {
+                  <span class="hint">{{ hint }}</span>
+                }
+              }
+            </span>
+            @if (row.canSignIn) {
+              <button
+                appButton
+                kind="tertiary"
+                type="button"
+                [disabled]="row.blocked"
+                (click)="agents().setEnabled(row.agent.id, true)"
+              >
+                {{ "modelProviders.installedAgents.signIn" | t: { name: row.agent.name } }}
+              </button>
+            }
+          </app-settings-toggle-row>
+          @if (row.message; as message) {
+            <app-inline-alert class="message" [tone]="tone(message)">{{
+              message.text
+            }}</app-inline-alert>
+          }
+        </div>
+      } @empty {
+        <app-settings-empty>
+          @if (state().knownApps.length > 0) {
+            {{
+              "modelProviders.installedAgents.notDetected"
+                | t: { names: state().knownApps.join(", ") }
+            }}
+            <br />
+            <app-docs-link [url]="setupDocs">{{
+              "modelProviders.installedAgents.setupInstructions" | t
+            }}</app-docs-link>
+          } @else {
+            {{ "modelProviders.installedAgents.empty" | t }}
+          }
+        </app-settings-empty>
+      }
+    }
+  </app-settings-section>
+}
+@if (agents().wizardView(); as wizard) {
+  @defer (on immediate) {
+    <app-wizard-dialog [wizard]="wizard" />
+  } @error {
+    <app-inline-alert tone="danger">{{ "lazyView.genericSubtitle" | t }}</app-inline-alert>
+  }
+}

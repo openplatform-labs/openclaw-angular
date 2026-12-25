@@ -1,0 +1,39 @@
+/* The dialog has no surface of its own: the card is the surface. */
+
+.exec-approval-modal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: var(--openclaw-modal-height-limit);
+  overflow-y: auto;
+}
+
+.exec-approval-card--modal {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.exec-approval-modal-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.exec-approval-card--command > .exec-approval-modal-content {
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  /* The command keeps half of the screen, and the list of the others scrolls below it. */
+  .exec-approval-card--modal:has(> app-approval-queue-list > .exec-approval-list)
+    > .exec-approval-modal-content {
+    flex-shrink: 0;
+    max-height: 50dvh;
+  }
+
+  .exec-approval-card--modal > app-approval-queue-list > .exec-approval-list {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

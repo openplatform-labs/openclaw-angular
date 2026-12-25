@@ -1,0 +1,154 @@
+<ng-template #accessLabel>
+  <div class="chat-pane__sharing-section-label">{{ "chat.sessionSharing.sessionAccess" | t }}</div>
+</ng-template>
+
+<ng-template #open><svg [appIcon]="icons.chevronRight"></svg></ng-template>
+<ng-template #checked><svg [appIcon]="icons.check"></svg></ng-template>
+
+<ng-template #link>
+  @let shared = !!result()?.publicShare;
+  <section class="chat-pane__sharing-section">
+    <div class="chat-pane__sharing-section-label">{{ "chat.sessionSharing.linkSharing" | t }}</div>
+    <button
+      type="button"
+      data-form-control
+      class="chat-pane__sharing-public-toggle"
+      role="switch"
+      [attr.data-value]="shared ? 'public:disable' : 'public:enable'"
+      [attr.aria-checked]="shared"
+      [attr.title]="sharing().publicShareDisabledReason"
+      [disabled]="
+        !sharing().onPublicShareChange ||
+        !!sharing().publicShareDisabledReason ||
+        busy() ||
+        !result()
+      "
+      (click)="togglePublic($event)"
+    >
+      <svg [appIcon]="icons.globe"></svg>
+      <span>{{ "chat.sessionSharing.anyoneWithLink" | t }}</span>
+      <span class="chat-pane__sharing-switch"><app-switch-indicator [checked]="shared" /></span>
+    </button>
+    <div
+      class="chat-pane__sharing-disclosure"
+      [attr.data-open]="shared"
+      [attr.data-immediate]="immediate()"
+      [attr.inert]="shared ? null : ''"
+    >
+      <div class="chat-pane__sharing-disclosure-body">
+        <p class="chat-pane__sharing-link-description">
+          {{ "chat.sessionSharing.publicLinkDescription" | t }}
+        </p>
+        <button
+          type="button"
+          data-form-control
+          data-value="public:copy"
+          class="chat-pane__sharing-url"
+          [disabled]="!shared || !sharing().onCopyPublicLink || busy()"
+          [attr.aria-label]="
+            (copied() ? 'common.copied' : 'chat.sessionSharing.copyPublicLink') | t
+          "
+          [attr.title]="sharing().state?.publicUrl"
+          (click)="select('public:copy')"
+        >
+          <span class="chat-pane__sharing-url-text">{{
+            sharing().state?.publicUrl ?? ("chat.sessionSharing.linkUnavailable" | t)
+          }}</span>
+          <svg [appIcon]="copied() ? icons.check : icons.copy"></svg>
+        </button>
+        @if (copyError(); as error) {
+          <div class="chat-pane__sharing-status--error" role="alert">{{ error }}</div>
+        }
+        @if (shared && sharing().state?.publicUrl; as url) {
+          <app-chat-session-public-qr [url]="url" />
+        }
+      </div>
+    </div>
+  </section>
+</ng-template>
+
+<ng-template #permissions let-rows>
+  <section class="chat-pane__sharing-section chat-pane__sharing-permissions">
+    <div class="chat-pane__sharing-section-label chat-pane__sharing-search-heading">
+      <span>{{ "chat.sessionSharing.permissions" | t }}</span>
+      @if (people().length > 0) {
+        <button
+          #searchToggle
+          type="button"
+          data-form-control
+          [attr.aria-label]="
+            (searchOpen()
+              ? 'chat.sessionSharing.closeSearch'
+              : 'chat.sessionSharing.searchPeople'
+            ) | t
+          "
+          [attr.aria-expanded]="searchOpen()"
+          (click)="toggleSearch($event)"
+        >
+          <svg [appIcon]="searchOpen() ? icons.x : icons.search"></svg>
+        </button>
+      }
+    </div>
+    @if (people().length > 0) {
+      <div
+        class="chat-pane__sharing-disclosure"
+        [attr.data-open]="searchOpen()"
+        [attr.data-immediate]="immediate()"
+        [attr.inert]="searchOpen() ? null : ''"
+      >
+        <div class="chat-pane__sharing-disclosure-body">
+          <input
+            #search
+            type="search"
+            data-form-control
+            autocomplete="off"
+            class="chat-pane__sharing-search"
+            [attr.data-search]="searchOpen() ? '' : null"
+            [attr.aria-label]="'chat.sessionSharing.searchPeople' | t"
+            [attr.placeholder]="'chat.sessionSharing.searchPeople' | t"
+            [value]="query()"
+            (input)="query.set(search.value)"
+          />
+        </div>
+      </div>
+    }
+    <div class="chat-pane__sharing-roster-frame">
+      @if (presentation.firstRead()) {
+        <div class="chat-pane__sharing-roster">
+          <app-panel-loading-skeleton
+            compact
+            variant="file-list"
+            [label]="'common.loading' | t"
+          />
+        </div>
+      } @else {
+        <div
+          appScrollState
+          class="chat-pane__sharing-roster"
+          [attr.aria-busy]="presentation.reading() || busy()"
+        >
+          @if (matches().length > 0) {
+            <ng-container [ngTemplateOutlet]="rows" />
+          } @else {
+            <div class="chat-pane__sharing-empty" role="status">
+              <span>{{
+                (people().length === 0
+                  ? "chat.sessionSharing.noPeople"
+                  : "chat.sessionSharing.noPeopleFound"
+                ) | t
+              }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</ng-template>
+
+<ng-template #error>
+  @if (presentation.error(); as error) {
+    <div class="chat-pane__sharing-status chat-pane__sharing-status--error" role="alert">
+      {{ error }}
+    </div>
+  }
+</ng-template>

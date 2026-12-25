@@ -1,0 +1,76 @@
+<div class="run-inspector__header">
+  <h2 class="settings-section__heading">{{ "activity.runInspector.mode" | t }}</h2>
+  <p class="run-inspector__intro">{{ "activity.runInspector.intro" | t }}</p>
+</div>
+<div class="run-inspector__warning" role="note">
+  {{ "activity.runInspector.bestEffortWarning" | t }}
+</div>
+
+@if (panel(); as panel) {
+  <ng-container [ngTemplateOutlet]="notice" [ngTemplateOutletContext]="{ $implicit: panel }" />
+} @else if (ready(); as state) {
+  @if (state.refreshError; as recovery) {
+    <ng-container
+      [ngTemplateOutlet]="notice"
+      [ngTemplateOutletContext]="{ $implicit: { status: 'error', recovery } }"
+    />
+  }
+  <div
+    class="run-inspector__coverage"
+    role="status"
+    [attr.data-state]="state.result.coverage.state"
+    [attr.aria-label]="
+      'activity.runInspector.coverageStatusLabel'
+        | t: { state: coverageLabel(state.result.coverage.state) }
+    "
+  >
+    <strong>{{ coverageLabel(state.result.coverage.state) }}</strong>
+    <span>{{ coverageDescription(state.result.coverage.state) }}</span>
+  </div>
+  @if (identity(); as context) {
+    <section class="run-inspector__section" aria-labelledby="run-inspector-identity-heading">
+      <h3 id="run-inspector-identity-heading">
+        {{ "activity.runInspector.identityHeading" | t }}
+      </h3>
+      <app-run-identity-facts [context]="context" [basePath]="basePath()" />
+    </section>
+    <app-run-missing-evidence [values]="state.result.coverage.missingEvidence" />
+    <app-run-decisions
+      [state]="state"
+      [selector]="selector()"
+      [selectorId]="selectorId()"
+      [basePath]="basePath()"
+      [disabled]="!connected()"
+      (loadMore)="loadMoreDecisions.emit()"
+    />
+  } @else if (unavailable(); as identity) {
+    <app-run-unavailable
+      [result]="state.result"
+      [identity]="identity"
+      [basePath]="basePath()"
+      [pageStatus]="state.executionPageStatus"
+      [disabled]="!connected()"
+      (loadMore)="loadMoreExecutions.emit()"
+    />
+  }
+}
+
+<ng-template #notice appRunNotice let-panel>
+  <div
+    class="run-inspector__panel"
+    [attr.data-status]="panel.status"
+    [attr.role]="panel.status === 'error' || panel.status === 'unauthorized' ? 'alert' : 'status'"
+  >
+    <h3>{{ "activity.runInspector.panels." + panel.status + ".title" | t }}</h3>
+    <p>{{ "activity.runInspector.panels." + panel.status + ".description" | t }}</p>
+    @if (panel.status === "error") {
+      <cds-button
+        size="sm"
+        kind="tertiary"
+        [disabled]="!connected()"
+        (click)="recover(panel.recovery)"
+        >{{ "activity.runInspector." + panel.recovery | t }}</cds-button
+      >
+    }
+  </div>
+</ng-template>

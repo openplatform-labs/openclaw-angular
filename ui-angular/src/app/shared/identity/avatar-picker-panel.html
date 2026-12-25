@@ -1,0 +1,123 @@
+@let state = picker();
+@let mode = state.mode();
+<app-hub-tabs
+  class="avatar-picker__tabs"
+  variant="segmented"
+  [id]="id"
+  [label]="'agents.identity.avatarSource' | t"
+  [tabs]="tabs()"
+  [active]="mode"
+  (tabSelect)="state.changeMode($event)"
+/>
+<div role="tabpanel" [attr.aria-labelledby]="id + '-tab-' + mode">
+  @switch (mode) {
+    @case ("bot") {
+      <div
+        class="avatar-picker__grid"
+        role="group"
+        [attr.aria-label]="'agents.identity.avatarPresets' | t"
+      >
+        @for (preset of presets(); track preset.id) {
+          <button
+            type="button"
+            class="avatar-picker__preset"
+            [attr.aria-label]="preset.name"
+            [attr.title]="preset.name"
+            [attr.aria-pressed]="state.selected() === preset.id"
+            [attr.aria-disabled]="disabled() || state.busy() ? 'true' : null"
+            (click)="state.selectPreset(preset.id)"
+          >
+            <span
+              class="avatar-picker__sprite lobster-pet"
+              [class]="'lobster-pet--palette-' + preset.id"
+              [style]="preset.style"
+            >
+              <svg standalone [appLobster]="preset.look"></svg>
+            </span>
+          </button>
+        }
+      </div>
+      <p class="sr-only" role="status">
+        {{ state.busy() ? ("agents.identity.avatarPreparing" | t) : "" }}
+      </p>
+    }
+    @case ("generate") {
+      @if (!embedded()) {
+        <div class="avatar-picker__preview">
+          @if (state.busy()) {
+            <app-lobster-ghost busy />
+          } @else if (preview(); as agent) {
+            <openclaw-agent-identity-avatar [agent]="agent" />
+          } @else {
+            <app-lobster-ghost />
+          }
+        </div>
+      }
+      <div class="avatar-picker__body">
+        <cds-textarea
+          hideLabel
+          class="avatar-picker__prompt"
+          [rows]="embedded() ? 4 : 5"
+          [maxCount]="8000"
+          [label]="'agents.identity.avatarPrompt' | t"
+          [placeholder]="'agents.identity.avatarPrompt' | t"
+          [value]="state.prompt()"
+          [disabled]="disabled() || state.busy()"
+          (valueChange)="state.setPrompt($event)"
+        />
+        @if (!embedded()) {
+          @if (state.candidate(); as candidate) {
+            <div class="avatar-picker__candidate">
+              <strong>{{ candidate.name }}</strong>
+              <p>{{ candidate.description }}</p>
+            </div>
+            <div class="avatar-picker__actions">
+              <cds-button kind="secondary" size="md" (click)="state.discard()">{{
+                "agents.identity.avatarDiscard" | t
+              }}</cds-button>
+              <cds-button size="md" [disabled]="disabled()" (click)="state.take()">{{
+                "agents.identity.avatarUse" | t
+              }}</cds-button>
+            </div>
+          } @else {
+            <div class="avatar-picker__actions">
+              <cds-button
+                kind="tertiary"
+                size="md"
+                [disabled]="disabled() || !state.canGenerate()"
+                (click)="state.generate()"
+                >{{
+                  (state.busy()
+                    ? "agents.identity.avatarGenerating"
+                    : "agents.identity.avatarGenerate"
+                  ) | t
+                }}</cds-button
+              >
+            </div>
+          }
+        }
+      </div>
+    }
+    @case ("upload") {
+      <div class="avatar-picker__body avatar-picker__upload">
+        <p>{{ "agents.identity.avatarUploadHint" | t }}</p>
+        <cds-button kind="tertiary" size="md" [disabled]="disabled()" (click)="file.click()">{{
+          "agents.identity.chooseImage" | t
+        }}</cds-button>
+        <input
+          #file
+          hidden
+          type="file"
+          accept="image/*"
+          [disabled]="disabled()"
+          (change)="upload(file.files, file)"
+        />
+      </div>
+    }
+  }
+</div>
+@if (state.error(); as message) {
+  @if (!embedded()) {
+    <p class="avatar-picker__error" role="alert">{{ message }}</p>
+  }
+}

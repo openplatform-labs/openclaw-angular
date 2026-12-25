@@ -1,0 +1,41 @@
+.ocid-access__avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ocid-avatar-color, color-mix(in srgb, var(--chart-series-2) 65%, black));
+  color: white;
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ocid-access__row:nth-child(3n) {
+  --ocid-avatar-color: color-mix(in srgb, var(--chart-series-3) 65%, black);
+}
+
+.ocid-access__row:nth-child(3n + 1) {
+  --ocid-avatar-color: color-mix(in srgb, var(--chart-series-5) 65%, black);
+}
+
+.ocid-access__row.ocid-access__row--owner {
+  --ocid-avatar-color: hsl(232deg 48% 42%);
+}
+
+.ocid-access__avatar.ocid-access__avatar--unknown {
+  background: color-mix(in srgb, var(--text) 12%, var(--bg-content));
+  color: var(--muted-strong, var(--muted));
+}
+
+.ocid-access__row--invited .ocid-access__avatar {
+  border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  background: transparent;
+  color: var(--muted);
+}
+
+@media (forced-colors: active) {
+  .ocid-access__avatar {
+    border: 1px solid CanvasText;
+  }
+}

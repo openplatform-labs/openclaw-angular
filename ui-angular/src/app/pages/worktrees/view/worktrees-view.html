@@ -1,0 +1,104 @@
+<app-hub-page-header
+  class="sessions-hub-header"
+  active="worktrees"
+  subtitle=""
+  [heading]="'tabs.sessions' | t"
+  [headingDetail]="'– ' + title()"
+  [tabs]="hub.tabs()"
+  (tabSelect)="hub.open($event)"
+/>
+<app-settings-workspace
+  id="sessions-hub-panel"
+  role="tabpanel"
+  aria-labelledby="sessions-tab-worktrees"
+>
+  <app-settings-page wide class="worktrees-page">
+    @if (!state.canAdmin()) {
+      <app-inline-alert tone="info" role="note">{{
+        "worktrees.adminRequired" | t
+      }}</app-inline-alert>
+    }
+    <section appSessionHub class="worktrees-hub" [attr.aria-label]="title()">
+      <div class="sessions-controls">
+        <button
+          appButton
+          type="button"
+          kind="ghost"
+          class="worktrees-cleanup sessions-controls__fill"
+          [attr.title]="adminOnly()"
+          [busy]="state.operation() === 'gc'"
+          [disabled]="state.actionsDisabled() && state.operation() !== 'gc'"
+          (click)="state.gc()"
+        >
+          {{ "worktrees.cleanNow" | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          class="worktrees-new"
+          [icon]="icons.add"
+          [attr.title]="adminOnly()"
+          [attr.aria-expanded]="state.createOpen()"
+          [disabled]="!state.canToggleCreate()"
+          (click)="state.toggleCreate()"
+        >
+          {{ "worktrees.newWorktree" | t }}
+        </button>
+      </div>
+      @if (state.error(); as message) {
+        <app-inline-alert tone="danger" role="alert">
+          {{ message }}
+          @if (state.canRetryList()) {
+            <app-retry-action
+              data-alert-action
+              [disabled]="!state.connected() || state.busy()"
+              (retry)="state.load()"
+            />
+          }
+        </app-inline-alert>
+      }
+      @if (state.createOpen()) {
+        <app-worktree-create-form />
+      }
+      @switch (state.phase()) {
+        @case ("loading") {
+          <app-session-skeleton-rows grouped />
+        }
+        @case ("failed") {
+          <div class="sessions-empty">
+            <app-retry-action [disabled]="!state.connected()" (retry)="state.load()" />
+          </div>
+        }
+        @default {
+          @if (state.groups().length > 0) {
+            <div class="session-list" [attr.aria-busy]="state.refreshing() ? 'true' : null">
+              @for (group of state.groups(); track group.id) {
+                <section class="session-list__group" [attr.aria-label]="group.label">
+                  <div class="session-list__heading" aria-hidden="true">
+                    {{ group.label }}
+                    <span class="session-list__count worktrees-count">{{ group.rows.length }}</span>
+                  </div>
+                  <div class="session-list__rows" role="list">
+                    @for (record of group.rows; track record.id) {
+                      <app-worktree-row [record]="record" />
+                    }
+                  </div>
+                </section>
+              }
+            </div>
+          }
+        }
+      }
+      <div role="status" aria-live="polite">
+        @if (state.phase() === "ready" && state.groups().length === 0) {
+          <div class="sessions-empty">
+            <div class="sessions-empty__message">
+              <svg [appIcon]="icons.empty"></svg>
+              <span>{{ "worktrees.empty" | t }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </app-settings-page>
+</app-settings-workspace>

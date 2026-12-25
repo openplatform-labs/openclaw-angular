@@ -1,0 +1,35 @@
+.template-import__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: flex-end;
+
+  > p {
+    margin: 0;
+    margin-inline-end: auto;
+    font-size: 13px;
+  }
+}
+
+.template-import__skeleton {
+  display: grid;
+  gap: 10px;
+
+  > .skeleton {
+    height: 58px;
+  }
+
+  @media (max-width: 560px) {
+    > .skeleton {
+      height: 52px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    > .skeleton {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+  }
+}

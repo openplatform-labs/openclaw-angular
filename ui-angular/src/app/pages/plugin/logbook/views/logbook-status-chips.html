@@ -1,0 +1,40 @@
+<div class="logbook__chips">
+  <span class="logbook__chip" role="status" [class]="captureKind()"
+    ><span class="logbook__chip-dot"></span
+    >{{ captureText() | t: { seconds: "" + status().captureIntervalSeconds } }}</span
+  >
+  @if (device(); as device) {
+    @if (device.short) {
+      <details class="logbook__device-details">
+        <summary class="logbook__chip logbook__device" [attr.title]="device.name">
+          <svg [appIcon]="icons.screen"></svg><span>{{ device.short }}</span
+          ><svg [appIcon]="icons.chevron"></svg>
+        </summary>
+        <code>{{ device.name }}</code>
+      </details>
+    } @else {
+      <span class="logbook__chip logbook__device" [attr.title]="'logbook.status.nodeHelp' | t"
+        ><svg [appIcon]="icons.screen"></svg><span>{{ device.name }}</span></span
+      >
+    }
+  }
+  @if (status().pendingFrames > 0) {
+    <span class="logbook__chip" [attr.title]="'logbook.status.pendingHelp' | t">{{
+      "logbook.status.pending" | t: { count: "" + status().pendingFrames }
+    }}</span>
+  }
+  @if (status().analysisRunning) {
+    <span class="logbook__chip logbook__chip--busy">{{ "logbook.status.analyzing" | t }}</span>
+  }
+  @for (problem of problems(); track problem.text) {
+    <!-- Takes the focus, so that the keyboard reaches the reason too. -->
+    <span
+      class="logbook__chip"
+      [class]="'logbook__chip--' + problem.kind"
+      [attr.role]="problem.reason ? 'note' : null"
+      [attr.tabindex]="problem.reason ? 0 : null"
+      [attr.title]="problem.reason || null"
+      >{{ problem.text }}</span
+    >
+  }
+</div>

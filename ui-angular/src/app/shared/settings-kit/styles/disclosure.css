@@ -1,0 +1,63 @@
+.settings-disclosure__summary {
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.settings-row--nav.settings-group {
+  /* The card is a block, and which of the two styles loads last is not certain. */
+  display: flex;
+  border: 1px solid var(--cds-border-subtle);
+  background: var(--card);
+
+  &:hover {
+    background: var(--cds-layer-hover);
+  }
+}
+
+.settings-disclosure.settings-group:not([open]) > .settings-disclosure__summary:focus-visible {
+  border-radius: calc(var(--composer-radius) - 1px);
+}
+
+.settings-row__text--quiet .settings-row__title {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  font-weight: 400;
+}
+
+.settings-disclosure__chevron,
+.settings-details-toggle > svg {
+  transition: rotate var(--duration-fast) var(--ease-out);
+}
+
+.settings-disclosure[open] > .settings-disclosure__summary .settings-disclosure__chevron,
+.settings-details-toggle[aria-expanded="true"] > svg {
+  rotate: 90deg;
+}
+
+.settings-disclosure[open] > .settings-disclosure__summary .settings-disclosure__chevron:dir(rtl) {
+  rotate: -90deg;
+}
+
+.settings-row__control > .settings-details-toggle:last-child {
+  margin-inline: auto -6px;
+}
+
+.settings-disclosure__sections {
+  margin-top: var(--space-8);
+}
+
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-disclosure__chevron,
+  .settings-details-toggle > svg {
+    transition: none;
+  }
+}

@@ -1,0 +1,120 @@
+/* From ui/src/styles/sessions.css. */
+:host {
+  display: block;
+  margin-block-start: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.status {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.muted,
+.empty {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+
+  &.danger {
+    color: var(--danger);
+  }
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.summary,
+.header {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.summary {
+  flex-wrap: wrap;
+  font-size: var(--control-ui-text-sm);
+}
+
+.list {
+  display: grid;
+  max-height: 380px;
+  margin-inline: calc(-1 * var(--space-2));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: var(--space-2);
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease-out);
+
+  & + & {
+    border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.header {
+  > strong {
+    flex: 1 1 50%;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > .muted {
+    flex: none;
+  }
+}
+
+.snippet {
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.key {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

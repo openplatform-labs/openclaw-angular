@@ -1,0 +1,108 @@
+.oc-overlay[data-picker-phone-sheet]:popover-open {
+  inset: auto var(--safe-area-right, 0px) calc(100dvh - var(--shell-canvas-height, 100dvh))
+    var(--safe-area-left, 0px);
+  position-area: none;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: calc(var(--shell-canvas-height, 100dvh) - var(--safe-area-top, 0px) - var(--space-7));
+  margin: 0;
+  padding: 0 var(--chat-mobile-edge-inset) calc(var(--space-2) + var(--shell-safe-area-bottom));
+  border-radius: var(--overlay-modal-radius) var(--overlay-modal-radius) 0 0;
+  background: var(--popover);
+  box-shadow: var(--overlay-shadow);
+  backdrop-filter: none;
+
+  &::backdrop {
+    background: var(--overlay-modal-backdrop);
+  }
+
+  &:not([data-phase="closing"]) {
+    animation: oc-sheet-in var(--motion-sheet);
+  }
+
+  &[data-phase="closing"] {
+    animation: oc-sheet-out var(--menu-exit-duration) var(--overlay-ease-exit) forwards;
+  }
+
+  /* Rows must not stop, nor their focus ring end, under the bar. */
+  scroll-padding-block-start: 48px;
+
+  .oc-menu-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .oc-menu-item__label--text {
+    max-width: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-phase] {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    background: Canvas;
+  }
+}
+
+.oc-sheet__grabber {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin-block: 8px 2px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  touch-action: none;
+
+  &::before {
+    position: absolute;
+    inset: -12px -64px;
+    content: "";
+  }
+
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+
+.oc-sheet__bar {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  background: var(--popover);
+}
+
+.oc-sheet__label {
+  min-width: 0;
+  overflow: hidden;
+  padding-inline-start: 8px;
+  color: var(--text);
+  font-size: var(--control-ui-text-md);
+  font-weight: var(--control-ui-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes oc-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes oc-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}

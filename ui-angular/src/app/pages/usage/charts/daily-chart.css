@@ -1,0 +1,226 @@
+/* From ui/src/styles/usage.css. */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.daily-chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: 600;
+}
+
+.daily-chart-range {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+/* Time runs from left to right in every language. */
+.daily-chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-top: 0.5rem;
+  direction: ltr;
+}
+
+.daily-chart-scale {
+  position: relative;
+  min-width: 3.5rem;
+  height: 11rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+  font-variant-numeric: tabular-nums;
+
+  span {
+    position: absolute;
+    right: 0;
+    translate: 0 -50%;
+
+    &:nth-child(1) {
+      top: 0;
+    }
+
+    &:nth-child(2) {
+      top: 50%;
+    }
+
+    &:nth-child(3) {
+      top: 100%;
+    }
+  }
+}
+
+.daily-chart-plot {
+  position: relative;
+  min-width: 0;
+  padding-bottom: 1.75rem;
+}
+
+.daily-chart-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--daily-columns), minmax(0, 1fr));
+  column-gap: min(4px, calc(25% / var(--daily-columns)));
+  height: 11rem;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(var(--border) 1px, transparent 1px) top / 100% 50% repeat-y;
+}
+
+.daily-bar-wrapper {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+
+  &:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.daily-bar-wrapper--dim .daily-bar {
+  opacity: 0.35;
+}
+
+.daily-bar-wrapper--pending::after {
+  position: absolute;
+  inset: auto 15% 0;
+  height: 8px;
+  border: 1px dashed var(--border-strong);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  content: "";
+}
+
+.daily-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 2px 2px 0 0;
+  transition: opacity 120ms var(--ease-out);
+}
+
+.daily-bar--empty {
+  visibility: hidden;
+}
+
+.cost-segment {
+  flex-basis: 0;
+  min-height: 1px;
+}
+
+.daily-bar-label {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.daily-bar-label--hidden {
+  display: none;
+}
+
+.daily-chart-tip {
+  position: absolute;
+  top: var(--space-1);
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 10rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  font-size: var(--control-ui-text-xs);
+  pointer-events: none;
+
+  strong {
+    white-space: nowrap;
+  }
+
+  span {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-2);
+    align-items: center;
+    color: var(--muted);
+  }
+}
+
+.daily-chart-tip i,
+.daily-chart-legend__key {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.daily-chart-tip b,
+.daily-chart-legend b {
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.daily-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+}
+
+.usage-empty-block {
+  padding: 18px 14px;
+  border: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* The colours are the data. */
+@media (forced-colors: active) {
+  .cost-segment,
+  .daily-chart-tip i,
+  .daily-chart-legend__key {
+    forced-color-adjust: none;
+  }
+
+  .daily-bar-wrapper.selected {
+    outline: 2px solid Highlight;
+  }
+}

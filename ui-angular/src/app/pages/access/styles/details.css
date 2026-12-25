@@ -1,0 +1,21 @@
+.ocid-access__details {
+  margin-top: var(--space-1);
+  color: var(--muted);
+
+  summary {
+    width: fit-content;
+    cursor: var(--cursor-action);
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.ocid-access__error {
+  overflow-wrap: anywhere;
+
+  code {
+    white-space: pre-wrap;
+  }
+}

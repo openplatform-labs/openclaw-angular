@@ -1,0 +1,135 @@
+<openclaw-modal-dialog
+  [label]="'channels.setup.dialogLabel' | t: { channel: label() }"
+  (modalCancel)="close()"
+>
+  <div class="oc-dialog channels-wizard">
+    <openclaw-dialog-header (closeRequest)="close()">
+      <ng-container ngProjectAs="[dialogTitle]">
+        @if (channel(); as channel) {
+          <app-channel-icon
+            variant="picker"
+            [channelId]="channel"
+            [label]="label()"
+            [pictureUrl]="picture()"
+          />
+        }
+        {{ "channels.setup.title" | t: { channel: label() } }}
+      </ng-container>
+      <p dialogDescription class="channels-wizard__subtitle">
+        <span>{{ "channels.setup.subtitle" | t }}</span>{{ " " }}
+        @if (docsUrl(); as url) {
+          <a class="channels-wizard__link" [href]="url" target="_blank" rel="noreferrer noopener">{{
+            "channels.setup.viewDocs" | t
+          }}</a>
+        }
+      </p>
+    </openclaw-dialog-header>
+
+    <div class="oc-dialog__body channels-wizard__body">
+      @if (step()?.step?.externalUrl; as url) {
+        <div class="channels-wizard__links">
+          <a
+            appButton
+            kind="tertiary"
+            size="md"
+            [href]="url"
+            target="_blank"
+            rel="noreferrer noopener"
+            >{{ "channels.setup.openChannel" | t: { channel: label() } }}</a
+          >
+        </div>
+      }
+
+      @if (phase() === "starting") {
+        <app-step-progress>{{ "channels.setup.starting" | t }}</app-step-progress>
+      } @else if (failure(); as failure) {
+        <app-inline-alert class="channels-wizard__error" tone="danger" role="alert">{{
+          failure
+        }}</app-inline-alert>
+      } @else if (step(); as current) {
+        @if (!informational()) {
+          <app-step-controls
+            presentation="channels"
+            inputId="channel-wizard-text-input"
+            [step]="current.step"
+            [value]="draft()"
+            [busy]="busy()"
+            [channelSelect]="current.channel === null"
+            [validationError]="current.validationError"
+            [validationErrorId]="
+              current.validationError ? 'channel-wizard-validation-error' : undefined
+            "
+            [answerLabel]="'channels.setup.continue' | t"
+            [busyLabel]="'channels.setup.working' | t"
+            (valueChange)="setText($event)"
+            (optionToggle)="view().wizardHost.toggleMultiselect($event)"
+            (answer)="view().wizardHost.answer($event)"
+          />
+        } @else {
+          @if (current.validationError; as error) {
+            <app-inline-alert
+              class="channels-wizard__error"
+              id="channel-wizard-validation-error"
+              tone="danger"
+              role="alert"
+              >{{ error }}</app-inline-alert
+            >
+          }
+          @if (current.step.title; as title) {
+            <div class="channels-wizard__message">{{ title }}</div>
+          }
+          @if (gatewayOwned()) {
+            <app-step-progress>{{ message() || ("channels.setup.working" | t) }}</app-step-progress>
+          } @else if (message()) {
+            <div
+              class="channels-wizard__output"
+              [class.channels-wizard__output--code]="messageIsCode()"
+              [textContent]="message()"
+            ></div>
+          }
+          <openclaw-modal-actions class="channels-wizard__footer">
+            @if (gatewayOwned()) {
+              <button appButton type="button" kind="secondary" size="md" (click)="close()">
+                {{ "common.cancel" | t }}
+              </button>
+            } @else {
+              <span class="sr-only" role="status">{{
+                busy() ? ("channels.setup.working" | t) : ""
+              }}</span>
+              <button
+                appButton
+                type="button"
+                size="md"
+                data-modal-primary-focus
+                [busy]="busy()"
+                (click)="view().wizardHost.answer(null)"
+              >
+                {{ "channels.setup.continue" | t }}
+              </button>
+            }
+          </openclaw-modal-actions>
+        }
+      } @else if (whatsAppAccount(); as accountId) {
+        <app-whatsapp-setup [view]="view()" [accountId]="accountId" />
+      } @else if (changed(); as channels) {
+        <div class="channels-wizard__message" role="status">
+          {{
+            (channels.length > 0 ? "channels.setup.doneTitle" : "channels.setup.doneNoChangesTitle")
+              | t
+          }}
+        </div>
+        <div class="channels-wizard__note">
+          {{
+            (channels.length > 0 ? "channels.setup.doneBody" : "channels.setup.doneNoChangesBody")
+              | t
+          }}
+        </div>
+        <openclaw-modal-actions class="channels-wizard__footer">
+          <button appButton type="button" size="md" data-modal-primary-focus (click)="close()">
+            {{ (channels.length > 0 ? "channels.setup.finish" : "common.close") | t }}
+          </button>
+        </openclaw-modal-actions>
+      }
+    </div>
+  </div>
+</openclaw-modal-dialog>

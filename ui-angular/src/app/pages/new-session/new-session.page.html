@@ -1,0 +1,68 @@
+@if (page.connected()) {
+  @let owner = page.owner();
+  <div
+    appSessionBackgroundLayout
+    class="new-session-page"
+    [class.chat]="view.pendingMessage()"
+    [class.new-session-page--incognito]="view.visibility.visibility() === 'incognito'"
+    [class.new-session-page--chat-header]="view.chatHeader()"
+    [style.--chat-thread-max-width]="maxWidth()"
+  >
+    @if (view.chatHeader()) {
+      <app-draft-mobile-header [visibility]="catalogTarget() ? undefined : view.visibility" />
+    }
+    <openclaw-session-background surface="new-session" />
+    @if (!view.chatHeader() && !catalogTarget()) {
+      <div class="new-session-page__incognito-rail">
+        <app-new-session-visibility-toggles [control]="view.visibility" />
+      </div>
+    }
+    <app-new-session-body
+      [view]="view"
+      [submitting]="page.submitting()"
+      [openImage]="owner.setImageLightbox"
+      [draft]="draft"
+    />
+    @if (view.creationComposer()) {
+      @if (creation.component(); as component) {
+        <ng-container *ngComponentOutlet="component; inputs: creationInputs()" />
+      } @else if (creation.failure(); as failure) {
+        <app-lazy-view-error
+          inline
+          [error]="failure.error"
+          [stale]="failure.stale"
+          (retry)="creation.load()"
+        />
+      } @else {
+        <section
+          class="creation-composer"
+          role="status"
+          aria-busy="true"
+          [attr.aria-label]="'common.loading' | t"
+        >
+          <div class="creation-composer__loading" aria-hidden="true"></div>
+        </section>
+      }
+    }
+    <app-connect-machine-dialog [params]="view.connectMachine()" />
+    <openclaw-image-lightbox
+      [item]="owner.imageLightbox"
+      (closeRequest)="owner.setImageLightbox(null)"
+    />
+  </div>
+  @if (owner.attachmentPanel; as attachment) {
+    <app-new-session-attachment-panel
+      [content]="attachment.content"
+      [closePanel]="owner.closeAttachmentPanel"
+      [openImage]="owner.setImageLightbox"
+    />
+  }
+}
+<ng-template #draft>
+  @if (view.completion()) {
+    <app-draft-block [page]="page" [view]="view" />
+  } @else {
+    <app-draft-welcome [owner]="page.owner()" [view]="view" [composer]="block" />
+  }
+</ng-template>
+<ng-template #block><app-draft-block [page]="page" [view]="view" /></ng-template>

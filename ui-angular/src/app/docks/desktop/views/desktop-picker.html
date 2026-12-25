@@ -1,0 +1,144 @@
+@let state = picker();
+@let href = openWindowHref();
+@if (state.automatic && href) {
+  <div class="desktop-toolbar session-panel-rail" data-presentation="desktop">
+    <span class="desktop-toolbar__spacer"></span>
+    <div class="session-panel-rail__group">
+      <a [appDesktopOpenWindow]="href"></a>
+    </div>
+  </div>
+}
+@if (state.hostSetup; as setup) {
+  <app-desktop-host-setup [setup]="setup" [loading]="loading()" />
+}
+@if (state.automatic && !state.hostSetup && (loading() || state.notice)) {
+  <div class="desktop-source" role="status">
+    <app-panel-empty-state
+      [announced]="false"
+      [presentation]="shown.platform()"
+      [icon]="icons.monitor"
+      [heading]="'desktop.title' | t"
+      [description]="loading() ? ('desktop.loading' | t) : (state.notice ?? '')"
+    >
+      <button
+        data-panel-action
+        appButton
+        type="button"
+        kind="secondary"
+        class="desktop-button desktop-source-retry"
+        (click)="retryOrDisconnect()"
+      >
+        {{ (loading() ? "desktop.disconnect" : "common.retry") | t }}
+      </button>
+    </app-panel-empty-state>
+  </div>
+}
+@if (!state.automatic && (!state.hostSetup || rows().length > 0)) {
+  <div
+    class="desktop-toolbar"
+    [class.session-panel-rail]="shown.desktop()"
+    [attr.data-presentation]="shown.desktop() ? 'desktop' : null"
+  >
+    <span>{{
+      (shown.mobile() ? "desktop.availableDesktops" : "desktop.pickerTitle") | t
+    }}</span>
+    <span class="desktop-toolbar__spacer"></span>
+    @let refresh = (loading() ? "desktop.refreshing" : "desktop.refresh") | t;
+    @if (shown.desktop()) {
+      <button
+        type="button"
+        class="session-panel-rail__button session-panel-rail__button--labelled"
+        [disabled]="loading()"
+        (click)="refreshList($event)"
+      >
+        {{ refresh }}
+      </button>
+    } @else {
+      <button
+        appButton
+        type="button"
+        kind="ghost"
+        class="desktop-button"
+        [icon]="icons.refresh"
+        [disabled]="loading()"
+        (click)="refreshList($event)"
+      >
+        {{ refresh }}
+      </button>
+    }
+    @if (href) {
+      <div class="session-panel-rail__group">
+        <a [appDesktopOpenWindow]="href"></a>
+      </div>
+    }
+  </div>
+  <div class="desktop-picker">
+    @for (row of rows(); track row.id) {
+      <div class="desktop-environment">
+        <div class="desktop-environment__details">
+          <div #name class="desktop-environment__id" [id]="panel.id + '-' + $index">
+            <app-middle-truncated
+              class="desktop-environment__label"
+              [head]="row.label.head"
+              [tail]="row.label.tail"
+            />
+            @if (row.qualifier; as qualifier) {
+              <app-middle-truncated
+                class="desktop-environment__qualifier"
+                [head]="qualifier.head"
+                [tail]="qualifier.tail"
+              />
+            }
+          </div>
+          <div class="desktop-environment__meta">
+            <span>{{ row.status }}</span>
+          </div>
+          @if (row.sessions.length > 0) {
+            <div class="desktop-environment__sessions">
+              @for (id of row.sessions; track id) {
+                @let session = sessionName(id);
+                <span
+                  class="desktop-session"
+                  [attr.data-identifier]="session === undefined ? 'true' : null"
+                  [title]="session ?? id"
+                  ><bdi [attr.dir]="session === undefined ? 'ltr' : null">{{
+                    session ?? id
+                  }}</bdi></span
+                >
+              }
+            </div>
+          }
+        </div>
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          class="desktop-button desktop-button--primary"
+          [attr.aria-describedby]="name.id"
+          (click)="connect($event, row.id)"
+        >
+          {{ "desktop.connect" | t }}
+        </button>
+      </div>
+    } @empty {
+      @if (loading()) {
+        @if (shown.desktop()) {
+          <app-desktop-status-surface pending [heading]="'desktop.loading' | t" />
+        } @else {
+          <app-panel-loading-skeleton variant="desktop" [label]="'desktop.loading' | t" />
+        }
+      } @else if (shown.genuineEmpty()) {
+        @if (shown.platform(); as platform) {
+          <app-panel-empty-state
+            [presentation]="platform"
+            [icon]="icons.monitor"
+            [heading]="'desktop.emptyTitle' | t"
+            [description]="'desktop.empty' | t"
+          />
+        } @else {
+          <app-panel-empty-state [icon]="icons.monitor" [description]="'desktop.empty' | t" />
+        }
+      }
+    }
+  </div>
+}

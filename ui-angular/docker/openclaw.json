@@ -1,0 +1,16 @@
+{
+  "gateway": {
+    "mode": "local",
+    "port": 18789,
+    "bind": "lan",
+    "auth": { "mode": "token" },
+    "controlUi": {
+      "allowedOrigins": [
+        "http://127.0.0.1:4200",
+        "http://localhost:4200",
+        "http://127.0.0.1:18889",
+        "http://localhost:18889"
+      ]
+    }
+  }
+}

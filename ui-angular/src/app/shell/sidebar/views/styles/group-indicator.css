@@ -1,0 +1,33 @@
+/* What the heading of a group says about its rows, in ui/src/styles/layout.css. */
+.sidebar-session-group-count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: calc(10px * var(--control-ui-text-scale));
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.sidebar-session-group-count--error {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--warn);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 1.8px;
+  }
+}
+
+.sidebar-session-group-attention--danger {
+  background: var(--danger);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--danger) 48%, transparent);
+}
+
+.sidebar-list-group .sidebar-session-group-status {
+  align-self: stretch;
+  justify-content: center;
+  min-width: var(--sidebar-session-group-action-size);
+  margin-inline-end: 0;
+}

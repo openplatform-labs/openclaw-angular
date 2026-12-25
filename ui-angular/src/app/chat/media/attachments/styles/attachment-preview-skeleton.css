@@ -1,0 +1,11 @@
+/* From ui/src/styles/chat/sidebar.css. */
+.sidebar-attachment-preview__loading {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+}
+
+.sidebar-attachment-preview__loading {
+  animation: fade-in 0s 150ms backwards;
+}

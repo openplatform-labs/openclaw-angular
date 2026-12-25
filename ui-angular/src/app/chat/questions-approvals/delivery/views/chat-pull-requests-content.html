@@ -1,0 +1,179 @@
+@if (list.view(); as view) {
+  <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{
+    view.announcement
+  }}</span>
+  <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{
+    view.checksAnnouncement
+  }}</span>
+  <div class="chat-prs">
+    @if (view.work; as work) {
+      <article class="chat-pr" [attr.data-state]="work.state">
+        <span class="chat-pr__link chat-pr__link--static">
+          <span class="chat-pr__icon" aria-hidden="true"
+            ><svg [appIcon]="iconFor(work.icon)"></svg
+          ></span>
+          <span class="chat-pr__identity">
+            <span class="chat-pr__repo">{{ work.repository }}</span>
+            <span class="chat-pr__branch">{{ work.branch }}</span>
+          </span>
+        </span>
+        <span class="chat-pr__meta">
+          @if (work.diff && props().branch; as branch) {
+            <app-session-git-diff classPrefix="chat-pr" [item]="branch" [open]="openDiff()" />
+          }
+          <app-pull-request-status-warning [warning]="work.warning" />
+          @if (work.publication; as publication) {
+            <app-github-publication-action
+              [publication]="publication"
+              [presented]="props().presented"
+            />
+          } @else if (work.create; as create) {
+            <a
+              class="chat-pr__create"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="create.href"
+              [attr.aria-label]="create.label"
+              >{{ create.text }}</a
+            >
+          }
+          @if (work.dismiss; as dismiss) {
+            <button
+              type="button"
+              class="chat-pr__dismiss"
+              [attr.aria-label]="dismiss.label"
+              [disabled]="dismiss.disabled"
+              (click)="list.dismissBranch()"
+            >
+              <svg [appIcon]="icons.x"></svg>
+            </button>
+          }
+        </span>
+        @if (work.publication; as publication) {
+          <app-github-publication-details [publication]="publication" />
+        }
+      </article>
+    } @else {
+      @let compact = props().compact;
+      @for (row of view.rows; track row.url) {
+        <article
+          #line
+          class="chat-pr"
+          [class.chat-pr--compact]="compact"
+          [class.chat-pr--summary]="compact"
+          [attr.data-state]="row.state"
+        >
+          <a
+            class="chat-pr__link"
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="row.url"
+            [attr.data-link-reader-preview]="compact ? 'off' : null"
+            [attr.aria-label]="row.linkLabel"
+          >
+            <span class="chat-pr__icon" aria-hidden="true">
+              <svg [appIcon]="iconFor(row.icon)"></svg>
+              @if (compact && row.badge; as badge) {
+                <span [class]="'chat-pr__badge chat-pr__badge--' + badge">
+                  @if (badge === "running") {
+                    <app-spinner [size]="10" />
+                  } @else {
+                    <svg [appIcon]="badge === 'failed' ? icons.x : icons.check"></svg>
+                  }
+                </span>
+              }
+            </span>
+            @if (!compact) {
+              <span class="chat-pr__number">{{ row.reference }}</span>
+            }
+            <span class="chat-pr__identity">
+              @if (compact) {
+                <app-hover-marquee class="chat-pr__title" [host]="line">{{
+                  row.title
+                }}</app-hover-marquee>
+              } @else {
+                <span appTextOverflow class="chat-pr__branch">{{ row.branch }}</span>
+              }
+            </span>
+          </a>
+          @if (compact) {
+            <app-pull-request-actions
+              [label]="row.menuLabel"
+              [request]="menus().get(row.url)!"
+              [gateway]="props().gateway"
+              [sessionKey]="props().sessionKey ?? ''"
+              [sessionId]="props().sessionId ?? ''"
+              (dismiss)="list.dismiss(row.url)"
+            />
+          } @else if (row.pullRequest; as pullRequest) {
+            <span class="chat-pr__meta">
+              <app-session-git-diff classPrefix="chat-pr" [item]="pullRequest" />
+              @if (row.checks; as checks) {
+                <app-chat-pull-request-checks
+                  [label]="checks.label"
+                  [checksState]="checks.state"
+                  [presented]="presented()"
+                  [dismissed]="props().dismissed ?? false"
+                >
+                  <ng-template appPullRequestChecksBody let-shown let-close="close">
+                    <div class="chat-pr__checks-menu-header">
+                      <span>{{ "chat.pullRequests.ciMonitoring" | t }}</span>
+                      @if (pullRequest.checksUrl; as url) {
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          [href]="url"
+                          [attr.aria-label]="'chat.pullRequests.openChecks' | t"
+                          ><svg [appIcon]="icons.externalLink"></svg
+                        ></a>
+                      }
+                    </div>
+                    <div class="chat-pr__checks-counts">
+                      <app-checks-rows [counts]="countsOf(pullRequest.checks)" />
+                      @if (!pullRequest.checks) {
+                        {{ "chat.pullRequests.automationNoChecks" | t }}
+                      }
+                    </div>
+                    <app-chat-ci-automation-panel
+                      [pullRequest]="pullRequest"
+                      [gateway]="props().gateway"
+                      [sessionKey]="props().sessionKey ?? ''"
+                      [sessionId]="props().sessionId ?? ''"
+                      [presented]="shown"
+                      [close]="close"
+                    />
+                    @if (pullRequest.checks) {
+                      <app-chat-ci-details-panel
+                        [pullRequest]="pullRequest"
+                        [gateway]="props().gateway"
+                        [sessionKey]="props().sessionKey ?? ''"
+                        [presented]="shown"
+                        [close]="close"
+                      />
+                    }
+                  </ng-template>
+                </app-chat-pull-request-checks>
+              }
+              @if (row.stateLabel) {
+                <span class="chat-pr__state">{{ row.stateLabel }}</span>
+              }
+              <app-pull-request-status-warning [warning]="row.warning" />
+              <button
+                type="button"
+                class="chat-pr__dismiss"
+                [attr.aria-label]="row.dismiss.label"
+                [disabled]="row.dismiss.disabled"
+                (click)="list.dismiss(row.url)"
+              >
+                <svg [appIcon]="icons.x"></svg>
+              </button>
+            </span>
+          }
+        </article>
+      }
+      @if (view.recovery; as recovery) {
+        <app-publication-recovery [recovery]="recovery" [presented]="props().presented" />
+      }
+    }
+  </div>
+}

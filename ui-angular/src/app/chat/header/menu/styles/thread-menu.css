@@ -1,0 +1,64 @@
+/* From ui/src/styles/chat/layout.css, grouped.css and base.css. */
+.chat-reply-context-menu {
+  position: fixed;
+  z-index: 9999;
+  min-width: 160px;
+  padding: var(--menu-padding);
+  border-radius: var(--menu-radius);
+  background: var(--menu-surface);
+  box-shadow: var(--menu-shadow);
+  backdrop-filter: var(--menu-backdrop);
+  animation: menu-in 140ms var(--ease-out);
+
+  .chat-reply-context-menu__item {
+    display: block;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: var(--menu-item-height);
+    padding: 5px 8px;
+    border: none;
+    border-radius: var(--menu-item-radius);
+    background: none;
+    color: var(--text);
+    text-align: start;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--bg-hover);
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+  }
+}
+
+@supports (corner-shape: superellipse(1.5)) {
+  .chat-reply-context-menu.chat-reply-context-menu,
+  .chat-reply-context-menu button {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-reply-context-menu {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-reply-context-menu {
+    border: 1px solid CanvasText;
+
+    button:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

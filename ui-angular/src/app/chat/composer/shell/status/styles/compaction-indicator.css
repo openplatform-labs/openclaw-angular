@@ -1,0 +1,51 @@
+/* From ui/src/styles/chat/composer-status.css and components.css. */
+.compaction-indicator {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--chat-composer-hairline, var(--border));
+  border-radius: var(--radius-full);
+  background: var(--composer-attached-surface, var(--panel-strong));
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+  animation: compaction-indicator-in 0.2s var(--ease-out);
+
+  & > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5px;
+  }
+}
+
+.compaction-indicator--fallback-cleared > svg {
+  color: var(--ok);
+}
+
+/* Both can be longer than a phone is wide. */
+.compaction-indicator:is(
+  .agent-chat__cancellation-notice,
+  .compaction-indicator--fallback-cleared
+) {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+}
+
+@keyframes compaction-indicator-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compaction-indicator {
+    animation: none;
+  }
+}

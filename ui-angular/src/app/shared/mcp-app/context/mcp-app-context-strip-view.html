@@ -1,0 +1,33 @@
+<section class="mcp-app-context" [attr.aria-label]="'mcpApp.contextTitle' | t">
+  @for (entry of rows(); track entry.viewId) {
+    <div class="mcp-app-context__items">
+      @for (item of entry.items; track $index) {
+        <div class="mcp-app-context__item">
+          @if (item.thumbnail; as thumbnail) {
+            <img
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              [class.mcp-app-context__icon]="item.isIcon"
+              [src]="thumbnail"
+              [alt]="item.title"
+            />
+          } @else if (!item.whole) {
+            <svg [appIcon]="document"></svg>
+          }
+          <span class="mcp-app-context__label" [title]="item.title">{{ item.title }}</span>
+          <button
+            appIconButton
+            [size]="28"
+            [icon]="close"
+            [label]="'mcpApp.removeContext' | t: { title: item.title }"
+            [disabled]="entry.pending"
+            (click)="remove(entry.entry, item.index)"
+          ></button>
+        </div>
+      }
+    </div>
+  }
+  @if (currentRemoval(); as removal) {
+    <app-mcp-app-operation-error [result]="removal.result" />
+  }
+</section>

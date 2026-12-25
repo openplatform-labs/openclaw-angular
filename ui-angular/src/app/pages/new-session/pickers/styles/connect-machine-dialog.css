@@ -1,0 +1,28 @@
+.connect-machine-dialog {
+  --openclaw-modal-width: 480px;
+
+  p {
+    margin-block: 0;
+  }
+
+  code {
+    font-family: var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  app-connect-command {
+    min-width: 0;
+  }
+
+  details > app-connect-command {
+    display: block;
+    margin-block-start: var(--space-2);
+  }
+}
+
+.connect-machine-dialog__status,
+.connect-machine-dialog__hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}

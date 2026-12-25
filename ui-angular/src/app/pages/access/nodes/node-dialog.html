@@ -1,0 +1,83 @@
+<openclaw-modal-dialog width="640px" label="Add node" (modalCancel)="closed.emit()">
+  <div class="oc-dialog ocid-node-dialog">
+    <openclaw-dialog-header title="Add node" (closeRequest)="closed.emit()" />
+    <div class="oc-dialog__body ocid-node-dialog__body">
+      @if (error(); as error) {
+        <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+      }
+      @if (pending(); as pending) {
+        @for (request of [pending]; track request.verificationCode) {
+          <app-access-node-review [pending]="request" [linked]="!!invite()?.parentPeerKey" />
+        }
+      } @else {
+        @switch (state()) {
+          @case ("create") {
+            <p class="ocid-access__hint">
+              Connect a computer through OpenClaw ID. No Gateway token or Tailscale is needed.
+            </p>
+            <cds-text-input
+              #field
+              data-modal-primary-focus
+              autocomplete="off"
+              label="Node label"
+              [value]="label()"
+              (keydown)="keydown($event)"
+              (valueChange)="edit(field, $event)"
+            />
+            @if (!canCreate()) {
+              <app-inline-alert tone="info" role="none"
+                >The Gateway relay must be running before you can add a node.</app-inline-alert
+              >
+            }
+          }
+          @case ("open") {
+            @if (link(); as link) {
+              <app-access-node-link [invite]="link" [countdown]="countdown()" />
+            } @else {
+              <app-inline-alert tone="info" role="none"
+                >Waiting for this device to join. The invite link is available only in the browser
+                dialog that created it.</app-inline-alert
+              >
+            }
+            <p role="status">
+              Waiting for the device. You will compare a code and approve it here.
+            </p>
+          }
+          @case ("approved") {
+            <app-inline-alert tone="success"
+              >Node approved. It can now connect to this claw.</app-inline-alert
+            >
+          }
+          @case ("denied") {
+            <app-inline-alert tone="info"
+              >Node denied. It has not been granted access. Ask the node operator to stop the
+              waiting command.</app-inline-alert
+            >
+          }
+          @case ("expired") {
+            <app-inline-alert tone="info"
+              >This node invitation expired. Close this dialog and create a new
+              invitation.</app-inline-alert
+            >
+          }
+        }
+      }
+    </div>
+    <openclaw-modal-actions class="oc-dialog__footer">
+      <cds-button size="md" kind="secondary" (click)="closed.emit()">Close</cds-button>
+      @if (state() === "create") {
+        <cds-button size="md" [disabled]="!creatable()" (click)="submit()"
+          >Create invite</cds-button
+        >
+      }
+      @if (state() === "pending") {
+        <cds-button size="md" kind="danger" [disabled]="disabled()" (click)="answer(false)"
+          >Deny node</cds-button
+        >
+        <cds-button size="md" [disabled]="disabled()" (click)="answer(true)"
+          >Codes match — approve node</cds-button
+        >
+      }
+    </openclaw-modal-actions>
+  </div>
+</openclaw-modal-dialog>

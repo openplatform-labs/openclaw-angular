@@ -1,0 +1,122 @@
+<app-template-steps
+  class="template-preview"
+  [title]="view.title()"
+  [navigation]="view.navigation()"
+  [backLabel]="view.backLabel()"
+  [iconUrl]="view.iconUrl()"
+  (back)="view.back()"
+>
+  @if (view.creator(); as creator) {
+    <p data-steps-intro class="template-preview__creator">{{ creator }}</p>
+  }
+  <button
+    appIconButton
+    data-steps-end
+    [icon]="close"
+    [label]="'common.close' | t"
+    [tooltip]="false"
+    [disabled]="catalog.applying()"
+    (click)="catalog.back()"
+  ></button>
+
+  @if (read(); as read) {
+    @if (read.status === "loading") {
+      <app-template-contents-skeleton />
+    } @else if (read.status === "error") {
+      <app-inline-alert tone="danger" role="alert">
+        {{ read.message }}
+        <cds-button data-alert-action size="sm" kind="tertiary" (click)="catalog.retryDetail()">{{
+          "common.retry" | t
+        }}</cds-button>
+      </app-inline-alert>
+    } @else if (view.item(); as item) {
+      <div class="template-preview__detail">
+        <h3>{{ "templatesCatalog.description" | t }}</h3>
+        <p>{{ item.description }}</p>
+        <h3>{{ "templatesCatalog.content" | t }}</h3>
+        @if (item.document; as document) {
+          @switch (document.status) {
+            @case ("loading") {
+              <p role="status">{{ "common.loading" | t }}</p>
+            }
+            @case ("error") {
+              <app-inline-alert tone="danger" role="alert">
+                {{ document.message }}
+                <cds-button
+                  data-alert-action
+                  size="sm"
+                  kind="tertiary"
+                  (click)="view.retryItem()"
+                  >{{ "common.retry" | t }}</cds-button
+                >
+              </app-inline-alert>
+            }
+            @case ("ready") {
+              <app-file-preview-document
+                [path]="item.path"
+                [content]="document.content"
+                [relativeLinks]="item.linksFiles"
+                (fileLink)="view.followLink($event)"
+              />
+            }
+          }
+        } @else {
+          <p>{{ item.note }}</p>
+        }
+      </div>
+    } @else if (view.workspaceFiles(); as files) {
+      <app-template-workspace-files [files]="files" (open)="view.openWorkspaceFile($event)" />
+    } @else if (view.rows(); as rows) {
+      <div class="template-preview__list">
+        @for (row of rows; track $index) {
+          @if (row.plugin; as plugin) {
+            <button appTemplateRow (click)="row.open()">
+              <span data-row-icon class="plugin-capability__icon" aria-hidden="true">
+                <app-template-plugin-icon [plugin]="plugin.presentation" />
+              </span>
+              <app-template-plugin-name data-row-label [row]="plugin" />
+            </button>
+          } @else {
+            <button
+              appTemplateRow
+              [label]="row.name"
+              [note]="row.description"
+              (click)="row.open()"
+            ></button>
+          }
+        }
+      </div>
+    } @else if (catalog.detail()) {
+      <div class="template-preview__contents">
+        @if (view.summary(); as summary) {
+          <p class="template-preview__description">{{ summary }}</p>
+        }
+        @for (category of view.categories(); track category.key) {
+          <button
+            appTemplateRow
+            [icon]="category.icon"
+            [label]="category.label"
+            [note]="category.names"
+            [count]="category.count"
+            (click)="category.open()"
+          ></button>
+        }
+      </div>
+    }
+  }
+  <app-template-add-feedback />
+
+  <openclaw-modal-actions data-steps-footer>
+    <button
+      appButton
+      data-templates-confirm
+      type="button"
+      [disabled]="!catalog.addEnabled()"
+      (click)="catalog.add()"
+    >
+      {{ addText() }}
+    </button>
+  </openclaw-modal-actions>
+</app-template-steps>
+<app-template-plugin-dialog [view]="view.plugin" />
+<app-template-automation-dialog [view]="view.automation" />

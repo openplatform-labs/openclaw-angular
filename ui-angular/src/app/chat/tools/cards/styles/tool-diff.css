@@ -1,0 +1,232 @@
+.chat-diffstat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.chat-tool-msg-summary:is(:hover, :focus-visible) .chat-diffstat__add,
+.chat-diff__row--add .chat-diff__sign,
+.chat-activity-group__review-status[data-outcome="approved"] {
+  color: var(--ok);
+}
+
+.chat-tool-msg-summary:is(:hover, :focus-visible) .chat-diffstat__del,
+.chat-diff__row--del .chat-diff__sign {
+  color: var(--destructive);
+}
+
+.chat-diff {
+  margin-top: 6px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--secondary) 55%, transparent);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow: auto;
+  max-height: min(480px, 55vh);
+}
+
+.chat-diff__row {
+  display: flex;
+  align-items: baseline;
+  min-width: max-content;
+  min-height: 1lh;
+  padding-right: 12px;
+}
+
+.chat-diff__row--add {
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+}
+
+.chat-diff__row--del {
+  background: color-mix(in srgb, var(--destructive) 12%, transparent);
+}
+
+.chat-diff__change--add {
+  background: color-mix(in srgb, var(--ok) 28%, transparent);
+  border-radius: 2px;
+}
+
+.chat-diff__change--del {
+  background: color-mix(in srgb, var(--destructive) 25%, transparent);
+  border-radius: 2px;
+}
+
+.chat-diff__row--file {
+  padding-block: 3px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: color-mix(in srgb, var(--secondary) 85%, var(--bg) 15%);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  & .chat-diff__text {
+    color: color-mix(in srgb, var(--text) 82%, var(--muted) 18%);
+    font-weight: 600;
+  }
+}
+
+.chat-diff__row--skip {
+  color: var(--muted);
+  user-select: none;
+}
+
+.chat-diff__gutter {
+  flex-shrink: 0;
+  width: 42px;
+  padding-right: 8px;
+  text-align: right;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  user-select: none;
+}
+
+.chat-diff__sign {
+  flex-shrink: 0;
+  width: 16px;
+  text-align: center;
+  font-weight: 600;
+  color: transparent;
+  user-select: none;
+}
+
+.chat-diff__text {
+  white-space: pre;
+  tab-size: 4;
+  color: var(--text);
+}
+
+.chat-diff__row--del .chat-diff__text {
+  color: color-mix(in srgb, var(--text) 72%, var(--muted) 28%);
+}
+
+.session-diff__code-toggle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  & svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.session-diff__code-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 12px;
+  border: 0;
+  background: var(--bg-accent);
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  & > svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+.session-diff__code-toggle:hover,
+.session-diff__code-placeholder:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+/* The diff scrolls sideways, which would cut the ring off. */
+.session-diff__code-toggle:focus-visible,
+.session-diff__code-placeholder:focus-visible {
+  outline-offset: -2px;
+}
+
+.file-view,
+.code-highlight {
+  .tok-comment {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .tok-keyword {
+    color: var(--hljs-keyword);
+  }
+
+  :where(.tok-number),
+  :where(.tok-literal),
+  :where(.tok-atom),
+  :where(.tok-bool),
+  :where(.tok-variableName),
+  :where(.tok-variableName2) {
+    color: var(--hljs-number);
+  }
+
+  :where(.tok-string),
+  :where(.tok-string2) {
+    color: var(--hljs-string);
+  }
+
+  :where(.tok-heading),
+  :where(.tok-definition) {
+    color: var(--hljs-title);
+  }
+
+  :where(.tok-typeName),
+  :where(.tok-className),
+  :where(.tok-namespace),
+  :where(.tok-macroName) {
+    color: var(--hljs-type);
+  }
+
+  :where(.tok-propertyName),
+  :where(.tok-labelName) {
+    color: var(--hljs-attribute);
+  }
+
+  :where(.tok-link),
+  :where(.tok-url) {
+    color: var(--accent-2);
+  }
+
+  .tok-meta {
+    color: var(--hljs-meta);
+  }
+
+  .tok-deleted {
+    color: var(--hljs-deletion);
+    background: var(--danger-subtle);
+  }
+
+  .tok-inserted {
+    color: var(--hljs-addition);
+    background: var(--ok-subtle);
+  }
+
+  .tok-emphasis {
+    font-style: italic;
+  }
+
+  .tok-strong {
+    font-weight: 600;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-diff__sign {
+    color: CanvasText;
+  }
+
+  .chat-diff__change--add,
+  .chat-diff__change--del {
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,99 @@
+.chat-composer-neighbor-card {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: calc(100% - 36px);
+  max-width: var(--chat-thread-max-width, 48rem);
+  min-height: 52px;
+  margin: 8px auto 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background: var(--chat-composer-surface, var(--popover));
+  box-shadow: none;
+  color: var(--text);
+}
+
+.chat-composer-neighbor-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.chat-composer-neighbor-card__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.chat-composer-neighbor-card__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+
+  & strong,
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--muted);
+  }
+}
+
+.chat-provider-policy-notice[role="alert"] .chat-composer-neighbor-card__copy > span {
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.chat-provider-review .chat-composer-neighbor-card__copy :is(strong, span) {
+  white-space: normal;
+}
+
+.chat-composer-neighbor-card--info {
+  border-color: color-mix(in srgb, var(--info) 16%, transparent);
+
+  & :is(.chat-composer-neighbor-card__icon, strong) {
+    color: color-mix(in srgb, var(--info) 76%, var(--text));
+  }
+}
+
+.chat-composer-neighbor-card--warn {
+  border-color: color-mix(in srgb, var(--warn) 16%, transparent);
+
+  & :is(.chat-composer-neighbor-card__icon, strong) {
+    color: color-mix(in srgb, var(--warn) 76%, var(--text));
+  }
+}
+
+.chat-composer-neighbor-card--danger {
+  border-color: color-mix(in srgb, var(--danger) 16%, transparent);
+
+  & :is(.chat-composer-neighbor-card__icon, strong) {
+    color: color-mix(in srgb, var(--danger) 80%, var(--text));
+  }
+}
+
+.chat-cloud-disk-space-notice,
+.chat-workspace-conflict-notice {
+  flex: 0 0 auto;
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  .chat-composer-neighbor-card {
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,31 @@
+/* Code in the bubbles of people and agents. From ui/src/styles/chat/text.css. */
+.chat-group.user .chat-text :where(pre) {
+  background: var(--user-code-bg);
+}
+
+.chat-group.user .code-block-wrapper--wrap-only pre {
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.chat-group.user :where(pre code:not(.markdown-block-art)) {
+  width: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-group.assistant .code-block-wrapper.has-horizontal-overflow:not(.is-wrapped) pre,
+.chat-group.user .code-block-wrapper--wrap-only:not(.is-wrapped) pre {
+  width: max-content;
+  min-width: 100%;
+  padding-right: 48px;
+}
+
+.chat-group.user .chat-text :where(:not(.chat-text) > pre) {
+  margin-block: var(--chat-block-gap);
+}
+
+.chat-thread .code-block-wrapper--long :is(.code-block-copy, .code-block-wrap) {
+  top: calc(4px - var(--chat-thread-padding-top, 0px));
+}

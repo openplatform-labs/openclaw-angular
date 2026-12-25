@@ -1,0 +1,81 @@
+@if (upload().filename()) {
+  <openclaw-modal-dialog
+    class="template-import"
+    width="620px"
+    [label]="'templatesCatalog.importTitle' | t"
+    (modalCancel)="cancel($event)"
+  >
+    @if (upload().plan(); as plan) {
+      <app-template-import-review [plan]="plan" [readPackagePreview]="upload().readPackagePreview">
+        <div data-import-actions class="template-import__footer">
+          <openclaw-modal-actions>
+            <button
+              appButton
+              type="button"
+              kind="secondary"
+              [disabled]="upload().locked()"
+              (click)="upload().close()"
+            >
+              {{ upload().closeLabel() }}
+            </button>
+            <button
+              appButton
+              type="button"
+              [busy]="upload().importing()"
+              [disabled]="!upload().importing() && (upload().locked() || plan.blockers.length > 0)"
+              [attr.aria-label]="importText()"
+              (click)="upload().install()"
+            >
+              <span role="status">{{ importText() }}</span>
+            </button>
+          </openclaw-modal-actions>
+        </div>
+      </app-template-import-review>
+    } @else {
+      <app-template-steps
+        class="template-creator"
+        [navigation]="0"
+        [title]="'templatesCatalog.importTitle' | t"
+      >
+        @if (upload().reviewing()) {
+          <div class="template-import__skeleton" aria-hidden="true">
+            @for (row of [1, 2, 3]; track row) {
+              <span class="skeleton"></span>
+            }
+          </div>
+        }
+        @if (upload().message(); as message) {
+          <app-inline-alert [tone]="message.tone">{{ message.text }}</app-inline-alert>
+        }
+        <div data-steps-footer class="template-import__footer">
+          @if (upload().reviewing()) {
+            <p role="status" class="text-shimmer">
+              {{ "templatesCatalog.reviewingArchive" | t }}
+            </p>
+          }
+          <openclaw-modal-actions>
+            <button
+              appButton
+              type="button"
+              kind="secondary"
+              [disabled]="upload().locked()"
+              (click)="upload().close()"
+            >
+              {{ upload().closeLabel() }}
+            </button>
+            @if (upload().canChooseAgain()) {
+              <button appButton type="button" (click)="chooseFile()()">
+                {{ "templatesCatalog.chooseAnotherArchive" | t }}
+              </button>
+            }
+            @if (upload().chat(); as chat) {
+              <button appButton type="button" [disabled]="upload().locked()" (click)="chat.open()">
+                {{ chat.label }}
+              </button>
+            }
+          </openclaw-modal-actions>
+        </div>
+      </app-template-steps>
+    }
+  </openclaw-modal-dialog>
+}

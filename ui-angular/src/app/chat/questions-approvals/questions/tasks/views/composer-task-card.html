@@ -1,0 +1,111 @@
+@let task = slot().view();
+@switch (task?.kind) {
+  @case ("working") {
+    <div class="agent-chat__composer-status agent-chat__composer-task" data-state="working">
+      <div class="agent-chat__composer-status-band">
+        <span class="agent-chat__composer-status-icon" aria-hidden="true"
+          ><svg [appIcon]="icons.pencilSparkles"></svg
+        ></span>
+        <span class="agent-chat__composer-status-text text-shimmer">{{ task.title }}</span>
+        <span class="agent-chat__composer-task-meta">{{ task.elapsed }}</span>
+        <button appButton type="button" kind="ghost" (click)="slot().cancel()">
+          {{ task.cancelLabel }}
+        </button>
+      </div>
+      <div class="agent-chat__composer-task-steps">
+        <span>{{ task.summary }}</span>
+        @for (step of task.steps; track $index) {
+          <span [attr.data-state]="step.state" [title]="step.label"
+            >{{ step.glyph }} {{ step.label }}</span
+          >
+        }
+      </div>
+    </div>
+  }
+  @case ("proposal") {
+    <div
+      class="agent-chat__composer-status agent-chat__composer-task"
+      data-state="proposal"
+      role="region"
+      [attr.aria-label]="task.title"
+    >
+      <div class="agent-chat__composer-status-band">
+        <span class="agent-chat__composer-status-icon" aria-hidden="true"
+          ><svg [appIcon]="icons.pencilSparkles"></svg
+        ></span>
+        <span class="agent-chat__composer-status-text">{{ task.title }}</span>
+        <span class="agent-chat__composer-task-meta">{{ task.hint }}</span>
+        <button appButton type="button" kind="ghost" (click)="slot().dismiss()">
+          {{ task.dismiss.label }}
+          @if (task.dismiss.key; as key) {
+            <kbd class="agent-chat__composer-prediction-hint">{{ key }}</kbd>
+          }
+        </button>
+        <button appButton type="button" [disabled]="task.use.disabled" (click)="slot().accept()">
+          {{ task.use.label }}
+          @if (task.use.key; as key) {
+            <kbd class="agent-chat__composer-prediction-hint">{{ key }}</kbd>
+          }
+        </button>
+      </div>
+      <p class="agent-chat__composer-task-text" [title]="task.text">{{ task.text }}</p>
+    </div>
+  }
+  @case ("failed") {
+    <div
+      class="agent-chat__composer-status agent-chat__composer-task"
+      data-state="failed"
+      data-tone="danger"
+      role="alert"
+    >
+      <div class="agent-chat__composer-status-band">
+        <span class="agent-chat__composer-status-icon" aria-hidden="true"
+          ><svg [appIcon]="icons.alertTriangle"></svg
+        ></span>
+        <span class="agent-chat__composer-status-text">{{ task.title }}</span>
+        <span class="agent-chat__composer-task-meta">{{ task.hint }}</span>
+        <button appButton type="button" kind="ghost" (click)="slot().dismiss()">
+          {{ task.dismissLabel }}
+        </button>
+        @if (task.retryLabel) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [icon]="icons.rotateCcw"
+            (click)="slot().retry()"
+          >
+            {{ task.retryLabel }}
+          </button>
+        }
+      </div>
+      <p
+        class="agent-chat__composer-task-text agent-chat__composer-task-text--muted"
+        [title]="task.message"
+      >
+        {{ task.message }}
+      </p>
+    </div>
+  }
+  @case ("accepted") {
+    <div class="agent-chat__composer-status agent-chat__composer-task--receipt" role="status">
+      <div class="agent-chat__composer-status-band">
+        <span class="agent-chat__composer-status-icon" aria-hidden="true"
+          ><svg [appIcon]="icons.check"></svg
+        ></span>
+        <span class="agent-chat__composer-status-text">{{ task.title }}</span>
+        <span class="agent-chat__composer-task-meta">{{ task.hint }}</span>
+        <button
+          appButton
+          type="button"
+          kind="ghost"
+          [icon]="icons.rotateCcw"
+          [disabled]="task.undo.disabled"
+          (click)="slot().undo()"
+        >
+          {{ task.undo.label }}
+        </button>
+      </div>
+    </div>
+  }
+}

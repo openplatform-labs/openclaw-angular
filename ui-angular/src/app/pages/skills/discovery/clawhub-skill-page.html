@@ -1,0 +1,134 @@
+@if (detail(); as detail) {
+  <app-plugin-detail-shell
+    class="skill-page"
+    headingId="skill-page"
+    labelHeading
+    [registerHeading]="focusHeading"
+    [name]="name()"
+    [summary]="detail.skill?.summary || undefined"
+    [backHref]="page().pages.listHref()"
+    [backLabel]="'tabs.skills' | t"
+    (back)="page().pages.close()"
+  >
+    <app-middle-truncated data-detail-heading [head]="nameParts().head" [tail]="nameParts().tail" />
+    <app-skill-tile data-detail-icon [profile]="!!picture().profile" [imageUrl]="picture().url" />
+    <div data-detail-identity class="skill-page__byline">
+      @if (detail.skill?.isOfficial) {
+        <app-plugin-official-badge />
+      }
+      @if (owner(); as owner) {
+        <details class="skill-page__publisher">
+          <summary>
+            <app-middle-truncated [head]="owner.short.head" [tail]="owner.short.tail" />
+          </summary>
+          <span>{{ name() }}</span>
+          @if (owner.displayName) {
+            <strong>{{ owner.displayName }}</strong>
+          }
+          @if (owner.handle) {
+            <span>{{ owner.handle }}</span>
+          }
+        </details>
+      }
+    </div>
+
+    @if (addedSkill(); as added) {
+      <app-skill-enabled-switch data-detail-action [page]="page()" [skill]="added" />
+    } @else {
+      @let install = action();
+      <button
+        appButton
+        data-detail-action
+        class="skill-page__cta"
+        type="button"
+        size="md"
+        [kind]="install.primary ? 'primary' : 'secondary'"
+        [icon]="install.done ? icons.done : undefined"
+        [busy]="install.busy"
+        [disabled]="install.disabled"
+        [attr.aria-label]="install.label ?? null"
+        (click)="install.run()"
+      >
+        {{ install.text }}
+      </button>
+    }
+    @if (canRetryInventory()) {
+      <app-refresh-button
+        data-detail-action
+        [label]="'common.retry' | t"
+        [busy]="page().loading() || page().state().skillOperation !== null"
+        [disabled]="!page().state().connected"
+        (refresh)="page().inventory.refresh()"
+      />
+    }
+
+    @if (installMessage(); as message) {
+      <app-inline-alert
+        data-detail-notice
+        class="skill-page__notice"
+        tabindex="0"
+        [tone]="message.kind === 'error' ? 'danger' : 'success'"
+        >{{ message.text }}</app-inline-alert
+      >
+    }
+    @if (toggleError(); as error) {
+      <app-inline-alert data-detail-notice class="skill-page__notice" tone="danger">{{
+        error
+      }}</app-inline-alert>
+    }
+
+    @if (card(); as content) {
+      <app-skill-page-section [heading]="'skillsPage.skillCard' | t">
+        <app-plugin-readme-well><app-plugin-readme [source]="content" /></app-plugin-readme-well>
+      </app-skill-page-section>
+    }
+    @if (detail.latestVersion; as latest) {
+      @if (latest.changelog; as changelog) {
+        <app-skill-page-section [heading]="'skillsPage.latest' | t: { version: latest.version }">
+          <app-markdown-view variant="document" [source]="changelog" [options]="changelogOptions" />
+        </app-skill-page-section>
+      }
+    }
+
+    <dl data-detail-sidebar class="plugin-metadata__facts plugin-metadata__facts--rail">
+      @if (security(); as security) {
+        <div
+          appSkillSecurityFact
+          [label]="security.label"
+          [tone]="security.tone"
+          [auditHref]="security.auditHref"
+        ></div>
+      }
+      @for (fact of facts(); track fact.label) {
+        <div>
+          <dt>{{ fact.label | t }}</dt>
+          <dd>{{ fact.value }}</dd>
+        </div>
+      }
+      @if (detail.metadata?.os; as systems) {
+        @if (systems.length > 0) {
+          <div class="plugin-metadata__section">
+            <dt>{{ "skillsPage.platformsLabel" | t }}</dt>
+            <dd class="plugin-metadata__categories skill-page__platforms">
+              @for (system of systems; track system) {
+                <cds-tag size="md" type="gray">{{ system }}</cds-tag>
+              }
+            </dd>
+          </div>
+        }
+      }
+    </dl>
+  </app-plugin-detail-shell>
+} @else if (problem(); as text) {
+  <app-skill-page-absent [page]="page()" [name]="reference()">
+    <app-inline-alert tone="danger">{{ text }}</app-inline-alert>
+  </app-skill-page-absent>
+} @else if (!page().state().connected) {
+  <app-skill-page-absent [page]="page()" [name]="reference()">
+    <p role="status">{{ "skillsPage.disconnected" | t }}</p>
+  </app-skill-page-absent>
+} @else if (pending()) {
+  <app-skill-page-loading [page]="page()" [name]="reference()" />
+} @else {
+  <app-skill-page-absent [page]="page()" [name]="reference()" />
+}

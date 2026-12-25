@@ -1,0 +1,117 @@
+<div class="settings-stack" [id]="targetId">
+  <app-settings-section
+    [heading]="'githubConnections.title' | t"
+    [description]="'githubConnections.description' | t"
+  >
+    @if (connections.verify(); as verify) {
+      <cds-button
+        data-section-action
+        size="sm"
+        kind="tertiary"
+        [disabled]="verify.disabled"
+        (click)="verify.run()"
+        >{{ "agentTools.githubVerify" | t }}</cds-button
+      >
+    }
+    <app-settings-section-help
+      data-section-action
+      id="settings-profile-github-connections-help"
+      [section]="'githubConnections.title' | t"
+    >
+      @for (part of connections.help(); track $index) {
+        <p>
+          @if (part.term) {
+            <strong>{{ part.term }}</strong>
+          }
+          {{ part.text }}
+        </p>
+      }
+    </app-settings-section-help>
+
+    <div data-github-connection="personal">
+      <app-settings-row setting="profile.github.mine" [label]="'githubConnections.mine' | t">
+        <app-github-connection-summary data-row-description [summary]="personal.summary()" />
+        @if (personal.change(); as change) {
+          <app-github-connection-actions [actions]="[change]" />
+        }
+      </app-settings-row>
+      @if (personal.setup.open()) {
+        <div class="settings-subrows" data-github-setup>
+          <app-github-connection-setup [setup]="personal.setup" />
+          @if (personal.disconnect(); as disconnect) {
+            <app-settings-row
+              info
+              [label]="'githubConnections.disconnectMine' | t"
+              [description]="'githubConnections.disconnectDescription' | t"
+            >
+              <cds-button size="sm" kind="danger-tertiary" (click)="disconnect()">{{
+                "githubConnections.disconnect" | t
+              }}</cds-button>
+            </app-settings-row>
+          }
+          @if (personal.setup.footer(); as footer) {
+            <app-settings-row info [description]="footer.hint">
+              <cds-button size="sm" kind="ghost" (click)="footer.close()">{{
+                "common.close" | t
+              }}</cds-button>
+            </app-settings-row>
+          }
+        </div>
+      }
+      @if (personal.conversationalPublishing(); as state) {
+        <app-settings-toggle-row
+          setting="profile.github.allowConversationalPublishing"
+          [label]="'githubConnections.allowConversationalPublishing' | t"
+          [description]="'githubConnections.conversationalPublishingDescription' | t"
+          [(checked)]="publishing"
+          [disabled]="state.disabled"
+          [accept]="publish"
+        />
+      }
+    </div>
+    <app-github-connection-error [error]="personal.error()" [retry]="personal.retry()" />
+  </app-settings-section>
+
+  <app-settings-section
+    [heading]="'githubConnections.agentsTitle' | t"
+    [description]="'githubConnections.agentsDescription' | t"
+  >
+    <div data-github-connection="system">
+      <app-settings-details-row
+        setting="profile.github.shared"
+        [label]="'githubConnections.system' | t"
+        [detailsLabel]="'githubConnections.details' | t"
+        [hasDetails]="system.details().length > 0"
+      >
+        <app-github-connection-summary data-row-description [summary]="system.summary()" />
+        @if (system.change(); as change) {
+          <app-github-connection-actions data-row-control [actions]="[change]" />
+        } @else {
+          <app-settings-value data-row-control [value]="system.adminManaged()" />
+        }
+        <app-github-details [details]="system.details()" />
+      </app-settings-details-row>
+      @if (system.setup.open()) {
+        <div class="settings-subrows" data-github-setup>
+          <app-github-connection-setup [setup]="system.setup" />
+          @if (system.setup.footer(); as footer) {
+            <app-settings-row info [description]="footer.hint">
+              @if (system.useNative(); as useNative) {
+                <cds-button size="sm" kind="tertiary" (click)="useNative()">{{
+                  "agentTools.githubUseNativeNewRuns" | t
+                }}</cds-button>
+              }
+              <cds-button size="sm" kind="ghost" (click)="footer.close()">{{
+                "common.close" | t
+              }}</cds-button>
+            </app-settings-row>
+          }
+        </div>
+      }
+    </div>
+    <app-github-connection-error [error]="system.error()" [retry]="system.retry()" />
+    @for (agent of connections.agents(); track agent.id) {
+      <app-github-agent-connection [connections]="connections" [agent]="agent" />
+    }
+  </app-settings-section>
+</div>

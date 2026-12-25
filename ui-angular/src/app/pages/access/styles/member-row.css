@@ -1,0 +1,81 @@
+.ocid-access__row--member:is(:hover, :focus-within),
+.ocid-access__row--confirming {
+  background: var(--bg-hover);
+}
+
+.ocid-access__member-actions {
+  position: relative;
+  justify-self: end;
+}
+
+.ocid-access__role-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ocid-access__row--member > .ocid-access__role-notice {
+  margin-top: var(--space-1);
+}
+
+/* The button stands beside the role, over the free part of the name's column. */
+.ocid-access__remove {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+.ocid-access__row--member:is(:hover, :focus-within) .ocid-access__person {
+  padding-inline-end: 100px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ocid-access__remove {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .ocid-access__row:is(:hover, :focus-within) .ocid-access__remove {
+    opacity: 1;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ocid-access__row--member .ocid-access__person {
+    padding-inline-end: 100px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ocid-access__row--member,
+  .ocid-access__row--member:is(:hover, :focus-within) {
+    .ocid-access__person {
+      padding-inline-end: 0;
+    }
+  }
+
+  .ocid-access__member-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-end;
+    justify-self: stretch;
+    margin-top: var(--space-2);
+
+    > .ocid-access__role {
+      max-inline-size: 65%;
+    }
+  }
+
+  .ocid-access__row .ocid-access__remove {
+    position: static;
+    margin-inline-end: auto;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocid-access__remove {
+    transition: none;
+  }
+}

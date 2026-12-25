@@ -1,0 +1,78 @@
+@if (shown()) {
+  <section
+    class="activity-profile__usage"
+    [class.activity-profile__usage--collapsed]="collapsed()"
+    [attr.aria-label]="'activity.profile.usage' | t"
+  >
+    <div class="activity-profile__usage-head">
+      <button
+        type="button"
+        class="activity-profile__usage-toggle"
+        [attr.aria-expanded]="!collapsed()"
+        (click)="toggle()"
+      >
+        {{ "activity.profile.usage" | t }}
+        <svg [appIcon]="chevron"></svg>
+      </button>
+      @if (summary(); as parts) {
+        <span class="activity-profile__usage-summary">
+          @for (part of parts; track $index) {
+            @if (part.strong) {
+              <b>{{ part.text }}</b>
+            } @else {
+              <span>{{ part.text }}</span>
+            }
+          }
+        </span>
+      } @else if (failed()) {
+        <span class="activity-profile__usage-summary activity-profile__usage-failed">
+          <span>{{ "activity.profile.usageUnavailable" | t }}</span>
+          <button type="button" class="activity-feed__note-action" (click)="retry()">
+            {{ "common.retry" | t }}
+          </button>
+        </span>
+      } @else {
+        <span
+          class="activity-profile__usage-summary activity-profile__usage-placeholder"
+          aria-hidden="true"
+        >
+          <span class="skeleton skeleton-line"></span>
+          <span class="skeleton skeleton-line"></span>
+          <span class="skeleton skeleton-line"></span>
+        </span>
+      }
+    </div>
+    @if (!collapsed()) {
+      @if (usage(); as current) {
+        <app-activity-usage-plot [usage]="current" [phone]="phone()" />
+      } @else {
+        <div
+          class="activity-profile__plot"
+          aria-hidden="true"
+          [style.--activity-profile-plot-height]="phone() ? '32px' : '40px'"
+        >
+          @if (!failed()) {
+            <svg
+              class="activity-profile__plot-placeholder"
+              viewBox="0 0 400 40"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0 28 Q40 28 60 18 T120 20 T180 18 T240 16 T300 14 T360 17 Q380 24 400 18"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          }
+        </div>
+        <div class="activity-profile__axis activity-profile__axis-placeholder" aria-hidden="true">
+          @if (!failed()) {
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          }
+        </div>
+      }
+    }
+  </section>
+}

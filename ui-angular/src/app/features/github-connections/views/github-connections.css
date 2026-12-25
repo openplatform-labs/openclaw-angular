@@ -1,0 +1,42 @@
+/* Global, because the rows and their parts belong to the settings kit. */
+.settings-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  align-items: baseline;
+
+  > .settings-status {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.github-connection__login {
+  color: var(--text-strong);
+}
+
+.github-device-code {
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-lg);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+.github-connection__field {
+  flex: 0 1 auto;
+  width: 340px;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .settings-row.settings-row:has(> .settings-row__text .settings-row__meta) {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      justify-content: flex-end;
+      width: auto;
+      max-width: 50%;
+    }
+  }
+}

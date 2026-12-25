@@ -1,0 +1,140 @@
+:host {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.action {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: var(--cds-body-compact-01-font-size);
+  line-height: var(--cds-body-compact-01-line-height);
+  white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease-out);
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.action[data-look="primary"]:not(.failed, .retry) {
+  background: var(--cds-button-primary);
+  color: var(--primary-foreground);
+
+  &:hover {
+    background: var(--cds-button-primary-hover);
+  }
+
+  &:active {
+    background: var(--cds-button-primary-active);
+  }
+
+  &:disabled {
+    background: var(--cds-button-disabled);
+    color: var(--cds-text-on-color-disabled);
+  }
+}
+
+.action:is([data-look="secondary"], .failed, .retry) {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-strong);
+
+  &:hover {
+    background: var(--cds-layer-hover-01);
+  }
+}
+
+.action[data-look="row"] {
+  min-height: 28px;
+  padding-inline: 12px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  font-weight: 550;
+
+  &:not(.failed, .retry) {
+    background: color-mix(in srgb, var(--text) 6.5%, transparent);
+    color: var(--text-strong);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--text) 11%, transparent);
+    }
+  }
+}
+
+.action.failed {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.action:is([data-look="secondary"], [data-look="row"]):disabled {
+  color: var(--cds-text-disabled);
+}
+
+.touch-details {
+  display: none;
+  min-height: 24px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  text-decoration: underline;
+}
+
+@media (any-pointer: coarse) {
+  :host {
+    flex-direction: column;
+    align-items: end;
+  }
+
+  .touch-details {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .action[data-look="row"] {
+    min-height: 32px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* As wide as before, so that the texts beside it stay in place. The word is still spoken. */
+  .action[data-look="row"][aria-busy] {
+    min-width: 62px;
+
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .action {
+    border-color: ButtonBorder;
+  }
+}

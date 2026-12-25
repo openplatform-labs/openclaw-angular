@@ -1,0 +1,95 @@
+/* Rows of the menu of the microphones. From .chat-talk-input-picker__* in ui/src/styles/chat/composer.css. */
+.oc-menu.chat-talk-input-picker__menu {
+  width: min(300px, calc(100vw - 24px));
+
+  & .chat-talk-input-picker__item {
+    font-size: 13px;
+
+    & > .oc-menu-item__icon {
+      color: var(--muted);
+    }
+
+    & > .oc-menu-item__label {
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+  }
+
+  /* It says what to do, so it stays easy to read. */
+  & .chat-talk-input-picker__notice:disabled {
+    padding: 0;
+    color: inherit;
+    line-height: inherit;
+    opacity: 1;
+    white-space: normal;
+  }
+
+  & .chat-talk-input-picker__note {
+    padding: 5px 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  & .chat-talk-input-picker__alert {
+    width: 100%;
+    font-size: 12px;
+  }
+
+  & .chat-talk-input-picker__capability {
+    gap: var(--space-3);
+    color: var(--muted);
+    font-size: var(--control-ui-text-sm);
+    line-height: 1.35;
+
+    /* It says why something is missing, so it stays easy to read. */
+    &:disabled {
+      opacity: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    & :is(.chat-talk-input-picker__notice, .chat-talk-input-picker__capability):disabled {
+      color: CanvasText;
+    }
+  }
+}
+
+.chat-talk-input-picker__capability-copy {
+  display: grid;
+  min-width: 0;
+
+  & > strong {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--text);
+    font-size: calc(13px * var(--control-ui-text-scale));
+    font-weight: 500;
+  }
+}
+
+.chat-talk-input-picker__capability-alert {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: color-mix(in srgb, var(--warn) 82%, var(--text));
+}
+
+.chat-talk-input-picker__settings {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 600;
+
+  & > svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .oc-menu-item:is(:hover, :focus-visible) & {
+    color: var(--text-strong);
+  }
+}

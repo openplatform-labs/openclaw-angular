@@ -1,0 +1,113 @@
+/* From ui/src/styles/chat/message-layout.css. */
+.chat-image-frame,
+.chat-message-image-button,
+.chat-message-image {
+  border-radius: var(--composer-radius);
+  corner-shape: superellipse(1.5);
+}
+
+.chat-message-images {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  gap: var(--chat-block-gap);
+}
+
+.chat-message-image-button {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+
+  &:not(.chat-attachment-image-button)::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--text) 4%, transparent);
+    border-radius: inherit;
+    corner-shape: inherit;
+    content: "";
+    pointer-events: none;
+  }
+}
+
+.chat-image-frame,
+.chat-image-surface {
+  position: relative;
+  display: inline-flex;
+}
+
+.chat-image-frame {
+  max-width: min(100%, 400px);
+}
+
+.chat-image-surface {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+.chat-image-frame--image {
+  display: block;
+  flex: none;
+  width: var(--chat-image-width);
+
+  & > .chat-image-surface {
+    display: block;
+    aspect-ratio: var(--chat-image-ratio);
+    background: color-mix(in srgb, var(--bg-muted) 45%, var(--bg));
+  }
+}
+
+.chat-image-frame--compact {
+  container-type: inline-size;
+  overflow: visible;
+  background: transparent;
+}
+
+.chat-image-skeleton.skeleton {
+  --skeleton-base: transparent;
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.chat-image-frame--image > .chat-image-surface > .chat-message-image-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chat-image-frame--image .chat-message-image {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+
+.chat-message-image-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.chat-message-image {
+  width: auto;
+  max-width: min(100%, 400px);
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  transition: transform 150ms ease-out;
+}
+
+.chat-message-image-button:hover .chat-message-image {
+  transform: scale(1.02);
+}

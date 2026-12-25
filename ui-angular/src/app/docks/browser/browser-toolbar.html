@@ -1,0 +1,131 @@
+@let state = view();
+@let button = state.mobile ? "bp-icon" : "bp-icon session-panel-rail__button";
+@let group = state.mobile ? "bp-toolbar-group" : "bp-toolbar-group session-panel-rail__group";
+@let size = state.mobile ? 36 : 32;
+@if (state.profile; as profile) {
+  <span class="bp-profile" [title]="profile.title">{{ profile.name }}</span>
+}
+<div
+  role="group"
+  [class]="group"
+  [attr.aria-label]="'browser.navigation' | t"
+  (focusin)="releaseAddress()"
+>
+  <button
+    appIconButton
+    [class]="button"
+    [icon]="icons.chevronLeft"
+    [size]="size"
+    [label]="'browser.back' | t"
+    [tooltip]="false"
+    [disabled]="state.backDisabled"
+    (click)="go(-1)"
+  ></button>
+  <button
+    appIconButton
+    [class]="button"
+    [icon]="icons.chevronRight"
+    [size]="size"
+    [label]="'browser.forward' | t"
+    [tooltip]="false"
+    [disabled]="state.forwardDisabled"
+    (click)="go(1)"
+  ></button>
+</div>
+<div
+  class="bp-toolbar-location"
+  [attr.data-editing]="editing()"
+  [attr.data-invalid]="invalid() ? 'true' : null"
+>
+  <span class="bp-toolbar-favicon" aria-hidden="true">
+    @if (state.mobile ? undefined : shownFavicon(); as favicon) {
+      <img alt="" [src]="favicon" (error)="shownFavicon.set(undefined)" />
+    } @else {
+      <svg [appIcon]="icons.globe"></svg>
+    }
+  </span>
+  <div class="bp-toolbar-address">
+    <span #addressText class="bp-toolbar-address-text" aria-hidden="true">{{
+      draft() || ("browser.urlPlaceholder" | t)
+    }}</span>
+    <input
+      #address
+      class="bp-url"
+      type="text"
+      spellcheck="false"
+      autocomplete="off"
+      [attr.aria-label]="'browser.address' | t"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="invalid() ? hintId : null"
+      [disabled]="state.addressDisabled"
+      [placeholder]="'browser.urlPlaceholder' | t"
+      (focus)="startEditing($event)"
+      (blur)="stopEditing($event)"
+      (input)="edit($event)"
+      (compositionend)="recordCompositionEnd($event)"
+      (keyup)="clearCompositionEnd($event)"
+      (keydown)="keydown($event)"
+    />
+  </div>
+  @if (invalid()) {
+    <div
+      class="bp-toolbar-hint"
+      role="alert"
+      [id]="hintId"
+      [textContent]="'browser.addressUnsupported' | t"
+    ></div>
+  }
+  @if (bareAddress(); as url) {
+    <button
+      type="button"
+      class="bp-toolbar-go"
+      [title]="url"
+      (mousedown)="$event.preventDefault()"
+      [textContent]="'browser.goToAddress' | t: { url }"
+      (click)="goTo(url, $event)"
+    ></button>
+  }
+</div>
+<div role="group" [class]="group" [attr.aria-label]="'browser.actions' | t">
+  <button
+    appIconButton
+    [class]="button"
+    [icon]="icons[state.load.icon]"
+    [size]="size"
+    [label]="state.load.label"
+    [tooltip]="false"
+    [busy]="state.load.busy"
+    [disabled]="state.load.disabled"
+    (click)="load()"
+  ></button>
+  @if (state.control; as control) {
+    <button
+      appIconButton
+      [class]="button"
+      [class.bp-toolbar-active]="panel.browser().controlling"
+      [icon]="icons[control.icon]"
+      [size]="size"
+      [label]="control.label"
+      [tooltip]="control.hint"
+      [pressed]="panel.browser().controlling"
+      (click)="toggleControl()"
+    ></button>
+  }
+  <button
+    appIconButton
+    [class]="button"
+    [icon]="icons.moreHorizontal"
+    [size]="size"
+    [label]="'browser.actions' | t"
+    [tooltip]="false"
+    [appMenuTrigger]="actions"
+  ></button>
+  <app-menu
+    #actions
+    panelClass="bp-toolbar-menu"
+    placement="bottom-end"
+    [label]="'browser.actions' | t"
+    [items]="menuItems"
+    (itemSelect)="run($event.detail.id)"
+  />
+</div>

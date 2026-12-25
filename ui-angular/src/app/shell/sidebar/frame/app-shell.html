@@ -1,0 +1,206 @@
+@if (shown.starting()) {
+  <app-connecting-splash class="shell-splash" [composer]="composer">
+    <app-splash-sidebar splashSidebar />
+  </app-connecting-splash>
+} @else {
+  <ng-template
+    [appPluginSurface]="'workspace'"
+    [surfaceProps]="shown.pluginWorkspace()"
+    [enabled]="workspacePlugins()"
+    [retained]="true"
+  >
+    @let view = frame.view();
+    @let navigation = shown.navigation();
+    @if (panels.shortcuts()) {
+      <app-shell-part-view [part]="shortcuts" [label]="'shortcutsOverlay.title' | t" />
+    }
+    <app-shell-palette />
+    <app-shell-part-view [part]="debugOverlay" [label]="'debug.overlay.title' | t" />
+    <openclaw-link-reader-hovercard-provider appShellLinks>
+      <openclaw-session-progress-hovercard-provider [sidebar]="sessions.owner()">
+        <div
+          class="shell"
+          shellPart="shellElement"
+          [class]="shown.shellClasses()"
+          [class.shell--nav-resizing]="resize.resizing()"
+          [style]="shown.shellStyle()"
+          [attr.data-native-web-chrome]="view.nativeWebChrome ? '' : null"
+          (click)="shown.openAppLink($event)"
+          (mousedown)="shown.dragWindow($event)"
+        >
+          <a class="shell-skip-link" href="#control-ui-main" [inert]="view.navDrawerOpen">{{
+            "common.skipToMainContent" | t
+          }}</a>
+          @if (titlebarShown()) {
+            @let controls = titlebar.state();
+            @if (controls.status === "ready") {
+              <ng-container [ngComponentOutlet]="controls.value" />
+            }
+            <openclaw-lazy-element-modal
+              [state]="titlebarFailure()"
+              (retry)="titlebar.retry()"
+              (dismiss)="titlebar.close()"
+            />
+          }
+          @if (!view.nativeEmbed) {
+            <openclaw-app-topbar
+              [inert]="view.navDrawerOpen"
+              [resourceBasePath]="view.context.resourceBasePath"
+              [environment]="view.config.environment"
+              [navDrawerOpen]="view.navDrawerOpen"
+              [gatewayStatus]="view.mobileGatewayStatus"
+              [floating]="view.floatingHeader"
+              [navigationLocked]="view.initialGatewayConnection"
+              [onBack]="view.floatingBack"
+              [pageTitle]="view.pageTitle"
+              [registerPageActions]="frame.shellLayout.registerHeaderActions"
+              (openPalette)="frame.openPalette()"
+            >
+              @if (shown.headerNewSessionVisible()) {
+                <app-context-new-session-action
+                  linkClass="header-new-session"
+                  [agentId]="view.selectedAgentId"
+                  [icon]="view.floatingHeader ? 'sessionNew' : 'plus'"
+                />
+              }
+            </openclaw-app-topbar>
+          }
+          @if (shown.collapsedControls(); as controls) {
+            <app-shell-chrome-controls
+              [controls]="controls"
+              [basePath]="view.context.basePath"
+              [agentId]="view.selectedAgentId"
+              [newSessionDisabledReason]="view.newSessionDisabledReason"
+              (expand)="frame.viewCallbacks.toggleSidebar()"
+              (openNewSession)="frame.viewCallbacks.requestOpenNewSession($event)"
+              (openPalette)="frame.openPalette()"
+            />
+          }
+          @if (!view.nativeEmbed) {
+            <button
+              type="button"
+              class="shell-nav-backdrop"
+              shellPart="navBackdropElement"
+              tabindex="-1"
+              aria-hidden="true"
+              [inert]="!view.navDrawerOpen"
+              (click)="closeDrawer()"
+            ></button>
+            <div
+              class="shell-nav"
+              shellPart="navDrawerElement"
+              [class.nav-drawer]="navigation.dialog"
+              [attr.role]="navigation.dialog ? 'dialog' : null"
+              [attr.aria-modal]="navigation.modal ? true : null"
+              [attr.aria-label]="navigation.dialog ? ('palette.categories.navigation' | t) : null"
+              [attr.aria-hidden]="navigation.dialog && navigation.hidden ? true : null"
+              [attr.tabindex]="navigation.dialog ? -1 : null"
+              [inert]="navigation.hidden"
+              (mousedown)="dragFromTopInset($event)"
+            >
+              @if (shown.sidebarVisible()) {
+                @let part = sidebar.state();
+                @if (!frame.sidebarMounted() && shown.footerStatus(); as status) {
+                  <aside class="sidebar">
+                    <div class="sidebar-shell">
+                      <div class="sidebar-shell__content"></div>
+                      <div class="sidebar-shell__footer">
+                        <app-gateway-status row [status]="status" />
+                      </div>
+                    </div>
+                  </aside>
+                }
+                @if (part.status === "ready") {
+                  <ng-container [ngComponentOutlet]="part.value" />
+                } @else if (part.status === "error") {
+                  <app-sidebar-view-error
+                    [stale]="part.stale"
+                    [busy]="part.retrying"
+                    [retry]="retrySidebar"
+                  />
+                }
+              }
+              @if (view.settingsTakeover) {
+                <app-lazy-settings-sidebar [sidebarProps]="settingsSidebar()" />
+              }
+            </div>
+          }
+          @if (resize.available()) {
+            <app-resizable-divider
+              class="sidebar-resizer"
+              [label]="'nav.resize' | t"
+              [measureSize]="resize.width"
+              [splitRatio]="resize.ratio()"
+              [minRatio]="resize.minRatio()"
+              [maxRatio]="resize.maxRatio()"
+              [attr.aria-valuetext]="resize.valueText()"
+              (resizeStarted)="resize.start()"
+              (resized)="resize.resize($event)"
+              (resizeEnded)="resize.end()"
+            />
+          }
+          @if (view.readOnlyConfigNotice; as notice) {
+            <app-inline-alert
+              compact
+              dismissible
+              class="shell-config-read-only"
+              tone="info"
+              [inert]="shown.drawerCoversPage()"
+              (dismiss)="shown.dismissReadOnlyNotice()"
+            >
+              <strong>{{ "nav.gateway.configReadOnly" | t }}</strong>
+              {{ notice.message || ("nav.gateway.configReadOnlyHint" | t) }}
+              @if (notice.docsUrl; as docsUrl) {
+                <a
+                  data-link-reader-external
+                  [href]="docsUrl"
+                  [target]="learnMore.target"
+                  [rel]="learnMore.rel"
+                  >{{ "common.learnMore" | t }}</a
+                >
+              }
+            </app-inline-alert>
+          }
+          <main
+            id="control-ui-main"
+            class="content"
+            shellPart="contentElement"
+            tabindex="-1"
+            [class]="shown.contentClasses()"
+            [style]="view.contentStyle"
+            [inert]="shown.drawerCoversPage()"
+            (mousedown)="dragFromTopInset($event)"
+          >
+            <app-shell-floating-notices />
+            @if (view.embedNavigation) {
+              <app-lazy-settings-sidebar [sidebarProps]="view.settingsSidebarProps" />
+            }
+            @if (shown.firstConnection(); as connection) {
+              <app-first-connection
+                [connection]="connection"
+                (retry)="view.callbacks.retryGateway()"
+                (reload)="frame.refreshControlUi()"
+              />
+            }
+            <openclaw-router-outlet #outlet="routeOutlet" [notFoundRecovery]="recoverNotFoundRoute">
+              <app-outlet-states [outlet]="outlet" />
+            </openclaw-router-outlet>
+          </main>
+          @if (view.settingsTakeover) {
+            <app-lazy-settings-feedback [inert]="shown.drawerCoversPage()" />
+          }
+          <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{
+            shown.connectionAnnouncement()
+          }}</span>
+          <app-shell-link-reader />
+          <app-shell-terminal />
+          <app-shell-browser />
+          <app-shell-desktop />
+          <app-shell-part-view [part]="approvals" [label]="'tabs.approvals' | t" />
+          <app-device-pairing-host [pairing]="panels.devicePairing()" />
+          <openclaw-toast-host shellPart="toastElement" />
+        </div>
+      </openclaw-session-progress-hovercard-provider>
+    </openclaw-link-reader-hovercard-provider>
+  </ng-template>
+}

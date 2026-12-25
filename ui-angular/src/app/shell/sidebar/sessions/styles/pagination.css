@@ -1,0 +1,28 @@
+/* "Show more" and "Show less" in ui/src/styles/layout.css. */
+.sidebar-session-pagination {
+  display: flex;
+  gap: 14px;
+  justify-content: flex-start;
+  padding: 0 10px 10px calc(var(--sidebar-text-offset) + var(--sidebar-session-row-inset));
+}
+
+.sidebar-session-pagination__button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 18px;
+
+  &:is(:hover:not(:disabled), :focus-visible) {
+    color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+}

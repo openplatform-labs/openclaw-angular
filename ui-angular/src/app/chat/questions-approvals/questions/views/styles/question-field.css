@@ -1,0 +1,108 @@
+.chat-question-panel__other {
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.chat-question-panel__other::placeholder {
+  color: var(--cds-text-placeholder);
+}
+
+.chat-question-panel__secret {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+
+  & input {
+    width: 100%;
+    min-width: 0;
+    padding-inline-end: 42px;
+  }
+}
+
+.chat-question-panel__secret-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: var(--cursor-action);
+
+  &:hover:not(:disabled) {
+    background: var(--panel-hover);
+    color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  & svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.chat-question-panel__secret-toggle:focus-visible,
+.chat-question-panel__hosts:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+textarea.chat-question-panel__textarea {
+  min-height: 24px;
+  max-height: 160px;
+  resize: none;
+  font-family: inherit;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-question-panel__option--other:has(.chat-question-panel__other:focus-visible) {
+  background: color-mix(in srgb, var(--text-strong) 7%, var(--panel));
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.chat-question-panel__store {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.chat-question-panel__store-entry {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chat-question-panel__store-hosts {
+  display: grid;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.chat-question-panel__hosts {
+  padding: 5px 8px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--field-bg);
+}

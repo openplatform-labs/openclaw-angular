@@ -1,0 +1,189 @@
+/* What a bubble holds: pictures, the author's picture and the space between the blocks. */
+app-message-markdown {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chat-message-avatar-anchor {
+  display: contents;
+
+  > :is(.chat-avatar, .chat-avatar-slot) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(100% + var(--chat-avatar-gap));
+  }
+}
+
+.chat-group--peer .chat-message-avatar-anchor > :is(.chat-avatar, .chat-avatar-slot) {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + var(--chat-avatar-gap));
+}
+
+/* Pictures stand alone, so the text below them has the bubble. */
+.chat-group.user .chat-bubble.chat-bubble--with-images {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--chat-user-content-align);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chat-group.user .chat-bubble--with-images > .chat-message-avatar-anchor {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.chat-group.user.chat-group--peer
+  .chat-bubble--with-images
+  > .chat-message-avatar-anchor:not(:has(.chat-text, .chat-message-disclosure)) {
+  display: contents;
+}
+
+.chat-group.user
+  .chat-bubble--with-images
+  :is(
+    app-message-markdown .chat-message-disclosure,
+    app-message-markdown .chat-text:not(.chat-message-disclosure *),
+    .chat-message-disclosure--description
+  ) {
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: calc(18px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background: var(--chat-bubble-background);
+
+  :where([data-background-painted]) & {
+    background:
+      linear-gradient(var(--chat-bubble-background), var(--chat-bubble-background)),
+      var(--bg-content, var(--bg));
+  }
+
+  :where(:root[data-theme-mode="light"]) & {
+    color: var(--text-strong);
+  }
+
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/*
+ * The blocks have one distance. From ui/src/styles/chat/text.css. A part whose host has no box is in
+ * a .chat-bubble__block, and app-message-text passes the space on to the text in it.
+ */
+:is(
+    .chat-bubble,
+    .chat-tool-msg-body,
+    .chat-message-avatar-anchor,
+    .chat-bubble-activity__details,
+    .chat-message-disclosure__original
+  )
+  > :is(
+    .chat-message-images,
+    .chat-pairing-qr-notices,
+    .chat-bubble__block,
+    .chat-message-avatar-anchor,
+    .chat-message-disclosure--description,
+    app-message-text
+  ) {
+  --chat-block-lead: 0px;
+  margin-block: 0;
+
+  + :is(.chat-message-images, .chat-pairing-qr-notices, .chat-bubble__block),
+  + .chat-message-disclosure--description {
+    margin-block-start: var(--chat-block-gap);
+  }
+
+  + :is(.chat-message-avatar-anchor, app-message-text) {
+    --chat-block-lead: var(--chat-block-gap);
+  }
+}
+
+.chat-bubble__block:empty {
+  display: none;
+}
+
+.chat-bubble__block > .chat-tool-card__widget-host {
+  display: flow-root;
+}
+
+app-message-text > app-message-markdown {
+  margin-block-start: var(--chat-block-lead, 0px);
+}
+
+.chat-message-avatar-anchor > app-message-text:first-child {
+  --chat-block-lead: inherit;
+}
+
+.chat-group.user .chat-bubble--with-images > .chat-message-images + .chat-message-avatar-anchor {
+  --chat-block-lead: 0px;
+  margin-block-start: var(--space-2);
+}
+
+.chat-group.user .chat-bubble--with-images > .chat-bubble__block + .chat-message-avatar-anchor {
+  --chat-block-lead: 0px;
+  margin-block-start: var(--chat-block-gap);
+}
+
+/* How a run ended, below its last text. From ui/src/styles/chat/working-indicator.css. */
+.chat-turn-recap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin: 4px 0 2px;
+  min-height: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-turn-recap--continuation {
+  margin-bottom: 0;
+  font-size: var(--control-ui-text-sm);
+}
+
+/* A widget takes the whole column. */
+.chat-group.assistant .chat-bubble:has(.chat-tool-card__widget-host):not(.chat-bubble--tool-shell) {
+  align-self: stretch;
+  width: 100%;
+}
+
+.chat-group.assistant .chat-bubble:has(.code-block-wrapper),
+.chat-group.assistant
+  :is(app-message-markdown, app-message-markdown > div, .chat-text):has(.code-block-wrapper) {
+  width: 100%;
+}
+
+:is(.chat-bubble--tool-shell, .markdown-table-modal, .sidebar-markdown, openclaw-mermaid) {
+  --chat-bubble-background: initial;
+  --chat-text-link: var(--link);
+  --chat-text-link-hover: var(--link-hover);
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .chat-thread
+    .chat-group.assistant:not(.chat-group--forwarded)
+    .chat-bubble:not(.chat-bubble--tool-shell):has(.chat-message-images) {
+    width: 100%;
+  }
+
+  .chat-thread
+    .chat-group.assistant.chat-group--forwarded
+    .chat-bubble:not(.chat-bubble--tool-shell),
+  .chat-thread
+    .chat-group.assistant:not(.chat-group--forwarded)
+    .chat-bubble:not(.chat-bubble--tool-shell)
+    :is(.chat-assistant-attachments, .chat-message-images, openclaw-chat-clawhub-card):not(
+      .chat-assistant-attachments *
+    ) {
+    max-width: 90%;
+  }
+}

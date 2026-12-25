@@ -1,0 +1,40 @@
+:host {
+  --catalog-row-columns: 2;
+
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.plugin-catalog-chip--skeleton {
+  flex: none;
+  width: 104px;
+  height: 32px;
+  border-radius: var(--radius-full);
+}
+
+.plugin-catalog-results__body {
+  display: grid;
+  gap: 36px;
+  min-width: 0;
+}
+
+app-catalog-section {
+  gap: 10px;
+}
+
+.plugin-catalog-more {
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  :host {
+    --catalog-row-columns: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .plugin-catalog-results__body {
+    gap: 26px;
+  }
+}

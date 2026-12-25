@@ -1,0 +1,161 @@
+/* From layout.css, settings.css and native-embed.css of the original UI. What the sidebar and its
+   place holder have in common. */
+app-lazy-settings-sidebar,
+app-settings-sidebar-fallback,
+app-shell-settings-sidebar,
+app-settings-sidebar {
+  display: contents;
+}
+
+.settings-sidebar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--sidebar-bg, color-mix(in srgb, var(--bg) 96%, var(--bg-elevated) 4%));
+  user-select: none;
+
+  :root[data-theme-mode="light"] & {
+    background: var(--sidebar-bg, color-mix(in srgb, var(--panel) 98%, white 2%));
+  }
+}
+
+.settings-sidebar__header {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 12px 6px;
+}
+
+.settings-sidebar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: calc(21px * var(--control-ui-text-scale));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-sidebar__agent {
+  flex-shrink: 0;
+  min-width: 0;
+  padding: 8px 12px 0;
+}
+
+.settings-sidebar__agent--header {
+  padding: 0;
+}
+
+.settings-sidebar__search {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  margin: 8px 12px 0;
+  padding-bottom: 8px;
+}
+
+.settings-sidebar__nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 14px 12px 18px;
+  overflow: hidden auto;
+}
+
+.settings-sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-sidebar__item {
+  position: relative;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: calc(10px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  color: var(--muted);
+}
+
+.settings-sidebar__empty {
+  margin: 8px 10px 0;
+  color: var(--muted);
+  font-size: calc(12.5px * var(--control-ui-text-scale));
+  line-height: 1.45;
+}
+
+.settings-sidebar__empty--action {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+
+  p {
+    margin: 0;
+  }
+}
+
+.settings-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: stretch;
+  min-height: var(--shell-sidebar-footer-height, 53px);
+  padding: 12px 21px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  color: var(--muted);
+  font-size: calc(11.5px * var(--control-ui-text-scale));
+}
+
+.native-embed-header,
+.settings-embed-list {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.native-embed-header {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  padding-bottom: var(--space-3);
+
+  .page-title {
+    min-width: 0;
+    margin: 0;
+    color: var(--text-strong);
+    font-size: calc(24px * var(--control-ui-text-scale));
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+}
+
+.native-embed-header__back.native-embed-header__back {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}

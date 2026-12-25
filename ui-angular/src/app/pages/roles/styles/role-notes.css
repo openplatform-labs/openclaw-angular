@@ -1,0 +1,47 @@
+/* From ui/src/styles/roles.css. */
+.roles-raw {
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.roles-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.roles-hint--locked,
+.roles-warning {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.roles-warning {
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.roles-hint svg,
+.roles-warning svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-block-start: 1px;
+}
+
+.roles-error {
+  flex-basis: 100%;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.roles-error--section {
+  display: block;
+  padding: 0 4px 8px;
+}

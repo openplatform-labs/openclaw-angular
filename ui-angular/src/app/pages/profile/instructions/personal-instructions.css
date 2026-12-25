@@ -1,0 +1,49 @@
+/* From ui/src/styles/profile.css. */
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.personal-instructions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.personal-instructions__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+
+  /* It looks disabled but keeps the focus, because typing enables it again. */
+  > button[aria-disabled="true"]:not([aria-busy="true"], :disabled) {
+    background: var(--cds-button-disabled);
+    color: var(--cds-text-on-color-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.status {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+.failure {
+  color: var(--cds-text-error);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.roster-error {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}

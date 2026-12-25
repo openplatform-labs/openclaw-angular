@@ -1,0 +1,273 @@
+<openclaw-tooltip-provider>
+  <output aria-live="polite">{{ last() }}</output>
+
+  <gallery-state
+    label="Actions: icons, keys, detail text, disabled, disabled with a reason, danger"
+  >
+    <div class="row">
+      <button
+        id="actions"
+        appIconButton
+        label="Session actions"
+        [icon]="more"
+        [appMenuTrigger]="actionsMenu"
+      ></button>
+      <app-menu
+        #actionsMenu
+        label="Session actions"
+        [items]="actions"
+        (itemSelect)="choose($event)"
+      />
+      <button id="long" type="button" class="plain" [appMenuTrigger]="longMenu">Long list</button>
+      <app-menu #longMenu label="Sessions" transient [items]="long" (itemSelect)="choose($event)" />
+      <button
+        id="keeps-focus"
+        type="button"
+        class="plain"
+        appMenuTriggerFocus="trigger"
+        [appMenuTrigger]="keepsFocus"
+      >
+        Keeps the focus here
+      </button>
+      <app-menu
+        #keepsFocus
+        label="Actions"
+        placement="top-end"
+        [items]="actions"
+        (itemSelect)="choose($event)"
+      />
+    </div>
+  </gallery-state>
+
+  <gallery-state label="Checkbox and radio items, headings with a value">
+    <button id="view" type="button" class="plain" [appMenuTrigger]="viewMenu">View</button>
+    <app-menu #viewMenu label="View" [items]="view" (itemSelect)="choose($event)" />
+    <ng-template #indicator let-item><app-switch-indicator [checked]="item.checked" /></ng-template>
+  </gallery-state>
+
+  <gallery-state label="Submenus, also right to left">
+    <div class="row">
+      <button id="nested" type="button" class="plain" [appMenuTrigger]="nestedMenu">Session</button>
+      <app-menu #nestedMenu label="Session" [items]="nested" (itemSelect)="choose($event)" />
+      <button id="rtl" type="button" class="plain" [appMenuTrigger]="rtlMenu">Right to left</button>
+      <app-menu
+        #rtlMenu
+        label="Session"
+        direction="rtl"
+        [items]="nested"
+        (itemSelect)="choose($event)"
+      />
+    </div>
+  </gallery-state>
+
+  <gallery-state label="Search field and form controls inside">
+    <div class="row">
+      <button id="search" type="button" class="plain" [appMenuTrigger]="searchMenu">Model</button>
+      <app-menu #searchMenu label="Model" [items]="models" (itemSelect)="choose($event)">
+        <ng-template appMenuBody>
+          <app-header-search label="Search models" initialFocus="menu" [(query)]="query" />
+          @if (models().length === 0) {
+            <p class="empty">No model has this name.</p>
+          }
+        </ng-template>
+      </app-menu>
+
+      <button id="controls" type="button" class="plain" [appMenuTrigger]="controlsMenu">
+        Text size
+      </button>
+      <app-menu #controlsMenu label="Text size" (itemSelect)="choose($event)">
+        <ng-template appMenuBody>
+          <app-menu-heading label="Text size">
+            <button type="button" class="oc-menu-heading__action" (click)="size.set(13)">
+              Reset
+            </button>
+          </app-menu-heading>
+          <div
+            class="oc-menu-item"
+            [appMenuRow]="{ id: 'size', label: 'Size', closeOnSelect: false }"
+          >
+            <span class="oc-menu-item__label">Size</span>
+            <span class="stepper">
+              <button
+                type="button"
+                class="plain"
+                aria-label="Smaller"
+                (click)="step(-1); $event.stopPropagation()"
+              >
+                -
+              </button>
+              <output>{{ size() }}</output>
+              <button
+                type="button"
+                class="plain"
+                aria-label="Larger"
+                (click)="step(1); $event.stopPropagation()"
+              >
+                +
+              </button>
+            </span>
+          </div>
+          <button type="button" class="oc-menu-item" [appMenuRow]="{ id: 'done', label: 'Done' }">
+            <span class="oc-menu-item__label">Done</span>
+          </button>
+        </ng-template>
+      </app-menu>
+    </div>
+  </gallery-state>
+
+  <gallery-state label="Links, and content that could not be loaded">
+    <div class="row">
+      <button id="links" type="button" class="plain" [appMenuTrigger]="linkMenu">Links</button>
+      <app-menu #linkMenu label="Links" [items]="links" [navigate]="navigate" />
+      <button id="failed" type="button" class="plain" [appMenuTrigger]="failedMenu">
+        Failed content
+      </button>
+      <app-menu
+        #failedMenu
+        label="Failed content"
+        [items]="failed() ? [] : actions"
+        [loadError]="failed() ? 'offline' : undefined"
+        (retry)="failed.set(false)"
+      />
+    </div>
+  </gallery-state>
+
+  <gallery-state label="Context menu at the pointer">
+    <div id="area" class="area" tabindex="0" [appContextMenu]="contextMenu">
+      Click here with the right button
+    </div>
+    <app-menu #contextMenu label="Area" [items]="nested" (itemSelect)="choose($event)" />
+  </gallery-state>
+
+  <gallery-state label="Sheet on a phone, a normal menu elsewhere">
+    <button id="sheet" type="button" class="plain" [appMenuTrigger]="sheetMenu">
+      Session (sheet)
+    </button>
+    <app-menu
+      #sheetMenu
+      label="Session"
+      phoneSheet
+      [items]="nested"
+      (itemSelect)="choose($event)"
+    />
+  </gallery-state>
+
+  <gallery-state label="Popover">
+    <div class="row">
+      <button id="popover" type="button" class="plain" [appPopoverTrigger]="usage">Usage</button>
+      <app-popover #usage label="Usage">
+        <ng-template appPopoverBody>
+          <p>42 % of the context is in use.</p>
+          <p><a href="#usage">Show details</a></p>
+        </ng-template>
+      </app-popover>
+      <button id="form-popover" type="button" class="plain" [appPopoverTrigger]="form">
+        Rename
+      </button>
+      <app-popover #form label="Rename" placement="right-start" transient [(open)]="open">
+        <ng-template appPopoverBody>
+          <form class="field" (submit)="open.set(false); $event.preventDefault()">
+            <label for="floating-name">Name</label>
+            <input id="floating-name" autofocus value="Untitled" />
+            <button type="submit" class="plain">Save</button>
+          </form>
+        </ng-template>
+      </app-popover>
+      <button type="button" class="plain" disabled [appPopoverTrigger]="usage">Disabled</button>
+    </div>
+  </gallery-state>
+
+  <gallery-state label="Tooltip">
+    <div class="row">
+      <button id="tip" type="button" class="plain" appTooltip="Creates a session in this folder">
+        Text
+      </button>
+      <button
+        id="tip-right"
+        type="button"
+        class="plain"
+        appTooltip="On the right"
+        [appTooltipOptions]="{ placement: 'right' }"
+      >
+        Placement
+      </button>
+      <button id="tip-rich" type="button" class="plain" [appTooltip]="details">Rich</button>
+      <ng-template #details>
+        Uses the folder of the gateway. <a href="#more">Read more</a>
+      </ng-template>
+      <button
+        id="tip-click"
+        type="button"
+        class="plain"
+        appTooltip="Stays until the next click"
+        [appTooltipOptions]="{ openOnClick: true }"
+      >
+        On click
+      </button>
+      <button
+        type="button"
+        class="plain"
+        appTooltip="Never shown"
+        [appTooltipOptions]="{ disabled: true }"
+      >
+        Disabled
+      </button>
+      <button id="tip-title" appIconButton label="Search" [icon]="search"></button>
+      <span id="tip-truncated" class="truncated" title="A title that is cut off here">
+        A title that is cut off here
+      </span>
+      <span title="Shown in full">Shown in full</span>
+      <code id="tip-path" tabindex="0" data-file-path="/home/claw/workspace/notes/today.md">
+        today.md
+      </code>
+    </div>
+  </gallery-state>
+
+  <gallery-state label="Hover card">
+    <div class="row">
+      <a id="card" href="#ada" [appHovercard]="person" appHovercardLabel="Ada Lovelace">Ada</a>
+      <a href="#grace" [appHovercard]="person" appHovercardLabel="Grace Hopper">Grace</a>
+      <button
+        id="card-click"
+        type="button"
+        class="plain"
+        [appHovercard]="person"
+        appHovercardLabel="Alan Turing"
+        [appHovercardOptions]="{ placement: 'horizontal', openOnClick: true }"
+      >
+        Alan (also by click)
+      </button>
+      <ng-template #person let-card>
+        <div class="card">
+          <strong>Online now</strong>
+          <span><svg [appIcon]="search" width="14" height="14"></svg> Reads 3 sessions</span>
+          <a href="#profile">Profile</a>
+          <button type="button" class="plain" (click)="card.close()">Close</button>
+        </div>
+      </ng-template>
+    </div>
+  </gallery-state>
+
+  <gallery-state label="All of them inside a modal dialog">
+    <button id="dialog" type="button" class="plain" (click)="dialog.set(true)">Open</button>
+    @if (dialog()) {
+      <openclaw-modal-dialog label="Dialog" [(open)]="dialog">
+        <div class="row dialog">
+          <button id="in-menu" type="button" class="plain" [appMenuTrigger]="innerMenu">
+            Menu
+          </button>
+          <app-menu #innerMenu label="Inner" [items]="nested" (itemSelect)="choose($event)" />
+          <button id="in-popover" type="button" class="plain" [appPopoverTrigger]="innerPopover">
+            Popover
+          </button>
+          <app-popover #innerPopover label="Inner popover">
+            <ng-template appPopoverBody><p>Above the dialog.</p></ng-template>
+          </app-popover>
+          <button id="in-tip" type="button" class="plain" appTooltip="Above the dialog">Tip</button>
+          <a id="in-card" href="#x" [appHovercard]="inner" appHovercardLabel="Inner card">Card</a>
+          <ng-template #inner><a class="card" href="#y">Profile</a></ng-template>
+        </div>
+      </openclaw-modal-dialog>
+    }
+  </gallery-state>
+</openclaw-tooltip-provider>

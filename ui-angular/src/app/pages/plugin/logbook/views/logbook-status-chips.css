@@ -1,0 +1,112 @@
+/* From ui/src/styles/logbook.css. */
+:host {
+  display: block;
+}
+
+.logbook__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.logbook__chip {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--panel) 80%, transparent);
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.logbook__device,
+.logbook__device-details {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.logbook__device {
+  white-space: normal;
+}
+
+.logbook__device-details {
+  summary {
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    svg:last-child {
+      transition: rotate var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  &[open] summary svg:last-child {
+    rotate: 180deg;
+  }
+
+  code {
+    display: block;
+    padding: 4px 9px;
+    font-size: var(--control-ui-text-sm);
+    user-select: text;
+  }
+}
+
+.logbook__chip-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.logbook__chip--ok .logbook__chip-dot {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 25%, transparent);
+}
+
+.logbook__chip--warn .logbook__chip-dot {
+  background: var(--warn);
+}
+
+.logbook__chip--busy {
+  color: var(--link);
+}
+
+.logbook__chip--error {
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logbook__device-details summary svg:last-child {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .logbook__chip {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  .logbook__chip-dot {
+    forced-color-adjust: none;
+  }
+}

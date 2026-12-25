@@ -1,0 +1,116 @@
+<div class="chat-processes__panel" [attr.data-mobile]="mobile()">
+  @if (presentation.loading() || presentation.error()) {
+    @let loading = presentation.loading() || data().loading;
+    <div class="chat-processes__list" [attr.aria-busy]="loading">
+      @if (visibleError(loading); as error) {
+        <div
+          [appProcessError]="error"
+          [focusFrom]="presented() ? host : null"
+          (retry)="retryRead($event)"
+        ></div>
+      }
+      @if (loading) {
+        <app-panel-loading-skeleton variant="file-list" [label]="'common.loading' | t" />
+      }
+    </div>
+  } @else {
+    <div
+      #list
+      class="chat-processes__list"
+      appScrollState
+      [appScrollPort]="onScrollPortRef()"
+      [appTakePanelFocus]="presented() && !selected() ? host : null"
+      [hidden]="selected() !== null"
+      tabindex="-1"
+      role="group"
+      [attr.aria-label]="'chat.processesPanel.title' | t"
+      [attr.aria-busy]="data().loading"
+    >
+      @if (visibleError(data().loading); as error) {
+        <div [appProcessError]="error" (retry)="retry()"></div>
+      }
+      @if (data().rows.length > 0) {
+        <section class="chat-processes__running">
+          <h3>
+            <span>{{ heading("running") }}</span>
+            <span class="chat-processes__count">{{ running().length }}</span>
+          </h3>
+          <div role="list">
+            @for (row of running(); track row.instanceId) {
+              <div
+                [appProcessItem]="row"
+                [mobile]="mobile()"
+                [stopping]="data().stopping.has(row.instanceId)"
+                [presentation]="presentation"
+                (open)="open(row)"
+              ></div>
+            }
+          </div>
+          @if (running().length === 0) {
+            <div class="chat-processes__empty">{{ "chat.processesPanel.noRunning" | t }}</div>
+          }
+        </section>
+        <section class="chat-processes__finished">
+          <button
+            class="chat-processes__finished-toggle"
+            type="button"
+            [attr.aria-expanded]="finishedOpen()"
+            (click)="finishedOpen.set(!finishedOpen())"
+          >
+            <span>{{ heading("finished") }}</span>
+            <span class="chat-processes__count">{{ finished().length }}</span>
+            <svg [appIcon]="finishedOpen() ? icons.chevronDown : icons.chevronRight"></svg>
+          </button>
+          <div role="list" [hidden]="!finishedOpen()">
+            @if (finishedOpen()) {
+              @for (row of finished(); track row.instanceId) {
+                <div
+                  [appProcessItem]="row"
+                  [mobile]="mobile()"
+                  [stopping]="false"
+                  [presentation]="presentation"
+                  (open)="open(row)"
+                ></div>
+              }
+            }
+          </div>
+        </section>
+      } @else if (data().hasResult && !data().error) {
+        <app-panel-empty-state
+          [presentation]="mobile() ? 'mobile' : 'desktop'"
+          [icon]="icons.terminal"
+          [heading]="'chat.processesPanel.emptyTitle' | t"
+          [description]="'chat.processesPanel.empty' | t"
+        />
+      } @else if (data().loading) {
+        <app-panel-loading-skeleton variant="file-list" [label]="'common.loading' | t" />
+      } @else {
+        <div class="chat-processes__empty" role="status">
+          @if (!visibleError(false)) {
+            {{ "chat.processesPanel.disconnected" | t }}
+          }
+        </div>
+      }
+      @if (data().truncated) {
+        <p class="chat-processes__note">{{ "chat.processesPanel.listTruncated" | t }}</p>
+      }
+    </div>
+    @if (selected(); as id) {
+      <div
+        [appProcessDetail]="selectedRow()"
+        [mobile]="mobile()"
+        [fromDetails]="fromDetails()"
+        [stopping]="data().stopping.has(id)"
+        [loading]="data().loading"
+        [hasResult]="data().hasResult"
+        [truncated]="data().truncated"
+        [error]="visibleError(data().loading)"
+        [presentation]="presentation"
+        [positions]="positions"
+        [onScrollPortRef]="onScrollPortRef()"
+        (retry)="retry()"
+        (back)="back($event)"
+      ></div>
+    }
+  }
+</div>

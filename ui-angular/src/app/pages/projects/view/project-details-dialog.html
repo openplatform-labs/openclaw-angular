@@ -1,0 +1,76 @@
+<openclaw-modal-dialog width="620px" [label]="project().displayName" (modalCancel)="cancel($event)">
+  <div class="oc-dialog projects-detail">
+    <openclaw-dialog-header [title]="project().displayName" (closeRequest)="state.select(null)" />
+    <div class="oc-dialog__body">
+      @if (state.error(); as message) {
+        <app-inline-alert tone="danger" role="alert">{{ message }}</app-inline-alert>
+      }
+      <app-settings-section [heading]="'projectsPage.sourceHeading' | t">
+        @for (fact of facts(); track fact.label) {
+          <app-settings-row info [label]="fact.label">
+            <app-settings-value [value]="fact.value" [mono]="fact.mono ?? false" />
+          </app-settings-row>
+        }
+      </app-settings-section>
+      <app-settings-section [heading]="'projectsPage.accessHeading' | t">
+        @if (state.readOnlyConfig(); as notice) {
+          <app-inline-alert
+            data-section-notice
+            tone="info"
+            role="note"
+            [heading]="'nav.gateway.configReadOnly' | t"
+            >{{ notice.message || ("nav.gateway.configReadOnlyHint" | t) }}</app-inline-alert
+          >
+        }
+        @if (!state.canAdmin()) {
+          <span data-section-notice class="note">{{ "projectsPage.accessAdminRequired" | t }}</span>
+        }
+        @if (project().source === "workspace") {
+          <span data-section-notice class="note">{{ "projectsPage.accessAgentsNote" | t }}</span>
+        }
+        @if (access(); as entries) {
+          @for (entry of entries; track entry.role) {
+            <app-project-role-row [access]="entry" [project]="project()" />
+          }
+        } @else {
+          <app-settings-empty
+            [message]="
+              access() === null
+                ? ('projectsPage.accessNoRoles' | t)
+                : ('projectsPage.accessUnavailable' | t)
+            "
+          />
+        }
+      </app-settings-section>
+      <span class="note">{{ "projectsPage.accessPublicNote" | t }}</span>
+      <span class="note">{{ "projectsPage.accessWorktreeNote" | t }}</span>
+    </div>
+    @if (changeable()) {
+      <openclaw-modal-actions class="oc-dialog__footer">
+        <button
+          appButton
+          type="button"
+          kind="danger"
+          class="projects-detail__remove"
+          [busy]="removing()"
+          [disabled]="state.actionsDisabled() && !removing()"
+          (click)="state.remove(project())"
+        >
+          {{ "projectsPage.remove" | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          kind="secondary"
+          class="projects-detail__rename"
+          [busy]="renaming()"
+          [disabled]="state.actionsDisabled() && state.operation() !== 'rename'"
+          (click)="state.rename(project())"
+        >
+          {{ "projectsPage.rename" | t }}
+        </button>
+        <span class="sr-only" role="status">{{ renaming() ? ("common.saving" | t) : "" }}</span>
+      </openclaw-modal-actions>
+    }
+  </div>
+</openclaw-modal-dialog>

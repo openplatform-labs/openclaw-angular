@@ -1,0 +1,158 @@
+@let current = pairing();
+@let lifecycle = current.lifecycle;
+@let title = "devices.pairing.title" | t;
+@let refreshing = requests.running();
+<openclaw-modal-dialog [label]="title" [description]="message()" (modalCancel)="current.close()">
+  <section class="oc-dialog device-pair-setup">
+    <openclaw-dialog-header [title]="title" (closeRequest)="current.close()">
+      <a
+        dialogAction
+        class="device-pair-setup__help"
+        [href]="helpUrl()"
+        [target]="linkTarget"
+        [rel]="linkRel"
+        [attr.aria-label]="'devices.pairing.helpNewTab' | t"
+        [attr.title]="'devices.pairing.helpNewTab' | t"
+        ><svg [appIcon]="helpIcon"></svg
+      ></a>
+      @if (sshConfig()) {
+        <app-settings-segmented-buttons
+          dialogDescription
+          class="device-connection-method"
+          [label]="title"
+          [disabled]="verifying()"
+          [options]="methods()"
+          [value]="ssh() ? 'ssh' : 'pair'"
+          (valueChange)="sshSelected.set($event === 'ssh')"
+        />
+      }
+      @if (!end()) {
+        <p dialogDescription>{{ message() }}</p>
+      }
+    </openclaw-dialog-header>
+    @if (sshConfig(); as config) {
+      <app-ssh-connection
+        [config]="config"
+        [disconnected]="current.disconnected"
+        [inactive]="!ssh()"
+        [(verifying)]="verifying"
+        (finished)="current.close()"
+      />
+    }
+    <div class="oc-dialog__body device-pair-setup__body" [hidden]="ssh()">
+      @if (choosing()) {
+        <app-radio-group
+          class="device-pair-setup__access"
+          name="device-pair-access"
+          [legend]="'devices.pairing.accessTitle' | t"
+          [options]="accessOptions()"
+          [disabled]="!canChoose()"
+          [value]="lifecycle.access"
+          (valueChange)="current.setAccess($event)"
+        />
+      }
+      @if (refreshing || lifecycle.phase === "loading" || lifecycle.phase === "reconciling") {
+        <div class="device-pair-setup__loading" role="status" aria-live="polite">
+          <app-spinner [size]="18" />
+          <span>{{
+            (lifecycle.phase === "loading" ? "devices.pairing.generating" : "common.loading") | t
+          }}</span>
+        </div>
+      }
+      @if (failure(); as failure) {
+        <app-inline-alert tone="danger" [heading]="failure.title | t">{{
+          failure.message
+        }}</app-inline-alert>
+      }
+      <div [class]="needsSecureAccess() ? 'device-pair-setup__command' : 'sr-only'">
+        <!-- Announces the title only. The instructions are read at one's own pace. -->
+        <strong aria-live="polite" aria-atomic="true">{{
+          needsSecureAccess() ? ("devices.pairing.secureAccess.title" | t) : ""
+        }}</strong>
+        @if (needsSecureAccess()) {
+          <app-secure-access />
+        }
+      </div>
+      @if (setup(); as setup) {
+        <app-pairing-code
+          [setup]="setup"
+          [access]="lifecycle.access"
+          [nowMs]="current.nowMs"
+          [pendingCount]="current.pendingCount"
+          [refreshing]="refreshing"
+          (renew)="refresh()"
+          (apps)="current.getApps()"
+        />
+      }
+      @for (result of ends(); track result.phase) {
+        <app-pairing-outcome [end]="result" [message]="message()" />
+      }
+    </div>
+    <openclaw-modal-actions class="oc-dialog__footer device-pair-setup__actions" [hidden]="ssh()">
+      <!-- One button leads to the devices: this one, or "Review" while a request waits. -->
+      @if (!setup() || current.pendingCount === 0) {
+        <cds-button
+          size="md"
+          kind="ghost"
+          data-pairing-action="manage"
+          (click)="current.manageDevices()"
+          >{{ "devices.pairing.manageDevices" | t }}</cds-button
+        >
+      }
+      @if (lifecycle.phase === "selection") {
+        <cds-button
+          size="md"
+          data-pairing-action="create"
+          [disabled]="!canChoose()"
+          (click)="refresh()"
+          >{{ "devices.pairing.generateCode" | t }}</cds-button
+        >
+      }
+      @if (lifecycle.phase === "error") {
+        <cds-button
+          size="md"
+          data-pairing-action="retry"
+          [disabled]="refreshing"
+          (click)="refresh()"
+          ><span>{{ retryLabel() | t }}</span
+          ><svg slot="icon" [appIcon]="renewIcon"></svg
+        ></cds-button>
+      }
+      @if (setup(); as setup) {
+        @if (lifecycle.access !== "node") {
+          @for (code of [setup.setupCode]; track code) {
+            <cds-button
+              size="md"
+              data-pairing-action="copy"
+              [kind]="current.pendingCount === 0 ? 'primary' : 'secondary'"
+              (click)="copy($event, code, label)"
+              ><span #label data-copy-label>{{ "devices.pairing.copySetupCode" | t }}</span
+              ><svg slot="icon" [appIcon]="copyIcon"></svg
+            ></cds-button>
+          }
+        }
+        @if (current.pendingCount > 0) {
+          <cds-button size="md" data-pairing-action="review" (click)="current.manageDevices()">{{
+            "devices.pairing.review" | t
+          }}</cds-button>
+        }
+      }
+      @for (result of ends(); track result.phase) {
+        @if (result.phase === "success") {
+          <cds-button size="md" data-pairing-action="done" (click)="current.close()">{{
+            "devices.pairing.done" | t
+          }}</cds-button>
+        } @else {
+          <cds-button
+            size="md"
+            data-pairing-action="create"
+            [disabled]="refreshing"
+            (click)="refresh()"
+            ><span>{{ "devices.pairing.generateNewCode" | t }}</span
+            ><svg slot="icon" [appIcon]="renewIcon"></svg
+          ></cds-button>
+        }
+      }
+    </openclaw-modal-actions>
+  </section>
+</openclaw-modal-dialog>

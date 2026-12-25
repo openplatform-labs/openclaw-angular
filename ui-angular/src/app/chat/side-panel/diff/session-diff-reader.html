@@ -1,0 +1,108 @@
+@let view = diff();
+@let isDesktop = view.desktop();
+@let reason = result().unavailableReason;
+@if (unavailable(); as text) {
+  <div class="session-diff__note">{{ text }}</div>
+} @else {
+  @if (isDesktop) {
+    <app-session-diff-desktop-summary [diff]="view" [result]="result()" (search)="openSearch()" />
+  } @else {
+    <app-session-diff-summary [diff]="view" [result]="result()" />
+  }
+  @if (reason === "workspace_stopped") {
+    <div class="session-diff__note">{{ "chat.sessionDiff.workspaceStopped" | t }}</div>
+  }
+  @if (!isDesktop) {
+    <button
+      type="button"
+      class="session-diff__section-title"
+      aria-haspopup="menu"
+      [attr.aria-label]="'chat.sessionDiff.scopeMenu' | t"
+      [attr.aria-description]="view.scopeTitle()"
+      (click)="openScope($event, 'bottom-start')"
+    >
+      <span>{{ view.scopeTitle() }}</span>
+      <svg [appIcon]="icons.open"></svg>
+    </button>
+  }
+  <div
+    class="session-diff__reading-layout"
+    [style.display]="isDesktop ? null : 'contents'"
+    [style.--session-diff-add-width]="addWidth()"
+    [style.--session-diff-del-width]="delWidth()"
+  >
+    @if (isDesktop) {
+      <aside
+        class="session-diff__tree-sidebar"
+        [attr.data-open]="view.treeOpen()"
+        [attr.data-instant]="view.motionInstant()"
+        [inert]="!view.treeOpen()"
+        [attr.aria-hidden]="!view.treeOpen()"
+      >
+        @if (view.treeSearchOpen()) {
+          <input
+            #search
+            type="search"
+            class="session-diff__tree-search"
+            autocomplete="off"
+            spellcheck="false"
+            [value]="view.treeQuery()"
+            [attr.aria-label]="'chat.sessionDiff.searchFiles' | t"
+            [placeholder]="'chat.sessionDiff.searchFiles' | t"
+            (input)="view.setTreeQuery(search.value)"
+            (keydown.escape)="closeSearch()"
+          />
+        }
+        <nav
+          appSessionDiffTree
+          [label]="'chat.sessionDiff.fileTree' | t"
+          [files]="result().files"
+          [query]="view.treeQuery()"
+          [selected]="view.selectedPath()"
+          [statsAvailable]="!reason"
+          [active]="view.active() && view.treeOpen()"
+          [instant]="view.motionInstant()"
+          (fileSelect)="view.jumpToFile($event)"
+        ></nav>
+      </aside>
+    }
+    <div #files class="session-diff__files">
+      @if (reason === "unknown_commit") {
+        <div class="session-diff__note">{{ "chat.sessionDiff.unknownCommit" | t }}</div>
+      } @else {
+        @for (entry of value().views; track entry.source) {
+          <section [appSessionDiffFile]="entry" [diff]="view" [result]="result()"></section>
+        } @empty {
+          @if (isEmpty()) {
+            @if (isDesktop) {
+              <app-panel-empty-state
+                presentation="desktop"
+                [icon]="icons.empty"
+                [heading]="'chat.sessionDiff.emptyTitle' | t"
+                [description]="'chat.sessionDiff.empty' | t"
+              />
+            } @else {
+              <div class="session-diff__note">{{ "chat.sessionDiff.empty" | t }}</div>
+            }
+          }
+        }
+      }
+      @if (result().truncated) {
+        <div class="session-diff__note">{{ "chat.sessionDiff.truncatedResult" | t }}</div>
+      }
+    </div>
+  </div>
+  @if (!isDesktop) {
+    <button
+      type="button"
+      class="session-diff__footer"
+      aria-haspopup="menu"
+      [attr.aria-label]="'chat.sessionDiff.scopeMenu' | t"
+      [attr.aria-description]="footer()"
+      (click)="openScope($event, 'top-start')"
+    >
+      <span>{{ footer() }}</span>
+      <svg [appIcon]="icons.up"></svg>
+    </button>
+  }
+}

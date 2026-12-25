@@ -1,0 +1,95 @@
+/* From ui/src/styles/memory-wiki-panel.css. */
+code {
+  font-family: var(--mono);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-bottom: var(--space-3);
+}
+
+.panel > app-inline-alert {
+  margin: var(--space-2) 16px;
+}
+
+form {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-1) 16px var(--space-2);
+
+  > app-search-field {
+    flex: 1 1 220px;
+  }
+}
+
+.review ::ng-deep .settings-row__chevron svg {
+  transition: rotate 140ms ease;
+}
+
+.review[aria-expanded="true"] ::ng-deep .settings-row__chevron svg {
+  rotate: 90deg;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  height: min(840px, var(--openclaw-modal-height-limit));
+  overflow: hidden;
+}
+
+openclaw-dialog-header {
+  padding-block-end: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 20px;
+  overflow: auto;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: var(--control-ui-text-sm);
+    line-height: 1.5;
+  }
+
+  pre {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+openclaw-modal-actions {
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  form {
+    flex-wrap: wrap;
+
+    > app-search-field {
+      flex-basis: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review ::ng-deep .settings-row__chevron svg {
+    transition: none;
+  }
+}

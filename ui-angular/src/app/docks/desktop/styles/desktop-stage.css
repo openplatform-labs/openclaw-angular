@@ -1,0 +1,116 @@
+/* From desktop-panel.css of the original: the picture, and what lies over it. */
+openclaw-desktop-panel {
+  .desktop-stage {
+    position: relative;
+    flex: 1;
+    order: 2;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .desktop-surface {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+  }
+
+  .desktop-stage__take-control {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: var(--cursor-action, pointer);
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+  }
+
+  /* Leaves a line for the hint. */
+  .desktop-presentation--desktop:not(.desktop-presentation--fullscreen)
+    :is(.desktop-surface, .desktop-stage__take-control) {
+    top: 28px;
+  }
+
+  .desktop-control-transition {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: var(--overlay-palette-backdrop);
+    color: var(--text);
+    font-size: 13px;
+    pointer-events: none;
+
+    > svg {
+      width: 16px;
+      height: 16px;
+      animation: desktop-status-spin 1s linear infinite;
+    }
+  }
+
+  .desktop-takeover {
+    order: 1;
+    padding: 9px 12px;
+    background: color-mix(in srgb, var(--warn) 12%, var(--bg));
+    color: var(--warn);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .desktop-viewer-hint {
+    position: absolute;
+    z-index: 3;
+    top: 6px;
+    left: 12px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 16px;
+    opacity: 0;
+    pointer-events: none;
+
+    &[data-fullscreen="false"] {
+      right: 12px;
+      left: auto;
+    }
+
+    &[data-fullscreen="true"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      box-shadow: var(--overlay-shadow);
+      color: var(--text);
+      font-size: 13px;
+    }
+  }
+
+  .desktop-stage:hover .desktop-viewer-hint[data-active="true"][data-fullscreen="false"],
+  .desktop-viewer-hint[data-active="true"][data-fullscreen="true"][data-positioned="true"] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desktop-control-transition > svg {
+      animation: none;
+    }
+  }
+}
+
+@keyframes desktop-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,88 @@
+@if (!view().systemInfoUnavailable) {
+  <div [id]="targetId" [attr.aria-busy]="store.readingHost()">
+    @if (info() || store.readingHost()) {
+      <app-settings-section [heading]="'quickSettings.system.gatewayHost' | t">
+        <app-settings-row info>
+          <span
+            data-row-label
+            class="config-host__name"
+            [title]="info()?.hostname === info()?.machineName ? '' : info()?.hostname"
+          >
+            @if (info(); as info) {
+              {{ info.machineName }}
+            } @else {
+              <span class="skeleton config-host__placeholder" aria-hidden="true"></span>
+            }
+          </span>
+          <ng-container data-row-description>
+            @if (info(); as info) {
+              <span class="connection-facts">
+                <span class="connection-facts__items">
+                  <span>{{ info.osLabel }} · {{ info.arch }}</span>
+                  <span>{{
+                    "quickSettings.system.runtime"
+                      | t: { version: info.nodeVersion, pid: "" + info.pid }
+                  }}</span>
+                  @if (address()) {
+                    <span class="config-host__address">{{ address() }}</span>
+                  }
+                </span>
+              </span>
+            } @else {
+              <span class="skeleton config-host__placeholder" aria-hidden="true"></span>
+            }
+          </ng-container>
+          @if (info()) {
+            <app-settings-status kind="ok" [label]="uptime()" />
+          }
+        </app-settings-row>
+        @if (info()) {
+          @for (stat of stats(); track stat.label + ":" + stat.path) {
+            <div class="connection-metric config-host__stat" [title]="stat.title ?? ''">
+              <div class="config-host__stat-label">
+                {{ stat.label }}
+                @if (stat.path) {
+                  <span class="config-host__stat-path">{{ stat.path }}</span>
+                }
+              </div>
+              <div class="config-host__stat-value">
+                {{ stat.value }}
+                @if (stat.unit) {
+                  <span class="config-host__stat-unit">{{ stat.unit }}</span>
+                }
+              </div>
+              @if (stat.meter; as meter) {
+                <div
+                  class="config-host__meter"
+                  role="meter"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="
+                    'quickSettings.system.usage'
+                      | t: { label: stat.path ? stat.label + ' ' + stat.path : stat.label }
+                  "
+                  [attr.aria-valuenow]="meter.percent"
+                  [attr.data-tone]="meter.tone"
+                >
+                  <div [style.width.%]="meter.percent"></div>
+                </div>
+              }
+              @if (stat.detail) {
+                <div class="config-host__stat-detail">{{ stat.detail }}</div>
+              }
+            </div>
+          }
+        } @else {
+          @for (kind of placeholders; track kind) {
+            <div class="connection-metric config-host__stat">
+              <div class="config-host__stat-label">{{ "quickSettings.system." + kind | t }}</div>
+              <div class="config-host__stat-value">
+                <span class="skeleton config-host__placeholder" aria-hidden="true"></span>
+              </div>
+            </div>
+          }
+        }
+      </app-settings-section>
+    }
+  </div>
+}

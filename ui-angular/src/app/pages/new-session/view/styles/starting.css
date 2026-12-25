@@ -1,0 +1,56 @@
+/*
+ * The message while its session starts, laid out as in the chat. From
+ * ui/src/styles/chat/startup-layout.css, which the chat page has for its own transcript.
+ */
+.new-session-page.chat {
+  --chat-thread-gutter: 18px;
+  --chat-composer-side-inset: 36px;
+  --chat-composer-bottom-gap: 14px;
+  --chat-thread-side-inset: clamp(6px, 1vw, 12px);
+}
+
+.new-session-page__scroll.chat-thread {
+  --chat-thread-padding-top: clamp(20px, 3vh, 28px);
+  --chat-thread-padding-bottom: 6px;
+  --chat-thread-inline-inset: max(
+    32px,
+    calc(var(--chat-thread-gutter) + var(--chat-thread-side-inset))
+  );
+
+  padding: var(--chat-thread-padding-top) 0 var(--chat-thread-padding-bottom);
+  overflow-anchor: none;
+  scrollbar-gutter: stable both-edges;
+  container: chat-transcript / size;
+
+  .new-session-page__starting {
+    display: block;
+    flex: none;
+    width: calc(100% - 2 * var(--chat-thread-inline-inset));
+    max-width: var(--chat-thread-max-width, 48rem);
+    margin-inline: auto;
+  }
+}
+
+.new-session-page--chat-header .new-session-page__scroll.chat-thread {
+  padding-top: var(--chat-mobile-pane-header-height, 52px);
+}
+
+.new-session-page__plain-message {
+  white-space: pre-wrap;
+}
+
+.new-session-page__starting-status {
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .new-session-page__scroll.chat-thread {
+    --chat-thread-inline-inset: max(32px, var(--chat-mobile-edge-inset));
+  }
+
+  .new-session-page__scroll.chat-thread--direct {
+    --chat-thread-gutter: 12px;
+    --chat-thread-side-inset: 0px;
+  }
+}

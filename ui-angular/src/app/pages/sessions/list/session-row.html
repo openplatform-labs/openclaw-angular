@@ -1,0 +1,121 @@
+<div
+  class="session-row"
+  [class.session-row--selecting]="selecting()"
+  [class.session-row--selected]="selected()"
+  [class.session-row--join-top]="selected() && joinsPrevious()"
+  [class.session-row--join-bottom]="selected() && joinsNext()"
+  [class.session-row--menu-open]="menuOpen()"
+  [class.session-row--archived]="store.statusFilter() === 'all' && row().archived === true"
+  [class.session-row--unread]="unread()"
+  [appCategoryDrop]="category()"
+  [attr.data-session-key]="row().key"
+  [attr.draggable]="draggable() ? 'true' : null"
+  [attr.aria-description]="draggable() ? ('sessionsView.dragSessionHint' | t) : null"
+  (dragstart)="drag($event)"
+  (contextmenu)="openMenuAt($event)"
+>
+  <span
+    class="session-row__lead"
+    [class.session-row__lead--creator]="!selecting() && creator() !== null"
+  >
+    @if (selecting()) {
+      <app-checkbox
+        hideLabel
+        [label]="('sessionsView.selectSession' | t) + ': ' + title()"
+        [checked]="selected()"
+        (checkedChange)="store.toggleSelect(row().key)"
+      />
+    } @else {
+      @if (creator(); as actor) {
+        <openclaw-session-owner-chip attribution="created" [owner]="actor" />
+      }
+      <app-session-agent-avatar
+        class="session-row__agent"
+        [agentId]="agentId()"
+        [agents]="store.agents()"
+        [agentIdentityById]="store.agentIdentityById()"
+      />
+    }
+  </span>
+  <a
+    class="session-row__main"
+    [attr.href]="selecting() ? null : href()"
+    [attr.role]="isButton() ? 'button' : null"
+    [attr.tabindex]="isButton() ? 0 : null"
+    [attr.aria-pressed]="selecting() ? selected() : null"
+    [attr.aria-label]="title()"
+    [attr.aria-describedby]="facts().length > 0 ? factsId() : null"
+    (click)="click($event)"
+    (keydown)="keydown($event)"
+  >
+    <span class="session-row__title" [attr.title]="title()">{{ title() }}</span>
+    @if (facts().length > 0) {
+      <span class="session-row__facts" [id]="factsId()">
+        @for (fact of facts(); track fact.key) {
+          <span class="session-row__fact" [class.session-row__fact--mono]="fact.mono">
+            @if (fact.icon; as name) {
+              <svg [appIcon]="icon(name)"></svg>
+            }
+            {{ fact.text }}
+          </span>
+        }
+      </span>
+    }
+  </a>
+  <span class="session-row__end">
+    <app-session-state-slot [row]="row()" [unread]="unread()" [idle]="age()" />
+    @if (!selecting()) {
+      <span class="session-row__actions">
+        @if (row().archived !== true && row().kind !== "global") {
+          <button
+            appIconButton
+            glyph="row"
+            class="session-row__archive"
+            [size]="28"
+            [icon]="icons.archive"
+            [label]="('sessionsView.archive' | t) + ': ' + title()"
+            [tooltip]="store.archiveDisabledReason() ?? ('sessionsView.archive' | t)"
+            [disabled]="!!store.archiveDisabledReason()"
+            (click)="store.archiveSession(row())"
+          ></button>
+        }
+        <button
+          #menuTrigger
+          appIconButton
+          glyph="row"
+          class="session-row-menu-trigger"
+          aria-haspopup="menu"
+          [size]="28"
+          [icon]="icons.more"
+          [label]="('chat.sidebar.openSessionMenu' | t) + ': ' + title()"
+          [tooltip]="'chat.sidebar.openSessionMenu' | t"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="openMenuBelow()"
+        ></button>
+      </span>
+    }
+  </span>
+</div>
+@if (subagents().length > 0) {
+  <button
+    type="button"
+    class="session-subagents-toggle"
+    [attr.aria-expanded]="subagentsOpen()"
+    [disabled]="selecting()"
+    (click)="store.toggleSubagents(row().key)"
+  >
+    {{
+      subagents().length === 1
+        ? ("sessionsView.subagentCountOne" | t)
+        : ("sessionsView.subagentCountOther" | t: { count: "" + subagents().length })
+    }}
+    <svg [appIcon]="subagentsOpen() ? icons.open : icons.closed"></svg>
+  </button>
+  @if (subagentsOpen() && !selecting()) {
+    <div class="session-subagents" role="list">
+      @for (child of subagents(); track child.key) {
+        <app-session-subagent-row [row]="child" />
+      }
+    </div>
+  }
+}

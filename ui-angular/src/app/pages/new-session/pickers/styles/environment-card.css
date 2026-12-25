@@ -1,0 +1,70 @@
+/* The card beside a row. From ui/src/styles/new-session.css. */
+.new-session-page__environment-details {
+  --openclaw-tooltip-popup-hide-duration: 0ms;
+  --openclaw-tooltip-popup-show-duration: 0ms;
+  --openclaw-tooltip-padding: 12px;
+  --openclaw-tooltip-max-width: min(280px, calc(100vw - 24px));
+}
+
+.new-session-page__environment-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 180px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.45;
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .new-session-page__command {
+    display: block;
+    margin-block: 6px;
+  }
+
+  button {
+    justify-self: start;
+  }
+}
+
+.new-session-page__hosted-reason {
+  display: block;
+  block-size: 2lh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.new-session-page__update-status {
+  max-block-size: 4lh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.new-session-page__card-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.new-session-page__card-icon {
+  display: inline-flex;
+  flex: 0 0 14px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}

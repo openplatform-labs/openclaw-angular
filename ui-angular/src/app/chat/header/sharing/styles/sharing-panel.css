@@ -1,0 +1,288 @@
+/* The panel behind the sharing button. From ui/src/styles/chat/split-view.css. */
+.oc-menu.chat-pane__sharing-panel {
+  --oc-overlay-max-height: calc(100dvh - 16px);
+
+  width: 300px;
+  min-width: min(300px, calc(100vw - 24px));
+  max-width: min(300px, calc(100vw - 24px));
+  padding: 8px;
+  overflow: hidden;
+
+  /* What the roster leaves over; the whole panel scrolls only in a very low window. */
+  @media (height < 480px) {
+    overflow-y: auto;
+  }
+
+  /* Everything but the people keeps its height. */
+  > :not([role="none"]) {
+    flex: none;
+  }
+
+  > [role="none"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .chat-pane__sharing-section-label {
+    padding: 0 8px 4px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+  }
+
+  .chat-pane__sharing-access-trigger,
+  .chat-pane__sharing-access-option {
+    gap: 8px;
+    min-height: 50px;
+    padding: 7px 8px;
+
+    > .oc-menu-item__label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      white-space: normal;
+    }
+
+    > .oc-menu-item__details {
+      flex: 0 0 24px;
+      justify-content: center;
+      margin-inline-start: 0;
+      color: var(--muted);
+
+      & svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    > .oc-menu-item__check {
+      display: none;
+    }
+  }
+
+  .chat-pane__sharing-access-trigger svg:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .chat-pane__sharing-mode-icon {
+    display: flex;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    color: var(--muted);
+
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .chat-pane__sharing-mode-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+  }
+
+  .chat-pane__sharing-description {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .chat-pane__sharing-back {
+    gap: 8px;
+    min-height: 32px;
+    margin-bottom: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 18px;
+
+    > .oc-menu-item__icon {
+      flex: 0 0 20px;
+      color: var(--muted);
+
+      & svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      &:dir(rtl) svg {
+        transform: scaleX(-1);
+      }
+    }
+  }
+
+  .chat-pane__sharing-section {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .chat-pane__sharing-public-toggle {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    min-height: 27px;
+    padding: 5px 8px 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    text-align: start;
+    cursor: default;
+
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    > svg {
+      justify-self: center;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+  }
+
+  .chat-pane__sharing-switch {
+    display: inline-flex;
+    justify-self: center;
+  }
+
+  .chat-pane__sharing-disclosure {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms ease-in-out;
+
+    &[data-open="true"] {
+      grid-template-rows: 1fr;
+    }
+
+    &[data-immediate="true"] {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .chat-pane__sharing-public-toggle + .chat-pane__sharing-disclosure {
+    margin-bottom: 5px;
+  }
+
+  .chat-pane__sharing-disclosure-body {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .chat-pane__sharing-link-description {
+    margin: 0 32px 6px 36px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .chat-pane__sharing-url {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: calc(100% - 44px);
+    min-height: 28px;
+    margin: 0 8px 0 36px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-hover);
+    color: var(--text);
+    font-size: 11px;
+    cursor: default;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    > svg {
+      flex: 0 0 14px;
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+    }
+  }
+
+  .chat-pane__sharing-url-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .chat-pane__sharing-status--error {
+    max-width: 260px;
+    padding: 6px 12px;
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: normal;
+  }
+
+  .chat-pane__sharing-permissions {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .chat-pane__sharing-search-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    & button {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: default;
+
+      &:hover {
+        color: var(--text);
+      }
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+
+    & svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .chat-pane__sharing-search {
+    width: calc(100% - 16px);
+    height: 28px;
+    min-height: 28px;
+    margin: 4px 8px 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+  }
+}

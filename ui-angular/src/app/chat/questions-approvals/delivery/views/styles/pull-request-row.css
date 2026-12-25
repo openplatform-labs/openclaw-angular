@@ -1,0 +1,220 @@
+.chat-prs {
+  display: grid;
+  gap: 6px;
+}
+
+.chat-pr__dismiss svg {
+  width: 14px;
+  height: 14px;
+}
+
+:is(.chat-composer-neighbor-card, .chat-pr.chat-pr) {
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+}
+
+.chat-pr__icon svg,
+.chat-pr__warning svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-pr {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--chat-stack-header-height, 40px);
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.chat-pr[data-state="merged"] {
+  border-color: color-mix(in srgb, var(--pr-merged) 18%, var(--border));
+  background: color-mix(in srgb, var(--pr-merged) 12%, var(--panel));
+}
+
+.chat-pr__link {
+  display: grid;
+  grid-template-columns: 18px minmax(4ch, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+}
+
+.chat-pr__link--static {
+  grid-template-columns: 18px minmax(0, 1fr);
+  cursor: default;
+}
+
+.chat-pr__link:hover .chat-pr__number {
+  text-decoration: underline;
+}
+
+.chat-pr__icon {
+  display: grid;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  color: var(--ok);
+}
+
+.chat-pr[data-state="draft"] .chat-pr__icon,
+.chat-pr[data-state="branch"] .chat-pr__icon {
+  color: var(--muted);
+}
+
+.chat-pr[data-state="closed"] .chat-pr__icon,
+.chat-pr__deletions {
+  color: var(--danger);
+}
+
+.chat-pr[data-state="merged"] .chat-pr__icon,
+.chat-pr[data-state="merged"] .chat-pr__state {
+  color: var(--pr-merged);
+}
+
+.chat-pr__number {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+
+.chat-pr__identity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chat-pr__repo {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.chat-pr__branch {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font: 12px/1.4 var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-pr__meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-pr__meta .chat-icon-btn {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 3px;
+}
+
+.chat-pr__diff {
+  display: inline-flex;
+  gap: 5px;
+  font: 12px/1.4 var(--mono);
+}
+
+button.chat-pr__diff {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: var(--cursor-action);
+}
+
+.chat-pr__additions {
+  color: var(--ok);
+}
+
+.chat-pr__state {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.chat-pr__warning {
+  display: grid;
+  place-items: center;
+  color: var(--warn);
+}
+
+.chat-pr__dismiss {
+  display: grid;
+  padding: 2px;
+  place-items: center;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: var(--cursor-action);
+}
+
+.chat-pr__dismiss:hover {
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .chat-pr__identity,
+  .chat-pr__link--static .chat-pr__repo {
+    display: none;
+  }
+
+  .chat-pr__link--static .chat-pr__identity {
+    display: flex;
+  }
+
+  .chat-pr__link--static .chat-pr__branch {
+    flex: 1;
+    text-overflow: clip;
+    mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+  }
+}
+
+.chat-pr__badge {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.chat-pr__badge--failed {
+  color: var(--danger);
+}
+
+.chat-pr__badge--passed {
+  color: var(--ok);
+}
+
+.chat-pr__badge--running {
+  color: var(--accent);
+}
+
+.chat-pr__stale {
+  display: block;
+  padding: 2px 8px 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chat-environment__branch-controls .chat-pr__diff,
+.chat-environment__branch-controls .chat-pr__diff:hover {
+  text-decoration: none;
+}

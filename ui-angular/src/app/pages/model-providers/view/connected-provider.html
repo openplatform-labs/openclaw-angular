@@ -1,0 +1,121 @@
+<button
+  #summary
+  type="button"
+  class="provider-row__summary model-providers__head"
+  [attr.aria-expanded]="row.open()"
+  [attr.aria-controls]="detailId()"
+  (click)="row.toggle()"
+>
+  <app-provider-icon
+    class="provider-row__icon"
+    [provider]="card().id"
+    [presentation]="card()"
+    [size]="22"
+  />
+  <span class="provider-row__identity">
+    <span class="provider-row__name">{{ row.name() }}</span>
+    <span class="provider-row__meta">{{ meta() }}</span>
+  </span>
+  <span class="provider-row__status">
+    @if (row.status(); as status) {
+      <app-settings-status
+        [kind]="status.kind"
+        [label]="status.label"
+        [attr.title]="status.detail"
+      />
+    }
+  </span>
+  <svg class="provider-row__chevron" [appIcon]="chevronDown"></svg>
+</button>
+
+@if (row.open()) {
+  <div class="provider-row__detail" [id]="detailId()">
+    <section class="provider-row__accounts" [attr.aria-label]="'modelProviders.row.accounts' | t">
+      @if (row.showProfiles()) {
+        <app-provider-profiles
+          [card]="card()"
+          [view]="accounts()"
+          [keyAction]="row.keySource() ? undefined : keyAction"
+        />
+      } @else if (row.hiddenCredentials(); as summary) {
+        <div class="credential" data-settings-info>
+          <div class="credential__copy">
+            <strong>{{ summary }}</strong>
+          </div>
+        </div>
+      }
+      @if (row.keySource(); as source) {
+        <div class="credential" data-settings-info>
+          <div class="credential__copy">
+            <strong>{{ "modelProviders.apiKey.label" | t }}</strong>
+            <span>{{ source }}</span>
+          </div>
+          <ng-container [ngTemplateOutlet]="keyAction" />
+        </div>
+      }
+    </section>
+
+    @if (row.voice(); as voice) {
+      <div class="credential" data-settings-info>
+        <div class="credential__copy">
+          <strong>{{ voice.title }}</strong>
+          <span>{{ voice.detail }}</span>
+        </div>
+        <app-settings-status kind="warn" [label]="voice.status" />
+      </div>
+    }
+
+    @if (row.keyEditor.open()) {
+      <app-provider-key-form
+        [row]="row"
+        [inputId]="detailId() + '-key'"
+        [draft]="view().keyDraft"
+        (draftChange)="view().onKeyDraftChange($event)"
+        (cancelled)="focusSummary()"
+      />
+    }
+    @if (row.keyRejected()) {
+      <app-provider-message [message]="row.message()" />
+    }
+
+    @if (row.limits(); as limits) {
+      <section
+        class="provider-row__limits-pane"
+        [attr.aria-label]="'modelProviders.limits.title' | t"
+      >
+        @if (limits.account; as account) {
+          <span class="provider-row__limits-title">{{ account }}</span>
+        }
+        @if (limits.detailed) {
+          <app-provider-usage compact [usage]="limits.usage" />
+        }
+      </section>
+    }
+
+    @if (row.probe(); as probe) {
+      <app-probe-report [report]="probe" />
+    }
+    @if (!row.keyRejected() && row.message()) {
+      <app-provider-message [message]="row.message()" />
+    }
+    <app-provider-actions class="provider-row__footer" [row]="row" [provider]="card().id" />
+  </div>
+}
+
+<ng-template #keyAction>
+  @if (row.keyAction(); as key) {
+    @if (key.inRow) {
+      <button
+        appButton
+        kind="tertiary"
+        type="button"
+        [disabled]="key.disabled"
+        [attr.title]="key.title || null"
+        [attr.aria-label]="key.name"
+        (click)="row.openKeyEditor()"
+      >
+        {{ key.label }}
+      </button>
+    }
+  }
+</ng-template>

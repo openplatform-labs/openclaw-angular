@@ -1,0 +1,248 @@
+@let composer = this.composer();
+@let props = composer.props();
+<ng-template #activities><ng-content select="[composerActivities]" /></ng-template>
+<ng-template #queue>
+  @if (queueInputs(); as inputs) {
+    <app-chat-import-boundary inline [source]="queueView" [inputs]="inputs" />
+  }
+</ng-template>
+<app-composer-frame
+  #frame
+  [attr.data-mobile-composer]="composer.mobile() ? 'true' : null"
+  [attr.data-composer-editing]="composer.phone.editing()"
+  [attr.data-composer-resting]="composer.phone.resting() ? 'true' : null"
+  [attr.data-composer-keyboard]="props.mobileKeyboardVisible ? 'true' : null"
+  [attr.data-composer-keyboard-navigation]="composer.phone.keyboardNavigation() ? 'true' : null"
+>
+  <div #float class="agent-chat__composer-float">
+    @if (!composer.mobile()) {
+      <ng-container [ngTemplateOutlet]="activities" />
+    }
+    <div #context class="chat-footer__context">
+      <ng-content select="[composerFooter]" />
+      <app-composer-task-card [slot]="composer.tasks" />
+      <div class="agent-chat__composer-notices">
+        <ng-content select="[composerNotices]" />
+        @if (composer.status(); as status) {
+          <app-composer-status-band
+            [text]="status.text"
+            [tone]="status.tone"
+            [busy]="status.busy"
+            [expandable]="status.expandable"
+            [dismissible]="status.dismissible"
+            [bandId]="status.describesField ? composer.disabledReasonId() : undefined"
+            (dismiss)="composer.dismissDictationError()"
+          >
+            @if (status.action; as action) {
+              <a
+                appButton
+                kind="tertiary"
+                size="sm"
+                [href]="action.href"
+                (click)="follow($event, action.onNavigate)"
+                >{{ action.label }}</a
+              >
+            }
+          </app-composer-status-band>
+        }
+        @if (composer.recovery(); as recovery) {
+          <app-composer-status-band
+            wrap
+            tone="info"
+            [icon]="null"
+            [text]="'chat.composer.dictationRecovered' | t"
+            (mousedown)="keepFocus($event)"
+          >
+            <button
+              appButton
+              type="button"
+              kind="tertiary"
+              size="sm"
+              [disabled]="recovery.disabled"
+              (click)="composer.insertRecovered()"
+            >
+              {{ "chat.composer.dictationInsertRecovered" | t }}
+            </button>
+            <button
+              appButton
+              type="button"
+              kind="ghost"
+              size="sm"
+              [disabled]="recovery.disabled"
+              (click)="composer.dismissRecovered()"
+            >
+              {{ "common.dismiss" | t }}
+            </button>
+          </app-composer-status-band>
+        }
+        @if (composer.voice && input()) {
+          <app-composer-voice-alerts [voice]="composer.voice" />
+        }
+        <app-composer-fallback-indicator [status]="props.fallbackStatus" />
+        @if (composer.runStatus().cancellationCaveat; as caveat) {
+          <app-composer-notice look="agent-chat__cancellation-notice" [text]="caveat" />
+        }
+      </div>
+      <app-composer-question-dock [panel]="composer.question()" />
+      @if (composer.guidance(); as banner) {
+        <app-chat-composer-disabled-banner [banner]="banner" />
+      }
+      <app-composer-progress-slot
+        [progress]="composer.progress()"
+        [shown]="composer.progressShown()"
+      />
+      @if (!composer.mobile()) {
+        <ng-container [ngTemplateOutlet]="queue" />
+      }
+      @if (composer.goalCard) {
+        <app-composer-goal [card]="composer.goalCard" />
+      }
+      <ng-content select="[composerRecovery]" />
+    </div>
+    @if (composer.mobile()) {
+      <ng-container [ngTemplateOutlet]="activities" />
+    }
+    <ng-content select="[composerApproval]" />
+  </div>
+  @if (composer.mobile()) {
+    <ng-container [ngTemplateOutlet]="queue" />
+  }
+  @switch (composer.place()) {
+    @case ("input") {
+      @let editor = composer.editor;
+      @let draft = editor.options.composer;
+      <app-composer-box
+        #box
+        chat
+        [textarea]="draft.element.current()"
+        [canCompose]="editor.canCompose()"
+        [offline]="props.offline === true"
+        [dictating]="composer.voice?.dictation()?.snapshot()?.active === true"
+        [submitQueued]="editor.submit.queued()"
+        [busy]="props.disabledReasonBusy === true"
+        [incognito]="props.incognito === true"
+        [resting]="composer.phone.resting()"
+        (dismissInvocations)="composer.menus.dismiss($event)"
+      >
+        <app-composer-menus composerMenus [editor]="editor" [menus]="composer.menus" />
+
+        <ng-container ngProjectAs="[composerLede]">
+          @if (composer.inviting() && composer.menus.inviteOptions(); as options) {
+            <app-chat-invite-access
+              [text]="editor.text.shown()"
+              [mentions]="draft.mentions()"
+              [options]="options"
+              (mentionsChange)="changeInvitations($event)"
+            />
+          }
+          <ng-content select="[composerApps]" />
+          <app-goal-composer-mode
+            [mode]="composer.goalMode()"
+            (cancelMode)="composer.editor.goal?.cancel()"
+          />
+          @if (props.replyTarget; as target) {
+            <app-composer-reply-preview
+              [composer]="props"
+              [target]="target"
+              (clearReply)="props.onClearReply?.()"
+            />
+          }
+          <ng-content select="[composerAppContext]" />
+          <app-attachment-preview [controls]="props" />
+          <app-attachment-read-status [controls]="props" />
+          <app-chat-attachment-inputs
+            [controls]="composer.attachments()"
+            [inputHandle]="composer.attachmentInputs"
+          />
+          @if (composer.voice) {
+            <app-composer-video-preview [voice]="composer.voice" />
+          }
+        </ng-container>
+
+        <openclaw-composer-editor
+          composerEditor
+          [editor]="editor"
+          [disabledReasonId]="
+            composer.status()?.describesField ? composer.disabledReasonId() : undefined
+          "
+        >
+          <app-composer-plugin-prompt
+            composerPrompt
+            [text]="editor.text.shown()"
+            [mentions]="draft.mentions()"
+            [disabled]="
+              !!composer.voice?.dictation()?.snapshot()?.active || !!editor.prediction.text()
+            "
+            [input]="draft.element.current()"
+          />
+          <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{
+            composer.tasks.announcement()
+          }}</span>
+          <span
+            class="agent-chat__run-status-announcement sr-only"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            >{{ composer.runStatus().announcement }}</span
+          >
+        </openclaw-composer-editor>
+
+        <ng-container ngProjectAs="[composerLead]">
+          <app-chat-composer-plus-menu
+            [attachments]="props"
+            [inputHandle]="composer.attachmentInputs"
+            [capabilities]="props.capabilityMenu"
+            [toolOverrides]="props.toolOverrides"
+            [disabled]="composer.additionsDisabled()"
+            [resourceCatalog]="props.composerPresented === false ? undefined : resourceCatalog()"
+            [pluginActions]="composer.mobile() ? pluginActions() : undefined"
+            [microphoneOptions]="composer.microphones()"
+            [(open)]="composer.menuOpen"
+          />
+          <ng-content select="[composerToolbar]" />
+          @if (props.permissionPicker; as control) {
+            <app-chat-permission-picker [control]="control" />
+          }
+        </ng-container>
+
+        <app-context-notice composerContext [options]="composer.context()" />
+
+        <ng-container ngProjectAs="[composerControls]">
+          @if (props.composerControls; as controls) {
+            <app-chat-model-controls [props]="controls.controls" />
+          }
+        </ng-container>
+
+        <app-composer-dictation-status composerStatus [dictation]="composer.voice?.dictation()" />
+
+        <ng-container ngProjectAs="[composerActions]">
+          @if (composer.voice) {
+            <app-composer-voice-controls
+              [voice]="composer.voice"
+              [mobile]="composer.mobile()"
+              [recordingControls]="props"
+              [recording]="composer.recording()"
+            />
+          }
+          <app-chat-primary-actions [actions]="composer.actions" />
+        </ng-container>
+      </app-composer-box>
+      <openclaw-composer-width [options]="props" [shell]="frame.element" [field]="box.element" />
+    }
+    @case ("welcome") {
+      <ng-content select="[composerWelcome]" />
+    }
+    @case ("workspace-removed") {
+      <app-workspace-removed-banner />
+    }
+    @case ("replaced") {
+      @if (composer.replacement(); as banner) {
+        <app-chat-composer-disabled-banner
+          [banner]="banner"
+          [abortable]="composer.editor.submit.abortable()"
+          [stop]="composer.actions.stop()"
+        />
+      }
+    }
+  }
+</app-composer-frame>

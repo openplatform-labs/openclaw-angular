@@ -1,0 +1,17 @@
+@if (video(); as item) {
+  @for (video of [item]; track videoKey()) {
+    <app-chat-import-boundary inline [source]="videoCard" [inputs]="videoInputs()" [fallback]="link" />
+  }
+  <ng-template #link>
+    <a
+      class="chat-tool-card__video-link"
+      target="_blank"
+      rel="noopener noreferrer"
+      [href]="item.watchUrl"
+      >{{ canvas()?.title?.trim() || ("chat.youtube.video" | t) }}
+      <svg [appIcon]="external"></svg>
+    </a>
+  </ng-template>
+} @else if (canvas(); as preview) {
+  <app-canvas-preview-card [preview]="preview" [surface]="surface()" [options]="options()" />
+}

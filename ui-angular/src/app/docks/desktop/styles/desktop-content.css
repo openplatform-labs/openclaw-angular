@@ -1,0 +1,213 @@
+/* From desktop-panel.css of the original: the list of machines, the forms and the messages. */
+openclaw-desktop-panel {
+  .desktop-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    /* Gets the focus when the button that had it goes away. */
+    &:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+  }
+
+  .desktop-presentation--desktop .desktop-content {
+    container-type: inline-size;
+  }
+
+  .desktop-toolbar:not([data-presentation="desktop"]) {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .desktop-toolbar--connection {
+    container-type: inline-size;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 42px;
+  }
+
+  .desktop-toolbar__spacer {
+    flex: 1;
+  }
+
+  .desktop-presentation--mobile .desktop-toolbar {
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .desktop-credentials-rail > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .desktop-note {
+    flex: none;
+  }
+
+  /* The bar of a chat pane is the first row, whatever comes before it in the document. */
+  .desktop-presentation--desktop .desktop-content:has(.desktop-connection-rail) .desktop-note {
+    order: 1;
+  }
+
+  .desktop-source {
+    display: flex;
+    flex: 1;
+    order: 2;
+    min-height: 0;
+  }
+
+  .desktop-picker,
+  .desktop-status {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px;
+    overflow: auto;
+  }
+
+  .desktop-picker:has(> app-panel-empty-state) {
+    padding: 0;
+  }
+
+  .desktop-status {
+    align-items: center;
+    /* In a short panel one can still scroll to the start. */
+    justify-content: safe center;
+    color: var(--muted);
+    text-align: center;
+
+    > * {
+      flex: none;
+      max-width: 100%;
+    }
+  }
+
+  .desktop-presentation--desktop .desktop-status {
+    order: 2;
+  }
+
+  .desktop-environment {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .desktop-environment__details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .desktop-environment__id {
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .desktop-environment__qualifier {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .desktop-environment__meta,
+  .desktop-environment__sessions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .desktop-session {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[data-identifier="true"] {
+      font-family: var(--mono);
+    }
+  }
+
+  .desktop-credentials {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(320px, 100%);
+    text-align: start;
+  }
+
+  .desktop-credentials__label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  /* Carbon's text input: a native one, because the panel reads the values from the form. */
+  .desktop-credentials__input {
+    min-width: 0;
+    min-height: 40px;
+    padding: 7px var(--field-padding-inline);
+    border: 1px solid var(--field-border);
+    border-radius: var(--field-radius);
+    background: var(--field-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--field-font-size);
+
+    &:focus-visible {
+      border-color: var(--field-focus-border);
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+  }
+
+  .desktop-credentials__title {
+    color: var(--text);
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .desktop-credentials__icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .desktop-presentation--desktop .desktop-credentials {
+    gap: 16px;
+    width: min(360px, 100%);
+  }
+
+  .desktop-presentation--desktop .desktop-status:has(.desktop-credentials) {
+    padding: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .desktop-button {
+      min-height: 44px;
+    }
+  }
+}

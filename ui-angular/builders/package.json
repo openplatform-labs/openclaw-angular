@@ -1,0 +1,6 @@
+{
+  "name": "openclaw-ui-angular-builders",
+  "private": true,
+  "type": "module",
+  "builders": "./builders.json"
+}

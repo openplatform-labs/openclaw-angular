@@ -1,0 +1,8 @@
+.oc-popover {
+  padding: var(--oc-popover-padding, var(--space-6));
+  outline: none;
+
+  &:focus-visible {
+    outline: var(--control-ui-focus-ring);
+  }
+}

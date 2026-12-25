@@ -1,0 +1,47 @@
+/* From ui/src/components/keyboard-shortcuts-dialog.css. */
+:host {
+  display: contents;
+}
+
+.oc-dialog {
+  max-height: min(720px, calc(100dvh - 64px));
+}
+
+.oc-dialog__header {
+  padding: var(--overlay-modal-padding) var(--overlay-modal-padding) 16px;
+  border-block-end: 1px solid var(--border);
+}
+
+.oc-dialog__body {
+  display: block;
+  padding: 8px var(--overlay-modal-padding) 18px;
+}
+
+section + section {
+  margin-block-start: 12px;
+  border-block-start: 1px solid var(--border);
+}
+
+h3 {
+  margin: 18px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.shortcut-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.combos {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}

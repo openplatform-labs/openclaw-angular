@@ -1,0 +1,8 @@
+/* The gateway converts the file first. */
+.chat-media-preparing {
+  box-sizing: border-box;
+  padding: 14px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}

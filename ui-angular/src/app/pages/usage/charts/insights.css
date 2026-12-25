@@ -1,0 +1,122 @@
+/* From ui/src/styles/usage.css. */
+.usage-overview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: var(--space-4);
+}
+
+.usage-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.usage-summary-card {
+  display: grid;
+  grid-auto-rows: min-content;
+  gap: 4px;
+  align-content: start;
+  min-height: 92px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.usage-summary-title {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.usage-summary-value {
+  color: var(--text-strong);
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+
+  &.good {
+    color: var(--ok);
+  }
+
+  &.warn {
+    color: var(--warn);
+  }
+
+  &.bad {
+    color: var(--danger);
+  }
+}
+
+.usage-summary-value--compact {
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem);
+  line-height: 1.15;
+}
+
+.usage-summary-sub {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-summary-hint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: 0;
+  line-height: 1;
+  cursor: var(--cursor-action);
+
+  /* 24 by 24 px to hit. */
+  &::after {
+    position: absolute;
+    inset: -5px;
+    content: "";
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.usage-insights-grid {
+  column-gap: 10px;
+  columns: 3 16rem;
+
+  > * {
+    margin-bottom: 10px;
+    break-inside: avoid;
+  }
+}
+
+@container (max-width: 768px) {
+  .usage-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 400px) {
+  .usage-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

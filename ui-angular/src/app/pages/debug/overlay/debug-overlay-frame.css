@@ -1,0 +1,113 @@
+/* From ui/src/styles/debug.css. */
+:host {
+  display: contents;
+}
+
+.debug-overlay {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 32px));
+  height: min(78dvh, 760px);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+  box-shadow: var(--shadow-xl);
+  color: var(--text);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.debug-overlay__header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px 11px;
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  > :first-child {
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* The layout of ui/src sets the class. */
+.debug-overlay.debug-overlay--dragging .debug-overlay__header {
+  cursor: grabbing;
+}
+
+.debug-overlay__eyebrow {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.debug-overlay__controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.debug-overlay__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 560px) {
+  .debug-overlay {
+    right: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+}
+
+.debug-overlay--minimized {
+  width: min(240px, calc(100vw - 32px));
+  height: auto;
+  max-height: min(92px, calc(100dvh - 32px));
+
+  .debug-overlay__header {
+    gap: 6px;
+    padding: 2px 4px 2px 8px;
+
+    h2 {
+      font-size: 11px;
+    }
+  }
+
+  .debug-overlay__control:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .debug-overlay__body {
+    padding: 4px;
+  }
+}
+
+@media (forced-colors: active) {
+  .debug-overlay {
+    background: Canvas;
+  }
+}

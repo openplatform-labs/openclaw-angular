@@ -1,0 +1,71 @@
+.agent-tool-policy,
+.settings-kv {
+  padding: 0;
+}
+
+.agent-profile-tree,
+.agent-profile-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-profile-tree {
+  display: grid;
+  gap: var(--space-3);
+
+  ul {
+    margin-inline-start: var(--space-2);
+    padding-block-start: var(--space-2);
+    padding-inline-start: var(--space-4);
+
+    > li {
+      position: relative;
+    }
+
+    > li::before {
+      position: absolute;
+      inset-block-start: calc(-1 * var(--space-2));
+      inset-inline-start: calc(-1 * var(--space-4));
+      width: var(--space-3);
+      height: calc(var(--space-2) + 0.75em);
+      border-block-end: 1px solid var(--border);
+      border-inline-start: 1px solid var(--border);
+      content: "";
+    }
+  }
+}
+
+.agent-profile-tree__label {
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.agent-profile-tree__details {
+  position: relative;
+  padding-block-start: var(--space-1);
+  padding-inline-start: var(--space-4);
+}
+
+.agent-profile-tree__branch > .agent-profile-tree__details::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--border);
+  content: "";
+}
+
+.agent-profile-tree__value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.agent-profile-tree__source {
+  color: var(--muted);
+}
+
+cds-tag {
+  margin: 0;
+}

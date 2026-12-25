@@ -1,0 +1,177 @@
+/* A session row under a finger, and in the drawer of a small screen: ui/src/styles/app-sidebar.css,
+   layout.css and components.css. Its actions are in one menu then. */
+@media (hover: none), (pointer: coarse) {
+  .sidebar-recent-session {
+    --sidebar-child-session-toggle-width: max(44px, calc(36px * var(--control-ui-text-scale)));
+
+    &.session-row-host {
+      --session-row-actions-reserve: 48px;
+    }
+
+    &:not(.sidebar-recent-session--single-line) > .sidebar-recent-session__aside {
+      inset-block-start: 50%;
+      inset-inline-end: 4px;
+    }
+
+    > .sidebar-recent-session__link {
+      margin-inline-end: var(--session-row-actions-reserve);
+    }
+
+    .sidebar-recent-session__text {
+      --session-row-actions-reserve: 0px;
+    }
+
+    [data-sidebar-session-pin],
+    [data-sidebar-session-archive] {
+      display: none;
+    }
+
+    .session-action {
+      width: 44px;
+      height: 44px;
+      opacity: 1;
+      pointer-events: auto;
+
+      &:disabled {
+        opacity: 0.35;
+      }
+    }
+
+    .session-action--touch-menu {
+      display: inline-flex;
+    }
+  }
+
+  .sidebar-recent-session--team {
+    .sidebar-recent-session__title-row {
+      padding-inline-end: var(--session-row-actions-reserve);
+    }
+
+    &.sidebar-recent-session.session-row-host:has(> .sidebar-child-session-toggle)
+      > .sidebar-recent-session__aside {
+      inset-inline-end: calc(var(--sidebar-child-session-toggle-width) + 4px);
+    }
+  }
+}
+
+.shell--mobile-nav .sidebar-recent-session {
+  &[draggable="true"] > .sidebar-recent-session__link {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  &.session-row-host {
+    --session-row-actions-reserve: var(--sidebar-session-menu-size);
+  }
+
+  [data-sidebar-session-pin],
+  [data-sidebar-session-archive],
+  .session-row-badge--draft {
+    display: none;
+  }
+
+  .session-action--touch-menu {
+    display: inline-flex;
+    width: var(--sidebar-session-menu-size);
+    height: var(--sidebar-session-row-floor);
+    padding-inline: var(--row-menu-padding, var(--sidebar-inset) 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* An empty second line would still take its gap. */
+.shell--mobile-nav
+  .sidebar-recent-session--single-line:not(.sidebar-recent-session--team)
+  .sidebar-recent-session__details:not(
+    :has(.session-row-badge:not(.session-row-badge--draft), .viewer-facepile, .session-row-trail)
+  ) {
+  display: none;
+}
+
+.shell--mobile-nav .sidebar-recent-session:not(.sidebar-recent-session--team) {
+  --row-menu-padding: 0 var(--sidebar-inset);
+
+  padding-inline: var(--sidebar-session-row-inset) var(--sidebar-session-menu-size);
+
+  &.session-row-host {
+    --session-row-actions-reserve: 0px;
+  }
+
+  > .sidebar-recent-session__link {
+    padding-inline: var(--sidebar-inset) 0;
+  }
+
+  &.session-row-host > .sidebar-recent-session__aside {
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    padding: 0;
+  }
+
+  > .sidebar-child-session-toggle {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 32px;
+    margin-inline-start: 0;
+    padding: 0;
+  }
+
+  .sidebar-child-session-toggle__count {
+    order: -1;
+  }
+
+  .sidebar-session-indicator {
+    height: var(--sidebar-lead);
+  }
+
+  .sidebar-recent-session__title-row {
+    padding-inline-end: 0;
+  }
+
+  .sidebar-recent-session__name {
+    mask-image: linear-gradient(
+      var(--hover-marquee-fade-direction, to right),
+      black calc(100% - var(--hover-marquee-fade-width, 6px)),
+      transparent
+    );
+
+    > .hover-marquee__text {
+      display: inline;
+    }
+  }
+
+  .session-owner-stack {
+    width: var(--sidebar-lead);
+    direction: ltr;
+
+    &::before,
+    &::after {
+      inset-block: 3px;
+      width: 14px;
+    }
+  }
+
+  .session-owner-stack__back,
+  .session-owner-stack__front,
+  .session-owner-stack__back .viewer-avatar,
+  .session-owner-stack__overflow {
+    width: 14px;
+    height: 14px;
+    font-size: 7px;
+  }
+}
+
+.shell--mobile-nav .sidebar-recent-session--team {
+  .sidebar-recent-session__title-row {
+    padding-inline-end: var(--session-row-actions-reserve);
+  }
+
+  .sidebar-recent-session__name {
+    text-overflow: ellipsis;
+    mask-image: none;
+
+    > .hover-marquee__text {
+      display: inline;
+    }
+  }
+}

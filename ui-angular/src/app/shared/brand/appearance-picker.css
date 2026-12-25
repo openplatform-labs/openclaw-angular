@@ -1,0 +1,273 @@
+:host {
+  display: block;
+  box-sizing: border-box;
+  width: 224px;
+  max-width: calc(100vw - 48px);
+  padding: 6px;
+  color: var(--text);
+  font-size: calc(13px * var(--control-ui-text-scale));
+}
+
+.heading {
+  display: grid;
+  align-items: center;
+  min-height: 28px;
+  margin: 0;
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  .grid + & {
+    margin-block-start: var(--space-1);
+  }
+}
+
+/* Plugins lay out these parts by their second class. Without weight here, the plugin decides. */
+:where(.colors, .grid) {
+  display: grid;
+  grid-template-columns: repeat(6, 28px);
+  gap: 3px;
+}
+
+:where(.color, .choice, .reset) {
+  height: 28px;
+  padding: 0;
+}
+
+:where(.reset) {
+  padding-inline: 7px;
+}
+
+.colors {
+  margin-block: 4px 10px;
+}
+
+:is(.color, .choice, .reset) {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--menu-item-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: var(--cursor-action);
+
+  &:is(:hover, :focus-visible):enabled {
+    background: var(--bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.42;
+  }
+}
+
+.color {
+  border-radius: var(--radius-full);
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--swatch);
+  color: var(--bg);
+  forced-color-adjust: none;
+
+  &.none {
+    background: transparent;
+    color: var(--muted);
+    forced-color-adjust: auto;
+  }
+
+  > svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.color[aria-pressed="true"]:has(.none) {
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.choice {
+  font-size: 17px;
+  line-height: 1;
+
+  &.drawn {
+    font-size: 16px;
+  }
+
+  &[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.custom {
+  border: 1px dashed var(--border);
+  color: var(--muted);
+}
+
+/* Both pages share one cell, so that the picker keeps its size. */
+.pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 2px;
+
+  > * {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+}
+
+.grids {
+  display: grid;
+  gap: 3px;
+}
+
+.away {
+  visibility: hidden;
+}
+
+.entry-header {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 28px;
+  padding-block-end: 4px;
+  font-weight: 600;
+}
+
+/* Carbon's text area is at least 160px wide: too much for a menu with the button beside it. */
+.entry-controls {
+  display: grid;
+  gap: 5px;
+  align-items: start;
+  justify-items: end;
+
+  > cds-textarea {
+    justify-self: stretch;
+  }
+}
+
+.reset {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-block-start: 9px;
+  text-align: start;
+
+  > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* The separator of a menu. */
+  :host([data-layout="menu"]) & {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset: -5px 8px auto;
+      height: 1px;
+      background: var(--border);
+      content: "";
+    }
+  }
+}
+
+:host([data-layout="page"]) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+
+  .heading {
+    padding-inline: 12px;
+  }
+
+  :is(.colors, .grid) {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 4px;
+    margin-block: 0 24px;
+  }
+
+  :is(.color, .choice) {
+    height: 44px;
+    border-radius: var(--radius-md);
+  }
+
+  .choice {
+    font-size: 22px;
+
+    &.drawn {
+      font-size: 20px;
+    }
+
+    > svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .swatch {
+    width: 26px;
+    height: 26px;
+  }
+
+  .pages {
+    display: block;
+    padding: 0;
+  }
+
+  :is(.custom, .back) {
+    display: none;
+  }
+
+  .entry-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .entry-header {
+    padding-inline: 12px;
+    color: var(--muted);
+    font-size: var(--control-ui-text-xs);
+    font-weight: inherit;
+  }
+
+  .reset {
+    align-items: center;
+    height: 48px;
+    margin-block-start: 24px;
+    padding-inline: 12px;
+    border-radius: 14px;
+    background: var(--bg-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.color, .choice)[aria-pressed="true"] {
+    border: 2px solid Highlight;
+
+    &:focus-visible {
+      outline-offset: 1px;
+    }
+  }
+}

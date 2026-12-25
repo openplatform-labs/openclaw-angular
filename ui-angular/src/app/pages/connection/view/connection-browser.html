@@ -1,0 +1,54 @@
+<app-settings-section [heading]="'connection.browser.title' | t">
+  <app-settings-row setting="local.sessionKey" [label]="'connection.access.sessionKey' | t">
+    <div class="connection-session-field">
+      <input
+        #session
+        class="settings-input"
+        [attr.aria-label]="'connection.access.sessionKey' | t"
+        [value]="view().settings.sessionKey"
+        (input)="view().onSessionKeyChange(session.value)"
+      />
+      <div class="connection-session-field__actions">
+        <span class="settings-row__desc" role="status">{{
+          saved() ? ("connection.access.saved" | t) : ""
+        }}</span>
+        @if (view().sessionDirty) {
+          <button
+            appButton
+            type="button"
+            kind="ghost"
+            class="connection-session-field__discard"
+            [icon]="close"
+            [attr.aria-label]="'connection.access.discard' | t"
+            [title]="'connection.access.discard' | t"
+            (click)="complete($event, view().onDiscardSession)"
+          >
+            <span class="connection-session-field__label">{{
+              "connection.access.discard" | t
+            }}</span>
+          </button>
+          <button
+            appButton
+            type="button"
+            class="connection-session-field__save"
+            [disabled]="!view().settings.sessionKey.trim()"
+            (click)="complete($event, view().onSaveSession)"
+          >
+            {{ "common.save" | t }}
+          </button>
+        }
+      </div>
+    </div>
+  </app-settings-row>
+  @if (view().canForgetDevice) {
+    <app-settings-row
+      class="connection-forget"
+      setting="connection.forgetDevice"
+      [label]="'connection.browser.savedSignIn' | t"
+    >
+      <button appButton type="button" kind="tertiary" (click)="view().onForgetDevice()">
+        {{ "connection.browser.forgetDevice" | t }}
+      </button>
+    </app-settings-row>
+  }
+</app-settings-section>

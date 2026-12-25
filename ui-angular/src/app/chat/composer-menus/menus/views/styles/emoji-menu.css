@@ -1,0 +1,57 @@
+/* The emoji list at the caret. From ui/src/styles/chat/emoji-menu.css. */
+.emoji-menu-popup {
+  --oc-overlay-max-width: min(300px, calc(100vw - 24px));
+  --oc-overlay-max-height: min(280px, 42vh);
+
+  width: max-content;
+  padding: 0;
+  border: 0;
+  border-radius: var(--menu-radius);
+  background: transparent;
+  /* Not on the list, where the popup would cut it off. */
+  box-shadow: var(--menu-shadow);
+}
+
+.emoji-menu-popup .emoji-menu.slash-menu {
+  position: static;
+  inset: auto;
+  width: max-content;
+  min-width: 0;
+  max-width: min(300px, calc(100vw - 24px));
+  max-height: min(280px, var(--oc-overlay-available-height, 42vh));
+  margin: 0;
+  border-radius: var(--menu-radius);
+  box-shadow: none;
+}
+
+.emoji-menu {
+  display: block;
+
+  .slash-menu__scroll {
+    max-height: max(0px, calc(min(280px, var(--oc-overlay-available-height, 42vh)) - 10px));
+    margin: 4px;
+    padding: 0;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .slash-menu-item {
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 7px;
+    min-height: 30px;
+    padding: 2px 7px;
+  }
+
+  .slash-menu-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .slash-menu-copy,
+  .slash-menu-name {
+    display: block;
+    width: auto;
+  }
+}

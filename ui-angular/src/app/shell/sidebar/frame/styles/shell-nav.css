@@ -1,0 +1,135 @@
+/* The navigation beside the page. From ui/src/styles/layout.css and sidebar-rail.css. */
+.shell-nav {
+  grid-area: nav;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  min-height: 100%;
+  overflow: visible;
+  border-inline-end: var(--shell-divider-size) solid var(--resize-handle-rest-color);
+  transition: clip-path var(--shell-focus-duration) var(--shell-focus-ease);
+}
+
+.shell-nav-backdrop {
+  display: none;
+}
+
+.sidebar-resizer {
+  --resize-handle-rest-color: transparent;
+  --resize-handle-line-inline: 0%;
+  grid-area: nav;
+  align-self: stretch;
+  justify-self: end;
+  margin-inline-end: calc(-1 * var(--resize-handle-size));
+  z-index: 20;
+  /* A layer of its own from the start: Chromium fills a later one with the page that leaves. */
+  will-change: transform;
+}
+
+.shell > .sidebar-resizer::before {
+  inset-inline: 0;
+}
+
+.shell--navigation-rail,
+.sidebar--rail {
+  --rail-radius: calc(18px * var(--openclaw-corner-radius-scale));
+  --rail-hairline: var(--shell-divider-color);
+}
+
+.shell--navigation-rail .shell-nav {
+  background: var(--sidebar-rail-surface, var(--sidebar-bg));
+}
+
+.shell:not(.shell--nav-collapsed, .shell--settings) .sidebar-rail,
+.shell-nav:has(openclaw-app-sidebar[data-peek]) .sidebar-rail {
+  border-inline-end-color: transparent;
+}
+
+:where(html:not(.openclaw-native-macos, .openclaw-native-desktop))
+  .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav) {
+  .sidebar-rail {
+    border-inline-end-color: transparent;
+  }
+
+  &::after {
+    grid-area: 1 / 2 / -1;
+    justify-self: start;
+    z-index: 9;
+    inline-size: var(--rail-radius);
+    border-inline-start: 1px solid var(--rail-hairline);
+    border-start-start-radius: var(--rail-radius);
+    border-end-start-radius: var(--rail-radius);
+    corner-shape: superellipse(1.5);
+    box-shadow: 0 0 0 var(--rail-radius) var(--sidebar-rail-surface, var(--sidebar-bg));
+    clip-path: inset(0);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+.shell--navigation-rail:not(.shell--mobile-nav) {
+  transition: none;
+
+  .shell-nav {
+    width: var(--shell-nav-expanded-width);
+    clip-path: inset(0);
+  }
+
+  &.shell--nav-collapsed {
+    --shell-controls-width: var(--shell-chrome-control-size);
+    --shell-nav-width: var(--shell-nav-rail-width);
+
+    .shell-nav {
+      clip-path: inset(0 calc(100% - var(--shell-nav-rail-width)) 0 0);
+
+      &:dir(rtl) {
+        clip-path: inset(0 0 0 calc(100% - var(--shell-nav-rail-width)));
+      }
+    }
+
+    .sidebar-shell {
+      display: none;
+    }
+
+    .shell-nav:has(openclaw-app-sidebar[data-peek]) {
+      clip-path: none;
+      box-shadow: var(--shadow-lg);
+
+      .sidebar-shell {
+        display: flex;
+      }
+    }
+  }
+
+  .shell-nav:has(.sidebar-connection-flag[data-open]) {
+    width: auto;
+    clip-path: none;
+  }
+}
+
+html.openclaw-native-macos:not(.openclaw-native-web-chrome)
+  .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav) {
+  --shell-controls-width: 68px;
+}
+
+.shell--settings.shell--navigation-rail {
+  .shell-nav {
+    flex-direction: row;
+  }
+
+  .sidebar {
+    flex: 0 0 var(--shell-nav-rail-width);
+  }
+
+  .sidebar-shell {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .shell-nav,
+  :where(main).content {
+    transition: none;
+  }
+}

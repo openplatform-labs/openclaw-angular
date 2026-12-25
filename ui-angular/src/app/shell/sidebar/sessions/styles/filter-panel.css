@@ -1,0 +1,210 @@
+/* The filter panel of a sidebar list in ui/src/styles/sidebar-menus.css. */
+.sidebar-session-filter-panel {
+  --sidebar-filter-row-height: calc(var(--settings-control-height, 32px) + var(--space-1));
+  --sidebar-filter-row-inset: var(--space-2);
+
+  width: calc(var(--space-8) * 8);
+  max-width: calc(100dvw - var(--space-6));
+  max-height: calc(100dvh - var(--space-6));
+  padding: var(--menu-padding);
+  overflow: auto;
+  border-radius: var(--menu-radius);
+  background: var(--menu-surface);
+  box-shadow: var(--menu-shadow);
+  backdrop-filter: var(--menu-backdrop);
+  font-size: calc((var(--control-ui-text-sm) + var(--control-ui-text-md)) / 2);
+  line-height: 1.55;
+
+  :is(.picker-select, .picker-select__trigger, .picker-select__option) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .picker-select--submenu .picker-select__trigger {
+    border: 0;
+  }
+
+  .picker-select__option {
+    min-height: var(--menu-item-height);
+    padding: 5px 8px;
+
+    .picker-select__copy {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+.sidebar-people-filter-menu .sidebar-session-filter-panel {
+  width: max-content;
+}
+
+.sidebar-session-menu-section {
+  display: grid;
+}
+
+.sidebar-session-menu-section + .sidebar-session-menu-section::before,
+.sidebar-session-menu-footer::before {
+  display: block;
+  height: 1px;
+  margin: var(--space-1) var(--sidebar-filter-row-inset);
+  background: var(--border);
+  content: var(--sidebar-filter-divider, "");
+}
+
+.sidebar-session-menu-row,
+.sidebar-session-menu-switch,
+.sidebar-session-filter-footer,
+.sidebar-session-filter-panel .picker-select--submenu .picker-select__trigger {
+  min-height: var(--sidebar-filter-row-height);
+  padding: 0 var(--sidebar-filter-row-inset);
+  border-radius: var(--menu-item-radius);
+}
+
+.sidebar-session-menu-switch,
+.sidebar-session-filter-footer {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+.sidebar-session-filter-footer {
+  > span {
+    color: var(--muted);
+  }
+
+  > span,
+  svg {
+    display: inline-flex;
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+}
+
+.sidebar-session-filter-panel__backdrop,
+.sidebar-session-filter-panel__grabber {
+  display: none;
+}
+
+/* The page of a picker takes the place of the rows. */
+.sidebar-session-filter-panel:has(.picker-select--sheet [aria-expanded="true"]) {
+  --sidebar-filter-divider: none;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .sidebar-session-menu-section {
+    display: contents;
+
+    > :not(.picker-select--sheet:has([aria-expanded="true"])) {
+      display: none;
+    }
+  }
+
+  .picker-select--sheet {
+    display: contents;
+  }
+
+  .sidebar-session-menu-footer,
+  .picker-select__trigger {
+    display: none;
+  }
+
+  .picker-select__menu {
+    position: static;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .sidebar-session-filter-panel {
+    width: calc(100dvw - var(--space-6));
+  }
+}
+
+/* A sheet over the drawer of a small screen */
+.shell--mobile-nav {
+  .sidebar-session-filter-panel__backdrop {
+    position: fixed;
+    z-index: 120;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--overlay-modal-backdrop);
+    animation: sidebar-filter-backdrop-in var(--motion-sheet);
+  }
+
+  .sidebar-session-filter-panel__grabber {
+    position: relative;
+    display: block;
+    flex: none;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 2px;
+    border-radius: var(--radius-full);
+    background: var(--border-strong);
+    touch-action: none;
+
+    &::before {
+      position: absolute;
+      inset: -12px -64px;
+      content: "";
+    }
+  }
+
+  .sidebar-session-sort-menu .sidebar-session-filter-panel.oc-popover {
+    position: fixed;
+    z-index: 121;
+    inset: auto var(--safe-area-right) calc(100% - var(--shell-canvas-height)) var(--safe-area-left);
+    position-anchor: auto;
+    position-area: none;
+    width: auto;
+    max-width: none;
+    max-height: calc(var(--shell-canvas-height) - var(--safe-area-top) - var(--space-7));
+    margin: 0;
+    padding-inline: var(--chat-mobile-edge-inset);
+    padding-block-end: calc(var(--menu-padding) + var(--shell-safe-area-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--overlay-modal-radius) var(--overlay-modal-radius) 0 0;
+    animation: sidebar-sheet-in var(--motion-sheet);
+  }
+}
+
+@keyframes sidebar-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sidebar-filter-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell--mobile-nav .sidebar-session-filter-panel__backdrop,
+  .shell--mobile-nav .sidebar-session-sort-menu .sidebar-session-filter-panel.oc-popover {
+    animation: none;
+  }
+}

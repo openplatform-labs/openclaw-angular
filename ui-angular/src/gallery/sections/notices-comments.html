@@ -1,0 +1,154 @@
+<gallery-state label="Lines: dividers, a change of the model, a handoff">
+  <div class="stack">
+    @for (item of dividers; track item.key) {
+      <app-chat-divider [item]="item" />
+    }
+    @for (item of modelChanges; track item.key) {
+      <app-chat-notice [item]="item" [modelCatalog]="models" />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Notices: text, danger, folded text, a helper, a cancelled message">
+  <div class="stack">
+    @for (item of notices; track item.key) {
+      <app-chat-notice
+        [item]="item"
+        [recovery]="{ onDismissPendingInput: nothing }"
+        [onOpenHelper]="nothing"
+        [onPermissionRetry]="nothing"
+      />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Events in the background, closed until pressed">
+  <app-chat-system-events [item]="systemEvents" />
+</gallery-state>
+
+<gallery-state label="Reasoning: thinking, closed, open">
+  <div class="stack">
+    @for (state of reasoning; track state.key) {
+      <app-message-reasoning
+        [state]="state"
+        [messageKey]="state.key"
+        [options]="reasoningOptions(state)"
+      />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Working: claw, dots, brand, words, approval, subagents, start, retry, tokens">
+  <div class="stack">
+    @for (options of working; track $index) {
+      <app-chat-working-indicator
+        [part]="{ kind: 'reading-indicator', key: 'working-' + $index, startedAt: startedAt }"
+        [options]="options"
+      />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Open without an answer: a command in the background, another message">
+  <div class="stack">
+    <app-chat-transcript-status reason="background-command" />
+    <app-chat-transcript-status reason="message" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Others type: a draft, dots, paused; five more; too many to name">
+  <app-chat-typing-indicator [actors]="typing" />
+  <app-chat-typing-indicator [actors]="typing.slice(0, 4)" avatarPlacement="footer" />
+  <app-chat-typing-indicator
+    [actors]="typing"
+    avatarPlacement="none"
+    [overflow]="{ several: true }"
+  />
+</gallery-state>
+
+<gallery-state label="Failed runs: one line, a card with actions, a limit, an error of the page">
+  <div class="stack">
+    @for (item of failures; track item.key) {
+      <app-chat-notice [item]="item" [recovery]="recoveryOf(item)" [modelCatalog]="models" />
+    }
+    <openclaw-chat-run-failure-notice
+      title="The usage limit of this model is reached"
+      card
+      [actions]="[{ id: 'choose_model', run: nothing }]"
+      [waiting]="wait"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Welcome: suggestions of the agent">
+  <app-chat-welcome [options]="welcome" hint="Choose where to work." [composer]="composer" />
+  <ng-template #composer><div class="composer">Message editor</div></ng-template>
+</gallery-state>
+
+<gallery-state label="Welcome: recent sessions, no model">
+  <app-chat-welcome [options]="welcome" [preparedRecents]="recents" />
+  <app-chat-welcome [options]="withoutModel" />
+</gallery-state>
+
+<gallery-state label="Comments of a draft: a chip with a card; disabled; sent; sent without a text">
+  <div class="row">
+    <app-chat-selection-annotations class="draft" [attachments]="draft()" />
+    <app-chat-selection-annotations [attachments]="draft().slice(0, 1)" [disabled]="true" />
+    <app-comment-preview-chip class="sent" [count]="3">
+      <ol class="chat-comment-preview__list" role="list">
+        @for (item of draft(); track item.id) {
+          <li appCommentPreviewRow [comment]="item.selectionAnnotation!"></li>
+        }
+        <li class="chat-comment-preview__item muted">Loading…</li>
+      </ol>
+    </app-comment-preview-chip>
+  </div>
+  <openclaw-chat-sent-comments
+    [inline]="true"
+    [comments]="sentFiles"
+    [options]="{}"
+    [resolve]="resolveSent"
+    [fallback]="sentFallback"
+  />
+  <ng-template #sentFallback>A file that is no comment</ng-template>
+</gallery-state>
+
+<gallery-state label="The toolbar for selected text">
+  <div class="toolbar"><app-chat-selection-toolbar [request]="toolbar" /></div>
+</gallery-state>
+
+<gallery-state label="A chat: pins at the comments, the editor, the toolbar for a selection">
+  <section class="chat gallery-chat">
+    <openclaw-chat-comment-controller
+      paneId="gallery"
+      sessionKey="main"
+      [props]="controls()"
+      [visiblePin]="visiblePin"
+      [sourceBubbles]="sourceBubbles"
+    />
+    <div
+      #thread
+      class="chat-thread chat-thread--comment-pins gallery-thread"
+      (pointerup)="select($event)"
+    >
+      <div #content class="gallery-messages">
+        @for (message of messages; track message.id) {
+          <div
+            #bubble
+            class="chat-bubble gallery-bubble"
+            [attr.data-message-id]="message.id"
+            [attr.data-entry-id]="message.id"
+          >
+            <div class="chat-text">{{ message.text }}</div>
+          </div>
+        }
+      </div>
+      <openclaw-chat-comment-pins
+        #pins
+        sessionKey="main"
+        [transcript]="{ messageElements: { elements: elements() }, contentElement: content }"
+        [attachments]="draft()"
+      />
+    </div>
+  </section>
+</gallery-state>

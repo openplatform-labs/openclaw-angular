@@ -1,0 +1,70 @@
+<span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{
+  unavailable() ? name() + ": " + ("chat.attachments.previewUnavailable" | t) : ""
+}}</span>
+@if (unavailable()) {
+  <app-compact-attachment-card
+    kind="video"
+    [label]="label()"
+    [mimeType]="mimeType()"
+    [sizeBytes]="sizeBytes()"
+    [downloadHref]="downloadHref()"
+    [onExpand]="onFallbackExpand()"
+  />
+} @else {
+  <div
+    #card
+    class="chat-assistant-attachment-card chat-assistant-attachment-card--video"
+    [class.chat-assistant-attachment-card--loading]="loading()"
+    [appAttachmentContextCopy]="{ name: label(), href: downloadHref() }"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    [attr.data-openable]="opens() ? '' : null"
+    (click)="cardClicked($event)"
+  >
+    <app-attachment-card-header
+      kind="video"
+      visualMode="preview-with-favicon"
+      [label]="label()"
+      [mimeType]="mimeType()"
+      [sizeBytes]="sizeBytes()"
+      [downloadHref]="downloadHref()"
+      [downloadPending]="preview() && !downloadHref()"
+      [loading]="loading()"
+      [expandLabel]="'chat.mediaPlayer.openVideo' | t: { filename: label() }"
+      [onExpand]="opens()"
+    />
+    @if (preparing()) {
+      <div class="chat-media-preparing">
+        {{ "chat.mediaPlayer.preparing" | t }}
+      </div>
+    }
+    <div class="chat-assistant-video-frame" [hidden]="preparing()">
+      @if (loading()) {
+        <div class="chat-video-skeleton" role="status" [attr.aria-label]="'common.loading' | t">
+          <div class="chat-video-skeleton__controls" aria-hidden="true">
+            <svg [appIcon]="icons.play"></svg>
+            <span>0:00<span>/ 0:00</span></span>
+            <svg [appIcon]="icons.volume2"></svg>
+            <svg [appIcon]="icons.maximize"></svg>
+            <svg [appIcon]="icons.moreHorizontal"></svg>
+          </div>
+          <div class="chat-video-skeleton__timeline skeleton" aria-hidden="true"></div>
+        </div>
+      }
+      <video
+        #media
+        controls
+        [attr.aria-label]="name()"
+        [preload]="preview() || autoplay() ? 'auto' : 'metadata'"
+        [style.aspect-ratio]="ratio()"
+        (loadeddata)="playback.frameReady.set(true)"
+        (playing)="playback.frameReady.set(true)"
+        (emptied)="playback.frameReady.set(false)"
+        (loadedmetadata)="metadataLoaded(media)"
+        (ended)="playback.ended(media)"
+        (play)="playback.resumed(media)"
+        (seeking)="playback.seeking(media)"
+        (error)="playback.failed(media)"
+      ></video>
+    </div>
+  </div>
+}

@@ -1,0 +1,76 @@
+<section class="ocid-access__section" aria-labelledby="ocid-nodes">
+  <div class="ocid-access__header">
+    <h2 id="ocid-nodes">{{ onlyInvite() ? "Node join request" : "Nodes" }}</h2>
+    @if (!onlyInvite()) {
+      <cds-button size="sm" kind="tertiary" [disabled]="disabled()" (click)="select('new')"
+        >Add node</cds-button
+      >
+    }
+  </div>
+  @if (!onlyInvite()) {
+    <p class="ocid-access__hint">
+      Computers connected through OpenClaw ID. Removing only their pairing in Devices makes the next
+      pairing manual; it does not remove OpenClaw ID access.
+    </p>
+  }
+  <ul class="ocid-access__list">
+    @if (!onlyInvite()) {
+      @for (node of link().nodes ?? []; track node.peerKey) {
+        <li
+          appAccessNode
+          [node]="node"
+          [ownerDevices]="link().ownerDevices ?? []"
+          [reviewKey]="reviewKey()"
+          [disabled]="disabled()"
+          (remove)="remove.emit($event)"
+        ></li>
+      } @empty {
+        <li class="ocid-access__row ocid-access__empty">No nodes added yet.</li>
+      }
+    }
+    @for (invite of invites(); track invite.inviteId) {
+      <li class="ocid-access__row">
+        <div class="ocid-access__node-invite-info">
+          <strong>{{ invite.label }}</strong>
+          <p class="ocid-access__hint">
+            {{
+              invite.status === "pending"
+                ? "Waiting for your approval"
+                : "Invitation waiting for a node"
+            }}
+          </p>
+        </div>
+        <div class="ocid-access__actions">
+          <cds-button
+            size="sm"
+            kind="tertiary"
+            [disabled]="disabled()"
+            (click)="select(invite.inviteId)"
+            >Review node</cds-button
+          >
+          @if (canRevoke() && invite.status === "open") {
+            <cds-button
+              size="sm"
+              kind="tertiary"
+              [disabled]="disabled()"
+              (click)="revoke.emit(invite)"
+              >{{ "accessPage.revokeInvite" | t }}</cds-button
+            >
+          }
+        </div>
+      </li>
+    }
+  </ul>
+  @if (open()) {
+    <app-access-node-dialog
+      [invite]="selectedInvite()"
+      [error]="error()"
+      [disabled]="disabled()"
+      [canCreate]="canCreate()"
+      [create]="create()"
+      [decide]="decide()"
+      [created]="showCreated"
+      (closed)="close()"
+    />
+  }
+</section>

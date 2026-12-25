@@ -1,0 +1,78 @@
+/* .mcp-app-catalog in ui/src/styles/mcp-app-extensions.css. The buttons are Carbon's. */
+:host {
+  display: contents;
+}
+
+/* The sidebar has the look of these. */
+.nav-item {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.mcp-app-catalog {
+  margin-block-end: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  > h2 {
+    margin: 0 0 4px;
+    color: var(--text-strong);
+    font-size: var(--control-ui-text-lg);
+    font-weight: 600;
+  }
+
+  > .muted {
+    margin: 0;
+    color: var(--muted);
+  }
+}
+
+.mcp-app-catalog--compact {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mcp-app-catalog__entries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  padding-block: 8px;
+}
+
+.mcp-app-catalog__entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  max-width: 100%;
+}
+
+/* Its text stands under the texts above it. */
+.mcp-app-catalog__configure {
+  margin-inline-start: -16px;
+
+  @media (forced-colors: active) {
+    margin-inline-start: 0;
+  }
+}
+
+.mcp-app-catalog__name {
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  small {
+    display: block;
+    color: var(--muted);
+  }
+}
+
+button:is(:hover, :active):not(:disabled) .mcp-app-catalog__name small,
+button:disabled .mcp-app-catalog__name small {
+  color: inherit;
+}

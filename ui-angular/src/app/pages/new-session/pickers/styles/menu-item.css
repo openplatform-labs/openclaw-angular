@@ -1,0 +1,83 @@
+/* What a row has besides its text. From ui/src/styles/new-session.css. */
+app-session-menu-item {
+  display: block;
+  min-width: 0;
+
+  & + &,
+  app-cloud-profile-menu-item + app-cloud-profile-menu-item &,
+  .new-session-page__auto-device + & {
+    margin-block-start: var(--menu-item-gap);
+  }
+}
+
+app-session-menu-item + app-cloud-profile-menu-items app-session-menu-item {
+  margin-block-start: var(--menu-item-gap);
+}
+
+.new-session-page__environment-detail-trigger {
+  display: flex;
+  align-items: center;
+
+  > .session-menu__item {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.new-session-page__environment-option[aria-disabled="true"] {
+  cursor: default;
+}
+
+.new-session-page__selected-summary {
+  display: block;
+  min-width: 0;
+  margin-inline-start: 8px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-session-page__environment-option .session-menu__text:has(.new-session-page__selected-summary) {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.new-session-page__submenu-chevron {
+  display: flex;
+  flex: 0 0 14px;
+  color: var(--muted);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.new-session-page__touch-details {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .new-session-page__touch-details {
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}

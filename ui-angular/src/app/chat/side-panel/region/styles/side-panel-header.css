@@ -1,0 +1,118 @@
+/* From ui/src/styles/chat/side-panel.css. The tabs have the look of the shared tab strip. */
+.side-panel__header {
+  --rail-header-action-glyph-size: 15px;
+
+  padding-inline-start: 0;
+  border-bottom: 0;
+
+  .tabstrip {
+    padding-inline-start: 6px;
+    scroll-padding-inline: 6px;
+    scroll-snap-type: inline proximity;
+  }
+
+  .tabstrip-tab {
+    scroll-snap-align: start;
+  }
+
+  .tabstrip-tab__icon {
+    color: var(--muted);
+
+    .mcp-app-icon,
+    .tabstrip-tab__favicon {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: contain;
+    }
+
+    svg {
+      display: block;
+      width: 15px;
+      height: 15px;
+      stroke-width: 1.6px;
+    }
+  }
+
+  .tabstrip-tab[active] .tabstrip-tab__icon {
+    color: var(--icon-active, var(--text));
+  }
+}
+
+@media (forced-colors: active) {
+  .side-panel__header .tabstrip-tab[active] .tabstrip-tab__icon {
+    color: SelectedItemText;
+  }
+}
+
+.side-panel__header-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+
+  .side-panel-type-menu,
+  .tabstrip-new {
+    flex: none;
+  }
+}
+
+.side-panel__actions {
+  gap: 6px;
+  padding-inline-end: 4px;
+}
+
+.side-panel__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--rail-header-action-size);
+  height: var(--rail-header-action-size);
+  border-radius: var(--radius-md);
+  color: var(--rail-header-action-color);
+
+  &:is(:hover, :focus-visible) {
+    color: var(--rail-header-action-hover-color);
+  }
+
+  svg {
+    width: var(--rail-header-action-glyph-size);
+    height: var(--rail-header-action-glyph-size);
+  }
+}
+
+.sidebar-region--desktop {
+  .side-panel__actions {
+    gap: var(--desktop-side-action-gap, var(--rail-header-action-gap));
+  }
+
+  .side-panel__hosted-actions {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .side-panel__header--occupied {
+    padding-top: var(--rail-divider-size);
+    border-bottom: var(--rail-divider-size) solid var(--rail-divider-color);
+  }
+
+  .side-panel__frame-action:is(:hover, :focus-visible) {
+    --icon-button-color: var(--text);
+  }
+}
+
+/* The menu is in the top layer, outside of the header. */
+.side-panel-type-menu__panel {
+  width: max-content;
+  min-width: 0;
+  max-width: min(320px, calc(100vw - 24px));
+}
+
+.side-panel-type-menu__item {
+  font-size: calc(13px * var(--control-ui-text-scale));
+  white-space: nowrap;
+
+  & + .side-panel-type-menu__item {
+    margin-top: 1px;
+  }
+}

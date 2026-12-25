@@ -1,0 +1,220 @@
+@let view = editor();
+@if (lead()) {
+  <div class="config-lead">
+    @if (toolbar()) {
+      <div class="config-toolbar">
+        @if (view.modeOptions(); as options) {
+          <app-settings-segmented-buttons
+            [options]="options"
+            [value]="view.formMode()"
+            (valueChange)="view.setFormMode($event)"
+          />
+        }
+        @if (view.tabs().length > 0) {
+          <app-hub-tabs
+            id="config-sections"
+            [label]="'common.settingsSections' | t"
+            [tabs]="view.tabs()"
+            [active]="view.activeTab()?.value ?? null"
+            (tabSelect)="view.selectTab($event)"
+          />
+        }
+      </div>
+    }
+    @if (view.accordion(); as groups) {
+      <app-settings-group class="config-accordion-nav">
+        @for (group of groups; track group.id) {
+          <div class="config-accordion-group">
+            <button
+              appSettingsNavRow
+              info
+              class="config-accordion-group__header"
+              [label]="group.label"
+              [attr.aria-expanded]="group.expanded"
+              [attr.aria-controls]="group.panelId"
+              (navigate)="view.selectSection(group.headerSection)"
+            ></button>
+            <div
+              class="config-accordion-group__items"
+              [id]="group.panelId"
+              [hidden]="!group.expanded"
+            >
+              @for (section of group.sections; track section.key) {
+                @let active = section.key === view.form().activeSection;
+                <button
+                  data-settings-info
+                  type="button"
+                  class="settings-row settings-row--nav config-accordion-group__item"
+                  [class.config-accordion-group__item--active]="active"
+                  [attr.aria-current]="active ? 'true' : null"
+                  (click)="view.selectSection(section.key)"
+                >
+                  <span class="settings-row__text"
+                    ><span class="settings-row__title">{{ section.label }}</span></span
+                  >
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </app-settings-group>
+    }
+    @if (view.channelPicker(); as picker) {
+      <div class="config-toolbar">
+        <div class="config-toolbar__field">
+          <span aria-hidden="true">{{ "configView.channelSettings" | t }}</span>
+          <app-settings-select
+            [label]="'configView.channelSettings' | t"
+            [options]="picker.options"
+            [value]="picker.value"
+            (valueChange)="view.selectChannel($event)"
+          />
+        </div>
+      </div>
+    }
+    @if (view.validityWarning()) {
+      <app-inline-alert
+        class="config-validity-warning"
+        tone="warning"
+        dismissible
+        [dismissLabel]="'configView.dismissWarning' | t"
+        (dismiss)="view.dismissValidityWarning()"
+        >{{ "configView.invalidConfig" | t }}</app-inline-alert
+      >
+    }
+  </div>
+}
+<div
+  #content
+  id="config-section-panel"
+  class="config-content"
+  tabindex="-1"
+  [attr.role]="view.panel().role"
+  [attr.aria-label]="view.panel().label"
+  [attr.aria-labelledby]="view.panel().labelledBy"
+  [attr.aria-busy]="view.panel().busy ? 'true' : null"
+>
+  @let read = view.readiness();
+  @switch (read.kind) {
+    @case ("ready") {
+      @switch (view.body()) {
+        @case ("appearance") {
+          <app-config-section name="appearance" />
+        }
+        @case ("notifications") {
+          <app-config-section name="notifications" />
+        }
+        @case ("raw") {
+          <app-raw-editor [editor]="view" />
+        }
+        @case ("form") {
+          <ng-container [ngTemplateOutlet]="formBody" />
+        }
+      }
+    }
+    @case ("error") {
+      <div class="config-content-callout">
+        <app-inline-alert tone="danger">
+          {{ read.message }}
+          @if (read.retry; as retryRead) {
+            <cds-button
+              #retryButton
+              data-alert-action
+              size="sm"
+              kind="tertiary"
+              (click)="retry(retryRead)"
+              >{{ "common.retry" | t }}<span class="sr-only"> {{ "nav.settings" | t }}</span>
+            </cds-button>
+          }
+        </app-inline-alert>
+      </div>
+    }
+    @case ("loading") {
+      <ng-container [ngTemplateOutlet]="loading" />
+    }
+    @default {
+      <app-settings-empty live [message]="read.message" />
+    }
+  }
+  @if (view.issues().length > 0) {
+    <div class="config-content-callout">
+      <app-inline-alert tone="danger">
+        @if (json.component(); as component) {
+          <ng-container
+            [ngComponentOutlet]="component"
+            [ngComponentOutletInputs]="{ value: view.issues() }"
+          />
+        } @else {
+          <pre class="code-block">{{ issueText() }}</pre>
+        }
+      </app-inline-alert>
+    </div>
+  }
+</div>
+
+<ng-template #formBody>
+  @if (view.unsupported(); as unsupported) {
+    <div class="config-content-callout">
+      <app-inline-alert tone="info">
+        {{ unsupported.before }}
+        @for (path of unsupported.paths; track path) {
+          <code>{{ path }}</code>{{ $last ? "" : ", " }}
+        }
+        {{ unsupported.after }} {{ unsupported.more }}
+        @if (view.openRaw(); as openRaw) {
+          <cds-button data-alert-action size="sm" kind="tertiary" (click)="openRaw()">{{
+            "configView.openRawEditor" | t
+          }}</cds-button>
+        }
+      </app-inline-alert>
+    </div>
+  }
+  @if (view.appearanceAboveForm()) {
+    <app-config-section name="appearance" />
+  }
+  @let schema = view.schemaState();
+  @if (schema.kind === "loading") {
+    <ng-container [ngTemplateOutlet]="loading" />
+  } @else {
+    @if (schema.message; as message) {
+      <div class="config-content-callout">
+        <app-inline-alert tone="danger">
+          {{ message }}
+          <cds-button
+            data-alert-action
+            size="sm"
+            kind="tertiary"
+            [disabled]="schema.kind === 'error' ? schema.retrying : schema.refreshing"
+            (click)="view.retrySchema()"
+            >{{ "common.retry" | t }}</cds-button
+          >
+        </app-inline-alert>
+      </div>
+    }
+    @if (schema.kind === "ready") {
+      <span class="sr-only" role="status">{{
+        schema.refreshing ? ("common.loading" | t) : ""
+      }}</span>
+      @if (frame(); as name) {
+        <app-config-section [name]="name" />
+      } @else {
+        <app-config-section name="form" [inputs]="formInputs()" />
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #loading>
+  @if (view.form().embedded) {
+    <app-settings-page>
+      <app-settings-section [heading]="view.form().sectionTitle ?? ''">
+        <app-settings-skeleton [rows]="2" />
+      </app-settings-section>
+    </app-settings-page>
+  } @else {
+    <div class="config-loading" aria-busy="true">
+      <app-spinner class="config-loading__spinner" [size]="20" />
+      <span>{{ "common.loading" | t }}</span>
+    </div>
+  }
+</ng-template>

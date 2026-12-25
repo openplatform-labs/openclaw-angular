@@ -1,0 +1,102 @@
+<div class="stack">
+  @for (panel of panels; track panel.label) {
+    <gallery-state [label]="panel.label">
+      <app-composer-question-dock [panel]="panel.props()" />
+    </gallery-state>
+  }
+
+  <gallery-state label="Answers: given, skipped, expired, on another device, secret">
+    <div class="column">
+      @for (prompt of settled; track prompt.id) {
+        <app-chat-question-summary [prompt]="prompt" />
+      }
+    </div>
+  </gallery-state>
+  <gallery-state
+    label="A question that can wait: asked, queued, not sent, saved, archived, dismissed"
+  >
+    <div class="column">
+      @for (item of optional(); track $index) {
+        <app-async-question-summary
+          [questions]="item.questions"
+          [presentation]="item.presentation"
+        />
+      }
+    </div>
+  </gallery-state>
+
+  <gallery-state label="Approval in the conversation">
+    <app-chat-inline-approval [approval]="approval" />
+  </gallery-state>
+  <gallery-state label="Approval in the composer of a phone">
+    <app-chat-inline-approval composer [approval]="phoneApproval" />
+  </gallery-state>
+
+  @for (state of permissions; track state.label) {
+    <gallery-state [label]="state.label">
+      <ng-container
+        *ngComponentOutlet="permissionCard; inputs: state.inputs; injector: state.injector"
+      />
+    </gallery-state>
+  }
+
+  @for (state of signIns; track state.label) {
+    <gallery-state [label]="state.label">
+      <ng-container
+        *ngComponentOutlet="signInCard; inputs: signInInputs; injector: state.injector"
+      />
+    </gallery-state>
+  }
+
+  <gallery-state label="Tools that a person may use; without a connection">
+    <div class="column narrow">
+      <app-chat-session-tool-grants
+        person="guest"
+        name="Noah"
+        [grants]="grants"
+        [onRevoke]="noop"
+        [onClearGrants]="clearGrants"
+      />
+      <app-chat-session-tool-grants
+        person="guest"
+        name="Noah"
+        disabledReason="Connect to the Gateway to change this."
+        [grants]="grants"
+        [onRevoke]="noop"
+      />
+    </div>
+  </gallery-state>
+  <gallery-state label="Access of the people that a message invites">
+    <app-chat-invite-access
+      text="@Noah @Alexandra Katharina von Hohenberg"
+      [mentions]="mentions()"
+      [options]="inviteOptions"
+      (mentionsChange)="mentions.set($event)"
+    />
+  </gallery-state>
+
+  @for (state of goals; track state.label) {
+    <gallery-state [label]="state.label">
+      <app-composer-goal [card]="state.card" />
+    </gallery-state>
+  }
+  <gallery-state label="The composer writes a goal; it is being saved">
+    <div class="column">
+      <app-goal-composer-mode [mode]="goalMode" />
+      <app-goal-composer-mode [mode]="goalModePending" />
+    </div>
+  </gallery-state>
+
+  @for (state of tasks; track state.label) {
+    <gallery-state [label]="state.label">
+      <app-composer-task-card [slot]="state.slot" />
+    </gallery-state>
+  }
+
+  <gallery-state label="Progress above the composer: loading, shown">
+    <div class="column">
+      <app-composer-progress-slot progress="loading" />
+      <app-composer-progress-slot [progress]="progress" />
+    </div>
+  </gallery-state>
+</div>

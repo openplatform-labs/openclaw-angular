@@ -1,0 +1,130 @@
+<ng-template #icon let-row>
+  <app-mcp-app-icon [icons]="icons(row)" />
+</ng-template>
+
+@if (visible()) {
+  @if (surface() === "sidebar") {
+    @for (row of rows(); track row.key) {
+      <button
+        type="button"
+        class="nav-item"
+        [title]="row.server.label"
+        [disabled]="!catalog().available()"
+        (click)="open(row.server, row.entry)"
+      >
+        <span class="nav-item__icon">
+          <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: row }" />
+        </span>
+        <span class="nav-item__text">{{ row.entry.title }}</span>
+      </button>
+    }
+  } @else {
+    <section class="mcp-app-catalog" [class.mcp-app-catalog--compact]="compact()">
+      @if (compact()) {
+        <button
+          appButton
+          type="button"
+          kind="ghost"
+          [icon]="puzzle"
+          [attr.aria-expanded]="expanded()"
+          (click)="toggle()"
+        >
+          {{ (surface() === "file" ? "mcpApp.openWith" : "mcpApp.threadApps") | t }}
+        </button>
+      } @else {
+        <h2>{{ "mcpApp.catalogTitle" | t }}</h2>
+        <p class="muted">{{ "mcpApp.catalogDescription" | t }}</p>
+      }
+      @if (!compact() || expanded()) {
+        <div class="mcp-app-catalog__entries">
+          <app-mcp-app-discovery-status
+            retryable
+            [request]="catalog().request()"
+            [emptyMessage]="rows().length ? undefined : ('mcpApp.empty' | t)"
+            [retryDisabled]="!catalog().available()"
+            (retry)="refresh()"
+          />
+          @for (row of rows(); track row.key) {
+            <div class="mcp-app-catalog__entry">
+              <button
+                appButton
+                type="button"
+                kind="tertiary"
+                [disabled]="!catalog().available()"
+                (click)="open(row.server, row.entry)"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="icon"
+                  [ngTemplateOutletContext]="{ $implicit: row }"
+                />
+                <span class="mcp-app-catalog__name">
+                  <strong>{{ row.entry.title }}</strong>
+                  <small>{{ row.server.label }}</small>
+                </span>
+              </button>
+              @if (quickAction(row); as title) {
+                <button
+                  appButton
+                  type="button"
+                  kind="ghost"
+                  [disabled]="!catalog().available()"
+                  (click)="open(row.server, row.entry, { quickAction: true })"
+                >
+                  {{ title }}
+                </button>
+              }
+              @if (row.server.settings) {
+                <button
+                  appButton
+                  type="button"
+                  kind="ghost"
+                  [attr.aria-label]="('mcpApp.settings' | t) + ': ' + row.entry.title"
+                  [disabled]="!catalog().available()"
+                  (click)="open(row.server, row.entry, { settings: true })"
+                >
+                  {{ "mcpApp.settings" | t }}
+                </button>
+              }
+            </div>
+          }
+          @for (server of settings(); track server.serverName) {
+            <button
+              appButton
+              type="button"
+              kind="tertiary"
+              [disabled]="!catalog().available()"
+              (click)="openSettings(server)"
+            >
+              {{ server.label }} · {{ "mcpApp.settings" | t }}
+            </button>
+          }
+          @for (plugin of catalog().snapshot().onboarding; track plugin.pluginId) {
+            <button
+              appButton
+              type="button"
+              kind="tertiary"
+              [disabled]="onboarding() || !catalog().available()"
+              (click)="onboard(plugin.pluginId)"
+            >
+              {{ "mcpApp.onboarding" | t }} · {{ plugin.title }}
+            </button>
+          }
+          @if (!compact()) {
+            <button
+              appButton
+              class="mcp-app-catalog__configure"
+              type="button"
+              kind="ghost"
+              (click)="configure()"
+            >
+              {{ "mcpApp.configure" | t }}
+            </button>
+          }
+        </div>
+      }
+      @if (currentOperation(); as operation) {
+        <app-mcp-app-operation-error [result]="operation.result" />
+      }
+    </section>
+  }
+}

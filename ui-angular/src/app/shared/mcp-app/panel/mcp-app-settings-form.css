@@ -1,0 +1,99 @@
+/* .mcp-app-settings in ui/src/styles/mcp-app-extensions.css, with the look of Carbon's fields. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.mcp-app-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
+
+  > button {
+    align-self: flex-start;
+  }
+}
+
+.muted,
+small {
+  margin: 0;
+  color: var(--muted);
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+legend {
+  padding-inline: 4px;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.mcp-app-settings__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  > button {
+    align-self: flex-start;
+  }
+}
+
+:is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--field-padding-inline);
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+  background:
+    linear-gradient(var(--cds-field), var(--cds-field)) padding-box,
+    linear-gradient(
+        to bottom,
+        var(--cds-border-subtle) calc(100% - 4px),
+        var(--cds-border-strong) 100%
+      )
+      border-box;
+  color: var(--cds-text-primary);
+  font: inherit;
+  font-size: var(--field-font-size);
+
+  &:disabled {
+    background: var(--cds-field);
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  &:user-invalid:not(:focus-visible) {
+    outline: 2px solid var(--cds-support-error);
+    outline-offset: -2px;
+  }
+}
+
+/* The browser adds 4px before the text of a select. */
+select {
+  padding-inline-start: calc(var(--field-padding-inline) - 4px);
+}
+
+@media (forced-colors: active) {
+  :is(input, select) {
+    border-color: FieldText;
+  }
+}

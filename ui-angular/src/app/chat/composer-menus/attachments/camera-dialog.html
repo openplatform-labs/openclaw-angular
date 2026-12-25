@@ -1,0 +1,92 @@
+@if (view(); as view) {
+  <openclaw-modal-dialog
+    width="640px"
+    [label]="view.title"
+    [initialFocus]="cancelButton"
+    (modalCancel)="camera().close()"
+  >
+    <div class="oc-dialog chat-camera">
+      <openclaw-dialog-header
+        [title]="view.title"
+        [description]="view.hint"
+        (closeRequest)="camera().close()"
+      />
+      <div class="oc-dialog__body">
+        <div class="chat-camera__preview" [attr.aria-busy]="view.busy ? 'true' : 'false'">
+          @if (view.photoUrl; as photo) {
+            <img [src]="photo" [alt]="'chat.camera.photoAlt' | t" />
+          } @else {
+            <video
+              #video
+              autoplay
+              [muted]="true"
+              playsinline
+              [attr.aria-label]="'chat.composer.cameraPreview' | t"
+            ></video>
+          }
+          @if (view.notice; as notice) {
+            <div class="chat-camera__notice" [attr.role]="notice.role">
+              <svg [appIcon]="icons.camera"></svg>
+              @if (notice.role === "alert") {
+                <strong>{{ notice.title }}</strong>
+              }
+              <p>{{ notice.text }}</p>
+            </div>
+          }
+        </div>
+        @if (view.cameras.length > 0) {
+          <cds-select
+            class="chat-camera__selector"
+            size="md"
+            [labelText]="'chat.composer.cameraInput' | t"
+            [disabled]="!view.canChooseCamera"
+            [value]="selectedCamera()"
+            (valueChange)="camera().chooseCamera($event)"
+          >
+            @for (choice of view.cameras; track choice.id) {
+              <cds-select-item [value]="choice.id" [label]="choice.label">{{
+                choice.label
+              }}</cds-select-item>
+            }
+          </cds-select>
+        }
+      </div>
+      <openclaw-modal-actions class="oc-dialog__footer chat-camera__actions">
+        <span class="chat-camera__alternatives">
+          @for (action of view.alternatives; track action.label) {
+            <button
+              appButton
+              type="button"
+              kind="ghost"
+              [icon]="action.icon ? icons[action.icon] : undefined"
+              [disabled]="action.disabled"
+              (click)="action.run()"
+            >
+              {{ action.label }}
+            </button>
+          }
+        </span>
+        <span class="chat-camera__decision">
+          <button
+            #cancel
+            appButton
+            type="button"
+            kind="secondary"
+            [disabled]="view.secondary.disabled"
+            (click)="view.secondary.run()"
+          >
+            {{ view.secondary.label }}
+          </button>
+          <button
+            appButton
+            type="button"
+            [disabled]="view.primary.disabled"
+            (click)="view.primary.run()"
+          >
+            {{ view.primary.label }}
+          </button>
+        </span>
+      </openclaw-modal-actions>
+    </div>
+  </openclaw-modal-dialog>
+}

@@ -1,0 +1,139 @@
+@let current = setup();
+@let found = result();
+@let shell = native();
+@if (current.supported && !current.dismissed) {
+  <section class="custodian-setup" [attr.aria-label]="'custodian.autoSetup.title' | t">
+    <div class="custodian-setup__heading">
+      <h2>{{ title() }}</h2>
+      <button
+        appIconButton
+        class="custodian__nudge-dismiss"
+        [size]="28"
+        [icon]="close"
+        [label]="'common.dismiss' | t"
+        (click)="dismiss()"
+      ></button>
+    </div>
+    @if (checking()) {
+      <p class="custodian-setup__progress" role="status">
+        <app-spinner [size]="16" />
+        {{ "custodian.autoSetup.verifying" | t }}
+      </p>
+    }
+    @if (!current.pending && found) {
+      @if (found.selected?.shared) {
+        <p>{{ "custodian.autoSetup.sharedCodexLogin" | t }}</p>
+        @if (found.separateSignIn) {
+          <cds-button size="md" kind="tertiary" [disabled]="busy()" (click)="actions().signIn()">{{
+            "custodian.autoSetup.separateLogin" | t
+          }}</cds-button>
+        }
+      }
+      @if (!current.ready) {
+        @if (found.signIn && !busy()) {
+          <cds-button size="md" (click)="actions().signIn()">{{
+            "custodian.autoSetup.signIn" | t
+          }}</cds-button>
+        }
+        @if (found.attempts.length > 0) {
+          <ul class="custodian-setup__attempts">
+            @for (attempt of found.attempts; track $index) {
+              <li>
+                <strong>{{ attempt.label }}:</strong> {{ attempt.error }}
+              </li>
+            }
+          </ul>
+        }
+      }
+      @if (found.status === "unavailable") {
+        <p>{{ "custodian.autoSetup.unavailableBody" | t }}</p>
+        @if (shell?.openAiSetup; as open) {
+          <cds-button size="md" kind="tertiary" (click)="open()">{{
+            "custodian.autoSetup.nativeSetup" | t
+          }}</cds-button>
+        } @else {
+          <p>{{ "custodian.autoSetup.commandHint" | t }} <code>openclaw onboard</code></p>
+        }
+      }
+    }
+    @if (found && found.alternatives.length > 0) {
+      <div class="custodian-setup__alternatives">
+        <h3>{{ "custodian.autoSetup.alternatives" | t }}</h3>
+        <div class="custodian-setup__actions">
+          @for (candidate of found.alternatives; track $index) {
+            <cds-button
+              size="md"
+              kind="tertiary"
+              [attr.title]="candidate.detail"
+              [disabled]="busy()"
+              (click)="activate(candidate)"
+              >{{ candidate.label }}</cds-button
+            >
+          }
+        </div>
+      </div>
+    }
+    @if (current.wizard.state.phase === "starting") {
+      <p role="status">{{ "custodian.autoSetup.startingSignIn" | t }}</p>
+    }
+    @if (signInProblem(); as problem) {
+      <p class="custodian-setup__error" role="alert">{{ problem }}</p>
+    }
+    @if (signInStep(); as asked) {
+      <div class="custodian-setup__wizard">
+        @if (asked.title) {
+          <h3>{{ asked.title }}</h3>
+        }
+        @if (asked.validationError) {
+          <p id="custodian-setup-validation" class="custodian-setup__error" role="alert">
+            {{ asked.validationError }}
+          </p>
+        }
+        <app-step-controls
+          inputId="custodian-setup-sign-in"
+          [step]="asked.step"
+          [value]="asked.value"
+          [busy]="actions().answering() || asked.busy"
+          [externalAuthInput]="asked.externalAuthInput ?? false"
+          [validationErrorId]="asked.validationError ? 'custodian-setup-validation' : undefined"
+          [leading]="cancel"
+          (valueChange)="setAnswer($event)"
+          (answer)="actions().answer($event)"
+        />
+      </div>
+    }
+    <ng-template #cancel>
+      <cds-button
+        class="custodian-setup__cancel"
+        size="md"
+        kind="ghost"
+        [disabled]="actions().cancelling()"
+        (click)="actions().cancel()"
+        >{{ "custodian.cancel" | t }}</cds-button
+      >
+    </ng-template>
+    @if (current.error) {
+      <div class="custodian-setup__error" role="alert">
+        <p>{{ current.error }}</p>
+        <cds-button size="md" kind="tertiary" [disabled]="busy()" (click)="actions().retry()">{{
+          "common.retry" | t
+        }}</cds-button>
+      </div>
+    }
+    @if (shell?.openGateways || shell?.reviewPermissions) {
+      <div class="custodian-setup__actions custodian-setup__native-actions">
+        @if (shell?.openGateways; as open) {
+          <cds-button size="md" kind="ghost" (click)="open()">{{
+            "custodian.autoSetup.differentGateway" | t
+          }}</cds-button>
+        }
+        @if (shell?.reviewPermissions; as open) {
+          <cds-button size="md" kind="ghost" (click)="open()">{{
+            "custodian.autoSetup.reviewPermissions" | t
+          }}</cds-button>
+        }
+      </div>
+    }
+    <p class="custodian-setup__safety">{{ "custodian.autoSetup.safety" | t }}</p>
+  </section>
+}

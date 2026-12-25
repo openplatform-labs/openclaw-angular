@@ -1,0 +1,100 @@
+openclaw-chat-video-player {
+  display: contents;
+}
+
+.chat-assistant-video-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--bg);
+
+  &[hidden] {
+    display: none;
+  }
+
+  & video {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    margin: 0;
+    object-fit: contain;
+    opacity: 1;
+    background: var(--bg);
+  }
+}
+
+/* The outline of the controls that the browser draws. */
+.chat-video-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--media-bg, var(--bg));
+  color: var(--muted);
+}
+
+/* A file that is there at once shows no outline. */
+.chat-video-skeleton,
+.chat-assistant-attachment-card--video.chat-assistant-attachment-card--loading
+  .chat-assistant-attachment-card__header {
+  animation: fade-in 0s 150ms backwards;
+}
+
+.chat-assistant-attachment-card--video.chat-assistant-attachment-card--loading {
+  & video {
+    opacity: 0;
+  }
+
+  & .chat-assistant-attachment-card__separator,
+  & .skeleton > svg {
+    visibility: hidden;
+  }
+
+  & .skeleton {
+    color: transparent;
+    background: var(--skeleton-base, var(--bg-muted));
+  }
+}
+
+.chat-video-skeleton__controls {
+  position: absolute;
+  inset: auto 0 24px;
+  display: grid;
+  grid-template-columns: 48px 1fr repeat(3, 48px);
+  height: 48px;
+  place-items: center;
+  letter-spacing: normal;
+  font:
+    14px / 48px Roboto-Regular,
+    Roboto,
+    sans-serif;
+
+  & > span {
+    display: flex;
+    gap: 4px;
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  & > svg:last-child {
+    transform: rotate(90deg);
+  }
+}
+
+.chat-video-skeleton__timeline {
+  position: absolute;
+  inset: auto 16px 20px;
+  height: 4px;
+}

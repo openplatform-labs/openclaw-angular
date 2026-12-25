@@ -1,0 +1,25 @@
+/* From ui/src/styles/plugins.css. The sizes are those of the text that takes their place. */
+.plugin-catalog-detail__back {
+  width: 180px;
+  height: 18px;
+  margin-bottom: -8px;
+  border-radius: var(--radius-sm);
+}
+
+.plugin-catalog-detail__loading-title {
+  width: min(420px, 65%);
+  height: 28px;
+}
+
+.plugin-catalog-detail__loading-publisher {
+  width: min(220px, 45%);
+  height: 18px;
+  margin-top: 8px;
+}
+
+@media (forced-colors: active) {
+  .plugin-catalog-detail--loading .skeleton {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+}

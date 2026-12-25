@@ -1,0 +1,177 @@
+<div [id]="targetId">
+  <app-settings-section [heading]="'profilePage.identity.title' | t">
+    @if (profile(); as profile) {
+      <app-settings-section-help
+        data-section-action
+        id="settings-profile-identity-help"
+        [section]="'profilePage.identity.title' | t"
+      >
+        <p>
+          <strong>{{ "profilePage.identity.avatar" | t }}</strong>
+          {{ "profilePage.identity.avatarDescription" | t }}
+        </p>
+        @if (!store.isOwner()) {
+          <p>
+            <strong>{{ "profilePage.identity.linkedEmails" | t }}</strong>
+            {{ "profilePage.identity.linkedEmailsDescription" | t }}
+          </p>
+          <p>
+            <strong>{{ "profilePage.discord.title" | t }}</strong>
+            {{ "profilePage.discord.description" | t }}
+          </p>
+        }
+        <p>
+          <strong>{{ "profilePage.identity.githubAccount" | t }}</strong>
+          {{
+            (store.isOwner()
+              ? "profilePage.identity.ownerGithubDescription"
+              : "profilePage.identity.githubAccountDescription"
+            ) | t
+          }}
+          @if (!profile.githubIdentity) {
+            {{ "profilePage.identity.githubUnavailableDescription" | t }}
+          }
+        </p>
+      </app-settings-section-help>
+    }
+
+    @if (profile(); as profile) {
+      @if (store.writeRequired()) {
+        <app-settings-row info [label]="'profilePage.identity.writeRequired' | t" />
+      }
+
+      <app-settings-row
+        class="profile-avatar-row"
+        setting="profile.avatar"
+        [label]="'profilePage.identity.avatar' | t"
+        [description]="'profilePage.identity.avatarLimits' | t"
+      >
+        <span class="identity-avatar-control">
+          @if (store.avatar()?.preview; as preview) {
+            <img
+              class="viewer-avatar viewer-avatar--profile"
+              [src]="preview"
+              [alt]="'profilePage.identity.avatar' | t"
+            />
+          } @else if (person(); as person) {
+            <openclaw-viewer-avatar variant="profile" [user]="person" />
+          }
+          @if (store.showAvatarUpload()) {
+            <button
+              appButton
+              type="button"
+              kind="tertiary"
+              [busy]="store.busy() === 'avatar'"
+              [disabled]="store.busy() !== null && store.busy() !== 'avatar'"
+              [attr.aria-label]="
+                store.busy() === 'avatar' ? ('profilePage.identity.processingAvatar' | t) : null
+              "
+              (click)="file.click()"
+            >
+              {{ "profilePage.identity.chooseAvatar" | t }}
+            </button>
+            <input
+              #file
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              hidden
+              [disabled]="store.busy() !== null"
+              (change)="upload(file)"
+            />
+          }
+        </span>
+      </app-settings-row>
+
+      <app-settings-row
+        setting="profile.displayName"
+        [label]="'profilePage.identity.displayName' | t"
+        [description]="'profilePage.identity.displayNameDescription' | t"
+      >
+        <form class="identity-name-control" (submit)="save($event)">
+          <cds-text-input
+            hideLabel
+            size="sm"
+            autocomplete="off"
+            [label]="'profilePage.identity.displayName' | t"
+            [maxCount]="256"
+            [value]="store.displayName()"
+            [disabled]="!store.canEditName()"
+            [readonly]="store.busy() === 'display-name'"
+            (valueChange)="store.setDisplayName($event)"
+            (keydown.enter)="saveOnEnter($event)"
+          />
+          <button
+            appButton
+            type="submit"
+            kind="tertiary"
+            [busy]="store.busy() === 'display-name'"
+            [disabled]="!store.canSaveName() && store.busy() !== 'display-name'"
+            [attr.aria-label]="store.busy() === 'display-name' ? ('common.saving' | t) : null"
+          >
+            {{ "common.save" | t }}
+          </button>
+        </form>
+      </app-settings-row>
+
+      @if (profile.ssoEmail; as email) {
+        <app-settings-row info [label]="'profilePage.identity.ssoEmail' | t">
+          <span class="identity-account">{{ email }}</span>
+        </app-settings-row>
+      }
+      @if (!store.isOwner()) {
+        @if (profile.emails.length > 0) {
+          <app-settings-row
+            info
+            [label]="'profilePage.identity.linkedEmails' | t"
+            [description]="'profilePage.identity.linkedEmailsDescription' | t"
+          >
+            <span class="identity-emails">
+              @for (email of profile.emails; track email) {
+                <span class="identity-account">{{ email }}</span>
+              }
+            </span>
+          </app-settings-row>
+        }
+        <app-discord-identity />
+      }
+      <app-settings-row info [label]="'profilePage.identity.githubAccount' | t">
+        <span data-row-description class="settings-row__meta">
+          @if (profile.githubIdentity; as github) {
+            <app-settings-status kind="ok" [label]="'profilePage.identity.githubVerified' | t" />
+            <a
+              class="identity-account identity-github-login"
+              [href]="github.profileUrl"
+              [target]="linkTarget"
+              [rel]="linkRel"
+              [title]="'@' + github.login"
+              >&#64;{{ github.login }}</a
+            >
+          } @else {
+            <app-settings-status
+              kind="muted"
+              [label]="'profilePage.identity.githubUnavailable' | t"
+            />
+            <span>{{ "profilePage.identity.githubSetup" | t }}</span>
+          }
+        </span>
+      </app-settings-row>
+      @if (!store.isOwner()) {
+        <app-openclaw-id-identity />
+        <app-channel-accounts />
+      }
+      <!-- The page itself says that the profile could not be read. -->
+      <app-profile-error-row [message]="store.readFailed() ? null : store.identityError()" />
+    } @else if (store.identityPhase() === "loading") {
+      <app-settings-skeleton [label]="'profilePage.identity.loading' | t" [rows]="2" />
+    } @else {
+      <app-settings-empty
+        [message]="
+          (store.identityPhase() === 'unidentified'
+            ? 'profilePage.identity.unidentified'
+            : 'profilePage.identity.profileUnavailable'
+          ) | t
+        "
+      />
+    }
+  </app-settings-section>
+</div>

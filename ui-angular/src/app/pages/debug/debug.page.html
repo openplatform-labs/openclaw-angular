@@ -1,0 +1,65 @@
+<app-settings-page-header [heading]="'tabs.debug' | t" />
+<app-settings-workspace>
+  <app-settings-page wide>
+    <app-settings-section [heading]="'debug.snapshotsTitle' | t">
+      <span data-section-description class="debug-read-feedback">
+        @if (store.error(); as error) {
+          <span role="alert">
+            <app-settings-status kind="danger" [label]="'common.failed' | t" />
+            {{ error }}
+          </span>
+        } @else {
+          {{ "debug.snapshotsSubtitle" | t }}
+        }
+      </span>
+      <button
+        appButton
+        data-section-action
+        type="button"
+        kind="tertiary"
+        [busy]="store.pending()"
+        [disabled]="!store.connected()"
+        (click)="store.refresh()"
+      >
+        {{ "common.refresh" | t }}
+      </button>
+      @if (store.offline()) {
+        <app-settings-row info [description]="'debug.offlineSnapshots' | t">
+          <app-settings-status data-row-label kind="muted" [label]="'common.offline' | t" />
+        </app-settings-row>
+      }
+      @for (snapshot of snapshots(); track snapshot.id) {
+        <app-settings-row info stacked [label]="snapshot.title">
+          <app-json-view [label]="snapshot.title" [value]="snapshot.value" />
+        </app-settings-row>
+      }
+    </app-settings-section>
+
+    <app-debug-lanes />
+    <app-debug-rpc />
+
+    <app-settings-section
+      [heading]="'debug.modelsTitle' | t"
+      [description]="'debug.modelsSubtitle' | t"
+    >
+      <div class="settings-row settings-row--stacked" data-settings-info>
+        <app-json-view #models [label]="'debug.modelsTitle' | t" [value]="store.data().models" />
+      </div>
+    </app-settings-section>
+
+    <app-settings-section
+      [heading]="'debug.eventLogTitle' | t"
+      [description]="'debug.eventLogSubtitle' | t"
+    >
+      @for (entry of store.events(); track entry) {
+        <app-settings-row info stacked [label]="entry.event" [description]="eventTime(entry.ts)">
+          @if (entry.payload !== null && entry.payload !== undefined) {
+            <app-json-view [label]="entry.event" [value]="entry.payload" />
+          }
+        </app-settings-row>
+      } @empty {
+        <app-settings-empty [message]="'debug.noEvents' | t" />
+      }
+    </app-settings-section>
+  </app-settings-page>
+</app-settings-workspace>

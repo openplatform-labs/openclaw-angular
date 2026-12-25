@@ -1,0 +1,76 @@
+/* From ui/src/styles/chat/mobile-host.css: scroll bars and page margins in the sheet. */
+.sidebar-region--mobile-host {
+  .chat-mobile-host,
+  .chat-mobile-host * {
+    --scrollbar-thumb: transparent;
+    --scrollbar-thumb-near: transparent;
+    --scrollbar-thumb-hover: transparent;
+
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+  }
+
+  .chat-mobile-host
+    :is(
+      .chat-mobile-host__page,
+      .chat-panel-launcher-mobile,
+      .chat-workspace-mobile__scroll,
+      .chat-subagents-mobile,
+      .chat-processes__list,
+      .chat-processes__output,
+      .session-diff-mobile__scroll,
+      .sidebar-file-view .cm-scroller,
+      .sidebar-file-view__markdown-scroll,
+      .sidebar-file-view__markdown,
+      .sidebar-image-view__canvas,
+      .lr-content,
+      .lr-diff,
+      .bp-viewport
+    ) {
+    scrollbar-gutter: stable;
+  }
+
+  .chat-mobile-host :is(:hover, :focus-within, [data-mobile-scrolling]) {
+    --scrollbar-thumb: color-mix(in srgb, var(--muted) 32%, transparent);
+    --scrollbar-thumb-near: var(--scrollbar-thumb);
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 64%, transparent);
+
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  .chat-mobile-host__page:is(
+    [data-mobile-page="people"],
+    [data-mobile-page="sharing"],
+    [data-mobile-page="session-access"],
+    [data-mobile-page="task-progress"]
+  ) {
+    padding: var(--mobile-content-inset) var(--mobile-content-inset) 24px;
+    scroll-padding-block: 12px 24px;
+  }
+
+  /* The menu of a group of sessions, which opens as a sheet of its own. */
+  > .chat-mobile-host[data-mobile-page="session-group"] {
+    max-height: calc(100% - env(safe-area-inset-top));
+    padding-top: 4px;
+
+    .chat-mobile-host__header {
+      padding: 6px 16px 10px;
+    }
+
+    .chat-mobile-host__grabber {
+      flex-basis: 14px;
+
+      span {
+        transform: none;
+      }
+    }
+
+    .chat-mobile-host__title {
+      text-align: center;
+    }
+
+    .chat-mobile-host__page {
+      scrollbar-gutter: auto;
+    }
+  }
+}

@@ -1,0 +1,149 @@
+@if (shown()) {
+  <div class="session-hovercard">
+    @if (title() || row() || hasContext()) {
+      <div class="session-hovercard__top">
+        @if (title() || row()) {
+          <section class="session-hovercard__section session-hovercard__section--header">
+            <header class="session-hovercard__header">
+              @if (channel(); as channel) {
+                <span class="session-hovercard__channel">
+                  <span aria-hidden="true"><svg [appIcon]="iconFor('link')"></svg></span>
+                  {{ channel.name }}
+                </span>
+              }
+              <span class="session-hovercard__title">{{ heading() }}</span>
+              @if (age(); as age) {
+                <span class="session-hovercard__created-age" [attr.title]="age.title">{{
+                  age.text
+                }}</span>
+              }
+              @if (channel(); as channel) {
+                <span class="session-hovercard__conversation">
+                  @if (channel.kind) {
+                    <span>{{ channel.kind }}</span>
+                  }
+                  @for (detail of channel.details; track detail) {
+                    <span>{{ detail }}</span>
+                  }
+                  @if (channel.account) {
+                    <span>{{ channel.account }}</span>
+                  }
+                </span>
+              } @else {
+                <app-session-hovercard-attribution
+                  [row]="row()"
+                  [selfUserId]="selfUserId()"
+                  [avatarAuth]="avatarAuth()"
+                  [personActivity]="personActivity()"
+                />
+              }
+            </header>
+          </section>
+        }
+        @if (hasContext()) {
+          <section class="session-hovercard__section session-hovercard__section--metadata">
+            <div class="session-hovercard__context">
+              @if (location(); as location) {
+                <div
+                  class="session-hovercard__context-row"
+                  [attr.aria-label]="location.label"
+                  [attr.title]="location.title"
+                >
+                  <span class="session-hovercard__context-icon" aria-hidden="true">
+                    <svg [appIcon]="iconFor(location.branch ? 'gitBranch' : 'folder')"></svg>
+                  </span>
+                  <span class="session-hovercard__context-value session-hovercard__context-text">
+                    {{ location.name }}
+                    @if (location.branch) {
+                      <span class="session-hovercard__context-separator">/</span>
+                      {{ location.branch }}
+                    }
+                  </span>
+                  @if (changes(); as branch) {
+                    <app-session-git-diff classPrefix="session-hovercard" [item]="branch" />
+                  }
+                </div>
+              }
+              @if (placement(); as placement) {
+                <div
+                  class="session-hovercard__context-row"
+                  [attr.aria-label]="placement.title"
+                  [attr.title]="placement.title"
+                >
+                  <span class="session-hovercard__context-icon" aria-hidden="true">
+                    <svg [appIcon]="iconFor('server')"></svg>
+                  </span>
+                  <span class="session-hovercard__context-value session-hovercard__context-text">{{
+                    placement.label
+                  }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+    @if (commentary() || plan()) {
+      <section
+        class="session-hovercard__section session-hovercard__task session-hovercard__notepad"
+        [attr.aria-label]="'sessionHovercard.agentNotepad' | t"
+      >
+        <div class="session-hovercard__section-title session-hovercard__notepad-title">
+          {{ "sessionHovercard.agentNotepad" | t }}
+        </div>
+        @if (commentary(); as markdown) {
+          <app-markdown-styles />
+          <app-session-progress-styles />
+          <div class="session-hovercard__commentary">
+            <app-progress-card-markdown omitProgress [markdown]="markdown" [previewLines]="3" />
+          </div>
+        }
+        @if (plan(); as plan) {
+          <div
+            class="session-hovercard__context-row session-hovercard__plan-row"
+            [attr.aria-label]="plan.label"
+            [attr.title]="plan.step"
+          >
+            <span class="session-hovercard__context-icon" aria-hidden="true">
+              @if (plan.running) {
+                <span class="session-run-spinner"></span>
+              } @else {
+                <svg [appIcon]="iconFor('clock')"></svg>
+              }
+            </span>
+            <span class="session-hovercard__context-value session-hovercard__plan-step">{{
+              plan.step
+            }}</span>
+            <span class="session-hovercard__plan-count"
+              >{{ plan.completed }}/{{ plan.total }}</span
+            >
+          </div>
+        }
+      </section>
+    }
+    @if (hasPullRequests()) {
+      <section class="session-hovercard__section session-hovercard__section--prs">
+        <app-session-hovercard-pull-requests [snapshot]="pullRequests()" />
+        @if (pullRequestNotice(); as notice) {
+          <div class="session-hovercard__more" role="status">{{ notice | t }}</div>
+        }
+      </section>
+    }
+    @if (hasChannelPeople()) {
+      <section
+        class="session-hovercard__section session-hovercard__section--attribution"
+        [attr.aria-label]="'sessionHovercard.sessionParticipants' | t"
+      >
+        <div class="session-hovercard__attribution-label">
+          {{ "sessionHovercard.sessionParticipants" | t }}
+        </div>
+        <app-session-hovercard-attribution
+          [row]="row()"
+          [selfUserId]="selfUserId()"
+          [avatarAuth]="avatarAuth()"
+          [personActivity]="personActivity()"
+        />
+      </section>
+    }
+  </div>
+}

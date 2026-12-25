@@ -1,0 +1,182 @@
+/* From ui/src/styles/skill-workshop.css. */
+.sw-detail {
+  --sw-tone: color-mix(in srgb, var(--text) 4.5%, transparent);
+
+  display: block;
+  min-width: 0;
+
+  .plugin-catalog-detail__panel {
+    gap: 20px;
+  }
+}
+
+.sw-byline {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13.5px;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.sw-notice {
+  padding: 10px 14px;
+  border-radius: calc(12px * var(--openclaw-corner-radius-scale));
+  background: var(--sw-tone);
+  color: var(--muted-strong);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sw-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.sw-tabs {
+  justify-self: start;
+}
+
+.sw-detail__body {
+  min-width: 0;
+}
+
+.sw-file-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sw-file-chip {
+  max-width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  /* Cuts the start of a long path, so that the file name stays. */
+  direction: rtl;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+  }
+
+  &[aria-current="true"] {
+    background: var(--card);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+    color: var(--text-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+.sw-pager {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sw-pager__count {
+  min-width: 60px;
+  color: var(--muted-strong);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.sw-facts {
+  .sw-facts__change {
+    dt {
+      color: var(--text-strong);
+      font-size: 13.5px;
+      font-weight: 550;
+    }
+
+    dd {
+      color: var(--muted);
+    }
+  }
+
+  .sw-facts__actions {
+    gap: 8px;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sw-tabs {
+    justify-self: stretch;
+  }
+
+  .sw-file-chip {
+    height: 36px;
+  }
+}
+
+@container (max-width: 768px) {
+  .sw-facts .sw-facts__change {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-column: 1 / -1;
+    gap: 2px 12px;
+    align-items: center;
+
+    > dt {
+      grid-area: 1 / 1;
+    }
+
+    > dd:not(.sw-facts__actions) {
+      grid-area: 2 / 1;
+    }
+
+    > .sw-facts__actions {
+      grid-area: 1 / 2 / 3 / 3;
+      margin: 0;
+    }
+  }
+}
+
+/* The one button of a skill fits beside its name. */
+@container (max-width: 560px) {
+  .sw-detail--skill {
+    .plugin-catalog-detail__hero {
+      flex-wrap: nowrap;
+    }
+
+    .plugin-catalog-detail__actions {
+      flex: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.sw-notice, .sw-file-chip) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .sw-file-chip[aria-current="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .sw-file-chip:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+}

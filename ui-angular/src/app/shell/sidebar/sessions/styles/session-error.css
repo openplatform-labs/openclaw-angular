@@ -1,0 +1,45 @@
+/* Errors between the rows of the sidebar. A callout is too large for a list this narrow. */
+.sidebar-session-error {
+  flex: 0 0 auto;
+  font-size: var(--control-ui-text-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-session-tree .sidebar-session-error {
+  margin: 0;
+  padding: 6px 8px 6px calc(var(--sidebar-text-offset) + 3px);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--danger);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  line-height: 18px;
+
+  .sidebar-session-tree__show-more {
+    min-height: 0;
+    padding: 6px 0;
+    color: var(--text);
+    font-size: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent);
+    text-underline-offset: 2px;
+  }
+}
+
+.sidebar-session-tree__show-more {
+  min-height: 28px;
+  padding: 6px var(--sidebar-text-offset) 6px
+    calc(var(--sidebar-text-offset) + var(--sidebar-session-row-inset));
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(12px * var(--control-ui-text-scale));
+  font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: start;
+
+  &:is(:hover, :focus-visible) {
+    color: var(--text);
+  }
+}

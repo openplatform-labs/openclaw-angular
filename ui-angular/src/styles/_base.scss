@@ -1,0 +1,386 @@
+// Global element rules, after base.css of the original UI. Rules for single screens belong to the screens.
+// Everything uses the bridge variables, so it follows every theme.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: clip;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:root:where([data-theme-mode]) {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 var(--cds-body-01-font-size) / 1.42857 var(--font-body);
+  letter-spacing: 0.16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (display-mode: standalone) {
+  html,
+  body {
+    height: var(--shell-viewport-base);
+  }
+
+  body {
+    position: fixed;
+    inset: 0;
+  }
+}
+
+a,
+button,
+label,
+summary,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+input,
+textarea {
+  font-variant-ligatures: no-contextual;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+button,
+select,
+summary,
+[role="button"]:not(a),
+[role="tab"] {
+  user-select: none;
+}
+
+button,
+summary,
+select,
+[role="button"],
+[role="checkbox"],
+[role="menuitem"],
+[role="menuitemcheckbox"],
+[role="menuitemradio"],
+[role="option"],
+[role="radio"],
+[role="switch"],
+[role="tab"] {
+  cursor: var(--cursor-action);
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+  text-underline-offset: 2px;
+
+  &:where(:not([class]), [class=""]) {
+    text-decoration: underline;
+  }
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &[href] {
+    cursor: pointer;
+  }
+}
+
+:root::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+// Carbon's focus style: a solid 2px line, never a glow alone. Page styles win over the :host styles
+// of an element, so cds-* elements (data-cds, see shared/carbon/carbon-element.ts) are left out.
+:focus-visible:where(:not([data-cds])) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible):where(:not([data-cds])) {
+  outline: none;
+}
+
+// A phone zooms in on a field with text below 16px.
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: var(--control-ui-input-text-size);
+  }
+
+  :is(
+    cds-combo-box,
+    cds-date-picker-input,
+    cds-number-input,
+    cds-password-input,
+    cds-search,
+    cds-select,
+    cds-text-input,
+    cds-textarea
+  ) {
+    --cds-body-compact-01-font-size: var(--control-ui-input-text-size);
+    --cds-body-01-font-size: var(--control-ui-input-text-size);
+  }
+}
+
+// Before its class is defined, a Carbon element would show its raw slotted text for a moment.
+:is(cds-modal, cds-side-panel, cds-tearsheet, cds-menu, cds-popover, cds-tooltip):not(:defined) {
+  display: none;
+}
+
+// ------------------------------------------------------------------------------------- Scrollbars
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scrollbar-width: thin;
+  }
+
+  *:hover {
+    scrollbar-color: var(--scrollbar-thumb-near) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: var(--scrollbar-thumb-inset, calc(var(--scrollbar-size) / 4)) solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--scrollbar-thumb);
+  background-clip: content-box;
+}
+
+// A repaint of the thumb needs a changed property on the scroller itself.
+@property --scrollbar-hover {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+:hover {
+  --scrollbar-hover: 1;
+}
+
+:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-near);
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+// ---------------------------------------------------------------------------- Shared utility classes
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--skeleton-base, var(--cds-skeleton-background));
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent calc(50% - var(--skeleton-sweep-width) / 2),
+      color-mix(in srgb, var(--text) var(--skeleton-highlight-strength), transparent) 50%,
+      transparent calc(50% + var(--skeleton-sweep-width) / 2)
+    );
+    content: "";
+    transform: translateX(-100%);
+    animation: var(--skeleton-animation, shimmer) var(--skeleton-duration) var(--skeleton-easing)
+      infinite;
+  }
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-line--medium {
+  width: 65%;
+}
+
+.skeleton-line--long {
+  width: 85%;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  // Doubled as in the original, so that a later `background` on the element does not hide the text.
+  .text-shimmer.text-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      var(--muted) 0%,
+      var(--muted) calc(50% - var(--text-shimmer-sweep-width) / 2),
+      color-mix(in srgb, var(--text) var(--text-shimmer-highlight-strength), var(--muted)) 50%,
+      var(--muted) calc(50% + var(--text-shimmer-sweep-width) / 2),
+      var(--muted) 100%
+    );
+    background-clip: text;
+    background-size: 200% 100%;
+    -webkit-text-fill-color: transparent;
+    animation: text-shimmer var(--text-shimmer-duration) var(--text-shimmer-easing) infinite;
+  }
+}
+
+.session-color-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: var(--radius-full);
+  background: var(--session-color);
+  vertical-align: middle;
+}
+
+// ------------------------------------------------------------------------------------------ Motion
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-start-y, 8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes text-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+// Without its colours a placeholder would be invisible.
+@media (forced-colors: active) {
+  .skeleton {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-property: none !important;
+    transition-duration: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// The picture of the theme. A browser resolves the address in the variable against the sheet that
+// uses it, and the styles of a component stand in the page, below any route. So it is used here.
+.session-background__image--theme,
+.settings-background-option--theme .settings-background-option__sample {
+  background-image: var(--app-background-image);
+}

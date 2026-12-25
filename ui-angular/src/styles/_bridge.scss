@@ -1,0 +1,658 @@
+// The original control UI variables, defined once on top of Carbon v12.
+//
+// Three layers, in this order:
+// 1. "Shared" values: the same for every theme. Scales come from Carbon at compile time; a comment
+//    marks each original value that is kept because no Carbon token fits.
+// 2. "claw", the default theme: neutrals read --cds-*; accents are Carbon literals, so that nothing
+//    can form a var() cycle when Carbon tokens read them back (_named-themes.scss).
+// 3. The derived surfaces of the original, which the named palettes in public/themes build on.
+@use "carbon";
+@use "selectors" as on;
+
+@function mix($name, $percent, $other: transparent) {
+  @return color-mix(in srgb, var(#{$name}) $percent, #{$other});
+}
+
+/// A ring with one quarter drawn, as a mask for busy indicators in the original layout.
+@function spinner(
+  $stroke,
+  $arc: " pathLength='100' stroke-dasharray='26 74' stroke-linecap='round'"
+) {
+  $track: if(sass($arc): "<circle opacity='.2'/>"; else: "");
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' fill='none' stroke='%23000' stroke-width='#{$stroke}'><style>circle{cx:50%25;cy:50%25;r:calc(50%25 - #{$stroke * 0.5}px)}</style>#{$track}<circle#{$arc}/></svg>");
+}
+
+@function dark($token) {
+  @return carbon.token("g100", $token);
+}
+
+@function light($token) {
+  @return carbon.token("g10", $token);
+}
+
+// ---------------------------------------------------------------------------- 1. Shared: scales
+
+:root {
+  --space-1: #{carbon.$spacing-02};
+  --space-2: #{carbon.$spacing-03};
+  --space-3: #{carbon.$spacing-04};
+  --space-4: #{carbon.$spacing-05};
+  --space-5: 1.25rem; // Kept: Carbon has no 20px step.
+  --space-6: #{carbon.$spacing-06};
+  --space-7: #{carbon.$spacing-07};
+  --space-8: #{carbon.$spacing-08};
+
+  --radius-sm: #{carbon.$border-radius-04};
+  --radius-md: #{carbon.$border-radius-08};
+  --radius-lg: #{carbon.$border-radius-16};
+  --radius-xl: #{carbon.$border-radius-16};
+  --radius-full: #{carbon.$border-radius-max};
+  --radius: var(--radius-md);
+  --openclaw-corner-radius-scale: 1;
+  --chat-composer-corner-shape: superellipse(1.5);
+  --field-radius: var(--radius-sm);
+  --composer-radius: calc(var(--radius-xl) * var(--openclaw-corner-radius-scale));
+
+  --duration-fast: #{carbon.duration("fast-02")};
+  --duration-normal: #{carbon.duration("moderate-01")};
+  --duration-slow: #{carbon.duration("moderate-03")};
+  --control-ui-transition-fast: #{carbon.duration("fast-01")};
+  --ease-out: #{carbon.easing("entrance")};
+  --ease-in-out: #{carbon.easing("standard")};
+  --menu-enter-duration: #{carbon.duration("moderate-01")};
+  --menu-exit-duration: #{carbon.duration("fast-02")};
+  --select-enter-duration: #{carbon.duration("moderate-03")};
+  --select-exit-duration: #{carbon.duration("moderate-02")};
+  --overlay-ease-enter: #{carbon.easing("entrance")};
+  --overlay-ease-exit: #{carbon.easing("exit")};
+
+  // Kept: Carbon has no looping, shimmer or spring motion.
+  --skeleton-duration: 2s;
+  --skeleton-easing: ease-in-out;
+  --skeleton-highlight-strength: 12%;
+  --skeleton-sweep-width: 50%;
+  --text-shimmer-duration: 2.4s;
+  --text-shimmer-easing: ease-in-out;
+  --text-shimmer-highlight-strength: 100%;
+  --text-shimmer-sweep-width: 30%;
+  --motion-sheet-duration: 441ms;
+  --motion-sheet: 441ms
+    linear(
+      0,
+      0.013 1.8%,
+      0.05 3.9%,
+      0.131 6.8%,
+      0.452 16.6%,
+      0.58 21.1%,
+      0.684 25.6%,
+      0.77 30.4%,
+      0.84 35.6%,
+      0.897 41.7%,
+      0.941 49.2%,
+      0.973 59.4%,
+      0.993 75.5%,
+      1
+    );
+
+  // The typeface belongs to the theme store: it loads the font files and overrides these two.
+  --font-body: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-chat: var(--font-body);
+  --font-display: var(--font-body);
+  --font-shortcut: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Symbol", sans-serif;
+  --mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --control-ui-font-weight-normal: 400;
+  --control-ui-font-weight-semibold: 600;
+  --control-ui-text-scale: 1;
+  --control-ui-text-xs: calc(11px * var(--control-ui-text-scale)); // Kept: Carbon starts at 12px.
+  --control-ui-text-sm: var(--cds-label-01-font-size);
+  --control-ui-text-md: var(--cds-body-compact-01-font-size);
+  --control-ui-text-lg: var(--cds-body-compact-02-font-size);
+  --control-ui-input-text-size: max(1rem, var(--control-ui-text-md));
+  --field-font-size: var(--control-ui-text-md);
+  --field-padding-inline: var(--space-4);
+  --chat-text-size: var(--control-ui-text-md);
+  --chat-block-gap: var(--chat-text-size);
+
+  --control-ui-focus-ring: solid 2px var(--ring);
+  --control-ui-focus-ring-offset: 1px;
+  --focus: #{mix("--ring", 22%)};
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--ring);
+  --focus-glow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ring), 0 0 16px var(--accent-glow);
+
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--cds-shadow) 50%, transparent);
+  --shadow-md: 0 2px 6px var(--cds-shadow);
+  --shadow-lg: 0 8px 24px var(--cds-shadow);
+  --shadow-xl: 0 16px 48px var(--cds-shadow);
+
+  // Kept: measurements of the original layout, which has no Carbon counterpart.
+  --chrome-icon-size: 14px;
+  --chrome-icon-stroke: calc(12px / 7);
+  --settings-control-height: 32px; // The "sm" field of Carbon, as in the original.
+  --list-row-min-height: 48px;
+  --list-row-padding: var(--space-3) var(--space-4);
+  --list-row-icon-size: 15px;
+  --list-row-icon-stroke: 1.6px;
+  --list-row-title-weight: 500;
+  --sidebar-nav-row-height: 32px;
+  --rail-header-height: 48px;
+  --rail-header-padding-start: 12px;
+  --rail-header-padding-end: 8px;
+  --rail-header-action-size: 28px;
+  --rail-header-action-glyph-size: 16px;
+  --rail-header-action-gap: 2px;
+  --rail-header-action-disabled-opacity: 0.4;
+  --rail-header-title-size: var(--control-ui-text-sm);
+  --rail-header-title-weight: 600;
+  --rail-divider-size: 1px;
+  --resize-handle-size: 6px;
+  --resize-handle-line-size: 1px;
+  --resize-handle-active-line-size: 2px;
+  --shell-divider-size: var(--resize-handle-line-size);
+  --shell-popup-inline-gutter: 12px;
+  --chat-mobile-edge-inset: var(--space-4);
+  --widget-frame-inset: var(--space-3);
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --shell-viewport-base: 100dvh;
+  --shell-safe-area-bottom: var(--safe-area-bottom);
+  --shell-canvas-height: min(
+    var(--shell-viewport-base),
+    var(--shell-viewport-height, var(--shell-viewport-base))
+  );
+  --shell-content-height: calc(
+    var(--shell-canvas-height) - var(--safe-area-top) - var(--shell-safe-area-bottom)
+  );
+  --z-dropdown: 100;
+  --z-toast: 2000;
+  --cursor-action: default;
+  --scrollbar-size: 12px;
+  --scrollbar-size-compact: 8px;
+  --spinner-mask: #{spinner(2)};
+  --spinner-mask-small: #{spinner(1.5)};
+  --spinner-mask-avatar: #{spinner(
+      1.75,
+      " pathLength='100' stroke-dasharray='42 58' stroke-linecap='round'"
+    )};
+  --spinner-mask-large: #{spinner(2.5)};
+  --spinner-trace-stroke: 1.75px;
+  --spinner-trace-dash: 42 58;
+
+  --radius-menu: calc(var(--radius-md) * var(--openclaw-corner-radius-scale));
+  --radius-menu-item: calc(var(--radius-sm) * var(--openclaw-corner-radius-scale));
+  --radius-tooltip: calc(var(--radius-sm) * var(--openclaw-corner-radius-scale));
+  --menu-radius: var(--radius-menu);
+  --menu-radius-large: 22px;
+  --menu-item-radius: var(--radius-menu-item);
+  --menu-item-height: 28px;
+  --menu-item-gap: 2px;
+  --menu-padding: 4px;
+  --menu-backdrop: blur(8px);
+  --menu-shadow: 0 0 0 1px var(--overlay-border), var(--overlay-shadow);
+  --overlay-shadow: var(--shadow-md);
+  --overlay-modal-radius: calc(var(--radius-xl) * var(--openclaw-corner-radius-scale));
+  --overlay-modal-padding: 20px;
+  --overlay-modal-title-size: var(--control-ui-text-md);
+  --overlay-modal-close-size: var(--menu-item-height);
+  --overlay-modal-shadow: var(--menu-shadow);
+  --overlay-modal-surface: var(--popover);
+  --overlay-modal-backdrop: var(--cds-overlay);
+  --overlay-palette-backdrop: color-mix(in oklab, black 12%, transparent);
+}
+
+// The original draws squircles where the browser can, on a slightly larger radius.
+@supports (corner-shape: superellipse(1.5)) {
+  :root {
+    --openclaw-corner-radius-scale: 1.25;
+  }
+}
+
+@supports (-webkit-nbsp-mode: space) {
+  :root {
+    --chat-composer-corner-shape: round;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  :root {
+    --scrollbar-size: var(--scrollbar-size-compact);
+  }
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --shell-popup-inline-gutter: var(--chat-mobile-edge-inset);
+  }
+}
+
+// The "md" field of Carbon, so that native and Carbon fields line up. The original has 38px.
+@media (pointer: coarse), (max-width: 640px) {
+  :root {
+    --settings-control-height: 40px;
+    --settings-touch-control-height: 40px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --menu-item-height: 40px;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 640px) {
+  :root {
+    --menu-item-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spinner-mask: #{spinner(2, "")};
+    --spinner-mask-small: #{spinner(1.5, "")};
+    --spinner-mask-avatar: #{spinner(1.75, "")};
+    --spinner-mask-large: #{spinner(2.5, "")};
+  }
+}
+
+// ------------------------------------------------------------------- 1. Shared: relative colours
+
+:root {
+  --surface-hover-amount: 6%;
+  --surface-selected-amount: 8%;
+  --surface-selected-hover-amount: 11%;
+  --surface-hover: #{mix("--text", var(--surface-hover-amount))};
+  --surface-selected: #{mix("--text", var(--surface-selected-amount))};
+  --surface-selected-hover: #{mix("--text", var(--surface-selected-hover-amount))};
+  --navigation-selected-border: transparent;
+  --navigation-selected-icon: var(--icon-active);
+
+  --text-tertiary: #{mix("--text", 48.4%)};
+  --icon-interactive: var(--text-tertiary);
+  --icon-decorative: var(--text-tertiary);
+  --icon-active: var(--text-strong);
+  --control-secondary-text: var(--muted);
+  --context-ring-track: #{mix("--muted", 75%)};
+  --file-icon-glyph: var(--muted);
+  --grid-line: #{mix("--text", 4%)};
+  --card-highlight: #{mix("--text", 4%)};
+
+  --field-bg: #{mix("--bg", 80%, var(--bg-elevated))};
+  --field-border: #{mix("--border", 70%)};
+  --field-focus-border: #{mix("--accent", 85%, var(--text))};
+
+  --menu-selected: var(--surface-selected);
+  --menu-hover: #{mix("--text", calc(var(--surface-selected-amount) / 2))};
+  --menu-surface: #{mix("--popover", 95%)};
+
+  --sidebar-rail-control-color: var(--icon-interactive);
+  --sidebar-toolbar-action-opacity: 1;
+  --rail-header-background: var(--bg);
+  --rail-header-action-color: #{mix("--text", 65%)};
+  --rail-header-action-hover-color: var(--text);
+  --rail-header-action-active-color: var(--icon-active);
+  --session-header-control-surface: var(--surface-selected);
+  --session-header-control-hover-bg: var(--surface-hover);
+  --session-header-control-active-hover-bg: var(--surface-selected-hover);
+  --session-header-control-active-color: var(--icon-active);
+  --shell-divider-color: #{mix("--text", 4.5%)};
+  --rail-divider-color: var(--shell-divider-color);
+  --resize-handle-rest-color: var(--shell-divider-color);
+  --resize-handle-active-color: #{mix("--text", 42%)};
+
+  --github-item-bg: #{mix("--text", 6%, var(--bg))};
+  --github-item-hover-bg: #{mix("--text", 10%, var(--bg))};
+  --person-reference-bg: #{mix("--accent", 10%)};
+  --person-reference-hover-bg: #{mix("--accent", 18%)};
+  --user-code-bg: #{mix("--bg", 80%)};
+
+  --chat-composer-placeholder: var(--muted);
+  --chat-composer-control-text: color-mix(in oklab, var(--text) 75%, var(--chat-composer-surface));
+  --chat-composer-control-icon: color-mix(in oklab, var(--text) 62%, var(--chat-composer-surface));
+  --chat-composer-control-disabled: color-mix(
+    in oklab,
+    var(--text) 50%,
+    var(--chat-composer-surface)
+  );
+
+  --chat-send-bg: var(--primary);
+  --chat-send-foreground: var(--primary-foreground);
+  --chat-send-hover-bg: #{mix("--primary", 86%, var(--text-strong))};
+  --chat-send-active-bg: var(--primary-active);
+  --sidebar-rail-action-bg: var(--accent);
+  --sidebar-rail-action-foreground: var(--accent-foreground);
+  --sidebar-rail-action-hover-bg: var(--accent-hover);
+  --sidebar-rail-action-active-bg: var(--accent-active);
+  --accent-foreground: var(--primary-foreground);
+  --accent-active: var(--accent);
+  --primary-foreground: #{dark("text-on-color")};
+  --primary-hover: var(--primary);
+  --primary-active: var(--primary);
+  --link-hover: #{mix("--link", 82%, var(--text))};
+
+  --skeleton-base-raised: #{mix("--muted", 15%)};
+  --scrollbar-thumb: #{mix("--muted", 10%)};
+  --scrollbar-thumb-near: #{mix("--muted", 16%)};
+  --scrollbar-thumb-hover: #{mix("--muted", 64%)};
+  --select-chevron-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")
+    center / contain no-repeat;
+  --select-chevron:
+    linear-gradient(45deg, transparent 40%, var(--muted) 40% 60%, transparent 60%),
+    linear-gradient(-45deg, transparent 40%, var(--muted) 40% 60%, transparent 60%);
+}
+
+#{on.$light} {
+  --surface-hover-amount: 4%;
+  --surface-selected-amount: 6%;
+  --surface-selected-hover-amount: 9%;
+  --icon-interactive: #{mix("--text", 60%)};
+  --rail-header-action-color: #{mix("--text", 70%)};
+  --github-item-bg: #{mix("--text", 5%, var(--bg))};
+  --github-item-hover-bg: #{mix("--text", 9%, var(--bg))};
+  --user-code-bg: #{mix("--bg", 50%)};
+  --chat-composer-placeholder: #{mix("--text-strong", 64%, var(--chat-composer-surface))};
+}
+
+// ----------------------------------------------------------------------- 1. Shared: fixed colours
+
+:root {
+  --ok: #{dark("tag-color-green")};
+  --warn: #{dark("support-warning")};
+  --danger: #{dark("text-error")};
+  --info: #{dark("link-primary-hover")};
+  --ok-subtle: #{mix("--ok", 8%)};
+  --warn-subtle: #{mix("--warn", 8%)};
+  --danger-subtle: #{mix("--danger", 8%)};
+  --info-subtle: #{mix("--info", 8%)};
+  --danger-muted: #{mix("--danger", 75%)};
+  --destructive: #{dark("button-danger-primary")};
+  --destructive-hover: var(--destructive);
+  --destructive-foreground: #{dark("text-on-color")};
+  --inbox-attention: #{dark("button-danger-primary")};
+  --inbox-attention-foreground: #{dark("text-on-color")};
+  --presence-idle: #{dark("support-warning")};
+  --status-running: var(--accent);
+  --pr-merged: #{dark("link-visited")};
+  --accent-2: #{dark("tag-color-teal")};
+  --accent-2-muted: #{mix("--accent-2", 70%)};
+  --accent-2-subtle: #{mix("--accent-2", 10%)};
+  --hljs-link: #{mix("--accent-2", 70%, var(--text))};
+
+  // Kept: brand, media, session, environment, chart and code colours carry a meaning of their own.
+  // Carbon has no token for them, or only one with less contrast.
+  --lobster-icon-body: #ff6d5a;
+  --lobster-icon-shade: #c2372b;
+  --lobster-icon-eye: #050810;
+  --brand-logo-chip-bg: #ffffff;
+  --brand-codex: #10a37f;
+  --brand-claude: #d97757;
+  --brand-google: #4285f4;
+  --qr-bg: #ffffff;
+  --qr-text: #444444;
+  --media-bg: #000000;
+  --media-foreground: #ffffff;
+  --media-control-bg: rgba(255, 255, 255, 0.16);
+  --media-control-bg-hover: rgba(255, 255, 255, 0.22);
+  --exec-highlight: #f97316;
+  --selection-bg: #5a7593;
+  --selection-fg: #ffffff;
+
+  --session-color-tint: 12%;
+  --session-color-hover-tint: 18%;
+  --session-color-red: #f07878;
+  --session-color-blue: #72a7ed;
+  --session-color-green: #69bf8a;
+  --session-color-yellow: #dcc365;
+  --session-color-purple: #b595e8;
+  --session-color-orange: #eaa36a;
+  --session-color-pink: #df8cb9;
+  --session-color-cyan: #66bccb;
+
+  --control-ui-environment-teal: #14b8a6;
+  --control-ui-environment-teal-ink: #5eead4;
+  --control-ui-environment-amber: #f59e0b;
+  --control-ui-environment-amber-ink: #fcd34d;
+  --control-ui-environment-purple: #a855f7;
+  --control-ui-environment-purple-ink: #d8b4fe;
+  --control-ui-environment-coral: #fb7185;
+  --control-ui-environment-coral-ink: #fda4af;
+  --control-ui-environment-pink: #ec4899;
+  --control-ui-environment-pink-ink: #f9a8d4;
+  --control-ui-environment-blue: #3b82f6;
+  --control-ui-environment-blue-ink: #93c5fd;
+  --control-ui-environment-green: #22c55e;
+  --control-ui-environment-green-ink: #86efac;
+  --control-ui-environment-red: #ef4444;
+  --control-ui-environment-red-ink: #fca5a5;
+  --control-ui-environment-gray: #94a3b8;
+  --control-ui-environment-gray-ink: #cbd5e1;
+
+  --chart-series-1: #3987e5;
+  --chart-series-2: #d95926;
+  --chart-series-3: #199e70;
+  --chart-series-4: #c98500;
+  --chart-series-5: #d55181;
+
+  --hljs-comment: var(--muted);
+  --hljs-keyword: #ff8a80;
+  --hljs-number: #79c0ff;
+  --hljs-string: #a5d6ff;
+  --hljs-title: #d2a8ff;
+  --hljs-type: #ffa657;
+  --hljs-attribute: #7ee787;
+  --hljs-meta: #c9d1d9;
+  --hljs-deletion: #ffa198;
+  --hljs-addition: #7ee787;
+}
+
+#{on.$light} {
+  --ok: #{light("tag-color-green")};
+  --warn: #{carbon.$orange-70};
+  --danger: #{light("tag-color-red")};
+  --info: #{light("link-primary-hover")};
+  --pr-merged: #{light("tag-color-purple")};
+  --accent-2: #{light("tag-color-teal")};
+  --accent-2-muted: #{mix("--accent-2", 75%)};
+  --accent-2-subtle: #{mix("--accent-2", 8%)};
+
+  --lobster-icon-body: #ff4d4d;
+  --lobster-icon-shade: #991b1b;
+  --media-control-bg: rgba(12, 16, 24, 0.64);
+  --media-control-bg-hover: rgba(12, 16, 24, 0.78);
+  --subagent-avatar-ink: 45% 36%;
+  --subagent-avatar-tint: 45% 94%;
+  --subagent-avatar-tint-strength: 100%;
+
+  --session-color-tint: 9%;
+  --session-color-hover-tint: 14%;
+  --session-color-red: #c74646;
+  --session-color-blue: #376fbd;
+  --session-color-green: #328452;
+  --session-color-yellow: #9a791b;
+  --session-color-purple: #8652ba;
+  --session-color-orange: #bb681f;
+  --session-color-pink: #b34885;
+  --session-color-cyan: #258394;
+
+  --control-ui-environment-teal-ink: #115e59;
+  --control-ui-environment-amber-ink: #92400e;
+  --control-ui-environment-purple-ink: #6b21a8;
+  --control-ui-environment-coral-ink: #9f1239;
+  --control-ui-environment-pink-ink: #9d174d;
+  --control-ui-environment-blue-ink: #1e40af;
+  --control-ui-environment-green-ink: #166534;
+  --control-ui-environment-red-ink: #991b1b;
+  --control-ui-environment-gray-ink: #334155;
+
+  --chart-series-1: #2a78d6;
+  --chart-series-2: #eb6834;
+  --chart-series-3: #1baf7a;
+  --chart-series-4: #eda100;
+  --chart-series-5: #e87ba4;
+
+  --hljs-comment: var(--muted-strong);
+  --hljs-keyword: #b81b27;
+  --hljs-number: #0550ae;
+  --hljs-string: #0a3069;
+  --hljs-title: #7040d0;
+  --hljs-type: #953800;
+  --hljs-attribute: #116329;
+  --hljs-meta: #57606a;
+  --hljs-deletion: #a40e26;
+  --hljs-addition: #116329;
+}
+
+// ------------------------------------------------------------- 3. Derived surfaces, for all themes
+
+:root {
+  --bg: #{mix("--text", 2%, var(--bg-content))};
+  --bg-muted: #{mix("--text", 4%, var(--bg-content))};
+  --bg-accent: #{mix("--text", 4%, var(--bg-content))};
+  --bg-elevated: #{mix("--text", 8%, var(--bg-content))};
+  --bg-hover: #{mix("--text", 10%, var(--bg-content))};
+  --card: var(--bg-elevated);
+  --popover: var(--bg-elevated);
+  --panel: var(--bg-content);
+  --panel-strong: var(--bg-content);
+  --panel-hover: #{mix("--text", 14%, var(--bg-content))};
+  --chrome: #{mix("--bg", 96%)};
+  --chrome-strong: #{mix("--bg", 98%)};
+  --sidebar-rail-surface: #{mix("--text", 4%, var(--bg-content))};
+  --chat-composer-surface: #{mix("--text", 14%, var(--bg-content))};
+  --secondary: var(--bg-accent);
+  --card-foreground: var(--text-strong);
+  --popover-foreground: var(--text-strong);
+  --secondary-foreground: var(--text-strong);
+  --input: var(--border);
+  --border: #{mix("--text", 12%, var(--bg-content))};
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-hover: #{mix("--text", 26%, var(--bg-content))};
+  --overlay-border: var(--border);
+  --inline-code-bg: rgba(255, 255, 255, 0.06);
+  --inline-code-border: var(--border-strong);
+}
+
+:root:where([data-theme="manuscript"]) {
+  --bg-elevated: #{mix("--text", 6.5%, var(--bg-content))};
+}
+
+#{on.$light} {
+  --bg-accent: var(--bg);
+  --bg-elevated: #{mix("--bg-content", 50%, white)};
+  --bg-hover: #{mix("--text", 5%, var(--bg-content))};
+  --panel: var(--bg);
+  --panel-hover: #{mix("--text", 8%, var(--bg-content))};
+  --chat-composer-surface: var(--popover);
+  --border: #{mix("--text", 7%, var(--bg-content))};
+  --border-strong: rgba(0, 0, 0, 0.13);
+  --border-hover: #{mix("--text", 18%, var(--bg-content))};
+  --inline-code-bg: #{mix("--text", 5%)};
+}
+
+// For a palette that has not loaded or leaves something out: claw's colours, as literals, because the
+// Carbon tokens read these variables back.
+#{on.$named} {
+  --bg-content: #{dark("background")};
+  --text: #{dark("text-secondary")};
+  --text-strong: #{dark("text-primary")};
+  --chat-text: var(--text);
+  --muted: #{dark("text-helper")};
+  --muted-strong: var(--muted);
+  --muted-foreground: var(--muted);
+  --accent: #{dark("link-primary")};
+  --accent-hover: #{mix("--accent", 82%, var(--text-strong))};
+  --accent-muted: var(--accent);
+  --accent-subtle: #{mix("--accent", 12%)};
+  --accent-glow: #{mix("--accent", 20%)};
+  --primary: #{dark("button-primary")};
+  --link: #{mix("--accent-hover", 85%, var(--text))};
+  --link-on-tint: var(--link);
+}
+
+#{on.$named-light} {
+  --bg-content: #{light("background")};
+  --text: #{light("text-secondary")};
+  --text-strong: #{light("text-primary")};
+  --muted: #{light("text-secondary")};
+  --accent: #{light("link-primary-hover")};
+}
+
+// -------------------------------------------------------------------------- 2. claw, dark and light
+
+#{on.$claw} {
+  --bg-content: var(--cds-background);
+  --bg: var(--cds-background);
+  --bg-elevated: var(--cds-layer-01);
+  // Half a step: on the full hover colour, --danger would lose contrast against the original.
+  --bg-hover: color-mix(in srgb, var(--cds-layer-hover-01) 50%, var(--cds-layer-01));
+  --panel-hover: var(--cds-layer-hover-01);
+  --chat-composer-surface: var(--cds-layer-01);
+  --field-bg: var(--cds-field-01);
+  --field-border: var(--cds-border-strong-01);
+
+  --text: var(--cds-text-secondary);
+  --text-strong: var(--cds-text-primary);
+  --chat-text: var(--text);
+  --muted: var(--cds-text-helper);
+  --muted-strong: var(--cds-text-helper);
+  --muted-foreground: var(--muted);
+
+  --border: var(--cds-border-subtle-00);
+  --border-strong: var(--cds-border-subtle-01);
+  --border-hover: var(--cds-border-strong-01);
+
+  --accent: #{dark("link-primary")};
+  --accent-hover: #{dark("link-primary-hover")};
+  --accent-active: var(--accent-hover);
+  --accent-foreground: #{dark("text-inverse")};
+  --accent-muted: var(--accent);
+  --accent-subtle: #{mix("--accent", 12%)};
+  --accent-glow: #{mix("--accent", 20%)};
+  --ring: var(--accent);
+  --primary: #{dark("button-primary")};
+  --primary-hover: #{dark("button-primary-hover")};
+  --primary-active: #{dark("button-primary-active")};
+  --chat-send-hover-bg: var(--primary-hover);
+  --destructive-hover: #{dark("button-danger-hover")};
+  --link: #{dark("link-primary")};
+  --link-on-tint: #{dark("link-primary-hover")};
+}
+
+#{on.$claw-light} {
+  // One step darker than text-secondary, which would be lighter than the original body text.
+  --text: color-mix(in srgb, var(--cds-text-primary) 88%, var(--cds-background));
+  --muted: var(--cds-text-secondary);
+  --muted-strong: color-mix(in srgb, var(--cds-text-primary) 76%, var(--cds-background));
+  --bg-hover: var(--cds-layer-hover-01);
+  --border: var(--cds-border-subtle-01);
+  --border-strong: var(--cds-border-subtle-00);
+
+  // Blue 70 instead of Carbon's usual Blue 60: accent and link are used for small text on grey.
+  --accent: #{light("link-primary-hover")};
+  --accent-hover: #{light("button-primary-active")};
+  --accent-foreground: #{light("text-on-color")};
+  --accent-subtle: #{mix("--accent", 8%)};
+  --accent-glow: #{mix("--accent", 12%)};
+  --primary: #{light("button-primary")};
+  --primary-hover: #{light("button-primary-hover")};
+  --primary-active: #{light("button-primary-active")};
+  --link: #{light("link-primary-hover")};
+  --link-on-tint: #{light("link-primary-hover")};
+}
+
+// The theme store writes an inline --ring: the grey that stands out best from every accent colour. On
+// the page itself that is often below 3:1 (1.8 in some palettes). Carbon draws a second line between
+// ring and control, so only the page counts: its own focus colour here, elsewhere the link colour,
+// which is made to be read on every surface.
+#{on.$accented} {
+  --ring: var(--link) !important;
+}
+
+#{on.$plain} {
+  --ring: #{dark("focus")} !important;
+}
+
+#{on.$plain-light} {
+  --ring: #{light("focus")} !important;
+}

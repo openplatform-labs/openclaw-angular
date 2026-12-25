@@ -1,0 +1,143 @@
+@let view = preview.view();
+<div class="sidebar-file-toolbar">
+  <span class="sidebar-file-toolbar__type" [title]="mimeType()">{{ typeLabel() }}</span>
+  @if (size(); as size) {
+    <span class="sidebar-file-toolbar__size">{{ size }}</span>
+  }
+  <span class="sidebar-file-toolbar__actions">
+    @if (view.status === "ready") {
+      <app-copy-button bare [text]="view.text" [label]="'common.copy' | t" />
+    }
+    <ng-container [ngTemplateOutlet]="actions() ?? null" />
+    @if (preview.canRetry()) {
+      <button appButton type="button" kind="tertiary" size="sm" (click)="preview.retry()">
+        {{ "common.retry" | t }}
+      </button>
+    }
+    @if (preview.sourceToggle(); as toggle) {
+      <button
+        appButton
+        type="button"
+        kind="tertiary"
+        size="sm"
+        [attr.aria-pressed]="toggle.pressed"
+        (click)="preview.toggleSource()"
+      >
+        {{ toggle.label }}
+      </button>
+    }
+    @if (!mobile()) {
+      <a
+        class="sidebar-file-toolbar__download"
+        [attr.href]="src() || null"
+        [attr.download]="label()"
+        target="_blank"
+        rel="noreferrer"
+        [attr.aria-label]="'chat.mediaPlayer.download' | t: { filename: label() }"
+        [title]="'chat.mediaPlayer.download' | t: { filename: label() }"
+        ><svg [appIcon]="downloadIcon"></svg
+      ></a>
+    }
+  </span>
+</div>
+@switch (view.status) {
+  @case ("failed") {
+    <p class="sidebar-attachment-preview__failure" role="status">{{ view.message }}</p>
+  }
+  @case ("ready") {
+    @let content = view.content;
+    @switch (content.kind) {
+      @case ("html") {
+        <div class="chat-html-preview" [hidden]="content.source">
+          <app-html-preview [source]="content.html" />
+        </div>
+        <pre
+          class="sidebar-attachment-preview__text"
+          tabindex="0"
+          [attr.aria-label]="label()"
+          [hidden]="!content.source"
+          >{{ view.text }}</pre
+        >
+      }
+      @case ("markdown") {
+        @if (linkedFile.path(); as path) {
+          <app-inline-alert class="sidebar-attachment-preview__linked-file" tone="info">
+            {{ "chat.attachments.chooseLinkedFile" | t: { path } }}
+            <button
+              appButton
+              data-alert-action
+              type="button"
+              kind="ghost"
+              size="sm"
+              (click)="linkedFile.cancel()"
+            >
+              {{ "common.cancel" | t }}
+            </button>
+            <button
+              #browseButton
+              appButton
+              data-alert-action
+              type="button"
+              kind="tertiary"
+              size="sm"
+              (click)="linkedFile.browse()"
+            >
+              {{ "chat.workspaceFiles.browseFiles" | t }}
+            </button>
+          </app-inline-alert>
+        }
+        <article
+          class="sidebar-attachment-preview__markdown sidebar-markdown-reader"
+          [attr.dir]="view.direction"
+          [attr.aria-label]="label()"
+          (click)="linkSelected($event)"
+          (keydown)="linkSelected($event)"
+        >
+          <app-markdown-view
+            variant="document"
+            [source]="view.text"
+            [options]="content.options"
+            [dir]="view.direction"
+          />
+        </article>
+      }
+      @case ("csv") {
+        <app-markdown-styles />
+        <article
+          class="sidebar-attachment-preview__markdown sidebar-attachment-preview__csv sidebar-markdown"
+          [attr.dir]="view.direction"
+          [attr.aria-label]="label()"
+        >
+          <table tabindex="0">
+            @if (content.header; as header) {
+              <thead>
+                <tr>
+                  @for (cell of header; track $index) {
+                    <th scope="col">{{ cell }}</th>
+                  }
+                </tr>
+              </thead>
+            }
+            <tbody>
+              @for (row of content.rows; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td>{{ cell }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </article>
+      }
+      @default {
+        <pre class="sidebar-attachment-preview__text" tabindex="0" [attr.aria-label]="label()">{{
+          view.text
+        }}</pre>
+      }
+    }
+  }
+  @default {
+    <app-attachment-preview-skeleton />
+  }
+}

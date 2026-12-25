@@ -1,0 +1,208 @@
+.chat-context-page__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding: 18px var(--context-page-padding) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-region--mobile-host > .chat-mobile-host .chat-context-page__header {
+  background: var(--popover);
+}
+
+.chat-context-page__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+
+  & h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+.chat-context__refreshing {
+  animation: chat-context-refreshing 0.8s linear infinite;
+}
+
+.chat-context-page__numbers {
+  display: flex;
+  align-items: baseline;
+  height: 34px;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+
+  & strong {
+    color: var(--text-strong);
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 34px;
+    letter-spacing: -0.6px;
+  }
+}
+
+.chat-context-page__percent {
+  margin-left: auto;
+}
+
+.chat-context-page__percent--high {
+  color: var(--warn);
+}
+
+.chat-context-page__legend,
+.chat-context-page__latest {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chat-context-page__legend {
+  justify-content: space-between;
+  height: 20px;
+  margin-top: 8px;
+}
+
+.chat-context-page__latest {
+  height: 44px;
+  margin-top: 16px;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+
+  & b {
+    color: var(--text);
+    font-weight: 500;
+  }
+}
+
+.chat-context-panel__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 202px;
+}
+
+.chat-context-page__list {
+  padding: 8px calc(var(--context-page-padding) - 8px);
+}
+
+.chat-context-page__divider {
+  height: 1px;
+  margin: 6px 8px;
+  background: var(--border);
+}
+
+.chat-context-page--highlight .chat-context__segment:not(.chat-context__highlighted) {
+  opacity: 0.25;
+}
+
+.chat-context-page--highlight
+  .chat-context__row:not(.chat-context__highlighted)
+  .chat-context__swatch {
+  opacity: 0.35;
+}
+
+.chat-context-page--loading
+  :is(
+    .chat-context-page__numbers > *,
+    .chat-context-page__legend > *,
+    .chat-context-page__latest > *,
+    .chat-context__label,
+    .chat-context__tokens,
+    .chat-context__swatch
+  ) {
+  color: transparent;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  animation: context-skeleton 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.chat-context-page--loading .chat-context__label {
+  width: 110px;
+}
+
+.chat-context-page--loading .chat-context__tokens {
+  width: 40px;
+}
+
+.chat-context-page.chat-context-page--loading .chat-context-page__latest b,
+.chat-context-page.chat-context-page--loading .chat-context__label,
+.chat-context-page.chat-context-page--loading .chat-context__label small {
+  color: transparent;
+}
+
+@keyframes context-skeleton {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (hover: hover) {
+  .chat-context-panel .chat-context__refresh:not(:disabled):hover {
+    background: var(--bg-hover);
+  }
+
+  .chat-context-page {
+    .chat-context__entry:hover .chat-context__entry-name,
+    .chat-context__show-all:hover {
+      color: var(--text-strong);
+    }
+  }
+}
+
+@container context-panel (max-width: 390px) {
+  .chat-context-page {
+    --context-page-padding: 16px;
+  }
+
+  .chat-context-page__numbers strong {
+    font-size: 24px;
+  }
+}
+
+@container context-panel (max-height: 320px) {
+  .chat-context-page__header {
+    position: static;
+  }
+
+  .chat-context-panel__scroll {
+    scroll-padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-context-page {
+    .chat-context__segment,
+    .chat-context__swatch,
+    .chat-context__row,
+    .chat-context__row > svg {
+      transition: none;
+    }
+  }
+
+  .chat-context__refreshing,
+  .chat-context-page .chat-context__accordion {
+    animation: none;
+  }
+}
+
+@keyframes chat-context-refreshing {
+  to {
+    rotate: 360deg;
+  }
+}

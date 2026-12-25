@@ -1,0 +1,23 @@
+/* From ui/src/styles/chat/grouped.css. */
+.chat-reply-preview .chat-reply-attribution__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+
+  & .chat-author-avatar {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.chat-reply-preview .chat-reply-attribution__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

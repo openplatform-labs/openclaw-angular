@@ -1,0 +1,197 @@
+/* Text of a message (.chat-text) and what the other markdown files build on. From ui/src/styles/chat/text.css. */
+.chat-text:not(:has(.hex-palette)),
+.chat-thinking:not(:has(.hex-palette)) {
+  --hex-palette: none;
+
+  .hex-pending {
+    all: unset;
+
+    > img {
+      display: none;
+    }
+  }
+}
+
+.chat-text :where(p, ul, ol, pre, blockquote, table, details, .markdown-table) {
+  margin: 0;
+}
+
+.chat-text
+  :where(blockquote, details, li)
+  > :where(p, ul, ol, pre, blockquote, table, details, .markdown-table)
+  + :where(p, ul, ol, pre, blockquote, table, details, .markdown-table) {
+  margin-top: 0.5em;
+}
+
+.chat-text,
+.chat-thinking {
+  --chat-markdown-indent: var(--space-6);
+  --chat-markdown-marker-gap: var(--space-2);
+  --chat-outline: color-mix(
+    in srgb,
+    var(--inline-code-border, var(--border-strong)) 50%,
+    transparent
+  );
+}
+
+:is(.chat-text, .chat-thinking) :where(ul),
+:is(.chat-text, .chat-thinking) :where(ol) {
+  padding-inline-start: var(--chat-markdown-indent);
+}
+
+.chat-text :where(ul, ol) {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-text :where(li + li) {
+  margin-top: 0.4em;
+}
+
+.chat-text :where(li > ul, li > ol) {
+  margin-top: 0.2em;
+}
+
+:is(.chat-text),
+:is(.chat-thinking) {
+  :where(ul > li:not(.task-list-item)) {
+    list-style: none;
+  }
+
+  :where(ul > .task-list-item) {
+    list-style: none;
+    margin-inline-start: calc(-1 * var(--chat-markdown-indent));
+    padding-inline-start: calc(var(--space-4) + var(--chat-markdown-marker-gap));
+  }
+
+  :where(ol > li)::marker {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(ul > li) {
+    position: relative;
+  }
+
+  :where(ul > li:not(.task-list-item))::before {
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--chat-markdown-indent));
+    content: "•";
+    inset-block-start: 0;
+    inline-size: calc(var(--chat-markdown-indent) - var(--chat-markdown-marker-gap));
+    text-align: end;
+    color: var(--muted);
+    font-size: calc(1em + 1px);
+  }
+
+  :where(details) {
+    padding-inline-start: var(--space-6);
+  }
+  :where(details > summary) {
+    position: relative;
+    margin-inline-start: calc(-1 * var(--space-6));
+    padding-block: 6px;
+    padding-inline-start: var(--space-6);
+    border-radius: var(--radius-sm);
+    list-style: none;
+    cursor: var(--cursor-action);
+  }
+
+  :where(details > summary:hover) {
+    background: var(--surface-hover);
+  }
+
+  :where(details > summary:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  :where(details > summary)::-webkit-details-marker {
+    display: none;
+  }
+
+  :where(details > summary)::before {
+    position: absolute;
+    content: "";
+    inset-block-start: calc(6px + (1lh - var(--space-4)) / 2);
+    inset-inline-start: 0;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    background-image: var(--select-chevron);
+    background-position:
+      3px center,
+      7px center;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    transform: rotate(-90deg);
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  :where(details[open] > summary)::before {
+    transform: rotate(0deg);
+  }
+
+  @media (forced-colors: active) {
+    :where(details > summary)::before {
+      background-image: none;
+      background-position: initial;
+      background-size: auto;
+      border-inline-end: 2px solid ButtonText;
+      border-block-end: 2px solid ButtonText;
+      inline-size: 7px;
+      block-size: 7px;
+      inset-inline-start: 3px;
+      transform: rotate(-45deg);
+    }
+
+    :where(details[open] > summary)::before {
+      transform: rotate(45deg);
+    }
+
+    :where(details > summary):dir(rtl)::before {
+      transform: rotate(45deg);
+    }
+
+    :where(details[open] > summary):dir(rtl)::before {
+      transform: rotate(-45deg);
+    }
+  }
+
+  :where(.task-list-item-checkbox) {
+    position: absolute;
+    inset-block-start: calc((1lh - var(--space-4)) / 2);
+    inset-inline-start: 0;
+    margin: 0;
+    opacity: 1;
+  }
+
+  :where(details[open] > summary) {
+    margin-bottom: var(--space-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(details > summary)::before {
+      transition: none;
+    }
+  }
+}
+
+:is(.markdown-table-modal, .sidebar-markdown, openclaw-mermaid) {
+  --chat-text-link: var(--link);
+  --chat-text-link-hover: var(--link-hover);
+}
+
+.chat-text :where(code) {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  font-variant-ligatures: none;
+}
+
+.chat-text :where(:not(pre, a.markdown-file-link) > code) {
+  background: var(--inline-code-bg, var(--bg-muted));
+  padding: 0.1em 0.2em;
+  border-radius: var(--radius-sm);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

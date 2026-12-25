@@ -1,0 +1,54 @@
+/* .mcp-app-context in ui/src/styles/mcp-app-extensions.css. */
+.mcp-app-context {
+  max-height: 160px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  border-block-end: 1px solid var(--border);
+}
+
+.mcp-app-context__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  + .mcp-app-context__items {
+    margin-block-start: 6px;
+  }
+}
+
+.mcp-app-context__item {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  > svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  > img {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  > img.mcp-app-context__icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+}
+
+.mcp-app-context__label {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

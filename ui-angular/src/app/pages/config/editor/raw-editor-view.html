@@ -1,0 +1,103 @@
+@let raw = editor().raw();
+<app-settings-page>
+  <app-settings-group>
+    <div class="editor">
+      <div class="config-raw-actions">
+        <button
+          appButton
+          type="button"
+          kind="ghost"
+          class="changes"
+          aria-controls="config-raw-diff"
+          [class.none]="!raw.diff"
+          [attr.aria-expanded]="raw.diff?.open ?? false"
+          (click)="editor().setDiffOpen(!raw.diff?.open)"
+        >
+          <svg class="chevron" [appIcon]="icons.chevronRight"></svg>
+          {{ "configView.viewPendingChangesRaw" | t }}
+        </button>
+        @if (raw.open; as open) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [icon]="icons.document"
+            [disabled]="!open.enabled"
+            (click)="run('open', $event)"
+          >
+            {{ "configView.open" | t }}
+          </button>
+        }
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [disabled]="!raw.canDiscard"
+          (click)="run('discard', $event)"
+        >
+          {{ "configView.rawDiscard" | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          kind="primary"
+          [busy]="raw.saving"
+          [disabled]="!raw.canSave"
+          (click)="run('save', $event)"
+        >
+          {{ (raw.saving ? "common.saving" : "common.save") | t }}
+        </button>
+      </div>
+      <div id="config-raw-diff">
+        @if (raw.diff?.open) {
+          <div class="config-diff">
+            @for (row of raw.diff?.rows; track row.path) {
+              <div class="config-diff__item">
+                <div class="config-diff__path">{{ row.path }}</div>
+                <div class="config-diff__values">
+                  <span class="config-diff__from">{{ row.from }}</span>
+                  <span class="config-diff__arrow">→</span>
+                  <span class="config-diff__to">{{ row.to }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div class="config-diff__item">{{ "configView.rawDiffUnavailable" | t }}</div>
+            }
+          </div>
+        }
+      </div>
+      <div class="config-raw-field">
+        <div class="heading">
+          <label for="config-raw-text">{{ "configView.rawConfig" | t }}</label>
+          @if (raw.secrets; as secrets) {
+            <span class="settings-count">{{ secrets.label }}</span>
+            <button
+              #reveal
+              appIconButton
+              class="config-raw-toggle"
+              [icon]="secrets.revealed ? icons.eye : icons.eyeOff"
+              [label]="'configView.toggleRawRedaction' | t"
+              [pressed]="secrets.revealed"
+              (click)="editor().toggleRawReveal()"
+            ></button>
+          }
+        </div>
+        @if (raw.visibleText === null) {
+          <app-inline-alert tone="info">{{ raw.secrets?.notice }}</app-inline-alert>
+        } @else {
+          <textarea
+            #field
+            id="config-raw-text"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            [attr.placeholder]="'configView.rawConfig' | t"
+            [value]="raw.visibleText"
+            [disabled]="!raw.editable"
+            (input)="write(field)"
+          ></textarea>
+        }
+      </div>
+    </div>
+  </app-settings-group>
+</app-settings-page>

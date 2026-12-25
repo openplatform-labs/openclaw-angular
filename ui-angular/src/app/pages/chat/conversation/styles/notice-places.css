@@ -1,0 +1,112 @@
+.chat-conversation-notices {
+  display: grid;
+  flex: 0 1 auto;
+  gap: 8px;
+  width: min(100%, var(--chat-thread-max-width, 48rem));
+  max-block-size: min(35cqh, 16rem);
+  margin-inline: auto;
+  padding-inline: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-topbar-notices {
+  position: absolute;
+  z-index: 24;
+  top: calc(var(--chat-mobile-pane-header-height, 0px) + 8px);
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: min(34rem, calc(100% - 104px));
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+
+  > * {
+    min-width: 0;
+    pointer-events: auto;
+  }
+
+  .chat-composer-neighbor-card {
+    display: flex;
+    gap: 6px;
+    width: auto;
+    max-width: 100%;
+    min-height: 30px;
+    margin: 0;
+    padding: 4px 8px;
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .chat-composer-neighbor-card__icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .chat-composer-neighbor-card__copy {
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    span {
+      display: none;
+    }
+  }
+}
+
+.sidebar-region
+  > .sidebar-region__header:has(.chat-pane__connection)
+  ~ :where(.sidebar-region__primary)
+  :is(.chat-gutter-stack, .chat-main__conversation-column > .chat-topbar-notices) {
+  padding-top: 38px;
+}
+
+.chat-gutter-stack {
+  position: absolute;
+  z-index: 24;
+  top: calc(var(--chat-mobile-pane-header-height, 0px) + 10px);
+  right: 14px;
+  display: grid;
+  justify-items: end;
+  width: calc(100% - 28px);
+  min-height: 0;
+  max-height: calc(100cqh - var(--chat-mobile-pane-header-height, 0px) - 20px);
+  pointer-events: none;
+}
+
+.chat-gutter-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  pointer-events: none;
+
+  .chat-topbar-notices {
+    position: static;
+    justify-self: center;
+    max-width: min(34rem, 100%);
+    transform: none;
+  }
+}
+
+.agent-chat__composer-notices .exec-approval-warning {
+  margin-top: 10px;
+  color: var(--warn);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .chat-topbar-notices {
+    max-width: calc(100% - 84px);
+  }
+}

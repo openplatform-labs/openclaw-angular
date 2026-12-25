@@ -1,0 +1,148 @@
+<div
+  #field
+  class="multi-select"
+  [class.multi-select--open]="isOpen()"
+  [class.multi-select--invalid]="invalid()"
+  [attr.data-disabled]="disabled() ? '' : null"
+  (click)="useField($event)"
+>
+  @for (chip of chips(); track chip.value; let index = $index) {
+    <span class="multi-select__chip" [attr.data-value]="chip.value" [attr.title]="chip.value">
+      <ng-container
+        [ngTemplateOutlet]="artwork"
+        [ngTemplateOutletContext]="{ $implicit: chip.option }"
+      />
+      <span class="multi-select__chip-label">{{ chip.option.label }}</span>
+      <button
+        type="button"
+        class="multi-select__remove"
+        [attr.aria-label]="'common.multiSelect.remove' | t: { value: chip.option.label }"
+        [disabled]="disabled()"
+        (mousedown)="$event.preventDefault()"
+        (click)="removeAt(index)"
+      >
+        <svg [appIcon]="icons.x"></svg>
+      </button>
+    </span>
+  }
+  <input
+    #input
+    type="text"
+    class="multi-select__input"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [id]="inputId() ?? baseId + '-input'"
+    [attr.aria-label]="label()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? baseId : null"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.placeholder]="value().length === 0 ? placeholder() : null"
+    [disabled]="disabled()"
+    [value]="query()"
+    (input)="type(input.value)"
+    (keydown)="keydown($event)"
+  />
+  <span class="multi-select__chevron" aria-hidden="true">
+    @if (loading()) {
+      <app-spinner />
+    } @else {
+      <svg [appIcon]="icons.chevronDown"></svg>
+    }
+  </span>
+</div>
+
+<div
+  #surface
+  class="picker-select__menu multi-select__menu oc-overlay"
+  popover="manual"
+  [id]="baseId + '-content'"
+>
+  @if (controller.mounted()) {
+    <div
+      #list="pickerList"
+      class="picker-select__options"
+      role="listbox"
+      [appPickerList]="navigation"
+      [open]="isOpen()"
+      [windowed]="windowed()"
+      [id]="baseId"
+      [attr.aria-label]="label()"
+      [attr.aria-busy]="loading() ? 'true' : null"
+      (pointed)="keyboard.set(false)"
+    >
+      @if (windowed()) {
+        @defer (on immediate) {
+          <app-picker-window
+            [options]="rows()"
+            [active]="highlighted()"
+            [list]="list"
+            [row]="optionRow"
+          />
+        } @error {
+          <app-picker-load-error />
+        }
+      } @else {
+        @for (option of rows(); track option.value) {
+          <ng-container
+            [ngTemplateOutlet]="optionRow"
+            [ngTemplateOutletContext]="{ $implicit: option }"
+          />
+        }
+      }
+    </div>
+    <app-picker-state
+      [state]="state()"
+      [error]="error()"
+      [emptyText]="'common.multiSelect.noMatches' | t"
+      (retry)="retryLoading()"
+    />
+  }
+</div>
+
+<ng-template #artwork let-option>
+  @if (leading(); as content) {
+    <span class="picker-select__leading">
+      <ng-container
+        [ngTemplateOutlet]="content.template"
+        [ngTemplateOutletContext]="{ $implicit: option }"
+      />
+    </span>
+  }
+</ng-template>
+
+<ng-template #optionRow let-option let-position="window">
+  <div
+    class="picker-select__option"
+    role="option"
+    [class.picker-select__option--windowed]="position"
+    [id]="optionId(option.value)"
+    [style.transform]="position ? 'translateY(' + position.start + 'px)' : null"
+    [attr.data-index]="position?.index"
+    [attr.data-value]="option.value"
+    [attr.data-custom]="option.custom ? '' : null"
+    [attr.data-active]="option.value === highlighted() ? '' : null"
+    [attr.aria-selected]="option.value === highlighted()"
+    [attr.aria-disabled]="option.disabled ?? false"
+    [attr.aria-posinset]="position ? position.index + 1 : null"
+    [attr.aria-setsize]="position?.count"
+    (mousedown)="$event.preventDefault()"
+    (click)="choose($event, option.value)"
+  >
+    <ng-container [ngTemplateOutlet]="artwork" [ngTemplateOutletContext]="{ $implicit: option }" />
+    <span class="picker-select__copy">
+      <span class="picker-select__label">{{
+        option.custom ? ("common.multiSelect.addCustom" | t: { value: option.value }) : option.label
+      }}</span>
+      @if (option.description) {
+        <span class="picker-select__description">{{ option.description }}</span>
+      }
+      @if (option.disabled && option.disabledReason) {
+        <span class="picker-select__reason">{{ option.disabledReason }}</span>
+      }
+    </span>
+  </div>
+</ng-template>

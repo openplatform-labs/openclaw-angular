@@ -1,0 +1,69 @@
+<section
+  class="login-gate__body login-gate__failure"
+  role="status"
+  aria-live="polite"
+  [attr.data-kind]="feedback().kind"
+  [attr.data-tone]="feedback().tone"
+>
+  <div class="login-gate__status-head">
+    <span class="login-gate__status-icon" aria-hidden="true"><svg [appIcon]="icon()"></svg></span>
+    <div class="login-gate__status-text">
+      <h1 class="login-gate__failure-title">{{ feedback().title }}</h1>
+      <p class="login-gate__failure-summary">{{ feedback().summary }}</p>
+    </div>
+  </div>
+  @if (feedback().primaryCommand; as command) {
+    <div class="login-gate__hero">
+      <span class="login-gate__hero-label">{{ "login.runOnHost" | t }}</span>
+      <app-connect-command variant="hero" [command]="command" />
+    </div>
+  }
+  <app-failure-steps [feedback]="feedback()" />
+  @if (feedback().kind === "busy") {
+    <p class="login-gate__retry" aria-live="off">{{ retryLabel() }}</p>
+  }
+  @if (waiting()) {
+    <p class="login-gate__failure-summary login-gate__progress">
+      <app-spinner />
+      <span>{{ "login.failure.pairing.waiting" | t }}</span>
+    </p>
+  }
+  <div class="login-gate__actions">
+    @if (feedback().refreshAction) {
+      <cds-button
+        #refreshButton
+        class="login-gate__failure-refresh"
+        [disabled]="refresh().status() === 'running'"
+        (click)="refresh().run()"
+        >{{ refreshLabel() }}</cds-button
+      >
+    }
+    <cds-button class="login-gate__connect" kind="tertiary" (click)="connection().connect()">{{
+      connectLabel()
+    }}</cds-button>
+  </div>
+  @if (canPair()) {
+    <cds-button class="login-gate__browser-pair-start" kind="ghost" (click)="pair.emit()"
+      ><span>{{ "login.browserPair.open" | t }}</span
+      ><svg slot="icon" [appIcon]="chevronRight"></svg
+    ></cds-button>
+  }
+  <details class="login-gate__connection">
+    <summary>
+      <span class="login-gate__connection-target">
+        <svg [appIcon]="server"></svg>
+        <span>{{ "login.connection.target" | t: { host: host() } }}</span>
+      </span>
+      <span class="login-gate__connection-cred"
+        >·
+        {{
+          (state().secret.trim() ? "login.connection.secretEntered" : "login.connection.noSecret")
+            | t
+        }}</span
+      >
+      <span class="login-gate__connection-change">{{ "login.connection.change" | t }}</span>
+    </summary>
+    <app-login-form [connection]="connection()" [feedback]="feedback()" />
+  </details>
+  <app-failure-footer [feedback]="feedback()" />
+</section>

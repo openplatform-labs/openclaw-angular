@@ -1,0 +1,162 @@
+@let view = panel.view();
+@let desktop = shown.desktop();
+<div
+  #rail
+  class="desktop-connection-rail"
+  [class.desktop-connection-rail--mobile]="!desktop"
+  [class.session-panel-rail]="desktop"
+  [attr.data-presentation]="desktop ? 'desktop' : null"
+>
+  @if (desktop && shown.fullscreen() && view.content.takeoverText; as text) {
+    <div class="desktop-takeover desktop-takeover--fullscreen" role="status">{{ text }}</div>
+  }
+  <div class="desktop-rail__identity">
+    <span
+      class="desktop-rail__dot"
+      role="img"
+      [class.is-connected]="dot().connected"
+      [class.is-disconnected]="dot().failed"
+      [attr.aria-label]="stateKey() | t"
+    ></span>
+    <div class="desktop-rail__machine">
+      <span
+        #machineName
+        class="desktop-rail__name"
+        [class.is-overflowing]="nameOverflows()"
+        [title]="name()"
+        >{{ name() }}</span
+      >
+      @if (!desktop) {
+        <span class="desktop-rail__host">{{ phoneStateKey() | t }}</span>
+      } @else if (view.machine?.host) {
+        <span class="desktop-rail__host">{{ "desktop.gatewayHost" | t }}</span>
+      }
+    </div>
+  </div>
+  @if (working()) {
+    <div class="desktop-rail__actions">
+      <div class="desktop-rail__pill">
+        <button
+          type="button"
+          class="desktop-toolbar-action desktop-rail__control"
+          [disabled]="!shown.connected()"
+          (click)="toggleControl($event)"
+        >
+          @if (desktop) {
+            <svg
+              [class.desktop-rail__cursor]="!view.controlling"
+              [appIcon]="view.controlling ? icons.eye : icons.cursor"
+            ></svg>
+          }
+          {{
+            (view.controlling
+              ? desktop
+                ? "desktop.backToViewing"
+                : "desktop.viewOnly"
+              : "desktop.takeControl"
+            ) | t
+          }}
+        </button>
+      </div>
+      @if (!desktop) {
+        <div class="desktop-rail__pill desktop-rail__tools">
+          <app-desktop-sizing-menu [options]="view.sizing" [fullscreen]="shown.fullscreen()" />
+        </div>
+      }
+      <div [class.desktop-rail__pill]="desktop">
+        <button
+          type="button"
+          class="desktop-toolbar-action desktop-rail__more"
+          [attr.aria-label]="'desktop.moreActions' | t"
+          [appMenuTrigger]="menu"
+        >
+          <svg [appIcon]="icons.more"></svg>
+        </button>
+        <app-menu
+          #menu
+          [panelClass]="
+            desktop ? 'desktop-rail__menu desktop-rail__menu--desktop' : 'desktop-rail__menu'
+          "
+          [label]="'desktop.moreActions' | t"
+          [placement]="menuPlacement()"
+          [items]="menuItems"
+        />
+      </div>
+      <div class="desktop-rail__pill desktop-rail__window-group">
+        <div #inlineWindow class="desktop-rail__window">
+          <ng-container [ngTemplateOutlet]="windowButtons" />
+        </div>
+        @if (desktop && shown.openWindowHref(); as href) {
+          <a [appDesktopOpenWindow]="href"></a>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="desktop-rail__actions">
+      @if (shown.fullscreen()) {
+        <ng-container [ngTemplateOutlet]="fullscreenButton" />
+      }
+      @if (shown.openWindowHref(); as href) {
+        <div class="session-panel-rail__group"><a [appDesktopOpenWindow]="href"></a></div>
+      }
+    </div>
+  }
+</div>
+
+<ng-template #media>
+  <app-desktop-clipboard-button />
+  @if (showsAudio()) {
+    <app-desktop-audio-button />
+  }
+  @if (showsPictureInPicture()) {
+    <app-desktop-picture-in-picture-button labelled />
+  }
+</ng-template>
+<ng-template #windowActions>
+  <div class="desktop-rail__overflow-window">
+    <ng-container [ngTemplateOutlet]="windowButtons" />
+  </div>
+</ng-template>
+<ng-template #windowButtons>
+  @if (canExpand()) {
+    @let expandLabel =
+      (shown.expanded() ? "desktop.collapsePanel" : "desktop.expandPanel") | t;
+    <button
+      type="button"
+      class="desktop-toolbar-action"
+      [attr.title]="expandLabel"
+      [attr.aria-label]="expandLabel"
+      (click)="shown.toggleExpanded()?.()"
+    >
+      <svg [appIcon]="shown.expanded() ? icons.collapse : icons.expand"></svg>
+      <span class="desktop-rail__action-label">{{ expandLabel }}</span>
+    </button>
+  }
+  <ng-container [ngTemplateOutlet]="fullscreenButton" />
+</ng-template>
+<ng-template #fullscreenButton>
+  @let fullscreen = shown.fullscreen();
+  @let label = (fullscreen ? "desktop.exitFullscreen" : "desktop.enterFullscreen") | t;
+  <button
+    #button
+    type="button"
+    class="desktop-toolbar-action"
+    [attr.title]="label"
+    [attr.aria-label]="label"
+    [disabled]="!view.fullscreenMode.supported()"
+    (click)="toggleFullscreen(button)"
+  >
+    <svg
+      [appIcon]="
+        desktop
+          ? fullscreen
+            ? icons.exitFullscreen
+            : icons.fullscreen
+          : fullscreen
+            ? icons.minimize
+            : icons.maximize
+      "
+    ></svg>
+    <span class="desktop-rail__action-label">{{ label }}</span>
+  </button>
+</ng-template>

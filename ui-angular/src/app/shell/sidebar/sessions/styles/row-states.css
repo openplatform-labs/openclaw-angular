@@ -1,0 +1,144 @@
+/* The states of a session row in ui/src/styles/layout.css and components.css. */
+.sidebar-recent-session--colored {
+  --session-row-tint: color-mix(
+    in srgb,
+    var(--session-color) var(--session-color-tint),
+    transparent
+  );
+  --session-row-hover-tint: color-mix(
+    in srgb,
+    var(--session-color) var(--session-color-hover-tint),
+    transparent
+  );
+  --session-row-muted: color-mix(in srgb, var(--text) 30%, var(--muted));
+
+  &:is(
+    :hover,
+    :focus-within,
+    .sidebar-recent-session--active,
+    .sidebar-recent-session--selected,
+    .sidebar-recent-session--menu-open
+  ) {
+    --session-row-muted: var(--text);
+  }
+}
+
+.sidebar-recent-session:is(:hover, .sidebar-recent-session--menu-open) {
+  --session-row-bg: var(--session-row-hover-tint, var(--surface-hover));
+
+  color: var(--text);
+}
+
+.sidebar-recent-session.sidebar-recent-session--active {
+  --session-row-bg: var(--surface-selected);
+
+  color: var(--text-strong);
+
+  &:is(:hover, .sidebar-recent-session--menu-open) {
+    --session-row-bg: var(--surface-selected-hover);
+  }
+
+  &.sidebar-recent-session--colored {
+    --session-row-bg: color-mix(
+      in srgb,
+      var(--session-color) calc(var(--session-color-tint) * 2),
+      transparent
+    );
+
+    &:is(:hover, .sidebar-recent-session--menu-open) {
+      --session-row-bg: color-mix(
+        in srgb,
+        var(--session-color) calc(var(--session-color-tint) * 2.4),
+        transparent
+      );
+    }
+  }
+}
+
+/* A row of someone else's draft. */
+.session-row-host--draft {
+  --draft-row-opacity: 1;
+
+  opacity: var(--draft-row-opacity);
+}
+
+.session-row-host--draft-owner .session-row-draft-indicator {
+  opacity: 0.55;
+}
+
+.session-row-host--draft-other {
+  --session-row-bg: color-mix(in srgb, var(--bg-muted) 44%, transparent);
+  --draft-row-opacity: 0.58;
+
+  &:is(:hover, :focus-within, .sidebar-recent-session--selected) {
+    --draft-row-opacity: 0.88;
+  }
+}
+
+/* One of several selected rows. It comes after the others, and wins. */
+.sidebar-recent-session.sidebar-recent-session--selected:is(
+    :hover,
+    :not(:hover),
+    .sidebar-recent-session--colored
+  ) {
+  --session-row-bg: color-mix(in srgb, var(--accent) 14%, transparent);
+
+  color: var(--text-strong);
+}
+
+:is(.sidebar-recent-session--active, .sidebar-recent-session--selected)
+  :is(.sidebar-recent-session__name, .sidebar-recent-session__rename-input) {
+  color: var(--text-strong);
+}
+
+.sidebar-session--archived {
+  opacity: 0.62;
+
+  &:is(:hover, .sidebar-recent-session--active, .sidebar-recent-session--selected) {
+    opacity: 0.82;
+  }
+}
+
+/* Dragging */
+.reorder-dragging {
+  opacity: 0.45;
+}
+
+/* Dropped here, a session becomes a child of this one. */
+.sidebar-recent-session--nest {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.sidebar-recent-session:is(.reorder-drop-before, .reorder-drop-after)::before {
+  position: absolute;
+  inset-inline: 6px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+  content: "";
+}
+
+.reorder-drop-before::before {
+  top: var(--reorder-edge, -2px);
+}
+
+.reorder-drop-after::before {
+  bottom: var(--reorder-edge, -2px);
+}
+
+@media (forced-colors: active) {
+  .sidebar-recent-session--active::after {
+    border-color: Highlight;
+  }
+
+  .sidebar-recent-session--selected::after {
+    border: 2px solid Highlight;
+  }
+
+  .sidebar-recent-session:is(.reorder-drop-before, .reorder-drop-after)::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

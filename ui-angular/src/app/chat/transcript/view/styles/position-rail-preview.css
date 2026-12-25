@@ -1,0 +1,60 @@
+/* From ui/src/styles/chat/message-layout.css. */
+.chat-position-rail__preview {
+  position: absolute;
+  top: var(--chat-position-preview);
+  inset-inline-start: 100%;
+  display: grid;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 200px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.35;
+  transform: translateY(-50%);
+}
+
+.chat-position-rail__preview-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-position-rail__preview-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chat-position-rail__preview-copy {
+  display: -webkit-box;
+  max-height: 3lh;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+
+  :where(p, h1, h2, h3, h4, ul, ol, blockquote, pre) {
+    margin: 0;
+    font: inherit;
+  }
+
+  :where(ul, ol) {
+    padding-inline-start: 1.25em;
+  }
+
+  :where(code) {
+    font-family: var(--mono);
+  }
+
+  & a {
+    color: inherit;
+    text-decoration: none;
+    cursor: inherit;
+  }
+}

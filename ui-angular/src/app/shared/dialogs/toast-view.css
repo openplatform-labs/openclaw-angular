@@ -1,0 +1,125 @@
+/* The place of the lanes, from ui/src/styles/components.css and toast.css. */
+.shell--session {
+  --app-toast-shell-top: calc(var(--safe-area-top) + var(--rail-header-height) + 12px);
+}
+
+.app-toast-lanes {
+  display: contents;
+}
+
+.app-toast-lane {
+  --app-toast-lane-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: auto;
+  position: fixed;
+  top: calc(20px + var(--safe-area-top));
+  z-index: var(--z-toast);
+  display: grid;
+  gap: 8px;
+}
+
+openclaw-toast-host[data-toast-placement="shell"] .app-toast-lane {
+  top: var(--app-toast-shell-top, calc(20px + var(--safe-area-top)));
+}
+
+.app-toast-lane:not(:has(> .app-toast)) {
+  display: none;
+}
+
+.app-toast-lane--top-center {
+  left: 50%;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  translate: -50% 0;
+}
+
+openclaw-toast-host[data-toast-placement="shell"] .app-toast-lane--top-center {
+  left: calc(
+    var(--shell-nav-width, 0px) +
+      (100vw - var(--shell-nav-width, 0px) - var(--shell-dock-reserve-right, 0px)) / 2
+  );
+}
+
+.app-toast-lane--top-right {
+  --app-toast-right: calc(20px + var(--safe-area-right));
+  --app-toast-width: min(360px, calc(100vw - 24px));
+  width: var(--app-toast-width);
+  right: var(--app-toast-right);
+
+  @supports (right: anchor(--openclaw-chat-details left, 0px)) {
+    &:where(:has(> .app-toast--progress[data-depth="0"])) {
+      right: clamp(
+        var(--app-toast-right),
+        calc(anchor(--openclaw-chat-details left, 0px) + 8px),
+        calc(100% - var(--app-toast-width) - var(--shell-nav-width, 0px) - 8px)
+      );
+    }
+  }
+}
+
+.nav-drawer > openclaw-toast-host .app-toast-lane--top-right {
+  top: auto;
+  bottom: calc(var(--shell-safe-area-bottom) + 20px);
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .shell--session {
+    --app-toast-shell-top: calc(
+      var(--safe-area-top) + var(--shell-topbar-height) + var(--chat-mobile-pane-header-height) +
+        20px
+    );
+  }
+
+  .app-toast-lanes {
+    pointer-events: none;
+    position: fixed;
+    top: calc(20px + var(--safe-area-top));
+    left: max(12px, var(--safe-area-left));
+    right: max(12px, var(--safe-area-right));
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  openclaw-toast-host[data-toast-placement="shell"] .app-toast-lanes {
+    top: var(--app-toast-shell-top, calc(20px + var(--safe-area-top)));
+  }
+
+  @supports (anchor-name: --a) {
+    .sidebar-update-card--floating .sidebar-update-card {
+      anchor-name: --openclaw-top-notices;
+    }
+
+    openclaw-toast-host[data-toast-placement] .app-toast-lanes {
+      top: max(
+        calc(20px + var(--safe-area-top)),
+        calc(anchor(--openclaw-top-notices bottom, 0px) + 8px)
+      );
+    }
+
+    openclaw-toast-host[data-toast-placement="shell"] .app-toast-lanes {
+      top: max(
+        var(--app-toast-shell-top, calc(20px + var(--safe-area-top))),
+        calc(anchor(--openclaw-top-notices bottom, 0px) + 8px)
+      );
+    }
+  }
+
+  .nav-drawer > openclaw-toast-host .app-toast-lanes {
+    top: auto;
+    bottom: calc(var(--shell-safe-area-bottom) + 20px);
+    left: calc(var(--safe-area-left) + var(--shell-nav-rail-width, 0px) + 8px);
+  }
+
+  .app-toast-lane,
+  openclaw-toast-host[data-toast-placement] .app-toast-lane {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    width: auto;
+    max-width: none;
+    translate: none;
+  }
+}

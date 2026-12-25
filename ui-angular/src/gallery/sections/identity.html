@@ -1,0 +1,203 @@
+<gallery-state label="Agents: picture, loading, failed, emoji, letters, faces, system agent, hat">
+  <div class="row big">
+    @for (agent of agents; track agent.id) {
+      <openclaw-agent-identity-avatar [agent]="agent" />
+    }
+    <openclaw-agent-identity-avatar id="late" [agent]="lateAgent()" />
+  </div>
+  <div class="row">
+    @for (id of faces; track id) {
+      <openclaw-agent-identity-avatar [agent]="{ id }" />
+    }
+  </div>
+  <div class="row big">
+    @for (hat of hats; track hat) {
+      <span class="identity-avatar--agent">
+        <svg appAgentAvatarFace="agent-7"></svg>
+        <app-agent-avatar-hat [hat]="hat" [branding]="branding()" />
+      </span>
+    }
+  </div>
+  <p class="row"><button id="swap" (click)="swap()">Another picture</button></p>
+</gallery-state>
+
+<gallery-state label="People: profile, footer, session, ring; picture, loading, failed, initials">
+  <div class="row">
+    @for (person of people; track person.id) {
+      <openclaw-viewer-avatar variant="profile" [user]="person" />
+    }
+    @for (person of people; track person.id) {
+      <openclaw-viewer-avatar variant="footer" [user]="person" />
+    }
+    @for (person of people; track person.id) {
+      <openclaw-viewer-avatar [user]="person" />
+    }
+    @for (person of people; track person.id) {
+      <openclaw-viewer-avatar ring class="roomy" [user]="person" />
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Status: active, idle, connected, offline">
+  <div class="row">
+    @for (activity of activities; track activity) {
+      <openclaw-avatar-status labelled [activity]="activity">
+        <openclaw-viewer-avatar variant="footer" decorative [user]="ada" />
+      </openclaw-avatar-status>
+    }
+    @for (activity of activities; track activity) {
+      <openclaw-avatar-status labelled class="big-dot" [activity]="activity">
+        <openclaw-viewer-avatar variant="profile" decorative [user]="grace" />
+      </openclaw-avatar-status>
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="Viewers: in a list, linked, more than fit, in a header">
+  <div class="row">
+    <openclaw-viewer-facepile [staticUsers]="people.slice(0, 1)" />
+    <openclaw-viewer-facepile [staticUsers]="people" />
+    <openclaw-viewer-facepile [staticUsers]="people" [personActivity]="routing" />
+    <openclaw-viewer-facepile overflowInSlots [staticUsers]="people" [totalCount]="128" />
+    <openclaw-viewer-facepile [staticParticipants]="participants" />
+  </div>
+  <div class="row panel">
+    <openclaw-viewer-facepile
+      appearance="header"
+      [staticUsers]="people"
+      [personActivity]="routing"
+    />
+    <openclaw-viewer-facepile appearance="header" [staticUsers]="people" [totalCount]="42" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Owner of a session: initials, picture, agent, away, with others, in a header">
+  <div class="row">
+    @for (owner of owners; track owner.id) {
+      <openclaw-session-owner-chip [owner]="owner" />
+    }
+    <openclaw-session-owner-chip attribution="owned" [owner]="owners[0]" [viewingNow]="false" />
+    <openclaw-session-owner-chip [owner]="owners[1]" [viewingNow]="false" />
+    @for (owner of owners; track owner.id) {
+      <openclaw-session-owner-chip
+        [owner]="owner"
+        [participants]="participants"
+        [participantCount]="1"
+      />
+    }
+    <openclaw-session-owner-chip
+      [owner]="owners[0]"
+      [participants]="participants"
+      [participantCount]="4"
+    />
+    <openclaw-session-owner-chip
+      [owner]="owners[0]"
+      [viewingNow]="false"
+      [participants]="participants"
+      [participantCount]="4"
+    />
+    <openclaw-session-owner-chip size="header" attribution="archived" [owner]="owners[0]" />
+  </div>
+</gallery-state>
+
+<gallery-state label="Agent of a row, and a name that is too long">
+  <div class="row">
+    <openclaw-agent-row-chip agentId="main" />
+    <openclaw-agent-row-chip agentId="retired-agent" />
+    <div class="narrow"><openclaw-agent-row-chip agentId="translator" /></div>
+  </div>
+</gallery-state>
+
+<gallery-state label="Choosing an agent: tree of creators, loading, disabled, none, gone, compact">
+  <div class="fields">
+    <openclaw-agent-select
+      triggerId="tree"
+      label="Agent"
+      [options]="tree"
+      [value]="chosen()"
+      (valueChange)="chosen.set($event)"
+    />
+    <openclaw-agent-select
+      triggerId="badges"
+      label="Agent"
+      menuLabel="Agents"
+      [options]="badges"
+      [value]="chosen()"
+      (valueChange)="chosen.set($event)"
+    />
+    <openclaw-agent-select label="Agent" loading placeholder="Loading…" [options]="[]" />
+    <openclaw-agent-select label="Agent" disabled value="main" [options]="tree" />
+    <openclaw-agent-select label="Agent" [options]="[]" />
+    <openclaw-agent-select label="Agent" value="long-gone" [options]="tree" />
+    <openclaw-agent-select
+      triggerId="compact"
+      variant="compact"
+      label="Agent"
+      [options]="tree"
+      [value]="chosen()"
+      (valueChange)="chosen.set($event)"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Agent of a page">
+  <div class="row">
+    <openclaw-agent-scope-control [agents]="roster" [selection]="selection" />
+    <openclaw-agent-scope-control
+      [agents]="roster"
+      [selection]="selection"
+      [allowAll]="false"
+      selectedId="reviewer"
+    />
+  </div>
+</gallery-state>
+
+<gallery-state label="Emoji of an agent">
+  <div class="row">
+    <openclaw-agent-emoji-picker id="emoji" [value]="emoji()" (picked)="emoji.set($event)" />
+    <openclaw-agent-emoji-picker disabled />
+  </div>
+</gallery-state>
+
+<gallery-state label="Picture of an agent">
+  <openclaw-avatar-picker agentId="main" [picker]="picker" [avatar]="picture()" />
+</gallery-state>
+
+<gallery-state label="New agent">
+  <p class="row">
+    <button id="create" (click)="open(['operator.admin'])">New agent</button>
+    <button id="create-refused" (click)="open(['operator.read'])">… without permission</button>
+    {{ outcome() }}
+  </p>
+  @if (dialog()) {
+    <openclaw-agent-create-dialog
+      browsable
+      (dismissed)="dialog.set(false)"
+      (browseTemplates)="dialog.set(false)"
+      (create)="created($event)"
+    />
+  }
+</gallery-state>
+
+<gallery-state label="People in a text, and their card">
+  <p>
+    Ask
+    <app-person-reference id="ada" profileId="profile-ada" label="@Ada Lovelace" /> or
+    <app-person-reference id="grace" profileId="profile-grace" label="@Grace Hopper" />, but not
+    <app-person-reference id="nobody" profileId="profile-nobody" label="@Nobody" />. Rendered
+    Markdown:
+    <openclaw-person-reference profile-id="profile-ada" label="@Ada Lovelace"
+      >&#64;Ada Lovelace</openclaw-person-reference
+    >.
+  </p>
+  <div class="cards">
+    @for (card of cards; track $index) {
+      <div class="card person-activity-hovercard">
+        <openclaw-person-activity-card [input]="card" />
+      </div>
+    }
+  </div>
+</gallery-state>
+
+<openclaw-dialog-host />
+<openclaw-toast-host />

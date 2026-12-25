@@ -1,0 +1,154 @@
+@let row = text();
+@let media = action();
+@let unavailable = !media.onOpen && !media.onFocus;
+@if (grid()) {
+  <button
+    type="button"
+    class="workspace-desktop__row workspace-desktop__tile"
+    [title]="row.name"
+    [attr.aria-label]="row.name"
+    [attr.aria-busy]="media.pending"
+    [attr.aria-disabled]="unavailable ? 'true' : null"
+    [appObserveElement]="media.observeElement"
+    (focus)="media.onFocus?.()"
+    (click)="open()"
+  >
+    <app-workspace-tile-body
+      [name]="row.label"
+      [mimeType]="row.mimeType"
+      [previewUrl]="media.previewUrl"
+      [pending]="media.pending"
+      [caption]="row.captioned"
+    />
+  </button>
+} @else if (mobile()) {
+  <button
+    type="button"
+    class="chat-workspace-mobile__row"
+    [title]="row.name"
+    [attr.aria-label]="row.name"
+    [attr.aria-busy]="media.pending"
+    [attr.aria-disabled]="unavailable ? 'true' : null"
+    [appObserveElement]="media.observeElement"
+    (focus)="media.onFocus?.()"
+    (click)="open()"
+  >
+    <svg
+      class="chat-workspace-mobile__file-icon"
+      [appIcon]="row.image ? icons.image : icons.file"
+    ></svg>
+    <span class="chat-workspace-mobile__identity">
+      <span class="chat-workspace-mobile__name">
+        <span class="chat-workspace-mobile__stem" appTextOverflow>{{ row.parts.stem }}</span>
+        <span class="chat-workspace-mobile__extension">{{ row.parts.extension }}</span>
+      </span>
+    </span>
+    @if (row.position) {
+      <span class="chat-workspace-mobile__meta" aria-hidden="true">{{ row.position }}</span>
+    }
+    <svg class="chat-workspace-mobile__chevron" [appIcon]="icons.next"></svg>
+  </button>
+} @else {
+  <button
+    type="button"
+    class="workspace-desktop__row"
+    [title]="row.name"
+    [attr.aria-label]="row.name"
+    [attr.aria-busy]="media.pending"
+    [attr.aria-disabled]="unavailable ? 'true' : null"
+    [appObserveElement]="media.observeElement"
+    (focus)="media.onFocus?.()"
+    (click)="open()"
+  >
+    <span class="workspace-desktop__attachment-icon">
+      <svg [appIcon]="row.image ? icons.image : icons.file"></svg>
+    </span>
+    <span class="workspace-desktop__identity">
+      <app-workspace-filename [name]="row.label" />
+      @if (row.position) {
+        <span class="workspace-desktop__location" aria-hidden="true">{{ row.position }}</span>
+      }
+    </span>
+  </button>
+}
+@if (row.commands.showMessage; as show) {
+  @if (mobile()) {
+    <button
+      appIconButton
+      glyph="row"
+      type="button"
+      [size]="36"
+      [icon]="icons.message"
+      [label]="show.label"
+      (click)="show.run()"
+    ></button>
+  } @else {
+    <span class="workspace-desktop__actions">
+      <button
+        type="button"
+        class="workspace-desktop__action"
+        [title]="show.label"
+        [attr.aria-label]="show.label"
+        (click)="show.run()"
+      >
+        <svg [appIcon]="icons.message"></svg>
+      </button>
+    </span>
+  }
+}
+@if (media.reason; as reason) {
+  @if (mobile()) {
+    <span role="status">
+      <button
+        appIconButton
+        glyph="row"
+        type="button"
+        [size]="36"
+        [icon]="icons.alert"
+        [label]="reason"
+        [tooltip]="false"
+        [appTooltip]="reason"
+        [appTooltipOptions]="openOnClick"
+      ></button>
+    </span>
+  } @else {
+    <span class="workspace-desktop__reason" role="status">{{ reason }}</span>
+  }
+}
+@if (media.onFindWorkspaceFile; as find) {
+  <button
+    type="button"
+    class="workspace-desktop__command"
+    [attr.aria-label]="row.commands.findInFilesLabel"
+    (click)="find()"
+  >
+    {{ "chat.attachments.findInFiles" | t }}
+  </button>
+}
+@if (media.onAllow; as allow) {
+  <button type="button" class="workspace-desktop__command" (click)="allow()">
+    {{ "chat.attachments.allowImage" | t }}
+  </button>
+}
+@if (media.onRetry; as retry) {
+  @if (mobile()) {
+    <button
+      appIconButton
+      glyph="row"
+      type="button"
+      [size]="36"
+      [icon]="icons.refresh"
+      [label]="row.commands.retryLabel"
+      (click)="retry()"
+    ></button>
+  } @else {
+    <button
+      type="button"
+      class="workspace-desktop__command"
+      [attr.aria-label]="row.commands.retryLabel"
+      (click)="retry()"
+    >
+      {{ "common.retry" | t }}
+    </button>
+  }
+}

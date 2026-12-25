@@ -1,0 +1,45 @@
+/* From ui/src/styles/chat/startup-layout.css. */
+.chat-pane__agent-identity {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+
+  &:hover > .chat-pane__agent-name {
+    background: var(--bg-hover);
+  }
+}
+
+.chat-pane__agent-avatar {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.chat-pane__header:not(.chat-pane__header--mobile) .chat-pane__agent-avatar {
+  flex-basis: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.chat-pane__agent-name {
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--secondary);
+  font-size: calc(10px * var(--control-ui-text-scale));
+  font-weight: 600;
+  line-height: calc(14px * var(--control-ui-text-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

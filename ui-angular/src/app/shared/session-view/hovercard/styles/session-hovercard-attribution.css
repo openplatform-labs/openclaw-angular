@@ -1,0 +1,156 @@
+/* From ui/src/components/session-hovercard.css. */
+.session-hovercard__section--attribution {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.session-hovercard__attribution-label {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+.session-hovercard__attribution {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 18px;
+  color: var(--text);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.35;
+}
+
+.session-hovercard__attribution-avatars {
+  --session-hovercard-face-gap: -5px;
+
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  order: -1;
+}
+
+.session-hovercard__attribution
+  .session-hovercard__attribution-avatars
+  :is(.viewer-facepile, .viewer-facepile__tooltip-anchor:not(:first-child)) {
+  margin-inline-start: var(--session-hovercard-face-gap);
+  transition: margin-inline-start 120ms ease;
+}
+
+.session-hovercard__attribution:is(:hover, :focus-within) .session-hovercard__attribution-avatars {
+  --session-hovercard-face-gap: 2px;
+}
+
+.session-hovercard__attribution-copy {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.session-hovercard__attribution-name {
+  font-weight: 500;
+}
+
+.session-hovercard__attribution-others {
+  flex: none;
+  margin-inline-start: 0.35em;
+  color: var(--muted);
+}
+
+.session-hovercard__creator-avatar,
+.session-hovercard__creator-avatar .viewer-avatar {
+  display: block;
+  width: var(--session-hovercard-avatar-size);
+  height: var(--session-hovercard-avatar-size);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  outline: 0;
+  overflow: hidden;
+  align-self: center;
+  box-shadow: none;
+}
+
+/* As a block it would move the letters down and cut them off. */
+.session-hovercard__creator-avatar .viewer-avatar {
+  display: flex;
+}
+
+.session-hovercard__creator-avatar app-channel-avatar img {
+  width: var(--session-hovercard-avatar-size);
+  height: var(--session-hovercard-avatar-size);
+  box-shadow: none;
+}
+
+.session-hovercard__creator-avatar .viewer-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.session-hovercard__creator-avatar-fallback {
+  display: grid;
+  width: var(--session-hovercard-avatar-size);
+  height: var(--session-hovercard-avatar-size);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent-subtle) 70%, var(--panel-strong));
+  color: var(--text);
+  font-size: 7px;
+  font-weight: 700;
+  place-items: center;
+}
+
+.session-hovercard__attribution .session-hovercard__creator-avatar .viewer-avatar,
+.session-hovercard__attribution .session-hovercard__creator-avatar app-channel-avatar img,
+.session-hovercard__attribution .session-hovercard__creator-avatar-fallback {
+  border: 1.5px solid var(--panel-strong);
+}
+
+/* The source gives these to the button and the menu in style attributes. */
+button.session-hovercard__attribution-others {
+  padding: 1px 3px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+}
+
+.session-hovercard__participant-menu {
+  min-width: 150px;
+  max-height: min(280px, 60vh);
+  overflow-y: auto;
+}
+
+.session-hovercard__participant-link > * {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--menu-item-height);
+  padding: 5px 8px;
+  border-radius: var(--menu-item-radius);
+  color: var(--text);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  text-align: start;
+}
+
+.session-hovercard__participant-link > a:is(:hover, :focus-visible) {
+  background: var(--bg-hover);
+}
+
+/* The fade of the element around it marks what is cut off. */
+.session-hovercard__attribution-name > * {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-hovercard__attribution
+    .session-hovercard__attribution-avatars
+    :is(.viewer-facepile, .viewer-facepile__tooltip-anchor:not(:first-child)) {
+    transition: none;
+  }
+}

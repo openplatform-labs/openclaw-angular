@@ -1,0 +1,148 @@
+/* The frame, the header and the buttons of a request. */
+
+.exec-approval-card {
+  --exec-approval-accent: var(--border);
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: inherit;
+  padding: var(--overlay-modal-padding);
+  border: 1px solid color-mix(in srgb, var(--exec-approval-accent) 45%, var(--border));
+  border-radius: var(--composer-radius);
+  background: color-mix(in srgb, var(--exec-approval-accent) 5%, var(--card));
+  corner-shape: superellipse(1.5);
+}
+
+.exec-approval-card--inline {
+  padding: 14px 16px;
+}
+
+.exec-approval-card--severity-warning {
+  --exec-approval-accent: var(--warn);
+}
+
+.exec-approval-card--severity-danger {
+  --exec-approval-accent: var(--danger);
+}
+
+.exec-approval-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.exec-approval-heading {
+  min-width: 0;
+}
+
+/* It only gets the focus from code, when another request takes this place. */
+.exec-approval-heading:focus {
+  outline: none;
+}
+
+.exec-approval-title {
+  color: var(--text-strong);
+  font-size: var(--overlay-modal-title-size);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.exec-approval-countdown {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.exec-approval-queue,
+.exec-approval-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.exec-approval-queue {
+  flex: none;
+}
+
+.exec-approval-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.exec-approval-chip {
+  padding: 2px 8px;
+  overflow-wrap: anywhere;
+}
+
+.exec-approval-chip.mono {
+  font-family: var(--mono);
+}
+
+.exec-approval-details {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.exec-approval-details summary {
+  width: fit-content;
+  cursor: var(--cursor-action);
+}
+
+.exec-approval-meta {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.exec-approval-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exec-approval-meta-row > span:last-child {
+  min-width: 0;
+  color: var(--text);
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.exec-approval-actions {
+  margin-top: 16px;
+}
+
+.exec-approval-actions:not(openclaw-modal-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exec-approval-card .exec-approval-shortcut {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+}
+
+@media (max-width: 768px) {
+  .exec-approval-card {
+    padding: 16px;
+  }
+
+  .exec-approval-actions:not(openclaw-modal-actions) {
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .exec-approval-actions:not(openclaw-modal-actions) > :is(a, button) {
+    width: 100%;
+  }
+}

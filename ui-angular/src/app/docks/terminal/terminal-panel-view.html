@@ -1,0 +1,138 @@
+@let state = view();
+@let shown = presentation();
+@if (state.open) {
+  <app-dock-panel
+    [class]="'tp tp--' + state.mode"
+    [class.tp--mobile]="state.mobile"
+    [dock]="dock()"
+    [embedded]="state.embedded"
+    [fullscreen]="state.fullscreen"
+    [label]="'terminal.title' | t"
+    [resizeLabel]="'terminal.resize' | t"
+  >
+    @if (!state.hosted) {
+      <app-panel-header class="tp-header" [withTabs]="state.mobile || state.mode !== 'bottom'">
+        <app-panel-tab-strip
+          [tabs]="shown.tabs()"
+          [activeId]="state.activeId"
+          [controls]="shown.ids.viewport"
+          [focusOwner]="tabFocus"
+          [newLabel]="'terminal.newSession' | t"
+          [newDisabled]="shown.newTabDisabled()"
+          (tabSelect)="view().onSelect($event.id, $event.event)"
+          (tabClose)="view().onClose($event)"
+          (newTab)="view().onNew()"
+        />
+        @if (hasActions()) {
+          <app-terminal-actions data-panel-action [view]="state" [presentation]="shown" />
+        }
+      </app-panel-header>
+    }
+    @let notices = shown.notices();
+    @if (notices.inputPaused; as paused) {
+      <app-inline-alert compact class="tp-error" tone="warning">{{ paused }}</app-inline-alert>
+    }
+    @if (notices.error; as error) {
+      <app-inline-alert compact class="tp-error" tone="danger">
+        {{ error.text }}
+        @if (error.retry; as retry) {
+          <cds-button
+            data-alert-action
+            kind="tertiary"
+            size="sm"
+            [disabled]="error.retryDisabled"
+            (click)="retry()"
+            >{{ "common.retry" | t }}</cds-button
+          >
+        }
+      </app-inline-alert>
+    }
+    <div class="tp-content">
+      @if (state.embedded) {
+        @let list = shown.sessions();
+        @if (list.open) {
+          <app-terminal-session-menu
+            inline
+            [id]="shown.ids.sessions"
+            [picker]="state.picker"
+            [list]="list"
+            [mobile]="state.mobile"
+            (newSession)="view().onNew()"
+            (dockBottom)="view().onDock('bottom')"
+          />
+        } @else if (shown.rail(); as rail) {
+          <app-terminal-rail [view]="state" [rail]="rail" />
+        }
+      }
+      @let viewport = shown.viewport();
+      <div
+        class="tp-viewport"
+        role="tabpanel"
+        [id]="viewport.id"
+        [terminalRef]="state.viewportRef"
+        [class.tp-viewport--covered]="viewport.covered"
+        [class.tp-viewport--replay]="viewport.replay"
+        [attr.inert]="viewport.covered ? '' : null"
+        [attr.aria-hidden]="viewport.covered"
+        [attr.aria-disabled]="viewport.disabled"
+        [attr.aria-labelledby]="viewport.labelledBy"
+        [attr.aria-label]="viewport.label"
+        (touchstart)="shown.replay.start($event)"
+        (touchmove)="shown.replay.move($event)"
+        (touchend)="shown.replay.finish()"
+        (touchcancel)="shown.replay.finish()"
+        (dragenter)="view().upload.handleDragEnter($event)"
+        (dragover)="view().upload.handleDragOver($event)"
+        (dragleave)="view().upload.handleDragLeave($event)"
+        (drop)="view().upload.handleDrop($event)"
+      >
+        @if (notices.connecting; as connecting) {
+          <app-panel-loading-skeleton overlay variant="terminal" [label]="connecting" />
+        }
+        @if (notices.empty; as empty) {
+          <app-panel-empty-state
+            [presentation]="state.embedded ? (state.mobile ? 'mobile' : 'desktop') : undefined"
+            [icon]="icon"
+            [heading]="empty.heading"
+            [description]="empty.description"
+          />
+        }
+        @if (viewport.acceptsFiles) {
+          <input
+            class="tp-file-input"
+            type="file"
+            multiple
+            aria-hidden="true"
+            tabindex="-1"
+            [terminalRef]="state.fileInputRef"
+            (change)="view().upload.handleFileSelection($event)"
+          />
+        }
+      </div>
+      @if (shown.dropActive()) {
+        <div class="tp-drop-overlay">{{ "terminal.dropFiles" | t }}</div>
+      }
+      @if (shown.uploadCard(); as card) {
+        <app-terminal-upload-card
+          [card]="card"
+          [connected]="state.connected"
+          [mobile]="state.mobile"
+          (retry)="view().upload.retry()"
+          (cancelUpload)="view().upload.cancel()"
+          (insert)="view().upload.insertCompleted()"
+        />
+      }
+      @if (shown.composer(); as composer) {
+        <app-terminal-composer
+          [composer]="composer"
+          [mobile]="state.mobile"
+          (draft)="view().onDraft($event)"
+          (send)="view().onSubmit()"
+          (attach)="view().upload.chooseFiles()"
+          (removeAttachment)="view().onRemoveAttachment($event)"
+          (pasteFiles)="view().upload.handlePaste($event)"
+        />
+      }
+    </div>
+  </app-dock-panel>
+}

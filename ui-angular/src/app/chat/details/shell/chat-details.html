@@ -1,0 +1,103 @@
+@if (discoveryAdmitted()) {
+  <app-chat-import-boundary [source]="sources.observers" [inputs]="observerInputs()" />
+}
+<button
+  #trigger
+  class="chat-details-toggle"
+  type="button"
+  [hidden]="mobile() || externalTrigger() || !available()"
+  [attr.aria-label]="'chat.sessionDetails.title' | t"
+  [attr.title]="triggerContent() ? ('chat.sessionDetails.title' | t) : null"
+  [attr.aria-controls]="panelId"
+  [attr.aria-expanded]="opened()"
+  [attr.aria-haspopup]="docked() ? null : 'dialog'"
+  (click)="toggle($event)"
+>
+  @if (triggerContent(); as content) {
+    <ng-container [ngTemplateOutlet]="content" />
+  } @else {
+    <svg [appIcon]="icons.listChecks"></svg>
+    <span>{{ "chat.sessionDetails.title" | t }}</span>
+  }
+</button>
+
+<ng-template #loading><app-chat-details-loading /></ng-template>
+
+<!-- Moves to the frame, the pane or the sheet of a phone. -->
+<div #surface style="display: contents">
+  <div
+    #panel
+    class="chat-details"
+    tabindex="-1"
+    popover="manual"
+    hidden
+    [id]="panelId"
+    [attr.inert]="desktop() && !opened() ? '' : null"
+    [attr.data-desktop]="desktop() ? '' : null"
+    [attr.data-awaiting-content]="desktop() && !sessionOpened() ? '' : null"
+    [attr.role]="docked() ? 'complementary' : 'dialog'"
+    [attr.aria-label]="'chat.sessionDetails.title' | t"
+  >
+    @if (!mobileHost() && (mobile() || externalTrigger())) {
+      <div class="chat-details__toolbar">
+        <span>{{ "chat.sessionDetails.title" | t }}</span>
+        <button
+          type="button"
+          [attr.aria-label]="'chat.sessionDetails.close' | t"
+          (click)="closePanel(true, true)"
+        >
+          <svg [appIcon]="icons.x"></svg>
+        </button>
+      </div>
+    }
+    @for (scope of [chat()?.gatewayScope]; track scope) {
+      @if (nativePresentation() === "desktop") {
+        @if (sessionOpened()) {
+          <app-chat-details-desktop-content
+            [chat]="chat()"
+            [observers]="observers"
+            [observing]="observeDesktop()"
+            [presented]="opened()"
+            [dismissed]="intent() === 'closed'"
+            [cachedReady]="cachedReady()"
+            [progressMenuRef]="setProgressMenu"
+            [onHideProgress]="hideProgress"
+          />
+        }
+      } @else if (mobileInputs(); as inputs) {
+        @for (identity of [identity()]; track identity) {
+          @if (sessionOpened()) {
+            <app-chat-import-boundary
+              [source]="sources.mobile"
+              [inputs]="inputs"
+              [fallback]="cachedReady() ? undefined : loading"
+            />
+          }
+        }
+      } @else {
+        @if (sessionOpened()) {
+          <app-chat-import-boundary
+            [source]="sources.session"
+            [inputs]="{
+              props: chat(),
+              presented: opened(),
+              dismissed: mobileHost() ? !mobileHost()?.open : intent() === 'closed',
+            }"
+            [fallback]="cachedReady() ? undefined : loading"
+          />
+        }
+        @if (chat()?.progressCard || chat()?.progressCardInitialLoading) {
+          <app-chat-import-boundary
+            [source]="sources.progress"
+            [inputs]="{
+              props: chat(),
+              presented: opened(),
+              menuRef: setProgressMenu,
+              onHideProgress: hideProgress,
+            }"
+          />
+        }
+      }
+    }
+  </div>
+</div>

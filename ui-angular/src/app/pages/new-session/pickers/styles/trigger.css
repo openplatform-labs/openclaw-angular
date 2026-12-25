@@ -1,0 +1,244 @@
+/* The chips below the composer. From ui/src/styles/new-session.css. */
+span.new-session-page__select,
+.new-session-page__select--agent {
+  position: relative;
+}
+
+.new-session-page__triggers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+  align-items: center;
+  justify-content: flex-start;
+  width: calc(100% - 36px);
+  max-width: var(--chat-thread-max-width);
+  margin: 0 auto;
+  padding: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.new-session-page__workspace {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+
+  span.new-session-page__select {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .new-session-page__trigger {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .new-session-page__trigger-label {
+    min-width: 0;
+  }
+}
+
+.new-session-page__hosted-workspace {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.new-session-page__select--agent openclaw-agent-select {
+  width: auto;
+  max-width: min(40vw, 260px);
+}
+
+.new-session-page__trigger {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  list-style: none;
+  cursor: var(--cursor-action);
+  user-select: none;
+
+  &:hover:not(:disabled),
+  &[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--bg-hover) 84%, transparent);
+    color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+.new-session-page__runtime {
+  color: var(--text);
+  cursor: default;
+
+  &:hover:not(:disabled) {
+    background: transparent;
+  }
+}
+
+.new-session-page__catalog-unavailable {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.new-session-page__select[data-required-placement] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.new-session-page__trigger-label {
+  max-width: min(40vw, 260px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-session-page__select--where,
+.new-session-page__select--where > .new-session-page__trigger {
+  max-width: 100%;
+}
+
+.new-session-page__trigger-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-session-page__target-icon {
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.new-session-page__trigger > .new-session-page__target-icon {
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.5px;
+  }
+}
+
+.new-session-page__device-icon {
+  display: inline-flex;
+}
+
+.new-session-page__picker-chevron {
+  display: none;
+}
+
+/* A bar until the name is known. */
+.new-session-page__trigger[aria-busy="true"] > .new-session-page__trigger-label::before {
+  display: block;
+  width: 8ch;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  content: "";
+}
+
+.new-session-page__checkout-loading .new-session-page__trigger {
+  pointer-events: none;
+}
+
+.new-session-page__checkout-skeleton > .new-session-page__skeleton-bar {
+  width: 80px;
+  animation: new-session-placeholder-pulse 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@media (width > 768px) {
+  span.new-session-page__select.new-session-page__checkout-loading {
+    display: none;
+  }
+}
+
+/* Outside the tray, for example above a composer that waits for its session. */
+@media (max-width: 560px) {
+  .new-session-page__triggers {
+    gap: 0 4px;
+    width: calc(100% - 2 * var(--chat-mobile-edge-inset));
+    padding: 0 calc(var(--chat-composer-editor-inset-inline, 12px) - 6px);
+  }
+
+  .new-session-page__trigger,
+  .new-session-page__triggers .new-session-page__select--agent .agent-select--compact button {
+    min-width: 44px;
+    max-width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding-inline: 4px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  .new-session-page__triggers {
+    span.new-session-page__select:not(.new-session-page__workspace *),
+    .new-session-page__select--agent {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: calc((100% - 4px) / 2);
+    }
+
+    .new-session-page__select--agent openclaw-agent-select {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  .new-session-page__catalog-unavailable,
+  .new-session-page__runtime {
+    flex: 1 0 100%;
+  }
+
+  .new-session-page__trigger-label {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .new-session-page__trigger-summary {
+    display: none;
+  }
+}

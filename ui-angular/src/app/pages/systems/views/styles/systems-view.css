@@ -1,0 +1,107 @@
+.systems-workspace {
+  --systems-load: var(--text-strong);
+  --systems-muted: var(--muted);
+  --systems-memory: color-mix(in srgb, var(--chart-series-1) 55%, var(--text));
+  --systems-disk: color-mix(in srgb, var(--chart-series-5) 40%, var(--text));
+  --systems-network: color-mix(in srgb, var(--chart-series-3) 60%, var(--text));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  max-width: 888px;
+  margin-inline: auto;
+  padding: var(--space-2) 24px var(--space-8);
+}
+
+/* As wide as the column below it. */
+app-hub-page-header {
+  flex: 0 0 auto;
+  max-width: 888px;
+  padding: 16px 24px 4px;
+}
+
+.systems-subtitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+/* On a phone the top bar names the page, and the heading, here the machine, is only read out. */
+.systems-subtitle__name {
+  display: none;
+  color: var(--text-strong);
+  font-weight: 600;
+
+  :host-context(.shell--floating-header) & {
+    display: inline;
+    overflow-wrap: anywhere;
+  }
+}
+
+.systems-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.systems-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  margin: 0;
+  padding: 28px;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 17px;
+    font-weight: 550;
+  }
+
+  p {
+    max-width: 430px;
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+.systems-callout {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+:host-context(.shell--floating-header) app-hub-page-header {
+  padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .systems-workspace,
+  app-hub-page-header {
+    padding-inline: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .systems-callout {
+    border: 1px solid CanvasText;
+  }
+}

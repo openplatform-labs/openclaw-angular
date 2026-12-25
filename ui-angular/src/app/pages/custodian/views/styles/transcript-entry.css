@@ -1,0 +1,41 @@
+/* What a message asks stands below its text. From ui/src/styles/custodian.css. */
+.custodian__option-card,
+.custodian__wizard-step {
+  flex: none;
+  margin: 4px 16px 14px 46px;
+}
+
+.custodian__option-card {
+  overflow-wrap: anywhere;
+}
+
+.custodian__wizard-step {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.custodian__wizard-title {
+  color: var(--text-strong);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.custodian__wizard-cancel {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 400px) {
+  .custodian__option-card,
+  .custodian__wizard-step {
+    margin-left: 0;
+  }
+}

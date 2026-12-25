@@ -1,0 +1,103 @@
+/* What surrounds the results in ui/src/styles/command-palette.css. */
+app-command-palette-view {
+  display: contents;
+}
+
+.cmd-palette__attachments {
+  --chat-composer-editor-inset-inline: var(--cmd-palette-inset);
+  --chat-box-inset: 8px;
+  --chat-attachment-inset-block: 6px;
+  --chat-attachment-hit-slop: 12px;
+
+  flex: 0 0 auto;
+  min-width: 0;
+
+  & + .cmd-palette__entry {
+    padding-block-start: 0;
+  }
+
+  /* Its style comes with the messages of a chat, which may not have loaded. */
+  .chat-message-image-button {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+}
+
+.cmd-palette__search {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-height: 0;
+
+  .cmd-palette--prompt & {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.cmd-palette__search-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+
+  &::before {
+    flex: 0 0 1px;
+    background: var(--border);
+    content: "";
+  }
+}
+
+.cmd-palette__creation-error {
+  --cmd-palette-notice-row: calc(20px * var(--control-ui-text-scale));
+
+  position: fixed;
+  bottom: calc(100% - var(--cmd-palette-top) + 10px);
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  max-height: calc(var(--cmd-palette-top) - 20px - var(--safe-area-top));
+  padding: 8px 14px 8px 10px;
+  overflow-y: auto;
+  border-radius: min(18px, calc(18px * var(--openclaw-corner-radius-scale)));
+  background: var(--popover);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--text-strong) 14%, transparent),
+    0 1px 2px rgb(30 24 18 / 5%),
+    0 10px 26px -8px rgb(30 24 18 / 18%);
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-sm);
+  line-height: var(--cmd-palette-notice-row);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  translate: -50% 0;
+  transition:
+    opacity 160ms ease,
+    translate 200ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  @starting-style {
+    opacity: 0;
+    translate: -50% 4px;
+  }
+
+  & > svg {
+    flex: 0 0 auto;
+    width: 16px;
+    height: var(--cmd-palette-notice-row);
+    color: var(--muted-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+}

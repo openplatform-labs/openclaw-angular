@@ -1,0 +1,86 @@
+@if (!panel.rendered().tabsInHeader) {
+  <app-panel-header withTabs>
+    <app-panel-tab-strip
+      [tabs]="tabStripTabs()"
+      [activeId]="panel.activeTabId()"
+      [controls]="contentId"
+      [newLabel]="'chat.sidePanel.files' | t"
+      (tabSelect)="panel.selectTab($event.id)"
+      (tabClose)="closeTab($event)"
+    >
+      <ng-template [panelTabIcon]="tabStripTabs()" let-tab>
+        @switch (tab.source.kind) {
+          @case ("file") {
+            <app-attachment-file-icon mode="preview-with-favicon" [filename]="tab.label" />
+          }
+          @case ("app") {
+            @if (tab.image; as src) {
+              <img alt="" referrerpolicy="no-referrer" [src]="src" />
+            } @else {
+              <svg [appIcon]="icons.app"></svg>
+            }
+          }
+          @default {
+            <svg [appIcon]="icons.folder"></svg>
+          }
+        }
+      </ng-template>
+      <ng-template panelNewControl>
+        <button
+          appIconButton
+          type="button"
+          [size]="28"
+          [icon]="icons.folder"
+          [label]="'chat.sidePanel.files' | t"
+          (click)="panel.showBrowser()"
+        ></button>
+      </ng-template>
+    </app-panel-tab-strip>
+  </app-panel-header>
+}
+<div
+  #content
+  class="chat-files-panel__content"
+  [id]="contentId"
+  [class.chat-files-panel__content--reading]="panel.reading()"
+  [attr.data-tree-open]="panel.rendered().treeVisible"
+  [attr.data-tree-motion]="resized() ? 'instant' : null"
+  [style.--file-tree-preferred-width.px]="panel.treeWidth()"
+  [style.--file-column-min-width.px]="panel.columnMinWidth"
+>
+  <div
+    #catalog
+    class="chat-files-panel__page chat-files-panel__catalog"
+    role="region"
+    tabindex="-1"
+    [attr.aria-label]="'chat.sidePanel.files' | t"
+    [inert]="panel.catalog().inert"
+    [hidden]="panel.catalog().hidden"
+  >
+    <app-session-workspace-rail [workspace]="workspace()" [presented]="browserPresented()" />
+  </div>
+  @if (panel.divider(); as divider) {
+    <app-resizable-divider
+      class="chat-files-panel__tree-divider"
+      orientation="vertical"
+      [label]="divider.label"
+      [splitRatio]="divider.ratio"
+      [minRatio]="divider.minRatio"
+      [maxRatio]="divider.maxRatio"
+      [measureRatio]="panel.measureRatio"
+      [measureSize]="measureWidth"
+      (resized)="resizeTree($event)"
+    />
+  }
+  @for (page of panel.pages(); track page.preview.id) {
+    <div
+      class="chat-files-panel__page"
+      [appFilesPage]="page"
+      [panel]="panel"
+      [presentation]="panel.rendered().presentation"
+      [renderDetail]="renderDetail()"
+      [attr.data-app-tab-id]="page.appId"
+      [hidden]="page.hidden"
+    ></div>
+  }
+</div>

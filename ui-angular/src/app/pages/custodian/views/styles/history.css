@@ -1,0 +1,72 @@
+/* From ui/src/styles/custodian.css. */
+.custodian__history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-height: min(46vh, 440px);
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+.custodian__history-heading {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    color: var(--text-strong);
+    font-size: 14px;
+  }
+
+  span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+}
+
+.custodian__history-state {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.custodian__history-error {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--danger);
+  font-size: 12px;
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.custodian__history-more {
+  align-self: center;
+}
+
+.custodian__change-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .custodian__history-heading {
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+  }
+}

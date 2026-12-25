@@ -1,0 +1,144 @@
+/* From ui/src/styles/skill-workshop.css. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sw-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 6px;
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  background: var(--sw-tone);
+  list-style: none;
+}
+
+.sw-timeline__item {
+  border-radius: calc(11px * var(--openclaw-corner-radius-scale));
+}
+
+.sw-timeline__item--open {
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.sw-timeline__row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 10px 8px 14px;
+  box-sizing: border-box;
+}
+
+.sw-timeline__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.sw-timeline__who {
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: 550;
+}
+
+.sw-timeline__why {
+  overflow-wrap: anywhere;
+}
+
+.sw-timeline__when {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sw-timeline__actions {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+}
+
+.sw-history__toggle {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+}
+
+.sw-timeline__body {
+  padding: 0 14px 14px;
+}
+
+@container (max-width: 560px) {
+  .sw-timeline__row {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .sw-timeline__text {
+    flex-basis: 100%;
+  }
+
+  .sw-timeline__actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-history__toggle svg {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sw-timeline {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .sw-history__toggle {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 1px;
+    }
+  }
+}

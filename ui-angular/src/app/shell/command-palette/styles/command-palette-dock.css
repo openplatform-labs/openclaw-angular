@@ -1,0 +1,96 @@
+/* The bar of the palette in ui/src/styles/components.css. */
+:host {
+  display: flex;
+  flex: 0 0 var(--cmd-palette-dock-height);
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding-inline: 6px 14px;
+}
+
+.cmd-palette__mode-tabs {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.cmd-palette__mode {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px 0 8px;
+  border: 0;
+  border-radius: calc(10px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--control-ui-font-weight-normal);
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast) ease,
+    background var(--duration-fast) ease;
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover:not([aria-selected="true"], :disabled) {
+    color: var(--text-strong);
+  }
+
+  &[aria-selected="true"] {
+    background: color-mix(in srgb, var(--text-strong) 3%, transparent);
+    color: color-mix(in srgb, var(--text) 55%, var(--muted));
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    &[aria-selected="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}
+
+.cmd-palette__keys {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  :host {
+    padding-inline: 4px;
+  }
+
+  .cmd-palette__keys {
+    display: none;
+  }
+
+  .cmd-palette__mode {
+    height: 40px;
+    border-radius: calc(12px * var(--openclaw-corner-radius-scale));
+  }
+}

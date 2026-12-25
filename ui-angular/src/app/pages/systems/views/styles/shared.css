@@ -1,0 +1,51 @@
+.systems-num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.systems-focus:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.systems-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+
+  &[data-status="available"] {
+    background: var(--ok);
+  }
+
+  &:is([data-status="starting"], [data-status="stopping"]) {
+    background: var(--warn);
+  }
+
+  &[data-status="error"] {
+    background: var(--danger);
+  }
+}
+
+/* Backgrounds are lost in forced colours, so a filled dot is online and a ring is anything else. */
+@media (forced-colors: active) {
+  .systems-dot {
+    border: 1px solid CanvasText;
+
+    &[data-status="available"] {
+      border-width: 4px;
+    }
+  }
+}

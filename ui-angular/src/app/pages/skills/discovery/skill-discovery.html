@@ -1,0 +1,137 @@
+<app-search-field
+  size="lg"
+  [label]="'skillDiscovery.search' | t"
+  [query]="query()"
+  (queryChange)="page().discovery.changeQuery($event)"
+  (input)="submitPaste($event)"
+  (keydown)="submitOnEnter($event)"
+/>
+@if (page().error(); as error) {
+  <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+}
+@if (!connected()) {
+  <p class="offline" role="status">{{ "skillsPage.disconnected" | t }}</p>
+}
+@if (searchError(); as error) {
+  <app-inline-alert tone="danger">
+    {{ error }}
+    <app-retry-action
+      data-alert-action
+      [label]="'common.retry' | t"
+      (retry)="page().discovery.retry()"
+    />
+  </app-inline-alert>
+}
+@if (page().state().clawhubInstallMessage; as message) {
+  <app-inline-alert [tone]="message.kind === 'error' ? 'danger' : 'success'">{{
+    message.text
+  }}</app-inline-alert>
+}
+<app-catalog-chips [label]="'skillsPage.categories' | t">
+  <button
+    appCatalogChip
+    [icon]="icons.all"
+    [active]="scope() === 'all' && !category()"
+    (click)="show('all')"
+  >
+    {{ "skillsPage.tabs.all" | t }}
+  </button>
+  @if (catalog().installed.length > 0) {
+    <button
+      appCatalogChip
+      [icon]="icons.installed"
+      [active]="scope() === 'installed'"
+      (click)="show('installed')"
+    >
+      {{ "skillsPage.installed" | t }}
+    </button>
+  }
+  @if (directory(); as directory) {
+    @for (item of directory.categories; track item.slug) {
+      <button
+        appCatalogChip
+        [icon]="categoryIcon(item)"
+        [active]="category()?.slug === item.slug"
+        [attr.data-category]="item.slug"
+        (click)="showCategory(item)"
+      >
+        {{ item.label }}
+      </button>
+    }
+  } @else {
+    @for (chip of chipOutlines; track chip) {
+      <span class="skeleton chip-outline" aria-hidden="true"></span>
+    }
+  }
+</app-catalog-chips>
+@if (directory()?.error; as error) {
+  <app-inline-alert tone="warning" role="alert">
+    {{ error }}
+    <app-retry-action
+      data-alert-action
+      [label]="'common.retry' | t"
+      (retry)="page().discovery.retryCategories()"
+    />
+  </app-inline-alert>
+}
+
+<div class="plugin-catalog-results__body">
+  @if (shelf()) {
+    <button appInstalledShelf [entries]="installed()" (click)="show('installed')"></button>
+  }
+  @if (installedSection().length > 0) {
+    <app-catalog-section section="installed" [heading]="'skillGroups.installed' | t">
+      <app-plugin-catalog-grid
+        [items]="installedSection()"
+        [attr.aria-busy]="page().loading() ? 'true' : null"
+      >
+        <ng-template [appCatalogCard]="installedSection()" let-entry>
+          <article appSkillCard [entry]="entry" [page]="page()"></article>
+        </ng-template>
+      </app-plugin-catalog-grid>
+    </app-catalog-section>
+  }
+  @if (loadingResults()) {
+    <app-catalog-section section="clawhub" [heading]="remoteTitle()">
+      <app-plugin-catalog-skeleton [cards]="6" [label]="'skillsPage.searching' | t" />
+    </app-catalog-section>
+  } @else {
+    @for (shelf of sections().shelves; track shelf.category.slug) {
+      <app-catalog-section
+        eager
+        [section]="'category-' + shelf.category.slug"
+        [heading]="shelf.category.label"
+        [viewAllLabel]="'skillsPage.viewAll' | t"
+        (viewAll)="viewAll(shelf.category)"
+      >
+        <div appCatalogShelf>
+          @for (entry of shelf.entries; track entry.id) {
+            <article appSkillCard [entry]="entry" [page]="page()"></article>
+          }
+        </div>
+      </app-catalog-section>
+    }
+    @if (sections().ungrouped.length > 0) {
+      <app-catalog-section section="clawhub" [heading]="remoteTitle()">
+        <app-plugin-catalog-grid
+          [items]="sections().ungrouped"
+          [attr.aria-busy]="page().loading() || pending() ? 'true' : null"
+        >
+          <ng-template [appCatalogCard]="sections().ungrouped" let-entry>
+            <article appSkillCard [entry]="entry" [page]="page()"></article>
+          </ng-template>
+        </app-plugin-catalog-grid>
+      </app-catalog-section>
+    }
+    @if (nextPage(); as next) {
+      <app-catalog-page-sentinel
+        [page]="next.cursor"
+        [initialCount]="next.initial ? sections().ungrouped.length : undefined"
+        (loadMore)="page().discovery.loadMore()"
+      />
+    }
+  }
+  @if (emptyText(); as text) {
+    <app-settings-group><app-settings-empty live [message]="text" /></app-settings-group>
+  }
+</div>

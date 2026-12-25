@@ -1,0 +1,100 @@
+<div class="chat-pr-mobile">
+  <app-chat-pull-request-mobile-recovery
+    [status]="status()"
+    [hasSnapshot]="hasSnapshot()"
+    [retrying]="retrying()"
+    (retry)="retry.emit()"
+  />
+  @if (detail.view(); as view) {
+    <section class="chat-pr-mobile__metadata" [attr.aria-label]="view.label">
+      <div class="chat-pr-mobile__identity">
+        <span
+          >{{ view.repository }} <span class="chat-pr-mobile__number">{{ view.number }}</span></span
+        >
+        <span class="chat-pr-mobile__state" [attr.data-state]="view.state.value">
+          <svg [appIcon]="iconFor(view.state.icon)"></svg>
+          {{ view.state.label }}
+        </span>
+      </div>
+      <div class="chat-pr-mobile__group chat-pr-mobile__branch-group">
+        <div class="chat-pr-mobile__branch">
+          <svg [appIcon]="icons.gitBranch"></svg>
+          <span>{{ view.branch }}</span>
+        </div>
+        @if (view.diff || view.changedFiles) {
+          <div class="chat-pr-mobile__diff">
+            @if (view.changedFiles) {
+              <span>{{ view.changedFiles }}</span>
+            }
+            @if (view.diff; as diff) {
+              <app-pull-request-diff-text [diff]="diff" />
+            }
+          </div>
+        }
+      </div>
+      @if (view.author; as author) {
+        <div class="chat-pr-mobile__author">
+          <span class="chat-pr-mobile__avatar" aria-hidden="true">{{ author.initials }}</span>
+          <span>{{ author.name }}</span>
+        </div>
+      }
+    </section>
+    @if (view.checks; as checks) {
+      <section class="chat-pr-mobile__checks" [attr.aria-label]="checks.title">
+        <h3>{{ checks.title }}</h3>
+        <div class="chat-pr-mobile__group chat-pr-mobile__check-rows">
+          <app-checks-rows [counts]="checks.counts" />
+          @if (checks.link; as link) {
+            <a
+              class="chat-pr-mobile__checks-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="link.href"
+            >
+              <svg [appIcon]="icons.listChecks"></svg>
+              <span>{{ link.label }}</span>
+              <svg [appIcon]="icons.externalLink"></svg>
+            </a>
+          }
+        </div>
+      </section>
+    }
+    <div class="chat-pr-mobile__group chat-pr-mobile__actions">
+      @if (onOpenChecks(); as openChecks) {
+        <button type="button" (click)="openChecks()">
+          <svg [appIcon]="icons.listChecks"></svg>
+          <span>{{ view.checksLabel }}</span>
+          <svg [appIcon]="icons.chevronRight"></svg>
+        </button>
+      }
+      @if (onOpenMonitoring(); as openMonitoring) {
+        <button type="button" (click)="openMonitoring()">
+          <svg [appIcon]="icons.listChecks"></svg>
+          <span>{{ view.monitoringLabel }}</span>
+          <svg [appIcon]="icons.chevronRight"></svg>
+        </button>
+      }
+      <a target="_blank" rel="noopener noreferrer" [href]="view.github.href">
+        <svg [appIcon]="icons.github"></svg>
+        <span>{{ view.github.label }}</span>
+        <svg [appIcon]="icons.externalLink"></svg>
+      </a>
+      <button type="button" [disabled]="view.copy.disabled" (click)="detail.copy()">
+        <svg [appIcon]="icons.link"></svg>
+        <span>{{ view.copy.label }}</span>
+      </button>
+      @if (view.copy.error) {
+        <p class="chat-pr-menu__error" role="alert">{{ view.copy.error }}</p>
+      }
+      <button
+        type="button"
+        class="chat-pr-mobile__hide"
+        [disabled]="view.hide.disabled"
+        (click)="detail.hide()"
+      >
+        <svg [appIcon]="icons.eyeOff"></svg>
+        <span>{{ view.hide.label }}</span>
+      </button>
+    </div>
+  }
+</div>

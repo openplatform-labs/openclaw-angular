@@ -1,0 +1,163 @@
+/*
+ * Why the user cannot write. From ui/src/styles/chat/layout.css, composer-mobile.css and .callout in
+ * components.css.
+ */
+.agent-chat__disabled-banner {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--chat-composer-hairline, var(--border));
+  border-radius: var(--chat-composer-radius, var(--composer-radius));
+  corner-shape: var(--chat-composer-corner-shape);
+  background: var(--composer-attached-surface, var(--secondary));
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  user-select: text;
+
+  &.callout--action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .callout__content {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.agent-chat__disabled-banner--replacement {
+  z-index: 1;
+  background: var(--chat-composer-surface, var(--popover));
+}
+
+:root[data-theme-mode="light"] .agent-chat__disabled-banner--replacement {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 6%),
+    0 1px 2px -1px rgb(0 0 0 / 6%),
+    0 2px 4px rgb(0 0 0 / 4%);
+}
+
+.agent-chat__disabled-banner.agent-chat__disabled-banner--compact {
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  corner-shape: round;
+  font-size: 12px;
+}
+
+.agent-chat__disabled-banner-title {
+  color: var(--text-strong);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.agent-chat__disabled-banner-detail {
+  color: var(--muted);
+}
+
+.agent-chat__disabled-banner-icon {
+  display: inline-flex;
+  flex: none;
+  color: color-mix(in srgb, var(--warn) 72%, var(--muted));
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.agent-chat__disabled-banner-icon:is(
+  .agent-chat__disabled-banner-icon--archive,
+  .agent-chat__disabled-banner-icon--eye
+) {
+  color: var(--muted);
+}
+
+.agent-chat__disabled-banner-icon--eye > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.agent-chat__disabled-banner-action {
+  flex: none;
+
+  &[data-authority-pending] {
+    cursor: default;
+  }
+}
+
+.agent-chat__disabled-banner-stop {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+  color: var(--danger);
+  font-size: var(--control-ui-text-sm);
+  cursor: var(--cursor-action);
+
+  &:hover {
+    background: color-mix(in srgb, var(--danger) 15%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  & > svg {
+    width: 10px;
+    height: 10px;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  @media (forced-colors: active) {
+    border-color: ButtonBorder;
+  }
+}
+
+/* On a phone the title stands between the sign and the button, and the text below both. */
+.agent-chat__composer-shell[data-mobile-composer="true"]
+  .agent-chat__disabled-banner:has(> .agent-chat__disabled-banner-icon--archive) {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 0 10px;
+
+  & > .agent-chat__disabled-banner-icon {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  & > .callout__content {
+    display: contents;
+  }
+
+  :is(.agent-chat__disabled-banner-title, .agent-chat__disabled-banner-detail) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .agent-chat__disabled-banner-title + .agent-chat__disabled-banner-detail {
+    grid-row: 2;
+    grid-column: 1 / 3;
+  }
+
+  :is(.agent-chat__disabled-banner-action, .agent-chat__disabled-banner-stop, .chat-send-btn) {
+    grid-row: 1;
+  }
+
+  &:has(.agent-chat__disabled-banner-title)
+    :is(.agent-chat__disabled-banner-action, .agent-chat__disabled-banner-stop, .chat-send-btn) {
+    grid-row: 1 / 3;
+  }
+}

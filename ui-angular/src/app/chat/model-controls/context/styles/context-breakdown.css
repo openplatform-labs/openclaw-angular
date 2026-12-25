@@ -1,0 +1,194 @@
+.context-usage__skeleton-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 6px;
+  align-items: center;
+}
+
+.context-usage__report-skeleton {
+  margin-top: 9px;
+  height: 129px;
+}
+
+.context-usage__skeleton-bar {
+  height: 5px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--muted) 20%, transparent);
+}
+
+.context-usage__skeleton-row {
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 24px;
+
+  :is(i, span, b) {
+    height: 8px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--muted) 15%, transparent);
+  }
+
+  i {
+    width: 8px;
+  }
+
+  span {
+    width: 70%;
+  }
+
+  b {
+    width: 36px;
+  }
+}
+
+.chat-context__bar {
+  display: flex;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--bg-hover);
+  gap: 1px;
+}
+
+.chat-context__segment {
+  flex: none;
+}
+
+.chat-context__total {
+  --context-color: var(--ctx-color, var(--muted));
+}
+
+.chat-context__messages {
+  --context-color: var(--info);
+}
+
+/* In the Carbon theme the accent alone would have the blue of the messages. */
+.chat-context__files {
+  --context-color: color-mix(in oklch, var(--accent), var(--danger) 45%);
+}
+
+.chat-context__tools {
+  --context-color: var(--ok);
+}
+
+.chat-context__skills {
+  --context-color: var(--warn);
+}
+
+.chat-context__system {
+  --context-color: var(--muted);
+}
+
+.chat-context__segment,
+.chat-context__swatch {
+  background: var(--context-color);
+}
+
+.chat-context__row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font-size: 12px;
+}
+
+.chat-context__swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.chat-context__label {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-context__tokens {
+  text-align: end;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chat-context--popover {
+  margin-top: 9px;
+
+  .chat-context__bar {
+    height: 5px;
+    margin: 0 0 4px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--muted) 20%, transparent);
+  }
+
+  .chat-context__row {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    gap: 8px;
+    height: 24px;
+  }
+
+  .context-usage__report-skeleton {
+    margin-top: 0;
+  }
+}
+
+.chat-context-panel {
+  .chat-context__refresh {
+    & > svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+.chat-context-page {
+  .chat-context__label {
+    & small {
+      margin-left: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  }
+
+  .chat-context__search {
+    &:focus-within {
+      border-color: var(--border-strong);
+    }
+
+    & > svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    & input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    & input::placeholder {
+      color: var(--muted);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-context__bar {
+    border: 1px solid CanvasText;
+  }
+
+  .chat-context__segment,
+  .chat-context__swatch {
+    forced-color-adjust: none;
+  }
+}

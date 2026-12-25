@@ -1,0 +1,140 @@
+@let current = picker();
+<openclaw-modal-dialog
+  [label]="current.provider?.label ?? ('modelProviders.login.title' | t)"
+  [initialFocus]="focusTarget"
+  [returnFocusFallback]="opener()"
+  (modalCancel)="current.onClose()"
+>
+  <div
+    class="oc-dialog model-provider-login"
+    [class.model-provider-login--catalog]="!current.provider"
+  >
+    <openclaw-dialog-header [description]="current.description" (closeRequest)="current.onClose()">
+      <span dialogTitle class="title">
+        @if (current.provider; as provider) {
+          <app-provider-icon [provider]="provider.id" [size]="24" />
+          <span>{{ provider.label }}</span>
+        } @else {
+          {{ "modelProviders.login.title" | t }}
+        }
+      </span>
+      @if (current.provider && settled()) {
+        <p dialogDescription>
+          <app-docs-link [url]="current.docsUrl">{{
+            "modelProviders.login.compareMethods" | t
+          }}</app-docs-link>
+        </p>
+      }
+    </openclaw-dialog-header>
+
+    <div class="oc-dialog__body">
+      @if (current.loading) {
+        <div class="state" role="status">{{ "common.loading" | t }}</div>
+      } @else if (current.error) {
+        <app-inline-alert class="state" tone="danger" role="alert">{{
+          current.error
+        }}</app-inline-alert>
+      } @else if (current.provider; as provider) {
+        @if (current.unavailable; as unavailable) {
+          <p role="status">{{ unavailable.message }}</p>
+        }
+        @if (summary(); as summary) {
+          <section
+            appAccountSummary
+            [attr.aria-label]="'modelProviders.login.accounts' | t"
+            [summary]="summary"
+            [disabled]="current.disabled || !current.canStart"
+            (use)="current.onUseProfile($event)"
+          ></section>
+        }
+        <section class="methods">
+          @if (summary()) {
+            <h3>{{ "modelProviders.login.connectAccount" | t }}</h3>
+          }
+          <div #methods class="methods" data-models-login-choice>
+            @for (choice of provider.choices; track choice.id) {
+              <button
+                appLoginOption
+                [label]="choice.label"
+                [hint]="choice.hint || undefined"
+                [disabled]="current.disabled"
+                (click)="current.onChoice(choice)"
+              ></button>
+            }
+          </div>
+          @for (apiKeyProvider of provider.apiKeyProviders; track apiKeyProvider) {
+            <button
+              #apiKey
+              appLoginOption
+              data-models-login-api-key
+              [label]="apiKeyLabel(provider, apiKeyProvider)"
+              [hint]="'modelProviders.login.apiKeyHint' | t"
+              [disabled]="current.disabled"
+              (click)="current.onApiKey(apiKeyProvider)"
+            ></button>
+          }
+        </section>
+      } @else {
+        <div class="search">
+          <app-search-field
+            data-models-login-search
+            size="lg"
+            [label]="'modelProviders.search' | t"
+            [query]="current.query"
+            (queryChange)="current.onQuery($event)"
+          />
+        </div>
+        <ul [attr.aria-label]="'modelSetup.manual.provider' | t">
+          @for (provider of current.matches; track provider.id) {
+            <li>
+              <button
+                appLoginOption
+                [attr.data-models-login-provider]="provider.id"
+                [provider]="provider.id"
+                [label]="provider.label"
+                [hint]="ways(provider)"
+                [disabled]="current.disabled"
+                (click)="current.onProvider(provider.id)"
+              ></button>
+            </li>
+          }
+        </ul>
+        @if (current.matches.length === 0) {
+          <p class="empty" role="status">
+            {{
+              (current.query.trim()
+                ? "modelProviders.noMatches"
+                : "modelProviders.login.noProviders"
+              ) | t
+            }}
+          </p>
+        }
+      }
+    </div>
+
+    @if (current.provider ? current.showBack : current.showDiscover) {
+      <openclaw-modal-actions class="oc-dialog__footer">
+        @if (current.provider) {
+          <cds-button
+            class="secondary"
+            size="md"
+            kind="secondary"
+            data-models-login-back
+            (click)="current.onBack()"
+            >{{ "common.back" | t }}</cds-button
+          >
+        } @else {
+          <cds-button
+            class="secondary"
+            size="md"
+            kind="secondary"
+            data-models-login-discover
+            [disabled]="current.discoverDisabled"
+            (click)="current.onDiscover()"
+            >{{ "modelProviders.login.discover" | t }}</cds-button
+          >
+        }
+      </openclaw-modal-actions>
+    }
+  </div>
+</openclaw-modal-dialog>

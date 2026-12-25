@@ -1,0 +1,173 @@
+/* From ui/src/styles/chat/startup-layout.css and split-view.css. */
+.chat-pane__crumbs {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  transform: translateY(-1px);
+
+  &:has(.chat-pane__session-title-input) {
+    flex: 1 1 auto;
+  }
+
+  &:has(.chat-pane__parent-session) :is(.chat-pane__parent-session, .chat-pane__session-title) {
+    max-width: min(18ch, calc((50cqw - 20px) / 2));
+  }
+
+  &:has(.chat-pane__parent-session) .chat-pane__session-title:has([data-side-chat]) {
+    max-width: min(30ch, 50cqw);
+  }
+}
+
+.chat-pane__project-row,
+.chat-pane__session-trail {
+  display: contents;
+}
+
+/* From layout.mobile.css. */
+.mobile-connection-status {
+  min-width: 0;
+  height: 18px;
+
+  /* As high as the line, so that it does not cover the title. The finger gets more. */
+  .gateway-status__retry {
+    position: relative;
+    padding-block: 0;
+    line-height: 16px;
+
+    &::after {
+      position: absolute;
+      inset: -10px;
+      content: "";
+    }
+  }
+}
+
+.chat-pane__crumb-sep {
+  flex: 0 0 auto;
+  color: var(--icon-interactive);
+  font-size: calc(12px * var(--control-ui-text-scale));
+
+  & svg {
+    display: block;
+  }
+}
+
+.chat-pane__session-title {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(12px * var(--control-ui-text-scale));
+}
+
+.chat-pane__session-title-button,
+.chat-pane__parent-session {
+  padding: 3px 5px;
+  margin-inline: -5px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: start;
+
+  &:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+}
+
+.chat-pane__session-title-button {
+  cursor: text;
+}
+
+.chat-pane__parent-session {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: calc(12px * var(--control-ui-text-scale));
+
+  &:is(:hover, :focus-visible) {
+    color: var(--text);
+  }
+}
+
+.chat-pane__session-title-text,
+.chat-pane__parent-session-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-pane__header:not(.chat-pane__header--mobile) {
+  & .chat-pane__crumbs {
+    gap: 4px;
+    transform: none;
+  }
+
+  & :is(.chat-pane__session-title, .chat-pane__parent-session) {
+    min-height: 28px;
+    padding: 0 8px;
+    margin-inline: 0;
+    font-family: inherit;
+    font-size: calc(13px * var(--control-ui-text-scale));
+    font-weight: 500;
+    line-height: calc(20px * var(--control-ui-text-scale));
+    letter-spacing: normal;
+  }
+}
+
+.chat-pane__header--mobile .chat-pane__crumbs {
+  flex: 1 1 auto;
+}
+
+/* A narrow header: the project goes above the name. */
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .chat-pane__header--mobile {
+    & .chat-pane__crumbs {
+      flex-direction: column;
+      align-items: flex-start;
+      align-self: center;
+      justify-content: center;
+      gap: 0;
+      transform: none;
+    }
+
+    & :is(.chat-pane__project-row, .chat-pane__session-trail) {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    & :is(.chat-pane__project-row, .chat-pane__session-trail) {
+      gap: 6px;
+    }
+
+    & :is(.chat-pane__session-title, .chat-pane__parent-session) {
+      line-height: 18px;
+    }
+
+    & .chat-pane__session-title {
+      font-size: calc(13px * var(--control-ui-text-scale));
+      font-weight: 500;
+    }
+
+    & :is(.chat-pane__session-title-button, .chat-pane__parent-session) {
+      padding-block: 0;
+    }
+
+    & .chat-pane__crumb-sep {
+      display: none;
+    }
+  }
+}
+
+@container (max-width: 480px) {
+  .chat-pane__project-row + .chat-pane__session-trail > app-crumb-separator:first-child {
+    display: none !important;
+  }
+}

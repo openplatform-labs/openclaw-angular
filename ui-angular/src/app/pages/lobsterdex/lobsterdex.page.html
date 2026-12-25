@@ -1,0 +1,62 @@
+<app-settings-page-header
+  [heading]="'tabs.lobsterdex' | t"
+  [subtitle]="shown() ? ('subtitles.lobsterdex' | t) : null"
+>
+  @if (shown()) {
+    <span
+      data-page-action
+      class="lobsterdex-page__count"
+      [class.lobsterdex-page__count--complete]="complete()"
+    >
+      <span aria-hidden="true">{{ fullCount() }}</span>
+      <span>{{ count() }}</span>
+    </span>
+  }
+</app-settings-page-header>
+<app-settings-workspace>
+  <app-settings-page wide>
+    @if (shown()) {
+      <section class="lobsterdex-page__grid" [attr.aria-label]="count()">
+        @for (card of cards(); track card.id) {
+          <article
+            class="lobsterdex-page__card"
+            [id]="'lobsterdex-' + card.id"
+            [class.lobsterdex-page__card--unseen]="!card.seen"
+          >
+            <div
+              class="lobsterdex-page__sprite lobster-pet"
+              [class]="'lobster-pet--palette-' + card.id"
+              [class.lobsterdex__mini--unseen]="!card.seen"
+              [style]="card.style"
+            >
+              <svg [appLobster]="card.look" standalone></svg>
+              @if (card.shiny) {
+                <span class="lobsterdex__mini-star lobsterdex-page__star" aria-hidden="true"
+                  >✦</span
+                >
+              }
+            </div>
+            <h2>{{ card.name }}</h2>
+            <p class="lobsterdex-page__lore">{{ card.lore }}</p>
+            <div class="lobsterdex-page__dates">
+              @for (date of card.dates; track $index) {
+                <p class="lobsterdex-page__date">
+                  <time>{{ date }}</time>
+                </p>
+              }
+            </div>
+          </article>
+        }
+      </section>
+    } @else {
+      <app-settings-group>
+        <div class="lobsterdex-page__hidden">
+          <p role="status">{{ "quickSettings.appearance.lobsterdexThemeHidden" | t }}</p>
+          <a appButton data-app-route kind="tertiary" [href]="appearanceHref">{{
+            "tabs.appearance" | t
+          }}</a>
+        </div>
+      </app-settings-group>
+    }
+  </app-settings-page>
+</app-settings-workspace>

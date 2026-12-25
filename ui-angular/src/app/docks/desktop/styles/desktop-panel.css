@@ -1,0 +1,63 @@
+/* From desktop-panel.css and systems.css of the original. The dock itself is app-dock-panel. */
+openclaw-desktop-panel {
+  &[embedded] {
+    display: flex;
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  .bp:fullscreen {
+    border: 0;
+  }
+
+  .desktop-document {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    max-height: var(--shell-viewport-height, 100%);
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+  }
+}
+
+/* On a phone the controls of the Systems page take two rows: what one does with the screen, and
+   what one does with the panel. */
+@media (max-width: 640px) {
+  .systems-desktop openclaw-desktop-panel {
+    .bp:not(:fullscreen) {
+      background: transparent;
+    }
+
+    .desktop-toolbar__spacer {
+      display: none;
+    }
+
+    .desktop-toolbar--connection > .desktop-disconnect-button {
+      margin-inline-start: auto;
+    }
+
+    .desktop-toolbar--connection:not(.desktop-toolbar--apps) {
+      row-gap: 4px;
+
+      > .desktop-toolbar__spacer {
+        display: block;
+        flex: 0 0 100%;
+        order: 1;
+      }
+
+      .desktop-picture-in-picture-button,
+      .desktop-window-button,
+      .desktop-fullscreen-button,
+      .desktop-disconnect-button {
+        order: 2;
+      }
+    }
+  }
+}

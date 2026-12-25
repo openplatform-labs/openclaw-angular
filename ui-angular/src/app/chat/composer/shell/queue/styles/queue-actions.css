@@ -1,0 +1,118 @@
+/* What can be done with a queued message. From composer-queue-content.css and components.css. */
+.chat-queue__actions {
+  grid-column: actions;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.chat-queue__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 4px 7px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: var(--cursor-action);
+
+  & svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 1.75px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  &:disabled {
+    color: color-mix(in srgb, var(--muted) 48%, transparent);
+    cursor: default;
+  }
+}
+
+.chat-queue__retry svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chat-queue__steer:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--accent) 84%, var(--text));
+}
+
+.chat-queue__clear,
+.chat-queue__resume {
+  color: var(--muted);
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.chat-queue__remove,
+.chat-queue__more,
+.chat-queue__edit-submit,
+.chat-queue__edit-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: var(--cursor-action);
+
+  & svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.75px;
+  }
+
+  &:hover:not(:disabled),
+  &[aria-expanded="true"] {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  &:disabled:not([aria-busy="true"]) {
+    color: color-mix(in srgb, var(--muted) 34%, transparent);
+    cursor: default;
+  }
+}
+
+.chat-queue__more svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-queue :is(.chat-queue__action, .chat-queue__actions button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+
+.chat-queue__overflow {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 560px) {
+  .chat-queue__retry span {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-queue__actions button:disabled {
+    color: GrayText;
+  }
+}

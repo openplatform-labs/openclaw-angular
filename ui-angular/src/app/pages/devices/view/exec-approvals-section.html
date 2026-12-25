@@ -1,0 +1,156 @@
+@let policy = store.execPolicy();
+@let approvals = store.execApprovals();
+<app-settings-section
+  [heading]="'devices.execApprovals.title' | t"
+  [description]="'devices.execApprovals.subtitlePrefix' | t"
+>
+  <app-settings-row
+    setting="devices.execApprovals.host"
+    [label]="'devices.execApprovals.host' | t"
+    [description]="hostHint()"
+  >
+    @if (hostOptions(); as options) {
+      <app-settings-select
+        [options]="options"
+        [value]="host()"
+        [accept]="chooseHost"
+        [disabled]="policy.disabled"
+      />
+    } @else {
+      <app-settings-value [value]="'devices.execApprovals.gateway' | t" />
+    }
+  </app-settings-row>
+  @if (policy.gatewayDefaults; as defaults) {
+    <app-settings-row info [label]="defaults.title" [description]="defaults.description">
+      <app-settings-value [value]="defaults.value" />
+    </app-settings-row>
+  }
+  @if (policy.native; as native) {
+    <app-settings-row
+      info
+      [label]="'devices.execApprovals.hostNativePolicy' | t"
+      [description]="'devices.execApprovals.hostNativeHint' | t"
+    />
+    <app-settings-row
+      info
+      [label]="'devices.execApprovals.defaultAction' | t"
+      [description]="native.enabled ? null : (native.message ?? 'unavailable')"
+    >
+      @if (native.enabled) {
+        <app-settings-value [value]="native.defaultAction" />
+      }
+    </app-settings-row>
+    @for (rule of nativeRules(); track $index) {
+      <app-settings-row info>
+        <span data-row-label class="device-policy__pattern">{{ rule.pattern }}</span>
+        <ng-container data-row-description>
+          <app-device-meta [parts]="rule.meta" />
+          {{ rule.description }}
+        </ng-container>
+      </app-settings-row>
+    }
+  } @else if (policy.form; as form) {
+    <details
+      appDeviceDisclosure
+      setting="devices.execApprovals.defaults"
+      [revealed]="revealDefaults()"
+      [name]="'devices.execApprovals.defaults' | t"
+      [meta]="form.defaults.summary"
+    >
+      <ng-template #body>
+        <app-exec-policy-fields
+          setting="devices.execApprovals.defaults"
+          [fields]="form.defaults.fields"
+          [autoAllow]="form.defaults.autoAllow"
+          [disabled]="policy.disabled"
+        />
+      </ng-template>
+    </details>
+    @for (agent of form.agents; track agent.id) {
+      <details
+        appDeviceDisclosure
+        [setting]="agentSetting(agent.id)"
+        [revealed]="revealAgent(agent.id)"
+        [name]="agent.name"
+        [meta]="agent.summary"
+      >
+        <ng-template #body>
+          <app-exec-policy-fields
+            [setting]="agentSetting(agent.id)"
+            [fields]="agent.fields"
+            [autoAllow]="agent.autoAllow"
+            [disabled]="policy.disabled"
+          />
+          <app-exec-allowlist
+            [agentId]="agent.id"
+            [allowlist]="agent.allowlist"
+            [disabled]="policy.disabled"
+          />
+        </ng-template>
+      </details>
+    }
+  } @else if (!policy.loadError) {
+    @if (approvals.execApprovalsLoading) {
+      <app-settings-skeleton rows="1" />
+    } @else if (policy.targetReady) {
+      <app-settings-row
+        info
+        class="device-policy__action"
+        [description]="'devices.execApprovals.loadHint' | t"
+      >
+        <cds-button
+          size="sm"
+          kind="tertiary"
+          data-policy-action="load"
+          [disabled]="!store.connected()"
+          (click)="store.reloadExecApprovals()"
+          >{{ "common.loadApprovals" | t }}</cds-button
+        >
+      </app-settings-row>
+    }
+  }
+  @if (policy.loadError; as error) {
+    @if (!policy.native) {
+      <app-policy-failure
+        [heading]="'devices.execApprovals.loadFailed' | t"
+        [message]="error"
+        [busy]="approvals.execApprovalsLoading"
+        (retry)="store.reloadExecApprovals()"
+      />
+    }
+  }
+  @if (
+    !policy.native &&
+    (approvals.execApprovalsDirty || approvals.execApprovalsSaving || policy.saved)
+  ) {
+    <app-settings-row info class="device-policy__action device-policy__save">
+      <ng-container data-row-description>
+        @if (policy.saved) {
+          <app-settings-status
+            kind="ok"
+            [label]="
+              policy.gatewayDefaults
+                ? ('devices.execApprovals.savedWithDefault'
+                  | t: { value: policy.gatewayDefaults.value })
+                : ('devices.execApprovals.saved' | t)
+            "
+          />
+        } @else {
+          {{ "common.unsavedChanges" | t }}
+          @if (policy.saveError; as error) {
+            <span class="device-policy__error" role="alert">
+              <app-settings-status kind="danger" [label]="error" />
+            </span>
+          }
+        }
+      </ng-container>
+      <cds-button
+        size="sm"
+        data-policy-action="save"
+        [disabled]="!policy.canSave"
+        (click)="store.saveExecApprovals()"
+        >{{ (approvals.execApprovalsSaving ? "common.saving" : "common.save") | t }}</cds-button
+      >
+    </app-settings-row>
+  }
+</app-settings-section>

@@ -1,0 +1,52 @@
+/* From ui/src/styles/activity.css. */
+.activity-feed__people-popover {
+  --oc-overlay-max-width: min(360px, calc(100vw - 32px));
+  --oc-popover-padding: 0;
+}
+
+.activity-feed__people-panel {
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
+  padding: var(--space-2);
+
+  .activity-feed__footer {
+    margin: var(--space-2) 8px;
+  }
+}
+
+.activity-feed__people-row {
+  &[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-hover));
+  }
+
+  @media (forced-colors: active) {
+    &[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.activity-feed__person-avatar {
+  --avatar-status-size: 5px;
+  --avatar-status-surface: var(--bg-elevated);
+}
+
+.activity-feed__people-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-feed__people-count {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  font-variant-numeric: tabular-nums;
+}

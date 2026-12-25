@@ -1,0 +1,156 @@
+@let state = content();
+@let result = this.result();
+@let showSidebar = options().onOpenSidebar;
+
+<ng-template #sidebarAction>
+  @if (showSidebar) {
+    <button
+      appIconButton
+      [size]="state.variant === 'command' ? 36 : 28"
+      [icon]="panelIcon"
+      [label]="'chat.toolCards.openDetails' | t"
+      [tooltip]="'chat.toolCards.openDetailsTooltip' | t"
+      (click)="showSidebar(result.sidebarActionContent)"
+    ></button>
+  }
+</ng-template>
+
+<ng-template #keyValues let-entries>
+  <div class="chat-tool-kv">
+    @for (entry of entries; track entry[0]) {
+      <div class="chat-tool-kv__row">
+        <span class="chat-tool-kv__key">{{ entry[0] }}:</span>
+        <span class="chat-tool-kv__value">{{ entry[1] }}</span>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<div
+  class="chat-tool-card"
+  [class.chat-tool-card--flush]="state.variant === 'command'"
+  [class.chat-tool-card--error]="result.isError"
+>
+  @if (state.variant === "command") {
+    @if (showSidebar) {
+      <div class="chat-tool-card__actions">
+        <ng-container [ngTemplateOutlet]="sidebarAction" />
+      </div>
+    }
+  } @else if (state.variant === "diff" || state.detail || showSidebar) {
+    <div class="chat-tool-card__header">
+      @if (headerPath(); as path) {
+        <button
+          class="chat-tool-card__detail chat-tool-card__detail-link"
+          type="button"
+          (click)="openFile(path)"
+        >
+          {{ headerLabel() }}
+        </button>
+      } @else if (state.variant === "diff" || state.detail) {
+        <div class="chat-tool-card__detail">{{ headerLabel() }}</div>
+      }
+      <div class="chat-tool-card__actions">
+        @if (state.variant === "diff") {
+          <app-copy-button bare [text]="diffText()" [label]="'common.copy' | t" />
+        }
+        <ng-container [ngTemplateOutlet]="sidebarAction" />
+      </div>
+    </div>
+  }
+
+  @switch (state.variant) {
+    @case ("command") {
+      @if (state.view.code; as code) {
+        @if (command().source !== "input") {
+          <app-tool-data-block [label]="'chat.toolCards.toolInput' | t" [text]="code" />
+        }
+        @if (result.text !== undefined) {
+          <app-tool-data-block [text]="result.text" />
+        }
+        @if (command().source === "input") {
+          <details class="chat-tool-card__input">
+            <summary>{{ "chat.toolCards.toolInput" | t }}</summary>
+            <app-tool-data-block [text]="code" />
+          </details>
+        }
+      } @else {
+        <div class="chat-tool-term">
+          @if (state.view.command; as command) {
+            <div class="chat-tool-term__cmd">
+              <span class="chat-tool-term__prompt">$</span>
+              <code><app-highlighted-command [command]="command" /></code>
+            </div>
+          }
+          @if (result.text !== undefined) {
+            <pre class="chat-tool-term__out"><code>{{ result.text }}</code></pre>
+          }
+        </div>
+      }
+      @if (command().extraArgs.length > 0) {
+        <ng-container
+          [ngTemplateOutlet]="keyValues"
+          [ngTemplateOutletContext]="{ $implicit: command().extraArgs }"
+        />
+      }
+    }
+    @case ("diff") {
+      @if (result.text !== undefined) {
+        <app-tool-card-modes
+          [diff]="state.view.diff ?? []"
+          [outputText]="result.text"
+          [outcome]="result.outcome"
+          [isError]="result.isError"
+          [file]="state.file"
+        />
+      } @else {
+        <app-diff-block
+          [lines]="state.view.diff ?? []"
+          [outcome]="result.outcome"
+          [file]="state.file"
+        />
+      }
+    }
+    @default {
+      @if (generic(); as input) {
+        @if ("args" in input) {
+          <ng-container
+            [ngTemplateOutlet]="keyValues"
+            [ngTemplateOutletContext]="{ $implicit: input.args }"
+          />
+        } @else {
+          <app-tool-data-block [label]="'chat.toolCards.toolInput' | t" [text]="input.text" />
+        }
+      }
+      @if (result.text !== undefined && state.card.preview?.kind === "canvas") {
+        <openclaw-chat-tool-raw [text]="result.text" />
+      } @else if (result.text !== undefined || result.isError) {
+        <app-tool-data-block
+          [label]="result.isError ? ('chat.toolCards.toolError' | t) : undefined"
+          [text]="result.text ?? ('chat.toolCards.noOutputFailed' | t)"
+        />
+      }
+    }
+  }
+
+  @if (result.rawDetails !== undefined) {
+    <openclaw-chat-tool-raw [text]="result.rawDetails" />
+  }
+  @if (result.unavailable) {
+    <p role="status">{{ "chat.toolCards.fullOutputUnavailable" | t }}</p>
+  } @else if (result.showFullOutput && showSidebar) {
+    <button
+      appButton
+      class="chat-tool-card__full-output"
+      kind="tertiary"
+      type="button"
+      (click)="showSidebar(result.outputDetails)"
+    >
+      {{ "chat.toolCards.showFullOutput" | t }}
+    </button>
+  }
+  @if (state.card.catalogTruncated) {
+    <p role="status">{{ "chat.catalogOutputTruncated" | t }}</p>
+  }
+  <div class="chat-tool-card__outcome">{{ outcome() }}</div>
+</div>

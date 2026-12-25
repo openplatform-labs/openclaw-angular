@@ -1,0 +1,58 @@
+/* A session with its child sessions in ui/src/styles/layout.css. */
+.sidebar-session-tree,
+.sidebar-session-tree__children,
+.sidebar-session-tree__list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebar-session-tree__children {
+  margin-inline-start: calc(var(--sidebar-lead) + 5px);
+}
+
+.sidebar-session-tree__loading .skeleton-line {
+  height: 10px;
+  max-inline-size: 12rem;
+}
+
+.sidebar-child-session-toggle {
+  display: inline-flex;
+  flex: 0 0 var(--sidebar-child-session-toggle-width, 30px);
+  gap: 2px;
+  align-items: center;
+  justify-content: flex-end;
+  width: var(--sidebar-child-session-toggle-width, 30px);
+  height: var(--sidebar-session-row-min-height);
+  margin-inline-start: 2px;
+  padding: 0;
+  padding-inline-end: 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 82%, var(--sidebar-bg, var(--bg)));
+
+  &:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--bg-hover) 88%, transparent);
+    color: var(--text);
+  }
+}
+
+.sidebar-child-session-toggle__icon {
+  display: inline-flex;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 1.75px;
+  }
+}
+
+.sidebar-child-session-toggle__count {
+  min-width: 7px;
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+}

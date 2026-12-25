@@ -1,0 +1,126 @@
+/* The avatar button is from ui/src/styles/agents.css. Carbon has no button around a picture. */
+:host {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.avatar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 24px;
+}
+
+.edit {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--text);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+
+  > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .avatar:is(:hover, :focus-visible, [aria-expanded="true"]) > & {
+    opacity: 1;
+  }
+
+  .avatar:disabled > & {
+    display: none;
+  }
+}
+
+.fields {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.emoji {
+  position: relative;
+  min-width: 0;
+
+  > openclaw-agent-emoji-picker {
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-end: 4px;
+  }
+}
+
+app-popover {
+  --oc-popover-padding: 0;
+  --oc-overlay-distance: 12px;
+  --oc-overlay-max-height: calc(100dvh - 16px);
+  --menu-radius: 24px;
+  --menu-shadow: var(--shadow-lg);
+  --menu-surface: transparent;
+  --menu-backdrop: none;
+}
+
+.choice {
+  width: min(480px, calc(100dvw - 16px));
+
+  ::ng-deep .avatar-picker {
+    width: 100%;
+  }
+
+  ::ng-deep .avatar-picker__preview {
+    height: 112px;
+  }
+}
+
+/* Without a pointer that hovers, the pencil is always there. */
+@media (hover: none) {
+  .edit {
+    inset: auto 0 0 auto;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    opacity: 1;
+
+    > svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* In the middle of the screen, as wide as it is. */
+  app-popover ::ng-deep .oc-popover.oc-overlay {
+    position-area: bottom span-all;
+    position-try-fallbacks: flip-block;
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit {
+    transition: none;
+  }
+}

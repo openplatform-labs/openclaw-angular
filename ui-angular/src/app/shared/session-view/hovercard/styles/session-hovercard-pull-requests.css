@@ -1,0 +1,66 @@
+/* From ui/src/components/session-hovercard.css. */
+.session-hovercard__pr-list > .session-hovercard__more {
+  padding-inline-start: calc(var(--session-hovercard-context-icon-size) + var(--space-2));
+  line-height: 22px;
+}
+
+.session-hovercard__pr-list {
+  display: grid;
+  min-width: 0;
+}
+
+.session-hovercard__pr-list > .session-hovercard__section-title {
+  margin-bottom: var(--space-1);
+}
+
+.session-hovercard__pr-count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-hovercard__pr-row {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.session-hovercard__pr-row:hover,
+.session-hovercard__pr-row:focus-visible {
+  background: var(--bg-hover);
+}
+
+.session-hovercard__pr-row[data-state="open"] {
+  --session-pr-state-color: var(--ok);
+}
+
+.session-hovercard__pr-row[data-state="draft"] {
+  --session-pr-state-color: var(--muted);
+}
+
+.session-hovercard__pr-row[data-state="merged"] {
+  --session-pr-state-color: var(--pr-merged);
+}
+
+.session-hovercard__pr-row[data-state="closed"] {
+  --session-pr-state-color: var(--danger);
+}
+
+.session-hovercard__pr-state-icon {
+  color: var(--session-pr-state-color, var(--muted));
+}
+
+.session-hovercard__pr-number {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.session-hovercard__pr-checks {
+  color: var(--danger);
+  font-size: var(--control-ui-text-xs);
+  white-space: nowrap;
+}

@@ -1,0 +1,94 @@
+/* From ui/src/styles/skill-reader-dialog.css. Global, because the parts are projected. */
+.skill-library-dialog {
+  .oc-dialog__body > p,
+  .skill-library-dialog__hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--control-ui-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .oc-dialog__body > .skill-library-dialog__state {
+    color: var(--text);
+    font-size: var(--control-ui-text-md);
+  }
+
+  .skill-library-dialog__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: end;
+    min-width: 0;
+
+    > .skill-library-dialog__field {
+      flex: 1 1 240px;
+    }
+
+    > button {
+      margin-block-end: 0;
+    }
+  }
+
+  .skill-library-dialog__field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: var(--control-ui-text-sm);
+    overflow-wrap: anywhere;
+
+    > app-settings-select {
+      width: 100%;
+    }
+  }
+
+  /* Without buttons, for someone who may only read. */
+  &:is(form):not(:has(> .oc-dialog__footer)) {
+    padding-block-end: var(--overlay-modal-padding);
+  }
+
+  > app-skill-library-feedback {
+    max-height: 30dvh;
+    padding: var(--space-3) var(--overlay-modal-padding) 0;
+    overflow-y: auto;
+  }
+
+  /* The dialog has the colour of a disabled field. */
+  .settings-input:disabled {
+    border-color: var(--cds-border-disabled);
+  }
+
+  .skill-library-dialog__source {
+    max-width: 100%;
+    field-sizing: fixed;
+  }
+
+  .skill-library-dialog__details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    .settings-disclosure__summary {
+      padding-inline: 0;
+    }
+
+    .settings-subrows {
+      padding: 0;
+    }
+
+    dl {
+      margin: 0;
+      color: var(--muted);
+      font-size: var(--control-ui-text-sm);
+    }
+
+    dd {
+      margin: 0 0 var(--space-2);
+      font-family: var(--mono);
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .skill-library-dialog .settings-input {
+    --cfg-field-height: 40px;
+  }
+}

@@ -1,0 +1,72 @@
+/* From ui/src/styles/templates-catalog.css. */
+app-template-workspace-files {
+  display: block;
+}
+
+.templates-workspace-file {
+  position: relative;
+
+  &:has(.templates-workspace-file__open:hover) {
+    background: var(--cds-layer-hover);
+  }
+
+  &.settings-row .settings-row__desc {
+    display: block;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.templates-workspace-file.settings-row.templates-workspace-file--all {
+  min-height: 72px;
+  border-top: 1px solid var(--border);
+}
+
+.templates-workspace-file__title {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* It covers the whole row. */
+.templates-workspace-file__open {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    content: "";
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.templates-workspace-file__info {
+  position: relative;
+  z-index: 1;
+}
+
+/* The rows of the settings wrap on a phone. */
+@media (max-width: 640px) {
+  .templates-workspace-file.settings-row {
+    flex-wrap: nowrap;
+
+    > .settings-row__control {
+      width: auto;
+    }
+  }
+}

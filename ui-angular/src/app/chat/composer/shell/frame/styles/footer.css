@@ -1,0 +1,140 @@
+/*
+ * The row of buttons below the text. From ui/src/styles/chat/composer-surface.css. The parts bring
+ * their own rules; here are the places, and the sizes that a composer gives them.
+ */
+.agent-chat__composer-footer {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  flex-shrink: 0;
+  align-items: center;
+  column-gap: var(--chat-composer-group-gap);
+  min-height: var(--chat-composer-control-size);
+  margin-block: auto 6px;
+  padding-block: var(--chat-composer-editor-inset-block, 6px) 0;
+  padding-inline: 6px;
+
+  svg {
+    display: block;
+    flex-shrink: 0;
+    width: var(--chat-composer-icon-size);
+    height: var(--chat-composer-icon-size);
+    stroke-width: var(--chat-composer-icon-stroke);
+  }
+
+  .chat-controls__permission-picker {
+    display: flex;
+    align-items: center;
+  }
+
+  .chat-controls__model-settings {
+    gap: var(--chat-composer-control-gap);
+  }
+
+  .chat-controls__permission-icon {
+    flex-basis: var(--chat-composer-icon-size);
+    width: var(--chat-composer-icon-size);
+    height: var(--chat-composer-icon-size);
+  }
+
+  .chat-controls__permission-trigger svg {
+    stroke-width: var(--chat-composer-glyph-stroke);
+  }
+
+  :is(.chat-controls__effort-gauge, .chat-controls__effort-speed) > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  :is(
+    .chat-controls__inline-select-chevron,
+    .chat-controls__inline-select-chevron svg,
+    .chat-talk-input-picker__trigger svg
+  ) {
+    width: var(--chat-composer-chevron-size);
+    height: var(--chat-composer-chevron-size);
+    stroke-width: var(--chat-composer-chevron-stroke);
+  }
+}
+
+.agent-chat__composer-lead,
+.agent-chat__composer-trail,
+.agent-chat__composer-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--chat-composer-control-gap);
+  min-width: 0;
+}
+
+.agent-chat__composer-lead {
+  grid-column: 1;
+  gap: var(--chat-composer-lead-gap);
+}
+
+.agent-chat__composer-trail {
+  grid-column: 2;
+  justify-content: flex-end;
+  gap: var(--chat-composer-group-gap);
+}
+
+.agent-chat__composer-meta {
+  flex: 0 0 auto;
+}
+
+.agent-chat__composer-context {
+  margin-inline-end: var(--chat-composer-context-offset);
+
+  &:not(:has(.context-usage)) {
+    display: none;
+  }
+}
+
+.agent-chat__composer-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--chat-composer-chip-gap);
+  min-width: 0;
+
+  &:not(:has(> *)) {
+    display: none;
+  }
+}
+
+.agent-chat__composer-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--chat-composer-group-gap);
+}
+
+.agent-chat__control-label {
+  display: none;
+}
+
+/* Room for the button of an iPad that hides its keyboard. */
+:root[data-ipad-browser] .agent-chat__composer-footer {
+  padding-inline-end: calc(6px + var(--chat-composer-send-size));
+}
+
+/* While a dictation is on, there is its status and its two buttons only. */
+.agent-chat__input--dictating {
+  :is(.agent-chat__composer-lead, .agent-chat__composer-meta, .agent-chat__composer-controls),
+  .chat-talk-input-picker {
+    display: none;
+  }
+
+  .agent-chat__composer-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .agent-chat__composer-trail {
+    grid-column: 1;
+  }
+}
+
+@container chat-conversation (max-height: 320px) {
+  .agent-chat__composer-footer {
+    margin-bottom: 0;
+    padding-block: 0;
+  }
+}

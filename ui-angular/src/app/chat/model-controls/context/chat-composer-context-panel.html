@@ -1,0 +1,88 @@
+@let panel = usage().panel();
+@if (panel?.context; as context) {
+  <app-menu-heading class="context-usage__header" [label]="context.heading">
+    <strong class="oc-menu-heading__value context-usage__context-value" translate="no">{{
+      context.value
+    }}</strong>
+  </app-menu-heading>
+  @if (context.breakdown; as breakdown) {
+    <app-chat-context-breakdown [breakdown]="breakdown" />
+  }
+  @if (usage().openContext() || usage().compact.view()) {
+    <div class="context-usage__actions">
+      @if (usage().openContext()) {
+        <button type="button" class="context-usage__open" (click)="openContext.emit()">
+          {{ "chat.sessionDetails.contextOpen" | t }}
+          <svg [appIcon]="chevron"></svg>
+        </button>
+      }
+      <app-context-compact-button [compact]="usage().compact" />
+    </div>
+  }
+  <div class="context-usage__separator"></div>
+  @let table = context.usage;
+  <div
+    class="context-usage__usage"
+    role="table"
+    [attr.aria-label]="table.label"
+    [style.grid-template-columns]="'1fr repeat(' + table.columns.length + ', auto)'"
+  >
+    <div class="context-usage__usage-row context-usage__usage-head" role="row">
+      <span role="columnheader" class="oc-menu-heading__label">{{ table.heading }}</span>
+      @for (column of table.columns; track column.id) {
+        <span role="columnheader" class="oc-menu-heading__label" [attr.title]="column.title">{{
+          column.label
+        }}</span>
+      }
+    </div>
+    @for (row of table.rows; track row.id) {
+      <div
+        class="context-usage__usage-row"
+        role="row"
+        [attr.data-chat-usage-row]="row.id === 'run' ? 'run' : null"
+        [attr.data-chat-session-cost]="row.id === 'session' ? 'true' : null"
+      >
+        <span role="rowheader" [attr.title]="row.title">{{ row.label }}</span>
+        @for (cell of row.cells; track $index) {
+          <b role="cell" [attr.title]="cell.title">{{ cell.text }}</b>
+        }
+      </div>
+    }
+    @if (table.promptCache; as cache) {
+      <div
+        class="context-usage__usage-row"
+        role="row"
+        data-chat-usage-row="prompt-cache"
+        [title]="cache.hint"
+      >
+        <span role="rowheader">{{ cache.label }}</span>
+        @if (cache.muted) {
+          <span role="cell" class="context-usage__cache">{{ cache.text }}</span>
+        } @else {
+          <b role="cell" class="context-usage__cache">{{ cache.text }}</b>
+        }
+      </div>
+    }
+  </div>
+}
+@if (panel?.quota; as quota) {
+  <div class="context-usage__tray">
+    <div class="context-usage__identity">
+      <app-provider-icon [provider]="quota.provider" [size]="16" />
+      <span class="context-usage__account" data-chat-usage-account="true" [title]="quota.account">{{
+        quota.account
+      }}</span>
+      <a
+        class="context-usage__plan-badge"
+        data-chat-provider-usage="true"
+        [href]="quota.usageHref"
+        [attr.aria-label]="quota.usageLabel"
+        >{{ quota.plan }}</a
+      >
+    </div>
+    <app-quota-metrics [rows]="quota.rows" />
+  </div>
+}
+@if (panel?.quotaUnknown; as unknown) {
+  <p class="context-usage__stats" role="status">{{ unknown }}</p>
+}

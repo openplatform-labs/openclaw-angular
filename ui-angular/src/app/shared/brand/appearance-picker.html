@@ -1,0 +1,163 @@
+@let noIcon = "sessionsView.noIcon" | t;
+<p class="heading session-menu__icon-section-label" aria-hidden="true">
+  {{ "sessionsView.setColorMenu" | t }}
+</p>
+<div
+  class="colors session-menu__colors"
+  role="group"
+  [attr.aria-label]="'sessionsView.setColorMenu' | t"
+>
+  @for (color of colors(); track color.id) {
+    <button
+      type="button"
+      class="color session-menu__color-choice"
+      data-choice
+      data-form-control
+      [attr.data-initial-focus]="$first ? '' : null"
+      [attr.aria-label]="color.label | t"
+      [attr.aria-pressed]="color.selected"
+      [title]="colorReason() ?? (color.label | t)"
+      [disabled]="colorsOff()"
+      (click)="select('color', color.id)"
+    >
+      <span
+        class="swatch"
+        [class.none]="color.id === null"
+        [style.--swatch]="color.id && 'var(--session-color-' + color.id + ')'"
+      >
+        @if (color.id === null) {
+          <svg [appIcon]="icons.circleX"></svg>
+        } @else if (color.selected) {
+          <svg [appIcon]="icons.check"></svg>
+        }
+      </span>
+    </button>
+  }
+</div>
+
+<div class="pages session-menu__icon-picker">
+  <div
+    class="grids"
+    role="group"
+    [attr.aria-label]="'sessionsView.setIconMenu' | t"
+    [class.away]="custom() && layout() === 'menu'"
+    [inert]="custom() && layout() === 'menu'"
+    (keydown)="moveInGrid($event)"
+  >
+    @for (section of sections(); track section.heading) {
+      <p class="heading session-menu__icon-section-label" aria-hidden="true">
+        {{ section.heading | t }}
+      </p>
+      <div class="grid session-menu__icon-grid">
+        @for (choice of section.choices; track choice.slot) {
+          <button
+            type="button"
+            class="choice session-menu__icon-choice"
+            data-choice
+            data-form-control
+            [class.session-menu__icon-choice--glyph]="section.drawn"
+            [class.drawn]="section.drawn || choice.icon === null"
+            [attr.data-slot]="choice.slot"
+            [attr.aria-label]="choice.icon === null ? noIcon : section.drawn ? choice.icon : null"
+            [attr.aria-pressed]="icon() === choice.icon"
+            [attr.title]="iconReason() ?? (choice.icon === null ? noIcon : null)"
+            [tabIndex]="tabStop() === choice.slot ? 0 : -1"
+            [disabled]="iconsOff()"
+            (click)="select('icon', choice.icon)"
+          >
+            @if (choice.icon === null) {
+              <svg [appIcon]="icons.circleX"></svg>
+            } @else {
+              <openclaw-appearance-glyph [icon]="choice.icon" />
+            }
+          </button>
+        }
+        @if (!section.drawn) {
+          <button
+            #customCell
+            type="button"
+            class="choice drawn custom session-menu__icon-choice"
+            data-form-control
+            [attr.data-slot]="customSlot"
+            [attr.aria-label]="texts().cell | t"
+            [attr.title]="iconReason() ?? (texts().cell | t)"
+            [tabIndex]="tabStop() === customSlot ? 0 : -1"
+            [disabled]="iconsOff()"
+            (click)="showCustom()"
+          >
+            <svg [appIcon]="icons.moreHorizontal"></svg>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div
+    class="entry"
+    [class.away]="!custom() && layout() === 'menu'"
+    [inert]="!custom() && layout() === 'menu'"
+  >
+    <div class="entry-header">
+      <button
+        appIconButton
+        class="back"
+        data-form-control
+        [size]="28"
+        [label]="'common.back' | t"
+        [icon]="icons.arrowLeft"
+        (click)="showGrid()"
+      ></button>
+      <span aria-hidden="true">{{ texts().title | t }}</span>
+    </div>
+    <div class="entry-controls">
+      <cds-textarea
+        hideLabel
+        autocomplete="off"
+        data-form-control
+        [rows]="layout() === 'page' ? 2 : 1"
+        [label]="texts().title | t"
+        [helperText]="texts().plainHint | t"
+        [value]="customValue()"
+        (valueChange)="customValue.set($event)"
+        (keydown)="applyWithEnter($event)"
+      >
+        <span slot="helper-text">
+          @if (shortcut; as shortcut) {
+            <app-shortcut-text
+              [text]="texts().hint | t: { shortcut: '{shortcut}' }"
+              [shortcut]="shortcut"
+            >
+              {{ texts().plainHint | t }}
+            </app-shortcut-text>
+          } @else {
+            {{ texts().plainHint | t }}
+          }
+        </span>
+      </cds-textarea>
+      <cds-button
+        type="button"
+        [size]="layout() === 'page' ? 'md' : 'sm'"
+        data-form-control
+        [disabled]="!accepted() || iconsOff()"
+        (click)="apply()"
+        >{{ "sessionsView.customEmojiSet" | t }}</cds-button
+      >
+    </div>
+  </div>
+</div>
+
+@if (clearable()) {
+  <button
+    type="button"
+    class="reset session-menu__icon-remove"
+    data-form-control
+    [attr.title]="iconReason() ?? colorReason()"
+    [disabled]="iconsOff() || colorsOff()"
+    (click)="reset()"
+  >
+    @if (layout() === "page") {
+      <svg [appIcon]="icons.rotateCcw"></svg>
+    }
+    {{ "sessionsView.resetAppearance" | t }}
+  </button>
+}

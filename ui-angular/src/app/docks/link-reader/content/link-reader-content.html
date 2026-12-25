@@ -1,0 +1,217 @@
+@let page = detail();
+<article class="lr-document">
+  <header class="lr-document-header">
+    <div class="lr-identity">
+      @if (page.badge; as badge) {
+        <span [class]="'lr-state lr-state--' + badge.tone"
+          ><span class="lr-state-dot" aria-hidden="true"></span>{{ badge.label }}</span
+        >
+      }
+      <span class="lr-eyebrow" [title]="subtitle()"
+        ><span>{{ place() }}</span
+        ><span>{{ reference() }}</span></span
+      >
+      <span class="sr-only" role="status">{{ announcement() }}</span>
+      @if (message(); as text) {
+        <button type="button" class="lr-notice" [appPopoverTrigger]="notes">{{ text }}</button>
+        <app-popover
+          #notes
+          transient
+          panelClass="lr-notice-popover"
+          placement="bottom-end"
+          [label]="text"
+        >
+          <ng-template appPopoverBody>{{ text }}</ng-template>
+        </app-popover>
+      } @else {
+        <app-reader-date [value]="page.badge?.timestamp ?? page.createdAt" />
+      }
+      <span class="lr-actions">
+        <button
+          appIconButton
+          class="lr-refresh"
+          [size]="28"
+          [icon]="refreshIcon"
+          [label]="'linkReader.refresh' | t"
+          [busy]="refreshing()"
+          [disabled]="refreshDisabled() || refreshing()"
+          (click)="refreshItem($event)"
+        ></button>
+        <a [appReaderExternalAction]="target()"></a>
+      </span>
+    </div>
+    <h1>{{ page.title }}</h1>
+    <div class="lr-byline">
+      @if (page.author; as author) {
+        <ng-template #person
+          ><span [appReaderAvatar]="author" [imageUrl]="page.imageUrl"></span
+          >{{ author }}</ng-template
+        >
+        @if (authorHref(); as href) {
+          <a
+            class="lr-author"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-link-reader-external=""
+            [href]="href"
+            ><ng-container [ngTemplateOutlet]="person"
+          /></a>
+        } @else {
+          <span class="lr-author"><ng-container [ngTemplateOutlet]="person" /></span>
+        }
+      }
+      @if (coAuthorNames(); as authors) {
+        @let names = "linkReader.coAuthors" | t: { authors };
+        <span class="lr-coauthors" role="img" [attr.aria-label]="names" [title]="names">
+          @for (author of coAuthors(); track $index) {
+            <span [appReaderAvatar]="author.name" [imageUrl]="author.imageUrl"></span>
+          }
+          @if (hiddenCoAuthors()) {
+            <span class="lr-coauthors-more">+{{ hiddenCoAuthors() }}</span>
+          }
+        </span>
+      }
+      @if (facts().length) {
+        <dl class="lr-facts">
+          @for (item of facts(); track $index) {
+            <div class="lr-fact">
+              <dt>{{ item.label }}</dt>
+              <dd>{{ item.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+      @if (totals().length) {
+        <dl class="lr-facts lr-facts--totals">
+          @for (item of totals(); track $index) {
+            <div
+              class="lr-fact"
+              [class.lr-fact--positive]="item.tone === 'positive'"
+              [class.lr-fact--negative]="item.tone === 'negative'"
+            >
+              <dt [class.sr-only]="item.short">{{ item.label }}</dt>
+              <dd>{{ item.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </div>
+  </header>
+  <nav #navigation class="lr-section-nav" [attr.aria-label]="'linkReader.navigation' | t">
+    @for (link of links(); track link.section) {
+      <button
+        type="button"
+        [attr.aria-current]="current() === link.section ? 'location' : null"
+        (click)="goTo(link.section)"
+      >
+        <span>{{ link.label }}</span>
+        @if (link.status) {
+          <span
+            [class]="'lr-nav-status lr-nav-status--' + link.status"
+            [attr.role]="link.statusLabel ? 'img' : null"
+            [attr.aria-label]="link.statusLabel"
+          ></span>
+        }
+        @if (link.count !== undefined) {
+          <span class="lr-count">{{ link.count }}</span>
+        }
+      </button>
+    }
+  </nav>
+  @if (page.checks; as checks) {
+    <section
+      [appReaderChecks]="checks"
+      [base]="page.url"
+      [provider]="target().reader.label"
+      [refreshState]="sections()?.checks"
+      [(expanded)]="checksExpanded"
+    ></section>
+  } @else if (sections()?.checks; as state) {
+    @let section = { section: "linkReader.checks" | t };
+    <section
+      class="lr-checks lr-checks--loading"
+      data-reader-section="checks"
+      tabindex="-1"
+      [attr.aria-label]="'linkReader.checks' | t"
+      [attr.aria-busy]="state === 'loading'"
+    >
+      <div class="lr-checks-summary">
+        <span class="lr-checks-emblem" aria-hidden="true">
+          <svg class="lr-checks-meter" viewBox="0 0 32 32">
+            <circle class="lr-checks-track" cx="16" cy="16" r="13.5" />
+          </svg>
+        </span>
+        <span class="lr-checks-heading" role="status">{{
+          (checksFailed() ? "linkReader.sectionFailed" : "linkReader.sectionLoading") | t: section
+        }}</span>
+        @if (checksFailed()) {
+          <button
+            appButton
+            class="lr-retry"
+            type="button"
+            kind="tertiary"
+            (click)="loadSection.emit('checks')"
+          >
+            {{ "linkReader.retry" | t }}
+          </button>
+        }
+      </div>
+    </section>
+  }
+  @if (partial()) {
+    <app-inline-alert compact class="lr-note" tone="warning" role="status">{{
+      "linkReader.partial" | t
+    }}</app-inline-alert>
+  }
+  <section
+    class="lr-description"
+    data-reader-section="overview"
+    tabindex="-1"
+    [attr.aria-label]="'linkReader.description' | t"
+  >
+    @if (page.body) {
+      <div [appReaderMarkdown]="page.body" [base]="page.url" [loadImage]="loadImage()"></div>
+    } @else {
+      <div class="lr-markdown">
+        <p class="lr-section-status">{{ "linkReader.noDescription" | t }}</p>
+      </div>
+    }
+    @if (page.bodyTruncated) {
+      <app-inline-alert compact class="lr-note" tone="warning" role="note">{{
+        "linkReader.bodyTruncated" | t
+      }}</app-inline-alert>
+    }
+  </section>
+  @if (page.files || sections()?.files) {
+    <section
+      appReaderSection="files"
+      [count]="page.files?.length"
+      [total]="page.filesTotal"
+      [truncated]="page.filesTruncated === true"
+      [state]="sections()?.files"
+      (load)="loadSection.emit('files')"
+    >
+      @if (page.files?.length) {
+        <div class="lr-file-list">
+          @for (file of page.files; track file.path) {
+            <details [appReaderFile]="file" [expanded]="page.filesExpanded === true"></details>
+          }
+        </div>
+      }
+    </section>
+  }
+  @if (page.comments || sections()?.discussion) {
+    <section
+      appReaderSection="comments"
+      [count]="page.comments?.length"
+      [total]="page.commentsTotal"
+      [truncated]="page.commentsTruncated === true"
+      [state]="sections()?.discussion"
+      (load)="loadSection.emit('discussion')"
+    >
+      @for (comment of page.comments; track comment.id) {
+        <article [appReaderComment]="comment" [base]="page.url" [loadImage]="loadImage()"></article>
+      }
+    </section>
+  }
+</article>

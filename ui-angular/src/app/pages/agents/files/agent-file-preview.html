@@ -1,0 +1,81 @@
+<openclaw-modal-dialog
+  class="agent-file-preview"
+  width="min(1040px, calc(100vw - 32px))"
+  [class.fullscreen]="fullscreen()"
+  [(open)]="open"
+  [label]="shown()?.name ?? ''"
+  [returnFocusTarget]="returnTarget()"
+  (modalCancel)="fullscreen.set(false)"
+  (overlay-after-hide)="unmount()"
+>
+  @if (mounted() && shown(); as file) {
+    <div class="oc-dialog panel">
+      <openclaw-dialog-header [closable]="false">
+        <span dialogTitle translate="no">{{ file.name }}</span>
+        <button
+          dialogAction
+          appIconButton
+          class="md-preview-expand-btn"
+          [icon]="fullscreen() ? icons.minimize : icons.maximize"
+          [size]="28"
+          [label]="
+            (fullscreen() ? 'agents.files.collapsePreview' : 'agents.files.expandPreview') | t
+          "
+          [pressed]="fullscreen()"
+          (click)="fullscreen.set(!fullscreen())"
+        ></button>
+        <button
+          dialogAction
+          appIconButton
+          class="oc-dialog__close"
+          [icon]="icons.close"
+          [size]="28"
+          [label]="'agents.files.closePreview' | t"
+          [tooltip]="false"
+          (click)="hide()"
+        ></button>
+        @if (file.path !== file.name) {
+          <div dialogDescription class="path" translate="no">{{ file.path }}</div>
+        }
+        <div dialogDescription class="meta">
+          <span>{{ file.status }}</span>
+          <span>{{ file.readingTime }}</span>
+          <span class="secondary">{{ "agents.files.words" | t: { count: "" + file.words } }}</span>
+          <span class="secondary">{{ file.lines }} {{ "agents.files.lines" | t }}</span>
+          <span>{{ file.size }}</span>
+          <span class="secondary">{{ file.updated }}</span>
+        </div>
+      </openclaw-dialog-header>
+      <div class="body" tabindex="0" role="region" [attr.aria-label]="file.name">
+        @if (reader.component(); as component) {
+          <ng-container
+            [ngComponentOutlet]="component"
+            [ngComponentOutletInputs]="{ markdown: file.markdown }"
+          />
+        } @else if (reader.failure(); as failure) {
+          <app-lazy-view-error
+            inline
+            [error]="failure.error"
+            [stale]="failure.stale"
+            (retry)="reader.load()"
+          />
+        } @else {
+          <div class="waiting" role="status">
+            <app-spinner [size]="20" /><span class="sr-only">{{ "common.loading" | t }}</span>
+          </div>
+        }
+      </div>
+      <openclaw-modal-actions class="oc-dialog__footer">
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [icon]="icons.edit"
+          (click)="hide(editor())"
+        >
+          {{ "agents.files.editFile" | t }}
+        </button>
+      </openclaw-modal-actions>
+    </div>
+  }
+</openclaw-modal-dialog>

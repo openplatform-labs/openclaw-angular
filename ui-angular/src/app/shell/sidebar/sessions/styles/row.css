@@ -1,0 +1,161 @@
+/* A session of the sidebar in ui/src/styles/layout.css: its box and its line of text. */
+.sidebar-recent-session {
+  --sidebar-child-session-toggle-width: max(30px, calc(30px * var(--control-ui-text-scale)));
+  --session-row-bg: var(--session-row-tint, transparent);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--sidebar-session-row-min-height);
+  padding-inline: var(--sidebar-session-row-inset) 4px;
+  border-radius: calc(10px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+  color: var(--muted);
+  cursor: var(--cursor-action);
+  transition: background var(--duration-fast) ease;
+
+  &::after {
+    position: absolute;
+    inset: 1px 0;
+    z-index: -1;
+    border: 1px solid var(--session-row-border, transparent);
+    border-radius: var(--radius-md);
+    corner-shape: superellipse(1.5);
+    background: var(--session-row-bg);
+    pointer-events: none;
+    transition: inherit;
+    content: "";
+  }
+}
+
+.sidebar-recent-session__link {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--sidebar-row-gap);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--sidebar-session-row-min-height);
+  padding-block: var(--sidebar-session-link-padding-block);
+  padding-inline: var(--sidebar-inset) 2px;
+  color: inherit;
+
+  &[href] {
+    cursor: var(--cursor-action);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .sidebar-recent-session:not(.sidebar-recent-session--single-line) > & {
+    padding-block: 1px;
+  }
+}
+
+.sidebar-session-indicator {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+
+  .sidebar-recent-sessions & {
+    flex-basis: var(--sidebar-lead);
+    width: var(--sidebar-lead);
+  }
+
+  /* A session that has an icon, runs or waits shows that instead. */
+  > app-session-leading-indicator:has(> *) + .session-row-draft-indicator {
+    display: none;
+  }
+}
+
+.session-row-draft-indicator {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--muted);
+}
+
+.sidebar-recent-session__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+
+  .sidebar-recent-session--single-line & {
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+  }
+}
+
+.sidebar-recent-session__title-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: max(24px, var(--sidebar-title-line-height));
+
+  .sidebar-recent-session--single-line & {
+    flex: 1 1 0;
+    height: auto;
+  }
+}
+
+.sidebar-recent-session__name {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  line-height: var(--sidebar-title-line-height);
+  text-overflow: clip;
+  white-space: nowrap;
+  transition: opacity var(--duration-normal) ease-out;
+
+  .sidebar-recent-session--single-line & {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+
+.sidebar-recent-session .hover-marquee {
+  --hover-marquee-fade-width: 6px;
+}
+
+.sidebar-recent-session__aside {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 6px;
+  padding-inline-end: 2px;
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  .sidebar-recent-session:not(.sidebar-recent-session--single-line) > & {
+    inset-block-start: calc(1px + max(24px, var(--sidebar-title-line-height)) / 2);
+  }
+
+  .sidebar-recent-session--single-line > & {
+    display: flex;
+  }
+
+  .sidebar-recent-session.session-row-host:has(> .sidebar-child-session-toggle) > & {
+    inset-inline-end: calc(var(--sidebar-child-session-toggle-width) + 4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-recent-session,
+  .sidebar-recent-session__name {
+    transition: none;
+  }
+}

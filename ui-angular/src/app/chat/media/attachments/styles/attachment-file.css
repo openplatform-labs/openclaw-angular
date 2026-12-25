@@ -1,0 +1,117 @@
+/* From ui/src/styles/chat/composer.css. The box and the name of a file in a draft. */
+app-compact-attachment-file {
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+.chat-attachment-thumb {
+  --chat-attachment-radius: calc(14px * var(--openclaw-corner-radius-scale));
+
+  position: relative;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--chat-attachment-radius);
+  corner-shape: superellipse(1.5);
+  background: var(--card-highlight);
+}
+
+.chat-attachment-file {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  max-width: 100%;
+  width: 100%;
+  gap: 10px;
+  padding: 7px 13px 7px 7px;
+  overflow: hidden;
+  color: var(--text);
+  background: transparent;
+  font-size: 0.72rem;
+  border-radius: calc(var(--chat-attachment-radius) - 1px);
+  corner-shape: inherit;
+}
+
+.chat-attachment-file__body {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.chat-attachment-file__name,
+.chat-attachment-file__type {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-attachment-file__type {
+  color: var(--muted);
+}
+
+.chat-attachment-file__open {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.chat-attachment-thumb--file {
+  width: max-content;
+  min-width: 168px;
+  max-width: min(216px, calc(100vw - 64px));
+}
+
+.chat-attachment-file__icon,
+.chat-attachment-file__preview {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: max(0px, calc(var(--chat-attachment-radius) - 8px));
+  corner-shape: inherit;
+  background: transparent;
+  color: var(--muted);
+}
+
+.chat-attachment-file__icon {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.75px;
+  }
+}
+
+.chat-attachments-preview .chat-attachment-file__name {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.chat-attachments-preview .chat-attachment-file__type {
+  color: var(--text);
+}
+
+.chat-attachment-file__type {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-attachment-file__open:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}

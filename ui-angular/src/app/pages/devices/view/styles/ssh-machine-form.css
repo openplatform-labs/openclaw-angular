@@ -1,0 +1,48 @@
+/* ui/src/styles/devices.css: the form for an SSH machine. */
+.ssh-machine-form {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.ssh-machine-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+
+  > span {
+    color: var(--muted);
+    font-size: var(--control-ui-text-sm);
+  }
+
+  > small {
+    color: var(--muted);
+    font-size: var(--control-ui-text-sm);
+    overflow-wrap: anywhere;
+  }
+}
+
+.ssh-machine-address {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  gap: var(--space-3);
+}
+
+.ssh-machine-note {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-hover);
+  color: var(--text);
+  font-size: var(--control-ui-text-sm);
+  line-height: 1.5;
+
+  > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-block-start: 0.15em;
+  }
+}

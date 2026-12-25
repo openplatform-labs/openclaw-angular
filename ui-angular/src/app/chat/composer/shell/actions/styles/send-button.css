@@ -1,0 +1,139 @@
+/*
+ * Send and stop. From ui/src/styles/chat/composer-surface.css and layout.css. The buttons of
+ * dictation and Talk have the same class and their own rules, in voice-buttons.css.
+ */
+.chat-send-btn:where(
+  :not(.chat-send-btn--voice, .chat-send-btn--voice-live, .chat-send-btn--dictating)
+) {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--chat-composer-send-size, 36px);
+  min-width: var(--chat-composer-send-size, 36px);
+  height: var(--chat-composer-send-size, 36px);
+  padding: calc(
+    (var(--chat-composer-send-size, 36px) - var(--chat-composer-primary-surface-size, 36px)) / 2
+  );
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--chat-send-bg);
+  background-clip: content-box;
+  color: var(--chat-send-foreground);
+  cursor: var(--cursor-action);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+
+  & > svg {
+    width: var(--chat-composer-primary-icon-size, 18px);
+    height: var(--chat-composer-primary-icon-size, 18px);
+    stroke-width: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.chat-send-btn--send {
+  &:hover:not(:disabled) {
+    background-color: var(--chat-send-hover-bg);
+  }
+
+  &:active:not(:disabled) {
+    background-color: var(--chat-send-active-bg);
+  }
+
+  &:disabled {
+    background-color: var(--chat-composer-hover, var(--surface-hover));
+    color: var(--chat-composer-tertiary, var(--chat-composer-control-disabled));
+    cursor: not-allowed;
+  }
+}
+
+.chat-send-btn.chat-send-btn--stop {
+  contain: paint;
+  background-color: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  & rect {
+    rx: 3px;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--danger) 20%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.chat-send-btn-tooltip {
+  display: inline-flex;
+  flex: none;
+}
+
+.chat-mobile-primary-action {
+  display: contents;
+}
+
+@media (max-width: 560px) {
+  .agent-chat__input--chat.agent-chat__input--mobile-toolbar {
+    --chat-composer-primary-icon-size: var(--chat-mobile-row-icon-size, 20px);
+
+    .chat-mobile-primary-action {
+      display: inline-flex;
+      margin-inline-start: var(--chat-mobile-row-action-gap, 4px);
+    }
+
+    .chat-mobile-primary-action .chat-send-btn {
+      padding: var(--chat-mobile-row-action-padding, 0);
+      background-clip: border-box;
+    }
+
+    .chat-send-btn.chat-send-btn--stop {
+      width: var(--chat-mobile-row-target-size, 32px);
+      min-width: var(--chat-mobile-row-target-size, 32px);
+      height: var(--chat-mobile-row-target-size, 32px);
+
+      & > svg {
+        width: var(--chat-mobile-row-stop-icon-size, 18px);
+        height: var(--chat-mobile-row-stop-icon-size, 18px);
+      }
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-send-btn:where(.chat-send-btn--send, .chat-send-btn--stop) {
+    border: 1px solid ButtonText;
+    padding: 0;
+
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+
+    &:disabled {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,140 @@
+@let state = view();
+@if (state.shown && state.active; as active) {
+  <app-dock-panel
+    class="bp link-reader-panel"
+    [class.bp--embedded]="state.embedded"
+    [class.bp--right]="!state.embedded"
+    [dock]="state.dock"
+    [embedded]="state.embedded"
+    [fullscreen]="phone()"
+    [outerDocks]="outerDocks"
+    [label]="'linkReader.title' | t"
+    [resizeLabel]="phone() ? '' : ('linkReader.resize' | t)"
+  >
+    @if (!state.tabsInHeader) {
+      <app-panel-header withTabs class="lr-tab-header">
+        <app-panel-tab-strip
+          controls="link-reader-tab-panel"
+          [tabs]="tabs()"
+          [activeId]="active.id"
+          [focusOwner]="tabFocus"
+          [newLabel]="'linkReader.newTab' | t"
+          [newDisabled]="state.newTabDisabled"
+          (tabSelect)="actions.selectHostedTab($event.id)"
+          (tabClose)="actions.closeTab($event)"
+          (newTab)="actions.newTab()"
+        />
+        @if (!state.embedded) {
+          <button
+            data-panel-action
+            appIconButton
+            class="bp-icon"
+            [icon]="icons.close"
+            [size]="28"
+            [label]="'linkReader.close' | t"
+            [tooltip]="false"
+            (click)="actions.closePanel()"
+          ></button>
+        }
+      </app-panel-header>
+    }
+    @if (state.tabLimitUrl; as url) {
+      <app-inline-alert compact class="lr-note lr-tab-limit" tone="warning" role="alert">
+        {{ "linkReader.tabLimit" | t }}
+        <a [href]="url" target="_blank" rel="noopener noreferrer" data-link-reader-external="">{{
+          "linkReader.openOriginal" | t
+        }}</a>
+      </app-inline-alert>
+    }
+    <div
+      id="link-reader-tab-panel"
+      class="lr-panels"
+      role="tabpanel"
+      [attr.aria-labelledby]="state.tabsInHeader ? null : tabDomId(active.id)"
+      [attr.aria-label]="state.tabsInHeader ? active.label : null"
+    >
+      @if (!active.target) {
+        <app-panel-empty-state
+          [presentation]="state.mobile ? 'mobile' : 'desktop'"
+          [icon]="icons.link"
+          [heading]="'linkReader.title' | t"
+          [description]="'linkReader.invalidUrl' | t"
+        >
+          <app-reader-address-form
+            data-panel-action
+            [address]="state.urlDraft"
+            [invalid]="state.invalidUrl"
+            [disabled]="!state.connected"
+            [mobile]="state.mobile"
+            [icon]="state.readerIcon"
+            (edit)="actions.editUrl($event)"
+            (commit)="openAddress($event)"
+          />
+        </app-panel-empty-state>
+      }
+      @for (tab of state.tabs; track tab.id) {
+        <div
+          appReaderScrollPort
+          class="lr-content"
+          role="group"
+          tabindex="-1"
+          [attr.data-reader-tab]="tab.id"
+          [attr.aria-label]="tab.label"
+          [attr.aria-busy]="tab.loading"
+          [hidden]="tab.id !== active.id || !active.target"
+        >
+          @let content = tab.content;
+          @if (tab.target; as target) {
+            @switch (content.kind) {
+              @case ("ready") {
+                <app-link-reader-content
+                  [detail]="content.view.detail"
+                  [target]="target"
+                  [sections]="content.view.sections"
+                  [loadImage]="content.view.images?.load"
+                  [refreshing]="content.view.refreshing === true"
+                  [refreshDisabled]="!state.connected"
+                  [notice]="content.view.message"
+                  (refresh)="actions.refresh()"
+                  (loadSection)="actions.loadSection($event)"
+                />
+              }
+              @case ("error") {
+                <div class="lr-status" role="alert">
+                  <h2>{{ "linkReader.unavailableTitle" | t }}</h2>
+                  <p>{{ content.message ?? ("linkReader.disconnected" | t) }}</p>
+                  <div class="lr-status-actions">
+                    <button
+                      appButton
+                      class="lr-retry"
+                      type="button"
+                      kind="tertiary"
+                      [disabled]="!state.connected"
+                      [busy]="content.retrying"
+                      [attr.aria-disabled]="content.retrying ? 'true' : null"
+                      (click)="retry($event)"
+                    >
+                      {{ "linkReader.retry" | t }}
+                    </button>
+                    <a
+                      class="lr-open-original"
+                      [href]="target.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-link-reader-external=""
+                      >{{ "linkReader.openExternal" | t: { provider: target.reader.label } }}
+                      <svg [appIcon]="icons.external"></svg
+                    ></a>
+                  </div>
+                </div>
+              }
+              @case ("loading") {
+                <app-reader-loading [target]="target" />
+              }
+            }
+          }
+        </div>
+      }
+    </div>
+  </app-dock-panel>
+}

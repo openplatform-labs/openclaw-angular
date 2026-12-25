@@ -1,0 +1,78 @@
+/* From desktop-panel.css of the original: buttons and rows of one look in the menu of the bar. */
+openclaw-desktop-panel .desktop-rail__menu {
+  .desktop-toolbar-action {
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    min-height: 32px;
+    font-size: inherit;
+
+    &:not(:disabled, [aria-disabled="true"]) {
+      color: var(--text);
+    }
+  }
+
+  .desktop-rail__action-label {
+    display: inline;
+  }
+
+  .oc-menu-item {
+    gap: 5px;
+    padding-inline: 4px;
+  }
+
+  .oc-menu-item__icon {
+    margin-inline-end: 0;
+
+    > svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &.desktop-rail__menu--desktop {
+    width: 330px;
+    padding: 8px;
+    border-radius: var(--menu-radius-large);
+
+    .oc-menu-item,
+    .desktop-toolbar-action {
+      gap: 10px;
+      min-height: 36px;
+      padding: 8px 10px;
+      border-radius: var(--menu-item-radius);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 18px;
+      white-space: normal;
+    }
+
+    .desktop-toolbar-action:is(:disabled, [aria-disabled="true"]),
+    .oc-menu-item:is(:disabled, [aria-disabled="true"]) {
+      color: var(--cds-text-disabled);
+    }
+
+    svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+
+    :is(:disabled, [aria-disabled="true"]) svg {
+      color: inherit;
+    }
+
+    .desktop-rail__menu-section,
+    .desktop-rail__overflow-window {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .desktop-rail__disconnect {
+      margin-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+  }
+}

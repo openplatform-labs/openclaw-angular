@@ -1,0 +1,86 @@
+@if (store.current()) {
+  <app-hub-page-header active="systems" subtitle="" [heading]="store.title()">
+    <ng-container ngProjectAs="[data-header-subtitle]">
+      @let subtitle = store.subtitle();
+      <span class="systems-subtitle">
+        @if (subtitle.status) {
+          <i class="systems-dot" aria-hidden="true" [attr.data-status]="subtitle.status"></i>
+        }
+        @if (!missing() && !store.overviewSelected()) {
+          <strong class="systems-subtitle__name" aria-hidden="true">{{ store.title() }}</strong>
+        }
+        {{ subtitle.text }}
+        @if (subtitle.kind) {
+          <span class="systems-subtitle__kind">{{ subtitle.kind }}</span>
+        }
+      </span>
+    </ng-container>
+    @if (showActions()) {
+      <div class="systems-actions" ngProjectAs="[data-header-action]">
+        <app-settings-segmented-buttons
+          [label]="'systems.range' | t"
+          [options]="ranges()"
+          [value]="store.range()"
+          (valueChange)="store.setRange($event)"
+        />
+        @if (showScreenAction()) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [icon]="monitor"
+            [attr.aria-pressed]="store.screenRequested()"
+            (click)="store.setScreenOpen(!store.screenRequested())"
+          >
+            {{ (store.screenRequested() ? "systems.hideScreen" : "systems.viewScreen") | t }}
+          </button>
+        }
+      </div>
+    }
+  </app-hub-page-header>
+  <app-settings-workspace>
+    <section class="systems-workspace" [attr.aria-label]="'systems.title' | t">
+      @if (store.inventoryError(); as error) {
+        <app-inline-alert class="systems-callout--error" tone="danger" role="alert">
+          {{ error }}
+          <app-retry-action
+            data-alert-action
+            [disabled]="store.inventoryPending()"
+            (retry)="store.refresh('manual')"
+          />
+        </app-inline-alert>
+      }
+      @if (store.readingErrors(); as errors) {
+        @if (errors.length) {
+          <details class="systems-callout">
+            <summary>{{ "systems.errors" | t }}</summary>
+            @for (error of errors; track $index) {
+              <p>{{ error }}</p>
+            }
+          </details>
+        }
+      }
+      @if (store.inventory() === null) {
+        @if (store.connected()) {
+          <app-systems-fleet-skeleton />
+        } @else {
+          <p class="systems-state">{{ "systems.offlineGateway" | t }}</p>
+        }
+      } @else if (store.overviewSelected()) {
+        <app-systems-fleet-overview />
+      } @else if (missing()) {
+        <div class="systems-state" role="status">
+          <h2>{{ "systems.missingTitle" | t }}</h2>
+          <p>{{ "systems.missingHint" | t }}</p>
+          <cds-button size="sm" kind="tertiary" (click)="store.selectOverview()">{{
+            "systems.backToOverview" | t
+          }}</cds-button>
+        </div>
+      } @else {
+        <app-systems-machine-view />
+      }
+    </section>
+  </app-settings-workspace>
+} @else {
+  <p class="systems-state" role="status">{{ "systems.loading" | t }}</p>
+}

@@ -1,0 +1,118 @@
+<header class="ocid-access__header">
+  <h1 class="plugin-page-title">Remote access</h1>
+  <p class="ocid-access__hint">
+    Who can reach this claw from other devices through OpenClaw ID. Devices paired with this Gateway
+    are in Settings → Devices.
+  </p>
+</header>
+<app-access-error page [error]="state.readError()" />
+
+@if (state.status(); as current) {
+  @if (current.inventory) {
+    @for (panel of inventories(); track panel.key) {
+      <app-access-membership
+        [inventory]="panel.inventory"
+        [params]="params()"
+        [sandboxSetup]="state.sandboxSetup"
+        [refresh]="state.refresh"
+      />
+    }
+  } @else if (current.status.state === "off") {
+    <p class="ocid-access__empty">
+      OpenClaw ID is off. Turn it on in Settings → Labs, then sign in from the account menu.
+    </p>
+  } @else if (!current.link.linked) {
+    <p class="ocid-access__empty">
+      Turn on remote access before inviting people. On the computer that runs this claw, open the
+      account menu and choose Turn on remote access.
+    </p>
+  } @else if (!current.owner) {
+    <div>
+      @if (ownRole(); as role) {
+        <p class="ocid-access__hint ocid-access__own-role">
+          {{ "accessPage.yourRole" | t: { role } }}
+        </p>
+      }
+      <p class="ocid-access__empty">
+        Only the owner can see who has access. Open this page from an approved owner browser.
+      </p>
+    </div>
+  } @else {
+    <section class="ocid-access__group" aria-labelledby="ocid-access-people">
+      <h2 id="ocid-access-people" class="ocid-access__sr-only">People</h2>
+      @if (blocked(); as reason) {
+        <app-inline-alert tone="info">{{ reason }}</app-inline-alert>
+      }
+      @if (request()) {
+        <div class="ocid-access__section">
+          <a data-app-route [href]="host.pageHref()">All remote access</a>
+          @if (!pendingMembers().length && !requestedNode()) {
+            <p class="ocid-access__empty" role="status">
+              This join request is no longer available here.
+            </p>
+          }
+        </div>
+      }
+      @if (owns() && !params().member && !request()) {
+        <app-access-invite-form
+          [roles]="current.link.roles ?? []"
+          [existingProfiles]="current.link.existingProfiles ?? []"
+          [create]="state.invite"
+          [sandboxSetup]="canManage() ? state.sandboxSetup : undefined"
+          [switchToQuickjs]="canPatch() ? state.switchToQuickjs : undefined"
+          [error]="errorOf('invite')"
+          [disabled]="!canManage() || state.creatingInvite()"
+          [busy]="state.creatingInvite()"
+        />
+      }
+      @if (!params().member) {
+        <app-access-pending-requests
+          [invites]="pendingMembers()"
+          [fingerprints]="state.fingerprints()"
+          [error]="state.error()"
+          [reviewing]="!!request()"
+          [readOnly]="!owns()"
+          [disabled]="!canManage()"
+          (decide)="state.decide($event.invite, $event.approve)"
+          (refresh)="state.recheck()"
+        />
+      }
+      @if (!request()) {
+        <app-access-members
+          [members]="current.link.members ?? []"
+          [invites]="current.link.invites ?? []"
+          [ownerDevices]="current.link.ownerDevices ?? []"
+          [pageHref]="host.pageHref"
+          [sessionTitle]="sessionTitle"
+          [nowMs]="state.nowMs()"
+          [selectedMember]="params().member"
+          [selectedDevice]="params().device"
+          [error]="state.error()"
+          [notice]="state.notice()"
+          [readOnly]="!owns()"
+          [disabled]="!canManage()"
+          (remove)="state.removeMember($event)"
+          (removeDevice)="state.removeDevice($event.member, $event.device)"
+        />
+        <app-access-recovery-uses
+          [uses]="recoveryUses()"
+          [members]="current.link.members ?? []"
+          [pageHref]="host.pageHref"
+        />
+      }
+    </section>
+    @for (key of nodeSections(); track key) {
+      <app-access-error [error]="errorOf('nodes')" />
+      <app-access-nodes
+        [link]="current.link"
+        [onlyInvite]="requestedNode()"
+        [canCreate]="!!current.status.tunnel?.relayUrl"
+        [disabled]="!canManage()"
+        [error]="errorOf('nodes')?.message"
+        [create]="state.createNode"
+        [decide]="state.decideNode"
+        (remove)="state.removeNode($event)"
+      />
+    }
+  }
+}

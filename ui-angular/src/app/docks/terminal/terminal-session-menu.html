@@ -1,0 +1,141 @@
+<div
+  class="tp-session-menu__header"
+  [class.session-panel-rail]="rail()"
+  [attr.data-presentation]="rail() ? 'desktop' : null"
+>
+  @if (inline() && mobile()) {
+    <button
+      appIconButton
+      class="tp-rail__icon"
+      [icon]="icons.back"
+      [size]="36"
+      [label]="'common.back' | t"
+      [tooltip]="false"
+      (click)="picker().onDismiss(true)"
+    ></button>
+  }
+  <span class="tp-session-menu__title">{{ "terminal.sessions" | t }}</span>
+  @if (rail()) {
+    <div class="session-panel-rail__group">
+      <button
+        type="button"
+        class="tp-session-refresh session-panel-rail__button"
+        [terminalRef]="picker().refreshRef"
+        [disabled]="list().disabled"
+        [title]="'terminal.refreshSessions' | t"
+        [attr.aria-label]="'terminal.refreshSessions' | t"
+        (click)="picker().onRefresh()"
+      >
+        <svg [appIcon]="icons.refresh"></svg>
+      </button>
+    </div>
+    @if (list().dockBottom) {
+      <div class="session-panel-rail__group">
+        <button
+          type="button"
+          class="session-panel-rail__button"
+          [disabled]="list().dockDisabled"
+          [title]="'terminal.dockBottom' | t"
+          [attr.aria-label]="'terminal.dockBottom' | t"
+          (click)="dockBottom.emit()"
+        >
+          <svg [appIcon]="icons.dockBottom"></svg>
+        </button>
+      </div>
+    }
+  } @else if (inline() || !mobile()) {
+    <button
+      appIconButton
+      class="tp-session-refresh"
+      [terminalRef]="picker().refreshRef"
+      [icon]="icons.refresh"
+      [size]="mobile() ? 36 : 28"
+      [label]="'terminal.refreshSessions' | t"
+      [tooltip]="false"
+      [disabled]="list().disabled"
+      (click)="picker().onRefresh()"
+    ></button>
+  } @else {
+    <button
+      appButton
+      type="button"
+      kind="ghost"
+      class="tp-session-refresh"
+      [terminalRef]="picker().refreshRef"
+      [disabled]="list().disabled"
+      (click)="picker().onRefresh()"
+    >
+      {{ "terminal.refreshSessions" | t }}
+    </button>
+  }
+</div>
+@if (list().loading) {
+  <app-panel-loading-skeleton compact variant="terminal" [label]="'terminal.loadingSessions' | t" />
+} @else if (list().rows.length === 0) {
+  @if (inline() && mobile()) {
+    <app-panel-empty-state
+      presentation="mobile"
+      [icon]="icons.terminal"
+      [heading]="'terminal.noSessions' | t"
+      [description]="'chat.sidePanel.terminalEmpty' | t"
+    >
+      <cds-button
+        data-panel-action
+        kind="tertiary"
+        size="md"
+        [disabled]="list().disabled"
+        (click)="newSession.emit()"
+      >
+        <svg slot="icon" [appIcon]="icons.add"></svg>
+        <span>{{ "terminal.newSession" | t }}</span>
+      </cds-button>
+    </app-panel-empty-state>
+  } @else {
+    <div class="tp-session-empty" role="status">{{ "terminal.noSessions" | t }}</div>
+  }
+} @else {
+  <div class="tp-session-list">
+    @if (rail()) {
+      <details class="tp-session-group" open>
+        <summary class="tp-session-list__heading">
+          <span>{{ "terminal.availableSessions" | t }}</span>
+          <span class="tp-session-list__count">{{ list().rows.length }}</span>
+          <svg [appIcon]="icons.open"></svg>
+        </summary>
+        <ng-container [ngTemplateOutlet]="rows" />
+      </details>
+    } @else if (mobile()) {
+      <div class="tp-session-list__heading">{{ "terminal.availableSessions" | t }}</div>
+      <div class="tp-session-rows"><ng-container [ngTemplateOutlet]="rows" /></div>
+    } @else {
+      <ng-container [ngTemplateOutlet]="rows" />
+    }
+  </div>
+}
+
+<ng-template #rows>
+  @for (row of list().rows; track row.session.sessionId) {
+    <button
+      type="button"
+      class="tp-session"
+      [class.is-current]="row.current"
+      [disabled]="list().disabled"
+      [title]="row.title"
+      (click)="picker().onAttach(row.session.sessionId, row.session.owner)"
+    >
+      <span class="tp-session__icon"><svg [appIcon]="icons.terminal"></svg></span>
+      <span class="tp-session__body">
+        <span class="tp-session__identity">
+          <span class="tp-session__name">{{ row.name }}</span>
+          <span class="tp-session__cwd"
+            ><span [title]="row.session.agentId">{{ row.agent }}</span> · {{ row.cwd }}</span
+          >
+        </span>
+        <span class="tp-session__state">{{ row.state }}</span>
+      </span>
+      <span class="tp-session__indicator" [class.is-current]="row.current">
+        <svg [appIcon]="row.current ? icons.current : icons.attach"></svg>
+      </span>
+    </button>
+  }
+</ng-template>

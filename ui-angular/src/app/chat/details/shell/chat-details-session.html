@@ -1,0 +1,198 @@
+@let details = props();
+@if (details) {
+  <section class="chat-details-session" [attr.data-details-desktop]="desktop() ? '' : null">
+    <ng-template #creator>
+      <div class="chat-details__creator">
+        <span>{{ "chat.sessionDetails.createdBy" | t }}</span>
+        <span appTextOverflow [attr.title]="creatorName()">{{ creatorName() }}</span>
+      </div>
+    </ng-template>
+    <ng-template #owner>
+      <div class="chat-details__person">
+        <span>{{ "chat.sessionDetails.owner" | t }}</span>
+        <span appTextOverflow>{{ ownerName() }}</span>
+      </div>
+    </ng-template>
+    <ng-template #morePeople>
+      <div class="chat-details__muted">
+        {{ "chat.sessionDetails.moreParticipants" | t: { count: "" + unlisted() } }}
+      </div>
+    </ng-template>
+
+    @if (desktopPresentation(); as presentation) {
+      @if (peopleShown()) {
+        <details
+          appChatDetailsDesktopSection
+          section="people"
+          [title]="presentation.peopleLabel"
+          [expanded]="sectionExpanded('people')"
+          [presented]="presented()"
+          (expandedChange)="changeSection('people', $event)"
+        >
+          @if (desktopPeople().length > 0) {
+            <span
+              appChatDetailsPeopleSummary
+              [people]="desktopPeople()"
+              [partial]="partialPeople()"
+              [expanded]="sectionExpanded('people')"
+            ></span>
+            @if (senders(); as rows) {
+              <app-participant-message-preview [rows]="rows" />
+            }
+          }
+          <ng-template appDetailsContent>
+            <app-chat-import-boundary [source]="peopleList" [inputs]="peopleInputs()" />
+            @if (unlisted() > 0) {
+              <ng-container [ngTemplateOutlet]="morePeople" />
+            }
+            <!-- Somebody without an identity is in no list. -->
+            @if (creatorName() && !session()?.createdActor?.identity) {
+              <ng-container [ngTemplateOutlet]="creator" />
+            }
+            @if (ownerActor() && !ownerActor()?.identity) {
+              <ng-container [ngTemplateOutlet]="owner" />
+            }
+          </ng-template>
+        </details>
+      }
+      <app-chat-details-environment
+        [details]="details"
+        [presented]="presented()"
+        [observing]="observing()"
+        [work]="pullRequests()"
+        [placement]="details.environment?.placement"
+        [uncommitted]="details.environment?.uncommitted"
+        [onOpenMachine]="details.environment?.onOpenMachine"
+        [onOpenUncommitted]="details.environment?.onOpenUncommitted"
+        [onRequestUncommitted]="
+          environmentObserved() ? undefined : details.environment?.onRequestUncommitted
+        "
+        [expanded]="sectionExpanded('environment')"
+        (expandedChange)="changeSection('environment', $event)"
+      />
+    } @else {
+      <div class="chat-details__people">
+        @if (creatorName()) {
+          <ng-container [ngTemplateOutlet]="creator" />
+        }
+      </div>
+      @if (count() > 0) {
+        <div class="chat-details__meta-actions">
+          <details class="chat-details__participants">
+            <summary>
+              <svg [appIcon]="icons.users"></svg>
+              <span>{{ "chat.sessionDetails.participants" | t: { count: "" + count() } }}</span>
+              <svg [appIcon]="icons.chevronDown"></svg>
+            </summary>
+            @if (ownerActor()) {
+              <ng-container [ngTemplateOutlet]="owner" />
+            }
+            @for (row of peopleRows(); track row.key) {
+              <div class="chat-details__person">
+                <app-chat-author-avatar [sender]="row.sender" />
+                <span appTextOverflow [attr.title]="row.name">{{ row.name }}</span>
+              </div>
+            }
+            @if (unlisted() > 0) {
+              <ng-container [ngTemplateOutlet]="morePeople" />
+            }
+          </details>
+        </div>
+      }
+      <app-chat-details-environment
+        [details]="details"
+        [presented]="presented()"
+        [work]="pullRequests()"
+        [placement]="details.environment?.placement"
+        [uncommitted]="details.environment?.uncommitted"
+        [onOpenMachine]="details.environment?.onOpenMachine"
+        [onOpenUncommitted]="details.environment?.onOpenUncommitted"
+        [onRequestUncommitted]="details.environment?.onRequestUncommitted"
+      />
+    }
+
+    @if (!desktop()) {
+      <app-chat-details-background
+        [details]="details"
+        [presented]="presented()"
+        [processes]="readProcesses"
+      />
+    }
+
+    @if (publishedRequests(); as published) {
+      <div class="chat-details__group chat-details__changes">
+        @if (desktop()) {
+          <details
+            appChatDetailsDesktopSection
+            section="pull-requests"
+            [title]="'chat.sessionDetails.pullRequests' | t"
+            [expanded]="requestsExpanded()"
+            [presented]="presented()"
+            (expandedChange)="changeRequests($event)"
+          >
+            <ng-template appDetailsContent>
+              <app-chat-pull-requests [props]="published" />
+            </ng-template>
+          </details>
+        } @else {
+          <details
+            #requests
+            data-details-group="pull-requests"
+            open
+            (toggle)="requests.isConnected && pullRequestsOpen.set(requests.open)"
+          >
+            <summary class="chat-details__caption">
+              {{ "chat.sessionDetails.pullRequests" | t }}
+              <span>{{ published.pullRequests.length || "" }}</span>
+              <svg [appIcon]="icons.chevronDown"></svg>
+            </summary>
+            <app-chat-pull-requests [props]="published" />
+          </details>
+        }
+      </div>
+    }
+
+    @if (desktop()) {
+      <app-chat-details-background
+        [details]="details"
+        [presented]="presented()"
+        [processes]="readProcesses"
+        [desktopSubagents]="desktopSubagents()"
+        [showProcesses]="false"
+      />
+      @if (details.onOpenProcesses) {
+        <app-chat-details-processes
+          [details]="details"
+          [processes]="readProcesses"
+          [presented]="presented()"
+          [expanded]="sectionExpanded('processes')"
+          (expandedChange)="changeSection('processes', $event)"
+          (open)="details.onOpenProcesses($event)"
+        />
+      }
+    } @else {
+      <app-chat-details-automations [props]="details" [presented]="presented()" />
+    }
+
+    @if (outputsShown(); as outputs) {
+      <details
+        appChatDetailsDesktopSection
+        section="outputs"
+        [title]="desktopPresentation()!.outputsLabel"
+        [expanded]="sectionExpanded('outputs')"
+        [presented]="presented()"
+        (expandedChange)="changeSection('outputs', $event)"
+      >
+        @if (outputsCount() !== undefined) {
+          <span class="chat-details-desktop-section__count">
+            <span class="chat-details-desktop-section__count-separator" aria-hidden="true">·</span>
+            {{ outputsCount() }}
+          </span>
+        }
+        <ng-template appDetailsContent>
+          <app-chat-import-boundary [source]="outputsList" [inputs]="{ outputs }" />
+        </ng-template>
+      </details>
+    }
+  </section>
+}

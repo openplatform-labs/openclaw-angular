@@ -1,0 +1,139 @@
+/* From ui/src/styles/custodian.css. */
+openclaw-custodian-page {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.custodian {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 18px clamp(16px, 4vw, 36px) 22px;
+}
+
+.custodian__column {
+  width: min(100%, var(--chat-thread-max-width, 48rem));
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.custodian--setup-required .custodian__column {
+  width: 100%;
+  max-width: none;
+}
+
+.custodian--page .custodian-surface--setup-required {
+  overflow-y: auto;
+
+  > .custodian__history {
+    height: max-content;
+  }
+}
+
+.custodian__header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.custodian__header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.custodian__header--minimal {
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  border-bottom: 0;
+}
+
+.custodian--actions-in-topbar .custodian__header {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* The header of the shell shows the title. It stays the heading of the page. */
+.custodian--actions-in-topbar .custodian__identity {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.custodian__identity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    color: var(--text-strong);
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+}
+
+.custodian__mark {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+
+  openclaw-mascot {
+    display: block;
+  }
+}
+
+.topnav-shell:has(.custodian__history-toggle--topbar) {
+  grid-template-columns: minmax(40px, 1fr) auto minmax(max-content, 1fr);
+}
+
+.shell--mobile-nav .topnav-shell__actions .custodian__history-toggle--topbar[aria-expanded="true"] {
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .custodian {
+    padding-inline: 12px;
+  }
+
+  .custodian__header {
+    align-items: flex-start;
+  }
+
+  .custodian__header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .custodian__identity p {
+    display: none;
+  }
+}

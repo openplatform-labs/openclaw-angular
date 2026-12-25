@@ -1,0 +1,57 @@
+.plugins-tile {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.plugins-tile--white {
+  background: var(--brand-logo-chip-bg);
+
+  > img {
+    padding: 10%;
+  }
+}
+
+.plugins-tile--fallback {
+  color: rgb(255 255 255 / 92%);
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-sm);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+
+  > svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.6px;
+  }
+}
+
+.plugins-tile--neutral {
+  background: var(--card);
+  color: var(--muted-strong);
+  text-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .plugins-tile {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .plugins-tile--fallback {
+    color: CanvasText;
+    text-shadow: none;
+  }
+}

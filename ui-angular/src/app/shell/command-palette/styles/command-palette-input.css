@@ -1,0 +1,117 @@
+/* The field of the palette in ui/src/styles/components.css. */
+:host {
+  --cmd-palette-input-size: var(--control-ui-text-md);
+
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 14px 4px 14px var(--cmd-palette-inset);
+
+  @media (pointer: coarse) {
+    /* Below 16 px, iOS zooms into a field with focus. */
+    --cmd-palette-input-size: max(16px, calc(16px * var(--control-ui-text-scale)));
+  }
+}
+
+:host(.cmd-palette__entry--compose) {
+  padding-bottom: 0;
+}
+
+.cmd-palette__input-scroll {
+  --cmd-palette-input-line: calc(var(--cmd-palette-input-size) * 1.5);
+  --cmd-palette-input-end-inset: 10px;
+
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+
+  &::before,
+  &::after {
+    position: absolute;
+    right: 10px;
+    left: 0;
+    z-index: 1;
+    height: 10px;
+    opacity: 0;
+    content: "";
+    pointer-events: none;
+  }
+
+  &::before {
+    top: 0;
+    background: linear-gradient(to bottom, var(--chat-composer-surface), transparent);
+  }
+
+  &::after {
+    bottom: 0;
+    background: linear-gradient(to top, var(--chat-composer-surface), transparent);
+  }
+}
+
+:host([data-scroll-fade-top]) .cmd-palette__input-scroll::before,
+:host([data-scroll-fade-bottom]) .cmd-palette__input-scroll::after {
+  opacity: 1;
+}
+
+.cmd-palette__input {
+  --scrollbar-size: var(--scrollbar-size-compact);
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: var(--cmd-palette-input-line);
+  min-height: var(--cmd-palette-input-line);
+  max-height: calc(var(--cmd-palette-input-line) * 3);
+  margin: 0;
+  padding: 0 var(--cmd-palette-input-end-inset) 0 0;
+  overflow-y: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: var(--cmd-palette-input-size);
+  line-height: var(--cmd-palette-input-line);
+  overscroll-behavior: contain;
+  resize: none;
+  scrollbar-gutter: stable;
+
+  &[aria-busy="true"] {
+    color: var(--muted);
+  }
+
+  &::placeholder {
+    color: var(--chat-composer-placeholder);
+    opacity: 1;
+  }
+}
+
+.cmd-palette__input--compose {
+  max-height: min(calc(var(--cmd-palette-input-line) * 8), 35dvh);
+
+  /* A long placeholder would wrap. The span shows it with an ellipsis. */
+  &::placeholder {
+    opacity: 0;
+    white-space: nowrap;
+  }
+}
+
+.cmd-palette__placeholder {
+  position: absolute;
+  inset: 0 var(--cmd-palette-input-end-inset) auto 0;
+  display: none;
+  overflow: hidden;
+  color: var(--chat-composer-placeholder, var(--muted));
+  font-size: var(--cmd-palette-input-size);
+  line-height: var(--cmd-palette-input-line);
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .cmd-palette__input:placeholder-shown + & {
+    display: block;
+  }
+}

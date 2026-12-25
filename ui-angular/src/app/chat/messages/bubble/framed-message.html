@@ -1,0 +1,41 @@
+<ng-template #message>
+  @if (prepared(); as prepared) {
+    <app-prepared-message
+      [group]="frame().group"
+      [item]="item()"
+      [index]="index()"
+      [options]="options()"
+      [prepared]="prepared"
+      [bubbleReactions]="bubbleReactions()"
+      [avatar]="inlineAvatar()"
+    />
+  }
+</ng-template>
+@if (peerHoldsRow()) {
+  <div #row class="chat-message--reply">
+    <app-reply-line #reply [line]="line()" [actions]="frame().options" />
+    <ng-container [ngTemplateOutlet]="message" />
+    @if (frame().hasAvatar) {
+      <ng-container [ngTemplateOutlet]="avatar()" />
+      @if (line().state !== "reserved") {
+        <app-reply-connector [group]="row" [reply]="reply" />
+      }
+    }
+  </div>
+} @else {
+  <ng-container [ngTemplateOutlet]="message" />
+}
+@if (showActions()) {
+  <app-earlier-message-actions
+    [frame]="frame()"
+    [messageKey]="item().key"
+    [details]="prepared()?.actions"
+    [timestamp]="timestamp()"
+    [reactionsId]="reactionsId()"
+  />
+}
+<app-chat-steer-row
+  [steering]="steering()"
+  [input]="pendingSteer()"
+  [onSend]="options().onSteerNow"
+/>

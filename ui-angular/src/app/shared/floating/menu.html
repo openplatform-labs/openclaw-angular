@@ -1,0 +1,221 @@
+@if (point(); as point) {
+  <span
+    #marker
+    class="oc-menu-point"
+    aria-hidden="true"
+    [style.left.px]="point.x"
+    [style.top.px]="point.y"
+  ></span>
+}
+<div
+  #panel
+  class="oc-overlay oc-menu"
+  popover="manual"
+  role="menu"
+  tabindex="-1"
+  [class]="panelClass()"
+  [class.oc-menu--submenu]="parentMenu() !== undefined"
+  [id]="panelId"
+  [attr.aria-label]="label()"
+  [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+  [attr.data-picker-phone-sheet]="sheet() ? '' : null"
+  (keydown)="navigation.keydown($event)"
+  (pointerenter)="hover.keep()"
+>
+  @if (controller.mounted()) {
+    @if (sheet()) {
+      <app-phone-sheet-chrome [label]="label()" [surface]="panel" (dismiss)="close()" />
+    }
+    @if (loadError()) {
+      <p class="oc-menu-error" role="alert">
+        {{ "lazyView.errorTitle" | t }}
+        <button type="button" class="oc-menu-heading__action" (click)="retry.emit()">
+          {{ (staleBuild() ? "common.reload" : "common.retry") | t }}
+        </button>
+      </p>
+    }
+    @if (parentItem()?.childContent; as content) {
+      <ng-container *appFloatingContent="content; injector: contentInjector">{{
+        content
+      }}</ng-container>
+    }
+    @if (body(); as body) {
+      <ng-container
+        [ngTemplateOutlet]="body.template"
+        [ngTemplateOutletInjector]="contentInjector"
+      />
+    }
+    <ng-container
+      [ngTemplateOutlet]="list"
+      [ngTemplateOutletContext]="{ $implicit: items() }"
+      [ngTemplateOutletInjector]="contentInjector"
+    />
+  }
+</div>
+
+<ng-template #list appMenuEntriesTemplate let-items>
+  @for (entry of entries(items); track entry.id) {
+    @switch (entry.kind) {
+      @case ("separator") {
+        <div role="separator"></div>
+      }
+      @case ("heading") {
+        <app-menu-heading [label]="entry.label">
+          @if (entry.trailing; as trailing) {
+            <ng-container *appFloatingContent="trailing; injector: contentInjector">
+              <span class="oc-menu-heading__value">{{ trailing }}</span>
+            </ng-container>
+          }
+        </app-menu-heading>
+      }
+      @case ("content") {
+        <ng-container *appFloatingContent="entry.content; injector: contentInjector">{{
+          entry.content
+        }}</ng-container>
+      }
+      @case ("group") {
+        <div
+          [class]="entry.class ?? ''"
+          [attr.role]="entry.label ? 'group' : 'none'"
+          [attr.aria-label]="entry.label"
+          [appAttributes]="entry.attributes"
+        >
+          @if (entry.wrapper; as wrapper) {
+            <ng-container
+              [ngTemplateOutlet]="wrapper"
+              [ngTemplateOutletContext]="{ $implicit: rows }"
+              [ngTemplateOutletInjector]="contentInjector"
+            />
+          } @else {
+            <ng-container [ngTemplateOutlet]="rows" />
+          }
+        </div>
+        <ng-template #rows>
+          <ng-container
+            [ngTemplateOutlet]="list"
+            [ngTemplateOutletContext]="{ $implicit: entry.items }"
+            [ngTemplateOutletInjector]="contentInjector"
+          />
+        </ng-template>
+      }
+      @default {
+        @if (entry.children; as children) {
+          <div class="oc-submenu" role="none">
+            <button
+              type="button"
+              class="oc-menu-item oc-menu-item--submenu"
+              aria-haspopup="menu"
+              [class]="entry.class ?? ''"
+              [appMenuRow]="entry"
+              [appAttributes]="entry.attributes"
+              [disabled]="entry.disabled && !entry.focusableWhenDisabled"
+              [attr.aria-controls]="submenu.panelId"
+              [attr.aria-expanded]="submenu.isOpen()"
+            >
+              <ng-container
+                [ngTemplateOutlet]="content"
+                [ngTemplateOutletContext]="{ $implicit: entry }"
+              />
+              <span class="oc-menu-item__submenu-icon" aria-hidden="true">
+                <svg [appIcon]="icons.chevronRight"></svg>
+              </span>
+            </button>
+            <app-menu
+              #submenu
+              [parentMenu]="self"
+              [parentItem]="entry"
+              [label]="entry.label"
+              [items]="children"
+              [direction]="direction()"
+              [disabled]="entry.disabled ?? false"
+              [placement]="childPlacement()"
+              [transient]="transient()"
+              (beforeShow)="entry.onBeforeShow?.($event)"
+            />
+          </div>
+        } @else if (entry.element === "div") {
+          <div
+            class="oc-menu-item"
+            [class]="entry.class ?? ''"
+            [appMenuRow]="entry"
+            [appAttributes]="entry.attributes"
+          >
+            <ng-container
+              [ngTemplateOutlet]="content"
+              [ngTemplateOutletContext]="{ $implicit: entry }"
+            />
+          </div>
+        } @else if (entry.href !== undefined) {
+          <a
+            class="oc-menu-item"
+            [class]="entry.class ?? ''"
+            [appMenuRow]="entry"
+            [appAttributes]="entry.attributes"
+            [attr.href]="entry.disabled ? null : entry.href"
+            [attr.target]="entry.target"
+            [attr.rel]="entry.rel"
+          >
+            <ng-container
+              [ngTemplateOutlet]="content"
+              [ngTemplateOutletContext]="{ $implicit: entry }"
+            />
+          </a>
+        } @else {
+          <button
+            type="button"
+            class="oc-menu-item"
+            [class]="entry.class ?? ''"
+            [appMenuRow]="entry"
+            [appAttributes]="entry.attributes"
+            [disabled]="entry.disabled && !entry.focusableWhenDisabled"
+          >
+            <ng-container
+              [ngTemplateOutlet]="content"
+              [ngTemplateOutletContext]="{ $implicit: entry }"
+            />
+          </button>
+        }
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #content appMenuItemTemplate let-item>
+  @if (item.type) {
+    <span class="oc-menu-item__check" aria-hidden="true">
+      @if (item.checked) {
+        <svg [appIcon]="icons.check"></svg>
+      }
+    </span>
+  }
+  @if (asIcon(item.icon); as icon) {
+    <span class="oc-menu-item__icon"><svg [appIcon]="icon"></svg></span>
+  } @else if (asTemplate(item.icon); as icon) {
+    <span class="oc-menu-item__icon">
+      <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: item }" />
+    </span>
+  }
+  <span class="oc-menu-item__label" [class.oc-menu-item__label--text]="item.content === undefined">
+    @if (item.content; as content) {
+      <ng-container
+        *appFloatingContent="content; context: { $implicit: item }; injector: contentInjector"
+        >{{ content }}</ng-container
+      >
+    } @else {
+      {{ item.label }}
+    }
+  </span>
+  @if (item.details || (item.shortcut && !item.shortcutHidden)) {
+    <span class="oc-menu-item__details">
+      @if (item.details; as details) {
+        <ng-container
+          *appFloatingContent="details; context: { $implicit: item }; injector: contentInjector"
+          >{{ details }}</ng-container
+        >
+      }
+      @if (item.shortcut && !item.shortcutHidden) {
+        <app-menu-shortcut [shortcut]="item.shortcut" [alias]="item.shortcutAlias" />
+      }
+    </span>
+  }
+</ng-template>

@@ -1,0 +1,94 @@
+@let view = this.view();
+@let unavailable = view === "unavailable";
+<div
+  class="approval-page"
+  [class.approval-page--unavailable]="unavailable"
+  [attr.data-state]="documentState()"
+>
+  @if (unavailable) {
+    <section
+      class="gateway-connection-view"
+      aria-labelledby="approval-page-title"
+      [attr.aria-busy]="busy()"
+    >
+      <header class="approval-page__status-brand">
+        <app-gateway-wordmark-text
+          class="approval-page__status-wordmark"
+          [label]="'approvalPage.brandName' | t"
+        />
+      </header>
+      <div class="gateway-connection-view__body approval-page__state--unavailable" role="alert">
+        <openclaw-mascot mood="sad" aria-hidden="true" />
+        <h1 id="approval-page-title">{{ "approvalPage.unavailableTitle" | t }}</h1>
+        <p class="gateway-connection-view__description">
+          {{ "approvalPage.unavailableDescription" | t }}
+        </p>
+        <div class="gateway-connection-view__actions">
+          <a appButton size="md" [href]="controlUi">{{ "approvalPage.openControlUi" | t }}</a>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <div class="approval-page__backdrop" aria-hidden="true"></div>
+    <section
+      class="approval-page__card approval-page__card--severity-{{ severity() }}"
+      aria-labelledby="approval-page-title"
+      [attr.aria-busy]="busy()"
+    >
+      <header class="approval-page__brand">
+        <img class="approval-page__logo" [src]="logo" alt="" />
+        <div>
+          <div class="approval-page__eyebrow">{{ "approvalPage.eyebrow" | t }}</div>
+          <div class="approval-page__brand-name">{{ "approvalPage.brandName" | t }}</div>
+        </div>
+      </header>
+      <div class="approval-page__content">
+        @switch (view) {
+          @case ("content") {
+            @for (approval of approvals(); track approval.id) {
+              <app-approval-content [approval]="approval" [page]="page" />
+            }
+          }
+          @case ("loading") {
+            <div class="approval-page__state approval-page__state--loading" role="status">
+              <app-spinner class="approval-page__spinner" [size]="34" />
+              <h1 id="approval-page-title">{{ "approvalPage.loadingTitle" | t }}</h1>
+              <p>{{ "approvalPage.loadingDescription" | t }}</p>
+            </div>
+          }
+          @case ("connection") {
+            <div class="approval-page__state approval-page__state--connection" role="alert">
+              <div class="approval-page__state-mark" aria-hidden="true">!</div>
+              <h1 id="approval-page-title">{{ "approvalPage.connectionErrorTitle" | t }}</h1>
+              <p>{{ "approvalPage.connectionErrorDescription" | t }}</p>
+              <button
+                appButton
+                type="button"
+                kind="tertiary"
+                size="md"
+                [busy]="page.loading()"
+                [disabled]="!page.connected()"
+                (click)="page.retry()"
+              >
+                {{ "approvalPage.retry" | t }}
+              </button>
+            </div>
+          }
+          @case ("missing-scope") {
+            <div class="approval-page__state approval-page__state--unavailable" role="alert">
+              <div class="approval-page__state-mark" aria-hidden="true">!</div>
+              <h1 id="approval-page-title">{{ "approvalPage.accessRequiredTitle" | t }}</h1>
+              <p>
+                {{ "approvalPage.accessRequiredDescription" | t }}
+                <code>{{ requiredScope }}</code>
+              </p>
+            </div>
+          }
+        }
+      </div>
+    </section>
+    <a class="approval-page__back-link" [href]="controlUi">{{
+      "approvalPage.openControlUi" | t
+    }}</a>
+  }
+</div>

@@ -1,0 +1,142 @@
+<app-settings-section [heading]="'talkPage.voiceSection.title' | t">
+  @if (providers().length) {
+    <app-settings-row
+      [setting]="typedProvider() ? undefined : settings.provider"
+      [info]="typedProvider()"
+      [label]="'talkPage.provider.title' | t"
+      [description]="route()"
+    >
+      <openclaw-select-picker
+        [label]="'talkPage.provider.title' | t"
+        [options]="providerOptions()"
+        [value]="typedProvider() ? customValue : (listedProvider()?.id ?? '')"
+        [disabled]="talk.busy()"
+        (valueChange)="chooseProvider($event)"
+      />
+    </app-settings-row>
+  }
+  @if (!providers().length || typedProvider()) {
+    <app-settings-row
+      [setting]="settings.provider"
+      [label]="'talkPage.provider.title' | t"
+      [description]="providers().length ? null : keptLine"
+    >
+      <app-talk-field
+        [label]="'talkPage.provider.title' | t"
+        [value]="talk.selection().provider ?? ''"
+        [placeholder]="'talkPage.provider.auto' | t"
+        [disabled]="talk.busy()"
+        (commit)="typeProvider($event)"
+      />
+    </app-settings-row>
+  }
+
+  <app-settings-row [setting]="settings.model" [label]="'talkPage.model.title' | t">
+    @if (provider(); as provider) {
+      <app-model-picker
+        [label]="'talkPage.model.title' | t"
+        [options]="modelOptions()"
+        [value]="model() ?? ''"
+        [disabled]="talk.busy()"
+        [custom]="{
+          label: 'talkPage.model.custom' | t,
+          placeholder: provider.defaultModel ?? '',
+          commit: 'change',
+        }"
+        (valueChange)="talk.changeModel($event || null)"
+      />
+    } @else {
+      <app-talk-field
+        [label]="'talkPage.model.title' | t"
+        [value]="model() ?? ''"
+        [placeholder]="'talkPage.model.default' | t"
+        [disabled]="talk.busy()"
+        (commit)="talk.changeModel($event.trim() || null)"
+      />
+    }
+  </app-settings-row>
+
+  @let voice = voices();
+  @if (voice.names.length) {
+    <app-settings-select-row
+      [setting]="settings.voice"
+      [label]="'talkPage.voice.title' | t"
+      [description]="
+        (voice.unsupported ? 'talkPage.voice.unsupportedDefault' : 'talkPage.voice.description') | t
+      "
+      [options]="voice.options"
+      [value]="voice.selected ?? ''"
+      [disabled]="talk.busy()"
+      (valueChange)="talk.changeVoice($event || null)"
+    />
+  } @else {
+    <app-settings-row
+      [setting]="settings.voice"
+      [label]="'talkPage.voice.title' | t"
+      [description]="'talkPage.voice.description' | t"
+    >
+      <app-talk-field
+        [label]="'talkPage.voice.title' | t"
+        [value]="voice.selected ?? ''"
+        [placeholder]="'talkPage.voice.default' | t"
+        [disabled]="talk.busy()"
+        (commit)="talk.changeVoice($event.trim() || null)"
+      />
+    </app-settings-row>
+  }
+
+  @if (family(); as family) {
+    <app-settings-row
+      info
+      [label]="family.hint.titleKey | t"
+      [description]="family.hint.descriptionKey | t"
+    >
+      <app-settings-status
+        [kind]="provider()?.configured ? 'ok' : 'warn'"
+        [label]="(provider()?.configured ? family.hint.readyKey : 'talkPage.status.notReady') | t"
+      />
+    </app-settings-row>
+  }
+
+  <app-settings-disclosure info kind="quiet" [label]="'talkPage.revamp.tuning' | t">
+    <app-talk-choice-row
+      [path]="['talk', 'realtime', 'transport']"
+      [label]="'talkPage.revamp.transport' | t"
+      [choices]="['webrtc', 'provider-websocket', 'gateway-relay', 'managed-room']"
+    />
+    <app-talk-input-row
+      [path]="['talk', 'realtime', 'vadThreshold']"
+      [label]="'talkPage.revamp.threshold' | t"
+      [number]="{ min: 0, max: 1, step: 'any' }"
+    />
+    <app-talk-input-row
+      [path]="['talk', 'realtime', 'silenceDurationMs']"
+      [label]="'talkPage.revamp.silence' | t"
+      [number]="{ min: 1, step: 1 }"
+    />
+    <app-talk-input-row
+      [path]="['talk', 'realtime', 'prefixPaddingMs']"
+      [label]="'talkPage.revamp.padding' | t"
+      [number]="{ min: 0, step: 1 }"
+    />
+    <app-talk-input-row
+      [path]="['talk', 'realtime', 'reasoningEffort']"
+      [label]="'talkPage.revamp.reasoning' | t"
+    />
+    <app-talk-input-row
+      multiline
+      [path]="['talk', 'realtime', 'instructions']"
+      [label]="'talkPage.revamp.instructions' | t"
+    />
+    <app-talk-choice-row
+      [path]="['talk', 'realtime', 'brain']"
+      [label]="'talkPage.revamp.brain' | t"
+      [choices]="['agent-consult', 'direct-tools', 'none']"
+    />
+    <app-talk-choice-row
+      [path]="['talk', 'realtime', 'consultRouting']"
+      [label]="'talkPage.revamp.routing' | t"
+      [choices]="['provider-direct', 'force-agent-consult']"
+    />
+  </app-settings-disclosure>
+</app-settings-section>

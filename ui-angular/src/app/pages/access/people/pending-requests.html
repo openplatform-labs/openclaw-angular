@@ -1,0 +1,85 @@
+<section
+  appMotionGroup
+  class="ocid-access__section"
+  aria-labelledby="ocid-access-pending"
+  [class.ocid-access__enter]="invites().length > 0"
+  [class.ocid-access__sr-only]="invites().length === 0 && !failed()"
+>
+  <h3 id="ocid-access-pending">{{ readOnly() ? "Waiting for approval" : "Waiting for you" }}</h3>
+  @if (departedError(); as failure) {
+    <div class="ocid-access__section">
+      <app-access-error [error]="failure" />
+      @if (!readOnly() && failure.approvalUncertain) {
+        <div class="ocid-access__actions">
+          <cds-button size="sm" kind="tertiary" [disabled]="disabled()" (click)="refresh.emit()"
+            >Refresh</cds-button
+          >
+        </div>
+      }
+    </div>
+  }
+  @if (rows().length) {
+    <ul appMotionGroup class="ocid-access__list">
+      @for (row of rows(); track row.invite.inviteId) {
+        <li
+          appMotionGroup
+          appMotionEnter
+          class="ocid-access__row ocid-access__row--request"
+          [requestId]="row.invite.inviteId"
+        >
+          <app-access-avatar [name]="row.email" />
+          <div class="ocid-access__person">
+            <div class="ocid-access__title">{{ row.title }}</div>
+            @if (row.showEmail) {
+              <div class="ocid-access__hint">{{ row.email }}</div>
+            }
+            <div class="ocid-access__hint">{{ row.facts }}</div>
+            @if (row.joinsAs) {
+              <p class="ocid-access__hint">Will join as {{ row.joinsAs }}</p>
+            }
+          </div>
+          @if (!readOnly()) {
+            <div class="ocid-access__actions">
+              @if (row.error?.approvalUncertain) {
+                <cds-button
+                  size="sm"
+                  kind="tertiary"
+                  [disabled]="disabled()"
+                  (click)="refresh.emit()"
+                  >Refresh</cds-button
+                >
+              } @else {
+                <cds-button
+                  size="sm"
+                  [disabled]="disabled()"
+                  (click)="decide.emit({ invite: row.invite, approve: true })"
+                  >Approve</cds-button
+                >
+                <cds-button
+                  size="sm"
+                  kind="tertiary"
+                  [disabled]="disabled()"
+                  (click)="decide.emit({ invite: row.invite, approve: false })"
+                  >Deny</cds-button
+                >
+              }
+            </div>
+          }
+          <details class="ocid-access__details ocid-access__request-details" [open]="reviewing()">
+            <summary (click)="toggleDetails()">Request details</summary>
+            <p class="ocid-access__hint">
+              Device ID: <code>{{ row.deviceId }}</code>
+            </p>
+            <p class="ocid-access__hint">
+              OpenClaw ID provided this email and approximate location. Device details are
+              unavailable.
+            </p>
+          </details>
+          <div class="ocid-access__row-error"><app-access-error [error]="row.error" /></div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="ocid-access__empty">No one is waiting for approval.</p>
+  }
+</section>

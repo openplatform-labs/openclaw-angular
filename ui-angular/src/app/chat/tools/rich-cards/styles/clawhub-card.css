@@ -1,0 +1,236 @@
+openclaw-chat-clawhub-card {
+  display: block;
+  container-type: inline-size;
+  width: 384px;
+  max-width: 100%;
+  margin-block: 12px 20px;
+}
+
+openclaw-chat-clawhub-card.chat-clawhub-install {
+  --listing-min: 6rem;
+  container-type: normal;
+  width: 680px;
+  min-width: 0;
+
+  .chat-clawhub-card {
+    overflow-x: auto;
+  }
+}
+
+.chat-clawhub-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 63px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  transition:
+    border-color var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out);
+
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .text-ellipsis {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @container (width < 384px) {
+    gap: var(--space-2);
+    padding-inline: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.clawhub-wrap,
+.chat-clawhub-card:has(.chat-clawhub-card__reopen) {
+  flex-wrap: wrap;
+}
+
+.chat-clawhub-card__listing {
+  display: flex;
+  flex: 1 1 10rem;
+  gap: inherit;
+  align-items: center;
+  min-width: var(--listing-min, 0);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    /* Inside, because the card cuts off what sticks out. */
+    outline-offset: -2px;
+  }
+}
+
+.chat-clawhub-card__icon {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--brand-logo-chip-bg);
+  color: var(--muted);
+
+  /* The chip stays white in dark mode, where the muted text colour is too light for it. */
+  > svg {
+    color: #525252;
+  }
+
+  > * {
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+  }
+}
+
+.chat-clawhub-card__identity {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-clawhub-card__name {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+
+  .plugin-card-author {
+    color: var(--muted);
+    font-size: var(--control-ui-text-sm);
+    font-weight: 400;
+    letter-spacing: normal;
+
+    @container (min-width: 769px) {
+      flex-shrink: 0;
+    }
+  }
+}
+
+.chat-clawhub-card__sub {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.chat-clawhub-card__status {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.chat-clawhub-card__status-skeleton,
+.chat-clawhub-card__status-content {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.chat-clawhub-card__tick {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--ok);
+}
+
+.chat-clawhub-card__actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: safe end;
+  max-width: 100%;
+  margin-inline-start: auto;
+
+  [appButton] {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+}
+
+.chat-clawhub-card__secondary {
+  svg {
+    display: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  @container (max-width: 480px) {
+    &[appButton] {
+      width: 34px;
+      padding-inline: 0;
+    }
+
+    svg {
+      display: block;
+    }
+
+    .content > span {
+      display: none;
+    }
+  }
+}
+
+.chat-clawhub-card__state {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--secondary);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  &[data-state="installed"] {
+    border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+    background: var(--ok-subtle);
+    color: var(--ok);
+  }
+
+  &[data-state="error"] {
+    border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+    background: var(--danger-subtle);
+    color: var(--danger);
+  }
+}
+
+.chat-clawhub-card__notice {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}

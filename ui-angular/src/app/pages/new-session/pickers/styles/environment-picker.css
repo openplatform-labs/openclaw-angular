@@ -1,0 +1,10 @@
+/* The environment picker. */
+.new-session-page__environment-list {
+  .new-session-page__auto-device {
+    min-width: 0;
+  }
+
+  app-environment-heading {
+    display: block;
+  }
+}

@@ -1,0 +1,114 @@
+/* From ui/src/styles/skill-workshop.css. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sw-files {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: calc(16px * var(--openclaw-corner-radius-scale));
+  background: var(--sw-tone);
+}
+
+.sw-files__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 560px;
+  padding: 14px 8px 14px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+
+  ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.sw-files__folder {
+  margin: 12px 0 6px 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+
+  &:first-child {
+    margin-top: 2px;
+  }
+}
+
+.sw-files__item {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: calc(8px * var(--openclaw-corner-radius-scale));
+  background: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: var(--cursor-action);
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
+  &[aria-current="true"] {
+    background: var(--card);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
+    color: var(--text-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+.sw-files__content {
+  min-width: 0;
+  padding: 22px 24px 24px 18px;
+}
+
+@container (max-width: 560px) {
+  .sw-files {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sw-files__list {
+    max-height: 212px;
+    padding: 12px 8px 10px;
+  }
+
+  .sw-files__item {
+    height: 34px;
+    font-size: 12.5px;
+  }
+
+  .sw-files__content {
+    padding: 18px 18px 20px;
+    border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  .sw-files {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .sw-files__item[aria-current="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

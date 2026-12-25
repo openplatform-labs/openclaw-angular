@@ -1,0 +1,79 @@
+.chat-pane__placement-control {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-pane__placement-menu {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.oc-menu.chat-pane__placement-panel {
+  width: 250px;
+}
+
+.chat-pane__placement-chip {
+  overflow: hidden;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(11px * var(--control-ui-text-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: var(--cursor-action);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+  }
+}
+
+.chat-pane__placement-state {
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: calc(11px * var(--control-ui-text-scale));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chat-pane__placement-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px;
+  font-size: calc(12px * var(--control-ui-text-scale));
+
+  & strong {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  & > span {
+    flex: none;
+    color: var(--muted);
+    font-size: calc(11px * var(--control-ui-text-scale));
+  }
+}
+
+.chat-pane__placement-reclaim svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.chat-pane__placement-note {
+  max-width: 320px;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--warn-subtle);
+  color: color-mix(in srgb, var(--warn) 78%, var(--text-strong));
+  font-size: calc(11px * var(--control-ui-text-scale));
+  line-height: 1.3;
+}

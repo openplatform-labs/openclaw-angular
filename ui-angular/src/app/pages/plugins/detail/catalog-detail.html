@@ -1,0 +1,104 @@
+<app-settings-page wide>
+  @if (!connected()) {
+    <app-settings-section>
+      <app-settings-empty live [message]="'pluginsPage.discoveryOffline' | t" />
+    </app-settings-section>
+  } @else if (identity(); as identity) {
+    <app-plugin-detail-shell
+      headingId="plugin-catalog-detail"
+      [name]="identity.catalog.name"
+      [summary]="identity.catalog.summary"
+      [readme]="result()?.detail?.readme"
+      [backHref]="detail.backHref()"
+      [backLabel]="detail.backLabel()"
+      [sidebar]="error() === null"
+      [registerHeading]="page().registerRemovalHeading"
+      (back)="view().back()"
+    >
+      <app-plugin-art-tile
+        data-detail-icon
+        neutralFallback
+        [slug]="identity.id"
+        [name]="identity.catalog.name"
+        [iconUrl]="art().url"
+        [authorIconUrl]="art().authorUrl"
+        [whiteBackground]="identity.catalog.official && !!art().url"
+        [loading]="art().loading"
+        [registerIcon]="page().icons.register"
+      />
+      <app-plugin-publisher data-detail-identity [publisher]="publisher()" />
+
+      @if (result() && detail.ask(); as ask) {
+        <app-plugin-ask-action data-detail-action [primary]="!installable()" (ask)="ask()" />
+      }
+      @if (result() && installable()) {
+        <app-plugin-install-action
+          data-detail-action
+          look="primary"
+          class="plugin-catalog-detail__install"
+          [attr.tabindex]="detail.install.blockedReason() ? 0 : null"
+          [attr.role]="detail.install.blockedReason() ? 'group' : null"
+          [attr.aria-label]="detail.install.blockedReason() ? ('pluginsPage.install' | t) : null"
+          [appTooltip]="detail.install.blockedReason()"
+          [appTooltipOptions]="reachable"
+          [progress]="detail.install.progress()"
+          [busy]="detail.install.busy()"
+          [disabled]="!detail.install.allowed()"
+          [tooltip]="detail.install.title()"
+          [register]="page().registerInstallAction"
+          (install)="install()"
+        />
+      }
+
+      @if (result() && detail.install.notice(); as notice) {
+        <p data-detail-notice role="note">{{ notice }}</p>
+      }
+      @if (result() && detail.install.message(); as message) {
+        <app-plugin-row-message
+          data-detail-notice
+          [message]="message"
+          [busy]="detail.install.busy()"
+          [canContinue]="detail.install.allowed()"
+          (continueInstall)="detail.install.continue($event)"
+        />
+      }
+      @if (result(); as result) {
+        <app-plugin-recommended-prompts
+          data-detail-recommendation
+          [pluginId]="result.plugin.id"
+          [name]="result.plugin.catalog.name"
+          [prompts]="result.detail.recommendedPrompts"
+          [iconUrl]="art().url"
+          [registerIcon]="page().icons.register"
+          [busy]="prompts().busy"
+          [disabledReason]="prompts().blocked"
+          (choosePrompt)="page().recommendedPrompts.select($event)"
+        />
+      }
+
+      @if (error(); as error) {
+        <app-plugin-retry-error [error]="error" (retry)="reload()" />
+      } @else if (result()?.detail; as content) {
+        <app-plugin-content-capabilities
+          [contracts]="content.contracts"
+          [uiCapabilities]="content.uiCapabilities"
+          [skills]="content.skills"
+          [tools]="tools()"
+          [mcpServers]="content.mcpServers"
+          [mcpServerDetails]="content.mcpServerDetails"
+          [app]="app()"
+          (openSkill)="detail.openSkill($event)"
+          (openMcpServer)="page().skillPreview.openMcpServer($event)"
+        />
+      } @else {
+        <app-plugin-detail-loading-cards />
+      }
+
+      <app-plugin-metadata data-detail-sidebar [result]="result()" [loading]="!result()" />
+    </app-plugin-detail-shell>
+  } @else if (error(); as error) {
+    <app-plugin-retry-error [error]="error" (retry)="reload()" />
+  } @else {
+    <app-plugin-detail-loading />
+  }
+</app-settings-page>

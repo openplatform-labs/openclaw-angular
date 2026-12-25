@@ -1,0 +1,174 @@
+<openclaw-modal-dialog
+  [label]="shownLabel()"
+  [initialFocus]="initialFocus"
+  (modalCancel)="closeRequest.emit()"
+  (keydown)="handleKey($event)"
+>
+  <div #frame class="frame">
+    @if (searchable()) {
+      <header class="search">
+        <svg [appIcon]="icons.search"></svg>
+        <input
+          appHeaderSearchField
+          [ownsEscape]="false"
+          [label]="searchPlaceholder() || ('filePreview.searchPlaceholder' | t)"
+          [(query)]="query"
+        />
+        <span class="count" role="status">{{ count() }}</span>
+      </header>
+    } @else {
+      <openclaw-dialog-header [title]="shownLabel()" (closeRequest)="closeRequest.emit()" />
+    }
+    @if (notice(); as notice) {
+      <p class="notice" role="status">{{ notice }}</p>
+    }
+
+    <div class="body" [class.tree]="!searchable()" [attr.aria-busy]="loading()">
+      <aside class="list" [attr.aria-label]="listLabel() || ('filePreview.listLabel' | t)">
+        @if (searchable()) {
+          <div class="list-label" aria-hidden="true">
+            {{ listLabel() || ("filePreview.listLabel" | t) }} · {{ shown().length }}
+          </div>
+        }
+        @if (listStatus().loading) {
+          <app-panel-loading-skeleton variant="file-list" compact [label]="'common.loading' | t" />
+        } @else if (!listStatus().error) {
+          @if (searchable()) {
+            @for (file of shown(); track file.path) {
+              <ng-container
+                [ngTemplateOutlet]="item"
+                [ngTemplateOutletContext]="{ $implicit: file, name: file.path }"
+              />
+            } @empty {
+              <div class="nothing">{{ "filePreview.noMatches" | t }}</div>
+            }
+          } @else {
+            <ng-container
+              [ngTemplateOutlet]="folder"
+              [ngTemplateOutletContext]="{ $implicit: tree() }"
+            />
+          }
+        }
+      </aside>
+
+      <section class="detail">
+        @if (failure(); as failure) {
+          <div class="message">
+            <p role="alert">{{ failure }}</p>
+            <cds-button size="sm" kind="tertiary" (click)="retry.emit()">
+              {{ "common.retry" | t }}
+            </cds-button>
+          </div>
+        } @else if (loading()) {
+          <div class="scroller">
+            <app-panel-loading-skeleton variant="document" compact [label]="'common.loading' | t" />
+          </div>
+        } @else {
+          @if (active(); as file) {
+            @if (searchable()) {
+              <div class="file">
+                <div class="title">
+                  <h2 [title]="file.path">{{ file.path }}</h2>
+                  @if (file.contents) {
+                    <app-copy-button
+                      bare
+                      [text]="file.contents"
+                      [label]="copyLabel() || ('filePreview.copyFile' | t)"
+                    />
+                  }
+                </div>
+                <div class="facts">
+                  <cds-tag size="sm" type="blue">{{ kind() }}</cds-tag>
+                  <cds-tag size="sm" type="gray">{{ file.size }}</cds-tag>
+                  <cds-tag size="sm" type="gray">{{ "filePreview.readOnly" | t }}</cds-tag>
+                  @if (contextLabel(); as context) {
+                    <cds-tag size="sm" type="green">{{ context }}</cds-tag>
+                  }
+                </div>
+              </div>
+            }
+            <div
+              #scroller
+              class="scroller"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="file.path"
+            >
+              <app-file-preview-document
+                [path]="file.path"
+                [content]="file.contents"
+                [message]="file.message"
+                [markdown]="!searchable()"
+                [relativeLinks]="!searchable()"
+                (fileLink)="followLink($event)"
+              />
+            </div>
+          } @else {
+            <div class="message">
+              <h2>{{ emptyTitle() || ("filePreview.emptyTitle" | t) }}</h2>
+              <p>{{ emptySubtitle() || ("filePreview.emptySubtitle" | t) }}</p>
+            </div>
+          }
+        }
+      </section>
+    </div>
+
+    @if (searchable()) {
+      <footer>
+        @if (hints()) {
+          <span class="hint">
+            <kbd [appKbd]="['↑', '↓']"></kbd>
+            {{ "filePreview.navigate" | t }}
+          </span>
+        }
+        <openclaw-modal-actions>
+          <cds-button size="md" kind="secondary" (click)="closeRequest.emit()">
+            {{ "common.close" | t }} <kbd appKbd="esc"></kbd>
+          </cds-button>
+        </openclaw-modal-actions>
+      </footer>
+    }
+  </div>
+</openclaw-modal-dialog>
+
+<ng-template #item let-file let-name="name">
+  <button
+    type="button"
+    class="item"
+    [class.active]="file.path === active()?.path"
+    [attr.data-path]="file.path"
+    [attr.aria-current]="file.path === active()?.path"
+    [title]="file.path"
+    (pointerdown)="keepFocus($event)"
+    (mousedown)="keepFocus($event)"
+    (click)="choose(file.path)"
+  >
+    <span class="name">{{ name }}</span>
+    @if (searchable()) {
+      <span class="size">{{ file.size }}</span>
+    }
+  </button>
+</ng-template>
+
+<ng-template #folder let-level>
+  @for (file of level.files; track file.path) {
+    <ng-container
+      [ngTemplateOutlet]="item"
+      [ngTemplateOutletContext]="{ $implicit: file, name: file.path.split('/').at(-1) }"
+    />
+  }
+  @for (child of level.folders; track child.path) {
+    <details open>
+      <summary>
+        <svg [appIcon]="icons.folder"></svg>
+        <span>{{ child.name }}</span>
+      </summary>
+      <div class="children">
+        <ng-container
+          [ngTemplateOutlet]="folder"
+          [ngTemplateOutletContext]="{ $implicit: child }"
+        />
+      </div>
+    </details>
+  }
+</ng-template>

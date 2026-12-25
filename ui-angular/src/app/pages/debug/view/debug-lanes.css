@@ -1,0 +1,166 @@
+/* From ui/src/styles/components.css, settings.css and debug-data.css. */
+.command-lanes-table-wrap {
+  overflow: auto;
+  max-height: 420px;
+  overscroll-behavior: contain;
+}
+
+.command-lanes-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cds-border-subtle);
+    background: var(--bg-elevated);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: start;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cds-border-subtle);
+    color: var(--text);
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+
+    &.mono {
+      font-family: var(--mono);
+    }
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .command-lane-row {
+    transition: background var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--cds-layer-hover);
+    }
+  }
+
+  .command-lane-row--queued {
+    background: var(--warn-subtle);
+  }
+
+  .command-lane-row--saturated {
+    background: var(--danger-subtle);
+  }
+
+  .command-lane-row__name {
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.debug-overlay-open {
+  kbd {
+    margin-inline-start: 2px;
+  }
+
+  /* The button is filled then. */
+  &:is(:hover, :focus-within, :active) kbd {
+    background: color-mix(in srgb, currentcolor 18%, transparent);
+    color: inherit;
+  }
+}
+
+@media (max-width: 900px) {
+  .command-lanes-table :is(th, td) {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .command-lanes-table-wrap {
+    overflow: visible;
+    max-height: none;
+  }
+
+  /* The column titles are hidden here, so a card without lanes would be a thick line. */
+  .settings-group:has(> .command-lanes-table-wrap tbody:empty) {
+    border-color: transparent;
+    background: none;
+  }
+
+  .command-lanes-table.settings-table--stacked {
+    display: block;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    :is(tbody, tr, td) {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+    }
+
+    tr {
+      padding: var(--space-3) var(--space-4);
+    }
+
+    tr + tr {
+      border-top: 1px solid var(--cds-border-subtle);
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-3);
+      align-items: start;
+      padding: var(--space-2) 0;
+      border: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      &::before {
+        color: var(--muted);
+        font: 500 var(--control-ui-text-sm) / 1.45 var(--font-body);
+        content: attr(data-label);
+      }
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .command-lane-row__name {
+      max-width: none;
+      white-space: normal;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-lanes-table .command-lane-row {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .command-lanes-table :is(.command-lane-row--queued, .command-lane-row--saturated) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

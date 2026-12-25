@@ -1,0 +1,18 @@
+/* From ui/src/styles/usage.css. */
+.usage-creators {
+  padding: var(--space-4);
+  overflow-x: auto;
+}
+
+.usage-creators-more > summary {
+  padding-block: 12px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: var(--cursor-action);
+}
+
+@media (max-width: 640px) {
+  .usage-creators {
+    container-type: inline-size;
+  }
+}

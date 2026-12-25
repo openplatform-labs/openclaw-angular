@@ -1,0 +1,81 @@
+<gallery-state label="Message: text, code, table, list, quote">
+  <app-markdown-view
+    [source]="message"
+    [options]="{ tableInteractions: 'enabled', interactiveImages: true, progressBars: true }"
+    (imageOpen)="shown.set($event)"
+  />
+</gallery-state>
+
+<gallery-state label="Long code block, folded and with line wrapping">
+  <app-markdown-view [source]="longCode" [options]="{ codeBlockInteraction: 'interactive' }" />
+</gallery-state>
+
+<gallery-state label="Document">
+  <app-markdown-view variant="document" [source]="document" />
+</gallery-state>
+
+<gallery-state label="Right to left">
+  <app-markdown-view dir="rtl" [source]="rtl" [options]="{ tableInteractions: 'enabled' }" />
+</gallery-state>
+
+<gallery-state label="Unsafe HTML: nothing of it may run or show">
+  <app-markdown-view id="unsafe" [source]="unsafe" [options]="{ tableInteractions: 'enabled' }" />
+</gallery-state>
+
+<gallery-state label="JSON, plain">
+  <app-json-view [value]="json" />
+</gallery-state>
+
+<gallery-state label="JSON, as a tree with raw text">
+  <app-json-view interactive [value]="json" />
+</gallery-state>
+
+<gallery-state label="Diagram">
+  <app-markdown-view id="drawn" [source]="diagram" />
+</gallery-state>
+
+<gallery-state label="Template icon without artwork">
+  <span class="artwork"><app-template-artwork packageName="@openclaw/digest" /></span>
+  <span class="artwork"><app-template-artwork packageName="@openclaw/inbox" /></span>
+</gallery-state>
+
+<gallery-state label="Image and video viewer">
+  <div class="row">
+    @for (example of viewers; track example.id) {
+      <cds-button size="sm" kind="tertiary" [id]="example.id" (click)="shown.set(example.item)">{{
+        example.label
+      }}</cds-button>
+    }
+  </div>
+</gallery-state>
+
+<gallery-state label="File preview">
+  <div class="row">
+    @for (example of previews; track example.id) {
+      <cds-button size="sm" kind="tertiary" [id]="example.id" (click)="open(example)">{{
+        example.label
+      }}</cds-button>
+    }
+  </div>
+</gallery-state>
+
+<openclaw-image-lightbox
+  description="A drawing with a red circle on a grid"
+  [item]="shown()"
+  (closeRequest)="shown.set(null)"
+/>
+
+@if (preview(); as preview) {
+  <openclaw-file-preview-modal
+    contextLabel="in morning-catchup"
+    [files]="preview.files ?? files"
+    [layout]="preview.layout ?? 'files'"
+    [notice]="preview.notice"
+    [listStatus]="preview.list ?? {}"
+    [fileStatus]="preview.file ?? {}"
+    [(activePath)]="activePath"
+    [(query)]="query"
+    (closeRequest)="this.preview.set(null)"
+    (retry)="open(previews[0]!)"
+  />
+}

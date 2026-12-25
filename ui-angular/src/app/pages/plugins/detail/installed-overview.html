@@ -1,0 +1,130 @@
+@if (plugin(); as plugin) {
+  <app-plugin-detail-shell
+    headingId="plugin-installed-detail"
+    [name]="plugin.name"
+    [summary]="plugin.description || catalog()?.plugin?.catalog?.summary"
+    [readme]="readme()"
+    [backHref]="detail.backHref()"
+    [backLabel]="detail.backLabel()"
+    [sidebar]="hasFacts()"
+    [registerHeading]="page().registerRemovalHeading"
+    (back)="view().back()"
+  >
+    <app-plugin-art-tile
+      data-detail-icon
+      neutralFallback
+      [slug]="plugin.id"
+      [name]="plugin.name"
+      [iconUrl]="art().url"
+      [authorIconUrl]="art().authorUrl"
+      [loading]="art().loading"
+      [registerIcon]="page().icons.register"
+      (iconError)="iconFailed()"
+    />
+    <app-plugin-publisher data-detail-identity [publisher]="publisher()" />
+
+    @if (!detail.activeInstall()) {
+      <app-plugin-lifecycle
+        data-detail-action
+        [plugin]="plugin"
+        [pending]="lifecycle().pending"
+        [canMutate]="lifecycle().canMutate"
+        [blockedReason]="lifecycle().blockedReason"
+        [settingsHref]="detail.settingsHref()"
+        [canAsk]="!!detail.ask()"
+        [signInServer]="signInServer()?.serverName"
+        [signInBusy]="page().mcpLogin.busy"
+        (signIn)="view().toggleAccount($event)"
+        (ask)="detail.ask()?.()"
+        (uninstall)="uninstall()"
+        (enabledChange)="setEnabled($event)"
+        (openSettings)="view().selectDetailTab('configuration')"
+      />
+    }
+    @if (detail.activeInstall() && detail.ask(); as ask) {
+      <app-plugin-ask-action data-detail-action [primary]="false" (ask)="ask()" />
+    }
+    @if (detail.activeInstall(); as progress) {
+      <app-plugin-install-action
+        data-detail-action
+        look="primary"
+        class="plugin-catalog-detail__install"
+        [progress]="progress"
+        [register]="page().registerInstallAction"
+      />
+    }
+
+    <app-plugin-notices data-detail-notice [page]="page()" [pluginId]="plugin.id" />
+    <app-plugin-recommended-prompts
+      data-detail-recommendation
+      [pluginId]="plugin.id"
+      [name]="plugin.name"
+      [prompts]="prompts().list"
+      [iconUrl]="art().url"
+      [registerIcon]="page().icons.register"
+      [busy]="prompts().busy"
+      [disabledReason]="prompts().blocked"
+      (choosePrompt)="page().recommendedPrompts.select($event)"
+      (iconError)="iconFailed()"
+    />
+
+    @if (view().accounts().length) {
+      <app-plugin-capability-section [heading]="'pluginsPage.auth.accounts' | t">
+        @for (account of view().accounts(); track account.serverName) {
+          <app-plugin-capability-row [icon]="icons.account" [name]="account.serverName">
+            <app-plugin-connection-action
+              data-capability-trailing
+              kind="Account"
+              [name]="account.serverName"
+              [ready]="account.connected"
+              [disabled]="account.disabled"
+              (run)="view().toggleAccount(account.serverName)"
+            />
+          </app-plugin-capability-row>
+        }
+      </app-plugin-capability-section>
+    }
+    @if (credentials().length) {
+      <app-plugin-capability-section [heading]="'pluginsPage.auth.credentials' | t">
+        @for (credential of credentials(); track $index) {
+          <app-plugin-capability-row [icon]="icons.key" [name]="credential.name">
+            <app-plugin-connection-action
+              data-capability-trailing
+              kind="Credential"
+              [name]="credential.label"
+              [ready]="credential.ready"
+              (run)="view().selectDetailTab('configuration')"
+            />
+          </app-plugin-capability-row>
+        }
+      </app-plugin-capability-section>
+    }
+    @if (toolRulesError(); as error) {
+      <app-plugin-retry-error [error]="error" (retry)="retryToolRules()" />
+    }
+    <app-plugin-content-capabilities
+      [contracts]="inspection()?.overview?.capabilities?.contracts"
+      [uiCapabilities]="inspection()?.overview?.capabilities?.ui"
+      [skills]="detail.skills()"
+      [tools]="view().tools.rows()"
+      [canChangeTools]="view().tools.canChange()"
+      [savingTools]="view().tools.saving()"
+      [toolRulesFailed]="!!toolRulesError()"
+      [mcpServers]="mcpServers()"
+      [mcpServerDetails]="catalog()?.detail?.mcpServerDetails"
+      [app]="app()"
+      (openSkill)="detail.openSkill($event)"
+      (openTool)="page().skillPreview.openTool($event)"
+      (openMcpServer)="page().skillPreview.openMcpServer($event)"
+      (allowTool)="view().tools.allow($event.id, $event.allowed)"
+    />
+
+    <app-plugin-metadata
+      data-detail-sidebar
+      [result]="catalog()"
+      [installedVersion]="plugin.version"
+      [local]="inspection()?.overview"
+      [loading]="catalogLoading()"
+    />
+  </app-plugin-detail-shell>
+}

@@ -1,0 +1,43 @@
+<app-settings-group [attr.aria-busy]="visible.pending()">
+  @for (plugin of visible.items(); track plugin.id) {
+    <article
+      class="settings-row settings-row--nav plugins-settings-row"
+      [id]="'plugins.entries.' + plugin.id"
+      [attr.data-plugin-id]="plugin.id"
+      (click)="openFrom($event, plugin.id)"
+    >
+      <app-plugin-art-tile
+        [slug]="plugin.id"
+        [name]="plugin.name"
+        [iconUrl]="page().state.iconUrls[plugin.id]"
+        [loading]="page().icons.installed.isLoading(plugin.id)"
+        [registerIcon]="page().icons.register"
+        (iconError)="page().icons.installed.handleError(plugin.id)"
+      />
+      <div class="settings-row__text">
+        <a
+          class="settings-row__text plugins-settings-row__link"
+          [href]="href(plugin.id)"
+          (click)="follow($event, plugin.id)"
+        >
+          <span class="settings-row__title">{{ plugin.name }}</span>
+          <span class="settings-row__desc">{{
+            plugin.description || ("pluginsPage.optionalCapability" | t)
+          }}</span>
+        </a>
+        <app-plugin-compatibility-notices [notices]="plugin.compatibilityNotices" />
+      </div>
+      <div class="settings-row__control">
+        @if (plugin.state !== "not-installed") {
+          <app-plugin-state-word [state]="plugin.state" />
+        }
+        <span class="settings-row__chevron" aria-hidden="true"
+          ><svg [appIcon]="chevron"></svg
+        ></span>
+      </div>
+      <app-plugin-row-message [message]="page().state.messages[rowKey(plugin.id)]" />
+    </article>
+  } @empty {
+    <app-settings-empty [message]="view().installed.emptyText() ?? ''" />
+  }
+</app-settings-group>

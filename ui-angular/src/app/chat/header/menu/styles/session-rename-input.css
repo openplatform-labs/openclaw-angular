@@ -1,0 +1,38 @@
+/* From ui/src/styles/chat/split-view.css. */
+.chat-pane__session-title-input {
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(12px * var(--control-ui-text-scale));
+  outline: none;
+  user-select: text;
+}
+
+@supports (field-sizing: content) {
+  .chat-pane__session-title-input {
+    flex: 0 1 auto;
+    field-sizing: content;
+    max-width: min(60ch, 100%);
+  }
+}
+
+.chat-pane__header:not(.chat-pane__header--mobile) .chat-pane__session-title-input {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: 500;
+  line-height: calc(20px * var(--control-ui-text-scale));
+}
+
+@media (forced-colors: active) {
+  .chat-pane__session-title-input:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -1px;
+  }
+}

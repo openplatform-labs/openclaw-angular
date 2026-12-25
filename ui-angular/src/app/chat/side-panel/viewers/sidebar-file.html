@@ -1,0 +1,137 @@
+@if (mobile()) {
+  <div
+    appSidebarFileMobileRail
+    [name]="content().name"
+    [identity]="content().path"
+    [back]="back()"
+    [actions]="mobileMenu()"
+  >
+    <app-file-app-catalog [content]="content()" />
+    @if (panel.download(); as file) {
+      <app-file-download-button
+        buttonClass="sidebar-file-mobile__button"
+        [scopeKey]="file.scopeKey"
+        [download]="file.download"
+      />
+    }
+    <app-chat-sidebar-editor-menu />
+  </div>
+} @else if (!showingFolder()) {
+  <div appDesktopFileChrome [content]="content()"></div>
+}
+@if (copyFailed()) {
+  <div class="file-view__save-notice" role="alert">{{ "common.copyFailed" | t }}</div>
+}
+@if (!mobile() && search.open()) {
+  <div class="file-view__search" (keydown)="search.keydown($event)">
+    <input
+      #field
+      appDetailElement="searchInput"
+      type="search"
+      [attr.aria-label]="'chat.detailPanel.searchInFile' | t"
+      [placeholder]="'common.search' | t"
+      [value]="search.query()"
+      (blur)="clearCompositionEnd($event)"
+      (compositionend)="recordCompositionEnd($event)"
+      (keyup)="clearCompositionEnd($event)"
+      (input)="search.setQuery(field.value)"
+    />
+    <span class="file-view__search-counter" role="status">{{ counter() }}</span>
+    <button
+      type="button"
+      class="file-view__search-action file-view__search-action--previous"
+      [attr.aria-label]="'chat.detailPanel.previousMatch' | t"
+      [appTooltip]="'chat.detailPanel.previousMatch' | t"
+      [disabled]="!search.matches().length"
+      (click)="search.move(-1)"
+    >
+      <svg [appIcon]="icons.chevron"></svg>
+    </button>
+    <button
+      type="button"
+      class="file-view__search-action"
+      [attr.aria-label]="'chat.detailPanel.nextMatch' | t"
+      [appTooltip]="'chat.detailPanel.nextMatch' | t"
+      [disabled]="!search.matches().length"
+      (click)="search.move(1)"
+    >
+      <svg [appIcon]="icons.chevron"></svg>
+    </button>
+  </div>
+}
+@if (edit.notice(); as notice) {
+  <div class="file-view__save-notice" role="alert">
+    @if (notice.kind === "conflict") {
+      <span>{{ "chat.detailPanel.fileChanged" | t }}</span>
+      <div class="file-view__save-notice-actions">
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [disabled]="edit.saving()"
+          (click)="edit.reload()"
+        >
+          {{ "common.reload" | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [disabled]="edit.saving()"
+          (click)="edit.overwrite()"
+        >
+          {{ "chat.detailPanel.overwrite" | t }}
+        </button>
+      </div>
+    } @else {
+      <span>{{ notice.message }}</span>
+    }
+  </div>
+}
+<div class="sidebar-file-view__workspace-body">
+  <div
+    class="sidebar-file-view__document"
+    [class.sidebar-file-mobile__body]="mobile()"
+    [hidden]="showingFolder()"
+  >
+    @if (panel.htmlPreview.file()) {
+      <div class="chat-html-preview" [hidden]="panel.htmlPreview.source()">
+        @if (panel.htmlSource(); as source) {
+          <app-html-preview [source]="source" />
+        }
+      </div>
+    }
+    <div class="sidebar-file-view__canvas" [hidden]="panel.htmlPreview.showing()">
+      @if (!mobile()) {
+        <div class="sidebar-file-view__floating-copy">
+          <app-file-action-button [action]="copyContents()" />
+        </div>
+      }
+      @if (presentation.readingMode() === "preview") {
+        <app-file-markdown />
+      }
+      <div class="file-view" [hidden]="showsPreview()">
+        @if (sourceError(); as failure) {
+          <app-html-preview-source-fallback
+            [error]="failure.error"
+            [stale]="failure.stale"
+            [text]="edit.text()"
+            (retry)="edit.retryEditor()"
+          />
+        }
+        <div class="file-view__mount" appDetailElement="editorHost"></div>
+        @if (edit.loadingEditor()) {
+          <app-panel-loading-skeleton
+            overlay
+            variant="review"
+            [compact]="false"
+            [label]="'common.loading' | t"
+          />
+        }
+      </div>
+    </div>
+    @if (mobile()) {
+      <div appSidebarFileMobileTextControls [canEdit]="!!content().edit"></div>
+    }
+  </div>
+</div>

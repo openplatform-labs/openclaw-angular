@@ -1,0 +1,124 @@
+:host {
+  display: contents;
+}
+
+.systems-panel {
+  flex: 1 1 250px;
+}
+
+.systems-screen__state {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-strong);
+    font-size: var(--control-ui-text-sm);
+    font-weight: 500;
+  }
+}
+
+.systems-screen__icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &[data-ready] {
+    color: var(--text-strong);
+  }
+}
+
+.systems-screen__setup {
+  > p {
+    margin: 8px 0 0;
+    font-size: var(--control-ui-text-xs);
+    line-height: 1.5;
+  }
+
+  > :is(cds-button, app-inline-alert) {
+    max-width: 100%;
+    margin-top: 10px;
+  }
+}
+
+.systems-ability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+    font-size: var(--control-ui-text-xs);
+  }
+
+  svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    color: var(--muted);
+  }
+}
+
+.systems-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px var(--space-3);
+  margin: 0;
+  font-size: var(--control-ui-text-xs);
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    position: relative;
+    margin: 0;
+    color: var(--text);
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+}
+
+.systems-copy {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    color: var(--muted);
+  }
+}

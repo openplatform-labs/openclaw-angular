@@ -1,0 +1,84 @@
+/* The controls of the generated form in the right column: as wide as it, without a row of their own. */
+.plugin-editor__control {
+  .settings-row {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .settings-row > .settings-row__control:only-child,
+  .settings-input,
+  .settings-select,
+  .cfg-secret,
+  .cfg-stepper,
+  .picker-select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  app-checkbox {
+    width: fit-content;
+    margin: 6px 0 0 auto;
+  }
+
+  .cfg-block,
+  .settings-subrows {
+    margin: 0;
+    padding: 0;
+  }
+
+  .settings-subrows .settings-row {
+    padding: 8px 0;
+  }
+
+  .cfg-array {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    > .settings-row {
+      order: 2;
+    }
+
+    > openclaw-config-form-collection-draft {
+      order: 3;
+    }
+  }
+
+  /* Without its step buttons it is an ordinary field. */
+  .cfg-stepper > .settings-input:only-child {
+    flex: 1;
+    width: 100%;
+    padding-inline: 16px;
+    text-align: start;
+  }
+
+  /* An entry always needs a value, so every row would say it. */
+  .cfg-map .cfg-subrows .settings-row__control > .settings-row__desc[aria-hidden="true"] {
+    display: none;
+  }
+
+  .cfg-array__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+    padding: 0;
+
+    & + & {
+      margin-top: 8px;
+    }
+  }
+
+  .cfg-array__value {
+    min-width: 0;
+  }
+}
+
+@container (max-width: 560px) {
+  .plugin-editor__control app-checkbox {
+    margin-inline-start: 0;
+  }
+}

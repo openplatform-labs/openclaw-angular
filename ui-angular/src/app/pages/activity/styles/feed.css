@@ -1,0 +1,131 @@
+/* From ui/src/styles/activity.css. */
+.activity-feed {
+  --activity-inset: max(var(--activity-gutter, 0px), calc((100% - 840px) / 2));
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.activity-feed__toolbar {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-inline: var(--activity-inset);
+  padding-block: var(--space-5) 30px;
+}
+
+.activity-feed__search {
+  flex: 1 1 180px;
+  min-width: 180px;
+  max-width: 288px;
+}
+
+.activity-feed__feedback {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+
+  > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[role="alert"] {
+      color: var(--danger);
+    }
+  }
+}
+
+.activity-feed__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-5) var(--activity-inset);
+}
+
+.activity-feed__day + .activity-feed__day {
+  margin-block-start: 30px;
+}
+
+.activity-feed__heading {
+  margin: 0 0 12px;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.activity-feed__empty,
+.activity-feed__not-found {
+  padding: var(--space-8) var(--space-4);
+  color: var(--muted);
+  text-align: center;
+}
+
+.activity-feed__not-found {
+  h2 {
+    margin: 0;
+    color: var(--text-strong);
+  }
+
+  p {
+    margin: 3px 0 0;
+    font-size: var(--control-ui-text-sm);
+  }
+}
+
+@media (max-width: 768px) {
+  .activity-feed__toolbar > .activity-feed__search {
+    flex-basis: 100%;
+    max-width: none;
+    order: -1;
+  }
+
+  .activity-feed__main {
+    overflow: visible;
+    padding-block: var(--space-4);
+  }
+}
+
+@media (max-width: 640px) {
+  .activity-feed__toolbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding-block-end: 46px;
+
+    > .activity-feed__search {
+      flex: 1 1 0;
+      min-width: 0;
+      order: 0;
+    }
+
+    /* Below the controls, in the space that is always there. */
+    > .activity-feed__feedback {
+      position: absolute;
+      z-index: 1;
+      inset: calc(100% - 42px) 0 auto;
+      min-height: 32px;
+    }
+  }
+
+  .activity-feed__main {
+    padding-block-start: 0;
+  }
+
+  .activity-feed__heading {
+    font-size: 14px;
+  }
+}

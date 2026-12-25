@@ -1,0 +1,44 @@
+/* A card beside the timeline. From .card in ui/src/styles/components.css, and from logbook.css. */
+:host {
+  display: block;
+}
+
+.logbook-side__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--composer-radius);
+  background: var(--card);
+}
+
+.logbook-side__card-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: calc(15px * var(--control-ui-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+
+.card-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(13px * var(--control-ui-text-scale, 1));
+  line-height: 1.5;
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .logbook-side__card {
+    padding: 12px;
+  }
+}

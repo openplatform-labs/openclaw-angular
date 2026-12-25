@@ -1,0 +1,150 @@
+@if (presentation() === "embed-page") {
+  <ng-container [ngTemplateOutlet]="embeddedHeader" />
+  <app-settings-agent-select [choice]="agents()" />
+} @else if (presentation() === "embed-list") {
+  <section class="settings-embed-list">
+    <ng-container [ngTemplateOutlet]="embeddedHeader" />
+    <app-settings-agent-select [choice]="agents()" />
+    <ng-container [ngTemplateOutlet]="search" />
+    <ng-container [ngTemplateOutlet]="sections" />
+  </section>
+} @else {
+  <aside class="settings-sidebar">
+    <header class="settings-sidebar__header" (mousedown)="dragWindow($event)">
+      <button
+        appIconButton
+        class="settings-sidebar__back"
+        [icon]="icons.exit"
+        [label]="'nav.exitSettings' | t"
+        (click)="exit.emit()"
+      ></button>
+      <h1 class="settings-sidebar__title">{{ "nav.settings" | t }}</h1>
+      <app-settings-agent-select header [choice]="agents()" />
+    </header>
+    <ng-container [ngTemplateOutlet]="search" />
+    <ng-container [ngTemplateOutlet]="sections" />
+    <footer class="settings-sidebar__footer">
+      @if (footerStatus(); as status) {
+        <app-gateway-status row [status]="status" />
+      }
+      <app-build-label
+        variant="settings"
+        [basePath]="basePath()"
+        [gatewayVersion]="gatewayVersion()"
+        (navigate)="about.emit()"
+      />
+    </footer>
+  </aside>
+}
+
+<ng-template #embeddedHeader>
+  <header class="native-embed-header">
+    @if (presentation() === "embed-page") {
+      <button
+        appButton
+        kind="ghost"
+        type="button"
+        class="native-embed-header__back"
+        [icon]="icons.back"
+        (click)="exit.emit()"
+      >
+        {{ "common.back" | t }}
+      </button>
+    }
+    <h1 class="page-title">
+      {{ presentation() === "embed-list" ? ("nav.settings" | t) : pageTitle() }}
+    </h1>
+    @if (connection(); as status) {
+      <app-gateway-status [status]="status" />
+    } @else {
+      <openclaw-settings-save-indicator [state]="saveState()" />
+    }
+  </header>
+</ng-template>
+
+<ng-template #search>
+  <div
+    class="settings-sidebar__search"
+    role="search"
+    [class.settings-sidebar__search--scrolled]="scrolled()"
+  >
+    <app-search-field
+      [size]="presentation() === 'embed-list' ? 'lg' : 'sm'"
+      [label]="'nav.settingsSearchLabel' | t"
+      [placeholder]="'nav.settingsSearchPlaceholder' | t"
+      [query]="navigation().query()"
+      (queryChange)="navigation().search($event)"
+      (keydown)="leaveSearch($event)"
+    />
+  </div>
+</ng-template>
+
+<ng-template #sections>
+  <nav
+    class="settings-sidebar__nav"
+    [attr.aria-label]="'common.settingsSections' | t"
+    (scroll)="followScroll($event)"
+  >
+    @for (group of navigation().groups(); track group.key) {
+      <div class="settings-sidebar__group">
+        @if (group.label) {
+          <div class="settings-sidebar__group-label">{{ group.label }}</div>
+        }
+        @for (link of group.links; track link.key) {
+          <a
+            class="settings-sidebar__item"
+            [class.settings-sidebar__subitem]="link.kind === 'setting'"
+            [class.settings-sidebar__item--active]="link.current === 'page'"
+            [class.settings-sidebar__subitem--active]="link.current === 'location'"
+            [attr.href]="link.href"
+            [attr.aria-current]="link.current"
+            (click)="follow($event, link)"
+          >
+            <span class="settings-sidebar__item-icon" aria-hidden="true">
+              @if (link.icon) {
+                <svg [appIcon]="iconFor(link.icon)"></svg>
+              } @else {
+                <openclaw-theme-brand-icon />
+              }
+            </span>
+            @if (link.kind === "setting") {
+              <span class="settings-sidebar__subitem-text">
+                <span class="settings-sidebar__subitem-label">{{ link.label }}</span>
+                @if (link.page) {
+                  <span class="settings-sidebar__subitem-page">{{ link.page }}</span>
+                }
+              </span>
+            } @else {
+              <span class="settings-sidebar__item-label">{{ link.label }}</span>
+            }
+            @if (presentation() === "embed-list") {
+              <svg class="settings-row__chevron" [appIcon]="icons.open"></svg>
+            }
+          </a>
+        }
+      </div>
+    }
+    @let status = navigation().searchStatus();
+    @switch (status.kind) {
+      @case ("loading") {
+        <p class="settings-sidebar__empty" role="status">{{ status.message }}</p>
+      }
+      @case ("empty") {
+        <div class="settings-sidebar__empty settings-sidebar__empty--action">
+          <p role="status">{{ status.message }}</p>
+          <button appButton kind="tertiary" type="button" (click)="clearSearch()">
+            {{ "nav.settingsSearchClear" | t }}
+          </button>
+        </div>
+      }
+      @case ("error") {
+        <div class="settings-sidebar__empty settings-sidebar__empty--action" role="alert">
+          <p>{{ status.message }}</p>
+          <button appButton kind="tertiary" type="button" (click)="status.retry()">
+            {{ "common.retry" | t }}
+          </button>
+        </div>
+      }
+    }
+  </nav>
+</ng-template>

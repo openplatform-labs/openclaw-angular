@@ -1,0 +1,65 @@
+<div
+  class="chat-group user chat-group--with-footer"
+  [style]="palette()"
+  [attr.data-chat-row-key]="messageKey"
+>
+  @if (avatarPlacement() === "gutter") {
+    @if (sender(); as sender) {
+      <app-chat-avatar role="user" [sender]="sender" />
+    }
+  }
+  <div class="chat-group-messages">
+    <div
+      class="chat-bubble"
+      [class.chat-bubble--with-images]="media().images.length > 0 || hasFiles()"
+      [class.chat-bubble--with-files]="hasFiles()"
+      [attr.data-message-id]="messageKey"
+      [attr.data-message-text]="markdown() || null"
+    >
+      <app-message-images [images]="media().images" [options]="imageOptions()" />
+      <app-assistant-attachments
+        [attachments]="media().attachments"
+        [options]="imageOptions()"
+        [inlinePlayback]="false"
+      />
+      @if (markdown()) {
+        <app-message-markdown
+          [markdown]="markdown()"
+          [json]="json()"
+          [messageKey]="messageKey"
+          [options]="textOptions"
+          [markdownOptions]="markdownOptions"
+        />
+      }
+    </div>
+  </div>
+  <!-- Always there, so that nothing moves when the chat takes over. -->
+  <div class="chat-group-footer">
+    @if (avatarPlacement() === "footer") {
+      @if (sender(); as sender) {
+        <div class="chat-group-footer__meta"><app-chat-author-avatar [sender]="sender" /></div>
+      }
+    }
+  </div>
+</div>
+<div class="chat-group assistant chat-group--working">
+  <div class="chat-group-messages">
+    @if (completion(); as completion) {
+      <app-inline-alert tone="info" role="status">
+        {{ completion.label }}
+        <button
+          data-alert-action
+          appButton
+          type="button"
+          kind="tertiary"
+          [disabled]="completion.disabled"
+          (click)="completion.open()"
+        >
+          {{ "sessionsView.openSession" | t }}
+        </button>
+      </app-inline-alert>
+    } @else {
+      <app-chat-working-indicator [part]="indicator()" [options]="indicatorOptions()" />
+    }
+  </div>
+</div>

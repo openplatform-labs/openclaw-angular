@@ -1,0 +1,104 @@
+/* From ui/src/styles/custodian-setup-card.css. */
+.custodian-setup {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 14px;
+  min-width: 0;
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  overflow-wrap: anywhere;
+
+  > * {
+    min-width: 0;
+  }
+
+  > cds-button {
+    justify-self: start;
+  }
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    color: var(--text-strong);
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  h3 {
+    color: var(--text-strong);
+    font-size: 13px;
+  }
+
+  p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.custodian-setup__heading {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.custodian-setup__progress,
+.custodian-setup__actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.custodian-setup__actions {
+  flex-wrap: wrap;
+
+  cds-button {
+    max-width: 100%;
+  }
+}
+
+.custodian-setup__alternatives,
+.custodian-setup__wizard,
+.custodian-setup__error {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.custodian-setup__wizard {
+  justify-items: stretch;
+}
+
+.custodian-setup__attempts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.custodian-setup__error {
+  color: var(--danger);
+}
+
+.custodian-setup__cancel {
+  margin-inline-end: auto;
+}
+
+.custodian-setup__native-actions {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.custodian-setup .custodian-setup__safety {
+  color: var(--muted);
+  font-size: 12px;
+}

@@ -1,0 +1,38 @@
+.plugin-catalog-results {
+  --catalog-row-columns: 2;
+
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.plugin-catalog-results__body {
+  display: grid;
+  gap: 36px;
+  min-width: 0;
+}
+
+app-catalog-section {
+  gap: 10px;
+}
+
+/* Below the heading that the results will have. */
+.outline {
+  padding-top: 42px;
+}
+
+.agents-home__template-empty {
+  margin: 0 0 16px;
+}
+
+@media (max-width: 900px) {
+  .plugin-catalog-results {
+    --catalog-row-columns: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .plugin-catalog-results__body {
+    gap: 26px;
+  }
+}

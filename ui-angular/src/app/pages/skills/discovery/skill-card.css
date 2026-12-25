@@ -1,0 +1,38 @@
+/* From ui/src/styles/skills-discovery.css. */
+.skill-discovery-card__open {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: var(--cursor-action);
+}
+
+.plugin-card-title-row {
+  flex-wrap: nowrap;
+}
+
+/* It gets what the name leaves. */
+.plugin-card-author {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--plugin-author-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-discovery-card__notice {
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+}
+
+app-skill-state-status {
+  margin-inline: 11px;
+}
+
+@media (max-width: 640px) {
+  app-skill-tile {
+    margin-top: 1px;
+  }
+}

@@ -1,0 +1,68 @@
+@if (signInServer(); as server) {
+  <button
+    appButton
+    type="button"
+    class="plugin-catalog-detail__sign-in"
+    [attr.aria-label]="'pluginsPage.auth.connectAccount' | t: { name: server }"
+    [disabled]="signInBusy()"
+    (click)="signIn.emit(server)"
+  >
+    {{ "pluginsPage.auth.connect" | t }}
+  </button>
+}
+@if (canAsk()) {
+  <app-plugin-ask-action [primary]="false" (ask)="ask.emit()" />
+}
+@if (plugin().removable) {
+  <button
+    appButton
+    type="button"
+    kind="tertiary"
+    [appTooltip]="blockedReason()"
+    [appTooltipOptions]="reachable"
+    [busy]="pending() === 'uninstall'"
+    [disabled]="!blockedReason() && (!canMutate() || busy())"
+    [attr.aria-disabled]="!canMutate() || busy() ? 'true' : null"
+    [attr.aria-label]="('pluginsPage.uninstall' | t) + ' ' + plugin().name"
+    (click)="remove()"
+  >
+    {{ "pluginsPage.uninstall" | t }}
+  </button>
+}
+@if (leading()) {
+  <span class="divider" aria-hidden="true"></span>
+}
+<span class="state">
+  @if (!awaitingSignIn()) {
+    <span
+      class="plugin-catalog-detail__enabled"
+      [appTooltip]="toggleReason()"
+      [appTooltipOptions]="silent"
+    >
+      <span class="status" role="status" (click)="toggle.click()">
+        {{ toggleText() }}
+        @if (toggling()) {
+          <app-spinner />
+        }
+      </span>
+      <app-switch
+        #toggle
+        [label]="plugin().name"
+        [description]="toggleReason() ?? undefined"
+        [checked]="checked()"
+        [readOnly]="!canToggle()"
+        [saving]="busy()"
+        [accept]="requestToggle"
+      />
+    </span>
+  }
+  <a
+    class="settings plugin-catalog-detail__settings"
+    [href]="settingsHref()"
+    [attr.aria-label]="'pluginsPage.detailSettings' | t"
+    [attr.title]="'pluginsPage.detailSettings' | t"
+    (click)="follow($event)"
+  >
+    <svg [appIcon]="settingsIcon"></svg>
+  </a>
+</span>

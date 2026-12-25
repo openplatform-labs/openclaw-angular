@@ -1,0 +1,129 @@
+/*
+ * The buttons and times of a message appear on hover, on focus and on a tap. From
+ * ui/src/styles/chat/grouped.css. A message with its row of buttons is an app-framed-message.
+ */
+.chat-group,
+.chat-group > .chat-group-messages {
+  --chat-final-disclosure-opacity: 0;
+  --chat-final-disclosure-pointer-events: none;
+}
+
+.chat-group > .chat-group-messages {
+  --chat-footer-detail-position: initial;
+}
+
+.chat-group > .chat-group-footer {
+  --chat-footer-disclosure-opacity: var(--chat-final-disclosure-opacity);
+  --chat-footer-disclosure-pointer-events: var(--chat-final-disclosure-pointer-events);
+  --chat-message-action-opacity: calc(var(--chat-final-disclosure-opacity) * 0.6);
+  --chat-message-action-pointer-events: var(--chat-final-disclosure-pointer-events);
+}
+
+.chat-message-actions-row {
+  --chat-message-action-opacity: 0;
+  --chat-message-action-pointer-events: none;
+  --chat-footer-disclosure-opacity: 0;
+  --chat-footer-disclosure-pointer-events: none;
+  --chat-action-gap: calc(4px + var(--chat-message-gap));
+}
+
+.chat-message-footer {
+  --chat-message-action-opacity: 0;
+  --chat-message-action-pointer-events: none;
+  --chat-action-gap: calc(var(--chat-footer-offset) + var(--chat-message-gap));
+}
+
+/* The pointer must not leave the message on its way to the buttons. */
+.chat-group-footer::before,
+.chat-message-actions-row::before {
+  position: absolute;
+  bottom: 100%;
+  height: var(--chat-action-gap);
+  content: "";
+  inset-inline: 0;
+}
+
+app-framed-message:has(
+    .chat-bubble:hover,
+    .chat-message--reply:hover,
+    :is(.chat-bubble, .chat-message--reply):focus-within,
+    .chat-bubble--actions-revealed
+  )
+  :is(.chat-message-actions-row, .chat-message-footer),
+.chat-group:not(.chat-group--peer).chat-group--meta-revealed
+  :is(.chat-message-actions-row, .chat-message-footer),
+:is(.chat-message-actions-row, .chat-message-footer):is(
+  :hover,
+  :focus-within,
+  :has([data-copy-state="error"], [aria-expanded="true"])
+) {
+  --chat-message-action-opacity: 0.6;
+  --chat-message-action-pointer-events: auto;
+  --chat-footer-disclosure-opacity: 1;
+  --chat-footer-disclosure-pointer-events: auto;
+}
+
+.chat-group:not(:has(app-framed-message :is(.chat-message-actions-row, .chat-message-footer))):is(
+    :hover,
+    :focus-within
+  ),
+.chat-group:has(
+  > .chat-group-messages > app-framed-message:last-child .chat-bubble:hover,
+  > .chat-group-messages > app-framed-message:last-child .chat-bubble:focus-within,
+  > .chat-group-messages > app-framed-message:last-child .chat-bubble--actions-revealed,
+  > .chat-group-messages > .chat-agent-run-body:hover,
+  > .chat-group-messages > .chat-agent-run-body:focus-within
+),
+.chat-group:not(.chat-group--peer).chat-group--meta-revealed {
+  --chat-final-disclosure-opacity: 1;
+  --chat-final-disclosure-pointer-events: auto;
+  --chat-footer-detail-position: static;
+}
+
+:is(.chat-group-footer, .chat-session-activity__message, .chat-inter-session-message):is(
+  :hover,
+  :focus-within
+),
+.chat-group-footer:has([data-copy-state="error"], [aria-expanded="true"]),
+.chat-inter-session-message.chat-group--meta-revealed {
+  --chat-footer-detail-position: static;
+  --chat-message-action-opacity: 0.6;
+  --chat-message-action-pointer-events: auto;
+  --chat-footer-disclosure-opacity: 1;
+  --chat-footer-disclosure-pointer-events: auto;
+}
+
+.chat-group-footer:has(> .chat-message-reactions) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chat-group-footer:has(> .chat-message-reactions) > .chat-group-footer__meta,
+.chat-group-footer:has(> .chat-message-reactions)
+  > :is(app-user-footer-actions, app-message-actions-row)
+  > .chat-group-footer-actions,
+.chat-inter-session-message > .chat-session-activity__meta .chat-group-timestamp {
+  opacity: var(--chat-footer-disclosure-opacity, 0);
+  pointer-events: var(--chat-footer-disclosure-pointer-events, none);
+  transition: opacity 120ms ease-out;
+}
+
+@media (hover: none) {
+  .chat-group--latest-assistant > .chat-group-footer {
+    --chat-footer-disclosure-opacity: 1;
+    --chat-footer-disclosure-pointer-events: auto;
+  }
+
+  .chat-group:not(.chat-group--peer) > .chat-group-footer,
+  .chat-group:not(.chat-group--peer) :is(.chat-message-actions-row, .chat-message-footer) {
+    --chat-message-action-opacity: var(--chat-footer-disclosure-opacity, 0);
+    --chat-message-action-pointer-events: var(--chat-footer-disclosure-pointer-events, none);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-group-footer,
+  .chat-group-footer > * {
+    transition: none;
+  }
+}

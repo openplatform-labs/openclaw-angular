@@ -1,0 +1,150 @@
+/* From ui/src/styles/chat/composer.css. */
+app-attachment-image {
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+.chat-attachment-thumb--preparation.chat-attachment-thumb--error {
+  align-self: flex-start;
+  min-height: 56px;
+  height: auto;
+}
+
+.chat-attachment-error {
+  padding: 0 13px 7px 7px;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.chat-browser-annotation-card__meta {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-attachments-preview .chat-browser-annotation-card__meta {
+  color: var(--text);
+}
+
+.chat-browser-annotation-card__meta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* From ui/src/styles/chat/message-layout.css. The button of a sent picture has the same rules. */
+.chat-message-image-button {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.chat-attachment-thumb img,
+.chat-attachment-image-button.chat-attachment-image-button {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--chat-attachment-radius) - 1px);
+  corner-shape: inherit;
+  object-fit: cover;
+}
+
+.chat-attachment-text-action {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-attachment-thumb--browser-annotation {
+  width: max-content;
+  min-width: 168px;
+  max-width: min(216px, calc(100vw - 64px));
+}
+
+.chat-attachment-thumb--audio {
+  display: grid;
+  align-items: center;
+  width: 300px;
+  max-width: calc(100vw - 80px);
+
+  .chat-attachment-file__name {
+    padding-inline: 12px;
+  }
+
+  audio {
+    width: 100%;
+    height: 32px;
+  }
+}
+
+.chat-browser-annotation-card__preview {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: max(0px, calc(var(--chat-attachment-radius) - 8px));
+  corner-shape: inherit;
+  background: transparent;
+  color: var(--muted);
+}
+
+.chat-attachment-text-action {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-attachment-compress,
+.chat-attachment-text-action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+.chat-attachment-compress:hover:not(:disabled),
+.chat-attachment-text-action:hover:not(:disabled) {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.chat-attachment-thumb--browser-annotation {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 7px 13px 7px 7px;
+}
+
+.chat-browser-annotation-card__preview {
+  border: none;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+
+  & img,
+  & .chat-attachment-image-button {
+    border-radius: inherit;
+  }
+}
+
+.chat-browser-annotation-card__body {
+  width: auto;
+  padding: 0;
+}

@@ -1,0 +1,99 @@
+/* .composer-context-strip in ui/src/styles/chat. */
+:host {
+  display: block;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.strip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 18px 10px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 20px;
+
+  @media (max-width: 768px), (pointer: coarse) {
+    padding-block: 10px;
+  }
+}
+
+.label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  max-width: 60%;
+  color: var(--muted);
+
+  & svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.people {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+}
+
+.composer-context-strip__person {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+
+  &[hidden] {
+    display: none;
+  }
+
+  & openclaw-viewer-avatar {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    font-size: 8px;
+  }
+
+  & bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.more {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.remove {
+  position: relative;
+  margin: -2px;
+
+  @media (max-width: 768px), (pointer: coarse) {
+    &::before {
+      position: absolute;
+      inset: -8px;
+      content: "";
+    }
+  }
+}

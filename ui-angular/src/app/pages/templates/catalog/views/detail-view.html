@@ -1,0 +1,192 @@
+<app-settings-page wide>
+  @if (view.header(); as header) {
+    <app-plugin-detail-shell
+      headingId="template-catalog-detail"
+      [name]="header.name"
+      [summary]="header.summary"
+      [backHref]="header.backHref"
+      [backLabel]="'tabs.templates' | t"
+      (back)="catalog.back()"
+    >
+      <app-template-artwork
+        data-detail-icon
+        [packageName]="header.packageName"
+        [source]="header.iconUrl"
+      />
+      <app-plugin-publisher data-detail-identity [publisher]="header.publisher" />
+      <span data-detail-action data-templates-confirm>
+        <app-plugin-install-action
+          look="primary"
+          class="plugin-catalog-detail__install"
+          [busy]="catalog.applying()"
+          [disabled]="!catalog.addEnabled()"
+          [actionLabel]="'templatesCatalog.add' | t"
+          [busyLabel]="'templatesCatalog.adding' | t"
+          (install)="catalog.add()"
+        />
+      </span>
+
+      <app-template-add-feedback />
+      @if (read(); as read) {
+        @if (read.status === "loading") {
+          <app-template-contents-skeleton />
+        } @else if (read.status === "error") {
+          <app-inline-alert tone="danger" role="alert">
+            {{ read.message }}
+            <cds-button
+              data-alert-action
+              size="sm"
+              kind="tertiary"
+              (click)="catalog.retryDetail()"
+              >{{ "templatesCatalog.retry" | t }}</cds-button
+            >
+          </app-inline-alert>
+        } @else {
+          @if (view.personality(); as personality) {
+            <app-template-personality [personality]="personality" />
+          }
+          @if (view.skills(); as skills) {
+            @if (skills.length > 0) {
+              <app-plugin-capability-section [heading]="'templatesCatalog.skillsSection' | t">
+                @for (skill of skills; track $index) {
+                  <app-plugin-capability-row
+                    opens
+                    [icon]="icons.sparkles"
+                    [name]="skill.name"
+                    [description]="skill.excerpt"
+                    (open)="catalog.openPreview('skill', skill.name)"
+                  />
+                }
+              </app-plugin-capability-section>
+            }
+          }
+          @if (view.scripts(); as scripts) {
+            @if (scripts.length > 0) {
+              <section class="plugin-catalog-detail__readme-section">
+                <app-settings-section-header
+                  [heading]="'templatesCatalog.scriptsSection' | t"
+                  [description]="'templatesCatalog.scriptsHint' | t"
+                />
+                <ul class="templates-scripts">
+                  @for (path of scripts; track path) {
+                    <li>
+                      <code>{{ path }}</code>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          }
+          @if (view.integrations(); as integrations) {
+            @if (integrations.length > 0) {
+              <app-plugin-capability-section [heading]="'templatesCatalog.integrations' | t">
+                @for (item of integrations; track $index) {
+                  @if (item.kind === "plugin") {
+                    <app-plugin-capability-row
+                      [opens]="item.release !== null"
+                      [discloses]="item.details !== null"
+                      (open)="item.release && plugin.open(item.release)"
+                    >
+                      <app-template-plugin-icon data-capability-icon [plugin]="item.presentation" />
+                      <app-template-plugin-name data-capability-name [row]="item" />
+                      @if (item.installed) {
+                        <span
+                          data-capability-trailing
+                          class="plugin-connection-status"
+                          role="status"
+                        >
+                          <svg [appIcon]="icons.check"></svg>
+                          {{ "templatesCatalog.installed" | t }}
+                        </span>
+                      }
+                      <p data-capability-details>{{ item.details }}</p>
+                    </app-plugin-capability-row>
+                  } @else {
+                    <app-plugin-capability-row
+                      discloses
+                      [icon]="icons.plug"
+                      [name]="item.name"
+                      [description]="item.details"
+                    >
+                      <p data-capability-details>{{ item.details }}</p>
+                    </app-plugin-capability-row>
+                  }
+                }
+              </app-plugin-capability-section>
+            }
+          }
+          @if (view.automations(); as automations) {
+            @if (automations.length > 0) {
+              <app-plugin-capability-section [heading]="'templatesCatalog.automations' | t">
+                @for (automation of automations; track $index) {
+                  <app-plugin-capability-row
+                    opens
+                    [icon]="icons.clock"
+                    [name]="automation.name"
+                    [description]="automation.description"
+                    (open)="view.automation.open(automation.item)"
+                  />
+                }
+              </app-plugin-capability-section>
+            }
+          }
+        }
+      }
+
+      @if (view.metadata(); as facts) {
+        <app-package-metadata
+          data-detail-sidebar
+          [loading]="facts.loading"
+          [security]="facts.security"
+          [version]="facts.version"
+          [updatedAt]="facts.updatedAt"
+          [createdAt]="facts.createdAt"
+          [downloads]="facts.downloads"
+          [categories]="facts.categories"
+        />
+      }
+    </app-plugin-detail-shell>
+  } @else {
+    <section
+      class="plugin-catalog-detail plugin-catalog-detail--rail plugin-catalog-detail--loading"
+      [attr.aria-label]="'templatesCatalog.title' | t"
+    >
+      <a class="templates-detail__back" [href]="backHref" (click)="leave($event)">{{
+        "templatesCatalog.back" | t
+      }}</a>
+      @if (read(); as read) {
+        @if (read.status === "error") {
+          <app-inline-alert tone="danger" role="alert">
+            {{ read.message }}
+            <cds-button
+              data-alert-action
+              size="sm"
+              kind="tertiary"
+              (click)="catalog.retryDetail()"
+              >{{ "templatesCatalog.retry" | t }}</cds-button
+            >
+          </app-inline-alert>
+        } @else if (read.status === "loading") {
+          <app-plugin-detail-loading-hero />
+          <div class="plugin-catalog-detail__content">
+            <app-plugin-detail-loading-cards class="plugin-catalog-detail__main" />
+            <aside class="plugin-catalog-detail__sidebar"><app-package-metadata loading /></aside>
+          </div>
+        }
+      }
+    </section>
+  }
+</app-settings-page>
+<app-template-plugin-dialog [view]="plugin" />
+<app-template-automation-dialog [view]="view.automation" />
+@if (skill(); as skill) {
+  <openclaw-file-preview-modal
+    layout="document"
+    activePath="SKILL.md"
+    [label]="skill.name"
+    [files]="skill.files"
+    [fileStatus]="skill.status"
+    (retry)="catalog.openPreview('skill', skill.name)"
+    (closeRequest)="catalog.closePreview()"
+  />
+}

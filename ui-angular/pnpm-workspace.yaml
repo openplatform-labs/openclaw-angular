@@ -1,0 +1,14 @@
+packages:
+  - .
+minimumReleaseAge: 10080
+
+overrides:
+  # As in the root workspace: the editor needs one copy of its state and view.
+  "@codemirror/commands@6.11.1>@codemirror/view": 6.43.15
+  "@codemirror/view@6.43.15>@codemirror/state": 6.7.6
+  # Types of the Node part of @google/genai. They would become a peer of vite and the Angular CLI.
+  "protobufjs>@types/node": "-"
+
+patchedDependencies:
+  "@novnc/novnc@1.7.0": ../patches/@novnc__novnc@1.7.0.patch
+  ghostty-web@0.4.0: ../patches/ghostty-web@0.4.0.patch

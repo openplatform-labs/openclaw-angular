@@ -1,0 +1,64 @@
+<app-settings-section
+  [heading]="'configView.backups.title' | t"
+  [description]="'configView.backups.description' | t"
+>
+  <app-refresh-button
+    data-section-action
+    [label]="'configView.backups.refresh' | t"
+    [busy]="backups.pending()"
+    [disabled]="!backups.available()"
+    (refresh)="backups.refresh()"
+  />
+  @if (backups.missing(); as missing) {
+    <app-settings-empty
+      ><span [attr.role]="missing.failed ? 'alert' : 'status'">{{
+        missing.message
+      }}</span></app-settings-empty
+    >
+  } @else {
+    @for (target of targets(); track $index) {
+      <app-settings-row info [label]="target.title" [description]="target.description">
+        <app-settings-status [kind]="target.failed ? 'danger' : 'ok'" [label]="target.status" />
+      </app-settings-row>
+      @if (target.reason; as reason) {
+        <app-settings-empty style="padding-block-start: 0; text-align: start" [message]="reason" />
+      }
+    } @empty {
+      <app-settings-empty
+        >{{ "configView.backups.empty" | t }}
+        <code>openclaw backup enable --to &lt;location&gt;</code></app-settings-empty
+      >
+    }
+    @for (schedule of waiting(); track $index) {
+      <app-settings-row info [label]="schedule.title" [description]="schedule.description">
+        <app-settings-status kind="muted" [label]="'configView.backups.scheduled' | t" />
+      </app-settings-row>
+    }
+  }
+</app-settings-section>
+@if (locations().length > 0) {
+  <app-settings-section [heading]="'configView.backups.locations' | t">
+    @for (location of locations(); track location.name) {
+      <app-settings-row info [label]="location.name" [description]="location.description">
+        <span role="status">
+          @if (location.busy) {
+            <span class="sr-only">{{ "configView.backups.checking" | t }}</span>
+          } @else if (location.found; as found) {
+            <app-settings-status [kind]="found.ok ? 'ok' : 'danger'" [label]="found.label" />
+          }
+        </span>
+        <button
+          appButton
+          type="button"
+          kind="tertiary"
+          [busy]="location.busy"
+          [disabled]="!backups.available()"
+          [attr.aria-label]="'configView.backups.checkLocation' | t: { name: location.name }"
+          (click)="backups.probe(location.name)"
+        >
+          {{ "configView.backups.check" | t }}
+        </button>
+      </app-settings-row>
+    }
+  </app-settings-section>
+}

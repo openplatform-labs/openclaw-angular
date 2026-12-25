@@ -1,0 +1,105 @@
+<article
+  class="transcripts-reader"
+  [attr.aria-label]="'transcripts.reader' | t"
+  [attr.aria-busy]="store.readerPending() ? 'true' : 'false'"
+>
+  <a class="transcripts-back" [href]="store.href('')" (click)="close($event)">
+    <svg [appIcon]="arrowLeft"></svg>
+    {{ "transcripts.back" | t }}
+  </a>
+  @if (store.readerError(); as error) {
+    <app-meetings-read-error
+      [error]="error"
+      [busy]="store.readerRequested()"
+      (retry)="store.retryReader()"
+    />
+  }
+  @if (loading()) {
+    <app-meetings-loading
+      [label]="
+        (store.tab() === 'summary' ? 'meetings.loadingSummary' : 'meetings.loadingTranscript') | t
+      "
+    />
+  }
+  @if (session(); as session) {
+    <header class="transcripts-reader__header">
+      <h1 tabindex="-1">{{ session.title || session.sessionId }}</h1>
+      <p class="transcripts-caption">
+        {{ session.providerName || session.providerId }} ·
+        <time [attr.datetime]="session.startedAt">{{ dateAndTime(session.startedAt) }}</time> ·
+        {{ "transcripts.savedCount" | t: { count: "" + session.utteranceCount } }}
+      </p>
+      @if (session.active) {
+        <div class="meetings-live-status" role="status">
+          <div class="meetings-live-status__heading">
+            <app-live-tag>{{ "meetings.liveCapture" | t }}</app-live-tag>
+            <span class="meetings-live-status__elapsed" role="timer" aria-live="off">{{
+              elapsed()
+            }}</span>
+          </div>
+          @if (store.readerError()) {
+            <p>{{ "meetings.liveRetrying" | t }}</p>
+          }
+        </div>
+      }
+      <details class="transcripts-source-details">
+        <summary>{{ "transcripts.sourceDetails" | t }}</summary>
+        <p class="transcripts-caption">{{ source() }}</p>
+        <p class="transcripts-caption">
+          {{ session.agentId ?? ("transcripts.unattributed" | t) }}
+        </p>
+        <p class="transcripts-caption">
+          {{ "transcripts.lastUtterance" | t: { time: dateAndTime(session.lastUtteranceAt) } }}
+        </p>
+        <p class="transcripts-caption">
+          {{
+            (session.activeSubscription ? "transcripts.armedHint" : "transcripts.inactiveHint") | t
+          }}
+        </p>
+      </details>
+      <div class="transcripts-actions">
+        @for (format of formats; track format) {
+          <button
+            appButton
+            type="button"
+            kind="tertiary"
+            [icon]="downloadIcon"
+            [busy]="store.download.preparing() === format"
+            [disabled]="
+              store.download.preparing() !== null && store.download.preparing() !== format
+            "
+            (click)="store.download.start(format)"
+          >
+            {{ "transcripts.download." + format | t }}
+          </button>
+        }
+      </div>
+      <p class="transcripts-download-status" role="status">
+        @if (store.download.preparing()) {
+          {{ "transcripts.exporting" | t }}
+        } @else if (store.download.started()) {
+          {{ "transcripts.downloadStarted" | t }}
+        }
+      </p>
+    </header>
+    <app-hub-tabs
+      id="transcript-reader"
+      variant="sub"
+      [label]="'transcripts.reader' | t"
+      [active]="store.tab()"
+      [tabs]="tabs()"
+      (tabSelect)="store.openTab($event)"
+    />
+    <div
+      id="transcript-reader-panel"
+      role="tabpanel"
+      [attr.aria-labelledby]="'transcript-reader-tab-' + store.tab()"
+    >
+      @if (store.tab() === "text") {
+        <app-meeting-transcript />
+      } @else if (reader.summary(); as page) {
+        <app-meeting-summary [page]="page" />
+      }
+    </div>
+  }
+</article>

@@ -1,0 +1,80 @@
+/* From .login-gate__form and .field of the original, with the colours of Carbon's text input. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.login-gate__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+label {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field > input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+  background:
+    linear-gradient(var(--cds-field), var(--cds-field)) padding-box,
+    linear-gradient(
+        to bottom,
+        var(--cds-border-subtle) calc(100% - 4px),
+        var(--cds-border-strong) 100%
+      )
+      border-box;
+  color: var(--cds-text-primary);
+
+  &::placeholder {
+    color: var(--cds-text-placeholder);
+    opacity: 1;
+  }
+
+  &[aria-invalid="true"] {
+    outline: 2px solid var(--cds-support-error);
+    outline-offset: -2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+#login-gate-secret-hint {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-gate__connect {
+  margin-block-start: 2px;
+
+  &::part(button) {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .field > input {
+    border-color: ButtonBorder;
+  }
+}

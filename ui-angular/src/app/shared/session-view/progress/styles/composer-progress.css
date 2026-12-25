@@ -1,0 +1,275 @@
+/* From ui/src/styles/chat/composer-progress.css, composer.css and composer-surface.css. */
+.session-progress-card--composer,
+.session-progress-card__summary {
+  border-radius: calc(20px * var(--openclaw-corner-radius-scale));
+  corner-shape: superellipse(1.5);
+}
+
+.session-progress-card--composer {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.session-progress-card--composer {
+  --session-progress-marker-size: var(--chat-stack-icon-size, 14px);
+
+  animation: none;
+
+  position: relative;
+  border: 1px solid var(--chat-composer-hairline, var(--border));
+  background: var(--composer-attached-surface, var(--chat-composer-surface, var(--popover)));
+  backdrop-filter: blur(8px);
+}
+
+.session-progress-card__summary {
+  min-height: calc(var(--chat-stack-header-height, 40px) - 2px);
+  padding: 6px var(--chat-stack-trailing-inset, 8px) 6px var(--chat-stack-leading-inset, 13px);
+}
+
+.session-progress-card__summary {
+  position: relative;
+  grid-template-columns: var(--session-progress-marker-size) minmax(0, 1fr) auto auto;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  touch-action: pan-x pinch-zoom;
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    position: absolute;
+    top: 3px;
+    left: calc(50% - 12px);
+    width: 24px;
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--muted) 36%, transparent);
+    content: "";
+  }
+}
+
+@media (hover: hover) {
+  .session-progress-card__summary::before {
+    opacity: 0;
+  }
+
+  .session-progress-card--composer:hover .session-progress-card__summary::before,
+  .session-progress-card__summary:focus-visible::before {
+    opacity: 1;
+  }
+}
+
+.session-progress-card__summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.session-progress-card__summary-collapsed,
+.session-progress-card__summary-expanded {
+  min-width: 0;
+  align-items: center;
+}
+
+.session-progress-card__summary-collapsed {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: start;
+  gap: 8px;
+}
+
+.session-progress-card__summary-expanded {
+  display: none;
+  grid-column: 1 / 4;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.session-progress-card--composer[open] .session-progress-card__summary-collapsed,
+.session-progress-card--composer[open] .session-progress-card__summary-indicator,
+.session-progress-card--composer[open] .session-progress-card__summary-count--collapsed {
+  display: none;
+}
+
+.session-progress-card--composer[open] .session-progress-card__summary-expanded {
+  display: flex;
+}
+
+.session-progress-card__summary-title,
+.session-progress-card__current {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.session-progress-card__summary-title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.session-progress-card__summary-chevron {
+  display: grid;
+  width: var(--chat-stack-trailing-control-size, 24px);
+  height: var(--chat-stack-trailing-control-size, 24px);
+  place-items: center;
+  color: var(--muted);
+  transform: rotate(-90deg);
+  transition: color 140ms ease;
+}
+
+.session-progress-card--composer[open] .session-progress-card__summary-chevron {
+  transform: rotate(0deg);
+}
+
+.session-progress-card__summary-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.session-progress-card__summary-indicator,
+.session-progress-card__summary-indicator > svg {
+  width: var(--session-progress-marker-size);
+  height: var(--session-progress-marker-size);
+}
+
+.session-progress-card__summary-indicator {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 var(--session-progress-marker-size);
+  color: var(--muted);
+}
+
+.session-progress-card__summary-indicator--complete {
+  color: var(--ok);
+}
+
+.session-progress-card__summary-indicator > .session-run-spinner {
+  display: block;
+  width: var(--session-progress-marker-size);
+  height: var(--session-progress-marker-size);
+  animation-duration: 1.8s;
+}
+
+.session-progress-card__summary-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  transition: color 140ms ease;
+}
+
+.session-progress-card__summary-count:is([data-outcome="failed"], [data-outcome="timeout"]),
+.session-progress-card__summary-indicator:is([data-outcome="failed"], [data-outcome="timeout"]),
+.session-progress-card__step-marker:is([data-outcome="failed"], [data-outcome="timeout"]) {
+  color: var(--danger);
+}
+
+.session-progress-card--composer .session-progress-card__body {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: min(300px, 48dvh);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0 18px 14px 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.session-progress-card--composer .session-progress-card__heading {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.session-progress-card--composer .session-progress-card__heading-actions {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  & > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 400px) {
+  .session-progress-card--composer .session-progress-card__summary-title {
+    display: none;
+  }
+}
+
+.session-progress-card--composer .session-progress-card__step,
+.session-progress-card--composer .session-progress-card__markdown.sidebar-markdown {
+  font-size: 13px;
+}
+
+.session-progress-card--composer .session-progress-card__steps {
+  padding-inline-end: 4px;
+}
+
+.session-progress-card--composer .session-progress-card__markdown progress {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .session-progress-card__summary:hover
+    :is(.session-progress-card__summary-title, .session-progress-card__current) {
+    color: var(--text-strong);
+  }
+
+  .session-progress-card__summary:hover
+    :is(
+      .session-progress-card__heading-actions,
+      .session-progress-card__summary-count,
+      .session-progress-card__summary-chevron
+    ) {
+    color: color-mix(in srgb, var(--text) 78%, var(--muted));
+  }
+
+  .session-progress-card__summary:hover
+    .session-progress-card__summary-count:is([data-outcome="failed"], [data-outcome="timeout"]) {
+    color: var(--danger);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-progress-card--composer,
+  .session-progress-card__summary,
+  .session-progress-card__summary-chevron,
+  .session-progress-card__summary-indicator > .session-run-spinner {
+    animation: none;
+    transition: none;
+  }
+}
+
+.session-progress-card--composer
+  .session-progress-card__body[data-scrollable]:not([data-at-end]) {
+  mask-image: linear-gradient(black calc(100% - 10px), transparent);
+}
+
+.chat-footer .chat-footer__context .session-progress-card__body {
+  overscroll-behavior: auto;
+}
+
+:root[data-theme-mode="light"] .session-progress-card--composer {
+  border-color: var(--chat-composer-light-outline, var(--border));
+}

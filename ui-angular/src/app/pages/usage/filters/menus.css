@@ -1,0 +1,75 @@
+/* The panels of the menus of the usage page. Shared menus render them, outside of any component. */
+app-usage-value-picker {
+  display: flex;
+  min-width: 0;
+
+  > button {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    padding: var(--usage-picker-padding, 0);
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: var(--cursor-action);
+  }
+}
+
+.oc-menu.usage-value-picker,
+.oc-menu:has(> app-usage-picker-search) {
+  --oc-overlay-max-width: min(320px, calc(100dvw - 16px));
+
+  width: min(300px, calc(100dvw - 16px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.usage-value-picker__list {
+  max-height: min(288px, calc(var(--oc-overlay-available-height, 100dvh) - 56px));
+  padding: var(--menu-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The check stands before the name, as the number of sessions is at the end. */
+.usage-value-picker__option > .oc-menu-item__check {
+  order: 0;
+  margin-inline-start: 0;
+}
+
+.usage-value-picker__option > .oc-menu-item__details {
+  font-variant-numeric: tabular-nums;
+}
+
+.oc-menu.usage-filter-menu__panel {
+  width: min(280px, calc(100dvw - 16px));
+}
+
+.usage-filter-menu__suggestion {
+  font-family: var(--mono);
+  font-size: var(--control-ui-text-xs);
+}
+
+.usage-filter-menu__field {
+  > .oc-menu-item__icon {
+    color: var(--muted);
+  }
+
+  > .oc-menu-item__details {
+    display: block;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.oc-menu.usage-display-menu__panel {
+  width: min(300px, calc(100dvw - 16px));
+}

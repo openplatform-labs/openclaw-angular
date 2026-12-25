@@ -1,0 +1,122 @@
+/* From ui/src/styles/layout.css and sidebar-rail.css. */
+.sidebar-session-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  margin-inline: -8px 0;
+  padding: 0 10px 0 var(--sidebar-text-offset);
+}
+
+.sidebar-session-toolbar__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 82%, var(--sidebar-bg, var(--bg)));
+  transition:
+    opacity var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.sidebar-session-toolbar__button {
+  width: 22px;
+  height: 22px;
+  color: color-mix(in srgb, var(--muted) 85%, var(--sidebar-bg, var(--bg)));
+  corner-shape: superellipse(1.5);
+  opacity: 0.55;
+}
+
+.sidebar-session-toolbar__button:not(:disabled, [aria-disabled="true"]) {
+  opacity: var(--sidebar-toolbar-action-opacity, 0.55);
+}
+
+.sidebar-session-toolbar__button:hover,
+.sidebar-session-toolbar__button:focus-visible,
+.sidebar-session-toolbar__button[aria-haspopup][aria-expanded="true"] {
+  background: color-mix(in srgb, var(--bg-hover) 78%, transparent);
+  color: var(--text);
+  opacity: 1;
+}
+
+.sidebar-session-toolbar__button.sidebar-session-sort--filtered {
+  opacity: 1;
+}
+
+.sidebar-session-toolbar__button:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+.sidebar-session-toolbar__button svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.6px;
+}
+
+.sidebar-panel-header__title {
+  margin-inline-end: auto;
+  padding-inline-start: 4px;
+}
+
+.sidebar-panel-header__title {
+  color: var(--text-strong);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.sidebar--rail .sidebar-panel-header {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 8px;
+  gap: 6px;
+}
+
+.sidebar--rail .sidebar-session-toolbar__button {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+}
+
+.sidebar--rail .sidebar-session-toolbar__button.sidebar-new-session {
+  border-radius: var(--radius-full);
+  corner-shape: round;
+  background: var(--surface-selected);
+  color: var(--text-strong);
+}
+
+.sidebar--rail .sidebar-session-toolbar__button.sidebar-new-session:is(:hover, :focus-visible) {
+  background: var(--surface-selected-hover);
+}
+
+html.openclaw-native-web-chrome .shell:not(.shell--mobile-nav) .sidebar-panel-header {
+  min-height: var(--rail-header-height);
+  margin-inline: calc(-1 * var(--sidebar-pad-x));
+  padding-left: max(
+    16px,
+    calc(var(--shell-native-titlebar-controls-inset) - var(--shell-nav-rail-width))
+  );
+}
+
+.shell--mobile-nav .sidebar-session-toolbar__collapse {
+  display: none;
+}
+
+html.openclaw-native-macos:not(.openclaw-native-web-chrome) {
+  .sidebar-session-toolbar__collapse {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sidebar-session-toolbar__button.sidebar-session-sort--filtered {
+    outline: 1px solid Highlight;
+  }
+}

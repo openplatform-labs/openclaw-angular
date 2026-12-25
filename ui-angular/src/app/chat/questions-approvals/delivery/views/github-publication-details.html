@@ -1,0 +1,68 @@
+@if (controls.view()?.details; as details) {
+  <div class="chat-pr__publication-outcome" [attr.data-state]="details.state">
+    @if (inline()) {
+      <ng-container [ngTemplateOutlet]="more" />
+    } @else if (details.headline; as headline) {
+      <details class="chat-pr__publication-status">
+        <summary [attr.data-form-control]="menuControls() ? '' : null">
+          <span
+            class="chat-pr__publication-headline"
+            [attr.role]="headline.alert ? 'alert' : 'status'"
+            >{{ headline.text }}</span
+          >
+          <span class="chat-pr__publication-chevron" aria-hidden="true"
+            ><svg [appIcon]="icons.chevronDown"></svg
+          ></span>
+        </summary>
+        <ng-container [ngTemplateOutlet]="more" />
+      </details>
+    }
+    @if (details.refresh; as refresh) {
+      <button
+        type="button"
+        class="chat-pr__publication-refresh"
+        [attr.aria-label]="refresh.label"
+        (click)="controls.run('refresh')"
+      >
+        <svg [appIcon]="icons.refresh"></svg>
+      </button>
+    }
+    @for (note of details.notes; track $index) {
+      <span class="chat-pr__publication-note">{{ note }}</span>
+    }
+    @if (details.confirmation; as confirmation) {
+      <div class="chat-pr__publication-note">
+        <div>{{ confirmation.target }}</div>
+        <div>{{ confirmation.push }}</div>
+        <details>
+          <summary [attr.data-form-control]="menuControls() ? '' : null">
+            {{ confirmation.snapshotLabel }}
+          </summary>
+          @for (commit of confirmation.commits; track commit.label) {
+            <div>
+              {{ commit.label }}: <code>{{ commit.hash }}</code>
+            </div>
+          }
+        </details>
+      </div>
+    }
+  </div>
+
+  <ng-template #more>
+    @if (details.account || details.more.length > 0) {
+      <div class="chat-pr__publication-more">
+        @if (details.account; as account) {
+          <span data-publication-account>
+            @if (!mobile()) {
+              {{ account.text }} ·
+            }
+            {{ account.source }}
+          </span>
+        }
+        @for (text of details.more; track $index) {
+          <span>{{ text }}</span>
+        }
+      </div>
+    }
+  </ng-template>
+}

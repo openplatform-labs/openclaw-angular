@@ -1,0 +1,178 @@
+/* The link covers the card. Links and buttons on the card lie above it. */
+.plugin-catalog-card__primary-link {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+}
+
+:host {
+  transition: background var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+  }
+
+  &:has(.plugin-catalog-card__primary-link:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.plugin-catalog-card__content {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.plugin-catalog-row__main {
+  flex-wrap: wrap;
+}
+
+.plugin-catalog-row__text {
+  flex-basis: 9em;
+}
+
+.plugin-card-title-row {
+  --plugin-author-height: 0;
+  --plugin-author-size: calc(12.5px * var(--control-ui-text-scale));
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  align-items: center;
+  min-width: 0;
+  line-height: calc(20px * var(--control-ui-text-scale));
+}
+
+.plugin-catalog-row__name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+h3 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: var(--control-ui-text-md);
+  font-weight: 550;
+  line-height: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+app-plugin-author {
+  position: relative;
+  z-index: 3;
+  max-width: 100%;
+}
+
+.installed-plugins-card__summary {
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plugin-catalog-card__action {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+app-plugin-state-status {
+  margin-inline: 11px;
+}
+
+/* As the button of app-plugin-install-action with look="row". */
+.plugin-catalog-card__install {
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--text) 6.5%, transparent);
+  color: var(--text-strong);
+  font-size: 12.5px;
+  font-weight: 550;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text) 11%, transparent);
+  }
+
+  &:disabled {
+    color: var(--cds-text-disabled);
+    cursor: not-allowed;
+  }
+}
+
+/* Below the texts, beside the picture. */
+app-plugin-row-message,
+.plugin-catalog-card__disclosure {
+  position: relative;
+  z-index: 3;
+  margin-inline-start: 54px;
+}
+
+.plugin-catalog-card__disclosure {
+  margin-block: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  :host:hover {
+    background: transparent;
+  }
+
+  .plugin-catalog-card__art {
+    margin-top: 1px;
+  }
+
+  .plugin-catalog-card__action {
+    align-self: center;
+  }
+
+  .installed-plugins-card__summary {
+    display: -webkit-box;
+    font-size: var(--control-ui-text-md);
+    line-height: 1.4;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .plugin-catalog-card__install {
+    min-height: 32px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  app-plugin-author {
+    margin-block: -6px;
+    padding-block: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .plugin-catalog-card__install {
+    border-color: ButtonBorder;
+  }
+}

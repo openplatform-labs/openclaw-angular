@@ -1,0 +1,61 @@
+@if (notice(); as notice) {
+  <div
+    class="chat-skill-notice"
+    [class.chat-skill-notice--undone]="undoStatus()"
+    role="group"
+    [attr.aria-label]="'chat.skillLearned.label' | t"
+  >
+    <div class="chat-skill-notice__line">
+      <span class="chat-skill-notice__icon" aria-hidden="true"
+        ><svg [appIcon]="lightbulb"></svg
+      ></span>
+      <span class="chat-skill-notice__label">{{ "chat.skillLearned.label" | t }}</span>
+      @for (skill of skills(); track $index) {
+        <span class="chat-skill-notice__skill">
+          <span class="chat-skill-notice__sep" aria-hidden="true">·</span>
+          {{ skill.verb }}
+          <button
+            type="button"
+            class="chat-skill-notice__name"
+            [attr.title]="skill.title"
+            [attr.aria-label]="skill.label"
+            (click)="openSkill(skill.name)"
+          >
+            {{ skill.name }}
+          </button>
+        </span>
+      }
+      @if (undoStatus(); as status) {
+        <span class="chat-skill-notice__done" role="status">
+          <svg [appIcon]="check"></svg>
+          {{
+            (status === "already-undone"
+              ? "chat.skillLearned.alreadyUndone"
+              : "chat.skillLearned.undone"
+            ) | t
+          }}
+        </span>
+      } @else if (canUndo()) {
+        <button
+          type="button"
+          class="chat-skill-notice__undo"
+          [disabled]="pending()"
+          [attr.aria-busy]="pending()"
+          (click)="undo()"
+        >
+          @if (pending()) {
+            <app-spinner [size]="12" />
+          } @else {
+            <svg [appIcon]="undoIcon"></svg>
+          }
+          {{ (pending() ? "chat.skillLearned.undoing" : "chat.skillLearned.undo") | t }}
+        </button>
+      }
+    </div>
+    @if (error(); as error) {
+      <p class="chat-skill-notice__error" role="alert">
+        {{ "chat.skillLearned.undoError" | t: { error } }}
+      </p>
+    }
+  </div>
+}

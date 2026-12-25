@@ -1,0 +1,75 @@
+:where(.oc-menu) {
+  --oc-overlay-max-height: calc(100dvh - 16px);
+
+  min-width: min(220px, calc(100dvw - 16px));
+}
+
+:where(.oc-menu--submenu) {
+  --oc-overlay-distance: calc(var(--menu-padding) + 4px);
+  --oc-overlay-max-width: min(360px, calc(100dvw - 16px));
+
+  min-width: min(180px, calc(100dvw - 16px));
+}
+
+.oc-menu {
+  --oc-menu-shortcut-rail: 0px;
+
+  padding: var(--menu-padding);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  outline: none;
+  user-select: none;
+
+  /* Keeps the keys of all rows in one column when some rows have a check or an arrow behind it. */
+  &:has(
+    > .oc-menu-item > .oc-menu-item__check,
+    > :not(.oc-overlay) > .oc-menu-item > .oc-menu-item__check,
+    > :not(.oc-overlay) > .oc-menu-item--submenu .oc-menu-shortcut
+  ) {
+    --oc-menu-shortcut-rail: 22px;
+  }
+}
+
+/* The first row of a submenu is level with the row that opened it. */
+.oc-menu--submenu:is([data-placement="right-start"], [data-placement="left-start"]) {
+  margin-block-start: calc(-1 * var(--menu-padding));
+}
+
+.oc-menu-point {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+
+  /* A narrow window has room on neither side of a point in its middle. Chromium tries five. */
+  + .oc-menu {
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --oc-menu-above-point,
+      --oc-menu-around-point;
+  }
+}
+
+@position-try --oc-menu-above-point {
+  position-area: top;
+  margin: 0 8px var(--oc-overlay-distance, 4px);
+}
+
+@position-try --oc-menu-around-point {
+  position-area: span-all;
+  align-self: anchor-center;
+  justify-self: anchor-center;
+  margin: 8px;
+}
+
+.oc-menu-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--menu-item-height);
+  margin: 0;
+  padding-inline: 8px;
+  color: var(--muted);
+}

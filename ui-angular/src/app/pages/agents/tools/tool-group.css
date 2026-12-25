@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.agent-tools-group__summary {
+  display: grid;
+  grid-template-columns: var(--list-row-icon-size) minmax(0, 1fr) auto;
+  gap: 0 var(--space-2);
+  align-items: start;
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  list-style: none;
+  transition: background-color var(--duration-fast) var(--ease-in-out);
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.agent-tools-chevron {
+  width: var(--list-row-icon-size);
+  height: var(--list-row-icon-size);
+  margin-block-start: 2px;
+  color: var(--muted);
+  transition: rotate var(--duration-fast) var(--ease-in-out);
+}
+
+:host([open]) .agent-tools-chevron {
+  rotate: 90deg;
+}
+
+:host(:dir(rtl):not([open])) .agent-tools-chevron {
+  rotate: 180deg;
+}
+
+.agent-tools-group__summary-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.agent-tools-group__title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: center;
+  min-width: 0;
+  font-size: var(--control-ui-text-sm);
+  font-weight: 600;
+}
+
+.plugin {
+  font-weight: 400;
+  text-align: start;
+}
+
+.agent-tools-group__preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--control-ui-text-xs);
+
+  > span {
+    min-width: 0;
+    max-width: min(180px, 100%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+:host([open]) .agent-tools-group__preview {
+  display: none;
+}
+
+.agent-tools-group__counts {
+  align-self: center;
+  color: var(--muted);
+  font-size: var(--control-ui-text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.agent-tools-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block-end: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-tools-group__summary,
+  .agent-tools-chevron {
+    transition: none;
+  }
+}

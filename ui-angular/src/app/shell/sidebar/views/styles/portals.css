@@ -1,0 +1,19 @@
+/* The portals in ui/src/styles/layout.css. */
+.sidebar-portals {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item.sidebar-portals__row {
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  padding: 6px 8px 6px calc(var(--sidebar-inset) + 2px);
+}
+
+.sidebar-portals__name {
+  color: var(--text);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  line-height: calc(18px * var(--control-ui-text-scale));
+}

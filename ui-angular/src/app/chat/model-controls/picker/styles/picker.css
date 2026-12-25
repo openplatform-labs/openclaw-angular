@@ -1,0 +1,259 @@
+.chat-controls__inline-select-menu {
+  border: 0;
+  border-radius: var(--menu-radius);
+  background: var(--menu-surface);
+  box-shadow: var(--menu-shadow);
+  backdrop-filter: var(--menu-backdrop);
+  corner-shape: superellipse(1.5);
+}
+
+.chat-controls__inline-select[open] > .chat-picker-overlay:where(:not([data-phase="closing"])) {
+  animation: chat-composer-picker-in var(--control-ui-transition-fast) ease;
+}
+
+.chat-controls__inline-select[open] > .chat-picker-overlay[data-placement^="top"] {
+  transform-origin: bottom;
+}
+
+.oc-overlay.chat-picker-overlay {
+  display: flex;
+  flex-direction: column;
+  max-height: min(var(--oc-overlay-max-height, 420px), calc(100dvh - 16px));
+  position-try-fallbacks:
+    --chat-picker-fit,
+    --chat-picker-fit flip-inline,
+    --chat-picker-fit flip-block,
+    --chat-picker-fit flip-block flip-inline,
+    --chat-picker-fill,
+    --chat-picker-fill flip-inline,
+    --chat-picker-fill flip-block,
+    --chat-picker-fill flip-block flip-inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+
+  &[data-placement^="top"] {
+    margin-block-start: 8px;
+  }
+}
+
+@position-try --chat-picker-fit {
+  max-height: min(var(--oc-overlay-max-height, 420px), max(200px, calc(100% - 16px)));
+}
+
+@position-try --chat-picker-fill {
+  max-height: min(var(--oc-overlay-max-height, 420px), calc(100% - 16px));
+}
+
+@keyframes chat-composer-picker-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-controls__inline-select[open] > .chat-picker-overlay {
+    animation: none;
+  }
+}
+
+.chat-controls__inline-select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-chat__composer-controls .chat-controls__model-settings {
+  gap: min(4px, var(--chat-composer-chip-gap));
+}
+
+.chat-composer-model-control {
+  & .chat-controls__model {
+    width: 100%;
+  }
+}
+
+.chat-controls__inline-select-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chat-controls__inline-select-chevron svg,
+.agent-chat__composer-footer .chat-controls__inline-select-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 768px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .agent-chat__input {
+    .agent-chat__composer-controls .chat-controls__inline-select-trigger {
+      width: fit-content;
+      max-width: 100%;
+      min-width: 44px;
+    }
+
+    .chat-controls__inline-select > .chat-picker-overlay {
+      position-area: top span-all;
+      justify-self: center;
+    }
+  }
+}
+
+.chat-controls__model {
+  grid-area: model;
+  min-width: 0;
+  max-width: none;
+}
+
+.chat-controls__model-settings {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.chat-controls__inline-select {
+  min-width: 0;
+}
+
+.chat-controls__inline-select summary {
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.chat-controls__inline-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--chat-composer-chip-gap, 6px);
+  width: 100%;
+  height: var(--chat-composer-chip-height, 30px);
+  padding: 0 var(--chat-composer-chip-padding-inline, 8px);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--chat-composer-chip-text, 13px);
+  letter-spacing: inherit;
+  line-height: 1.35;
+  overflow: hidden;
+  user-select: none;
+}
+
+.agent-chat__input .chat-controls__inline-select-trigger {
+  border-block: var(--chat-composer-chip-surface-inset, 1px) solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+
+  .chat-controls__permission-icon,
+  .chat-controls__trigger-provider-icon,
+  .chat-controls__effort-zap {
+    margin-inline-start: var(--chat-composer-chip-glyph-pull, 0px);
+  }
+
+  > .chat-controls__inline-select-chevron {
+    margin-inline-end: var(--chat-composer-chip-glyph-pull, 0px);
+  }
+}
+
+.chat-controls__inline-select-trigger:hover,
+.chat-controls__inline-select-trigger[aria-expanded="true"],
+.chat-controls__inline-select[open] > .chat-controls__inline-select-trigger {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-strong);
+}
+
+.chat-controls__inline-select-label {
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.chat-controls__inline-select-chevron {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-interactive, var(--muted));
+  transform: rotate(180deg);
+  transition: transform var(--duration-fast) ease;
+}
+
+.chat-controls__inline-select[open]
+  > .chat-controls__inline-select-trigger
+  .chat-controls__inline-select-chevron,
+.chat-controls__model-more-toggle .chat-controls__inline-select-chevron {
+  transform: rotate(0deg);
+}
+
+.agent-chat__input .chat-controls__model-settings .chat-controls__inline-select-trigger {
+  color: var(--chat-composer-secondary);
+}
+
+@container chat-composer (max-width: 560px) {
+  .agent-chat__input--mobile-toolbar {
+    @media (max-width: 768px),
+      (max-width: 932px) and (max-height: 500px) and (orientation: landscape),
+      (pointer: coarse) {
+      .chat-controls__inline-select-chevron,
+      .chat-controls__inline-select-chevron svg {
+        width: var(--chat-mobile-row-chevron-size);
+        height: var(--chat-mobile-row-chevron-size);
+        opacity: var(--chat-mobile-row-muted-opacity);
+      }
+    }
+  }
+}
+
+/* The panel is loaded into a wrapper without a box. */
+.chat-picker-overlay > app-chat-import-boundary {
+  max-height: inherit;
+}
+
+/* The composer would hold the fixed panel inside itself. */
+@media (max-width: 640px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .agent-chat__input:has(.chat-controls__inline-select[open], .context-usage details[open]) {
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .chat-controls__inline-select-menu {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The room of the model and its effort while neither is known. From new-session.css. */
+[data-model-pending] .chat-controls__inline-select-chevron,
+[data-model-pending] .chat-controls__effort-picker--reserved > summary {
+  visibility: hidden;
+}
+
+[data-model-pending] .chat-controls__effort-picker--reserved {
+  position: relative;
+  display: block;
+  visibility: visible;
+}
+
+[data-model-pending] .chat-controls__effort-picker--reserved::after {
+  position: absolute;
+  inset: calc(50% - 4px) 25% auto;
+}
+
+[data-model-pending] .chat-controls__inline-select-label:empty,
+[data-model-pending] .chat-controls__effort-picker--reserved::after {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  content: "";
+}
+
+[data-model-pending] .chat-controls__inline-select-label:empty {
+  width: 6ch;
+}

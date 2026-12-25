@@ -1,0 +1,41 @@
+.chat-pane__placement-facts {
+  margin: 0 0 4px;
+  padding: 6px 8px 10px;
+  border-bottom: 1px solid var(--overlay-border);
+  font-size: calc(11px * var(--control-ui-text-scale));
+
+  & dt {
+    color: var(--muted);
+  }
+
+  & dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+}
+
+.chat-pane__placement-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 0;
+
+  & dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.chat-pane__placement-fact-icon {
+  display: inline-flex;
+  width: 14px;
+  flex: none;
+  justify-content: center;
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}

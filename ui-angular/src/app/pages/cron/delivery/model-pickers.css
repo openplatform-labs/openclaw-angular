@@ -1,0 +1,43 @@
+.cron-prompt__run-controls {
+  --chat-composer-chip-height: 28px;
+
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  min-height: 30px;
+  margin-inline-start: auto;
+
+  .chat-controls__inline-select-trigger {
+    --icon-interactive: var(--muted);
+  }
+
+  .chat-controls__trigger-provider-icon {
+    color: inherit;
+  }
+
+  .chat-controls__inline-select-chevron,
+  .chat-controls__inline-select-chevron svg {
+    width: var(--chrome-icon-size);
+    height: var(--chrome-icon-size);
+  }
+
+  .chat-controls__inline-select-chevron svg {
+    stroke-width: var(--chrome-icon-stroke);
+  }
+}
+
+@media (max-width: 640px) {
+  .cron-prompt--editing .cron-prompt__run-controls {
+    position: relative;
+    z-index: 1;
+    order: 1;
+    gap: var(--space-2);
+    justify-content: flex-end;
+    margin: calc(-1 * var(--cron-prompt-radius)) 0 0;
+    padding: calc(var(--cron-prompt-radius) + 7px) 10px 8px;
+    border-radius: 0 0 var(--cron-prompt-radius) var(--cron-prompt-radius);
+    background: color-mix(in srgb, var(--text) 4.5%, var(--bg-content, var(--bg)));
+  }
+}

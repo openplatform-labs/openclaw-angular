@@ -1,0 +1,171 @@
+@if (state().workspaceConflict; as conflict) {
+  <app-workspace-conflict-message
+    [conflict]="conflict"
+    [appMessageElement]="messageKey()"
+    [entryId]="options().entryId"
+  />
+} @else if (!state().empty) {
+  <div
+    [class]="state().bubbleClasses"
+    [appMessageElement]="messageKey()"
+    [entryId]="options().entryId"
+    [messageActions]="options().messageActions"
+    [appChatRowDisplay]="display()"
+    [attr.aria-busy]="options().pendingDelivery ? 'true' : null"
+    [attr.data-file-session-key]="options().fileLinkSessionKey"
+    [attr.data-message-text]="state().actionText || null"
+  >
+    @if (replyLine(); as line) {
+      <app-reply-line inline [line]="line" [actions]="options()" />
+    }
+    @if (options().forwardedDescription; as description) {
+      <app-forwarded-description-disclosure
+        [description]="description.text"
+        [content]="contents"
+        [expanded]="descriptionExpanded()"
+        [searchResult]="options().searchResult ?? false"
+        [onToggle]="onToggleDescription()"
+      />
+    } @else if (state().voiceTranscript) {
+      <app-chat-bubble-activity
+        [label]="'chat.messages.voiceTranscript' | t"
+        [open]="options().searchResult ?? false"
+      >
+        <ng-container [ngTemplateOutlet]="contents" />
+      </app-chat-bubble-activity>
+    } @else if (state().onlyToolCards) {
+      <app-inline-tool-cards [cards]="state().toolCards" [options]="state().toolRenderOptions" />
+    } @else if (state().isStandaloneToolMessage) {
+      <app-tool-message [state]="state()" [options]="options()" [renderContents]="contents" />
+    } @else {
+      <ng-container [ngTemplateOutlet]="contents" />
+    }
+    @if (interrupted()) {
+      <div class="chat-tasks-status chat-turn-recap chat-turn-recap--continuation" role="status">
+        {{ "chat.composer.runInterrupted" | t }}
+      </div>
+    }
+    <ng-container [ngTemplateOutlet]="reactions() ?? null" />
+
+    <!-- Inside the bubble, because pictures find its display facts from here. -->
+    <ng-template #contents>
+      @let message = state();
+      @if (message.sourceRole === "assistant") {
+        @if (message.automationPlan; as plan) {
+          <app-chat-import-boundary [source]="createdAutomations" [inputs]="{ plan }" />
+        }
+        @if (message.templatePluginCards.length > 0) {
+          <app-chat-template-plugin-cards [notices]="message.templatePluginCards" />
+        }
+        @for (card of message.clawHubCards; track card.id) {
+          <openclaw-chat-clawhub-card
+            class="chat-clawhub-install"
+            [recommendation]="card"
+            [agentId]="options().agentId"
+            [sessionKey]="options().sessionKey"
+          />
+        }
+      }
+      @if (message.expiredPairingQrCount > 0) {
+        <app-pairing-qr-notices [count]="message.expiredPairingQrCount" />
+      }
+      @if (images().length + message.videoPreviews.length > 0) {
+        <app-message-images
+          #pictures
+          [images]="images()"
+          [options]="message.imageRenderOptions"
+          [previews]="message.videoPreviews.length"
+        >
+          @for (video of message.videoPreviews; track $index) {
+            <app-chat-video-preview
+              [item]="video"
+              [options]="message.imageRenderOptions"
+              [gallery]="pictures.gallery()"
+              [transcriptVisible]="options().transcriptVisible"
+              [onOpenSidebar]="onOpenSidebar()"
+              [onLoaded]="options().onAssistantAttachmentLoaded"
+            />
+          }
+        </app-message-images>
+      }
+      @if (message.omittedMedia.length > 0) {
+        <div class="chat-bubble__block">
+          <app-omitted-media [items]="message.omittedMedia" />
+        </div>
+      }
+      @if (files().length > 0) {
+        <div class="chat-bubble__block">
+          <app-message-files
+            [files]="files()"
+            [options]="message.imageRenderOptions"
+            [onOpenSidebar]="onOpenSidebar()"
+            [onLoaded]="options().onAssistantAttachmentLoaded"
+            [inlinePlayback]="message.normalizedRole === 'assistant'"
+            [inlineComments]="message.inlineComments"
+          />
+        </div>
+      }
+      @if (audioKeyProvider(); as provider) {
+        <app-chat-import-boundary
+          [source]="recordingNotice"
+          [inputs]="{ provider, agentId: options().agentId }"
+        />
+      }
+      @if (message.isStandaloneToolMessage && message.assistantViewBlocks.length > 0) {
+        <div class="chat-bubble__block">
+          <app-assistant-views [state]="message" [options]="options()" />
+        </div>
+      }
+      @if (message.reasoningMarkdown) {
+        <div class="chat-bubble__block">
+          <app-message-reasoning
+            [state]="message"
+            [options]="options()"
+            [messageKey]="messageKey()"
+          />
+        </div>
+      }
+      @if (!message.isStandaloneToolMessage && message.assistantViewBlocks.length > 0) {
+        <div class="chat-bubble__block">
+          <app-assistant-views [state]="message" [options]="options()" />
+        </div>
+      }
+      @if (message.normalizedRole !== "user") {
+        <ng-container [ngTemplateOutlet]="text" />
+      } @else if (hasText() || avatar()) {
+        @if (hasAppContext()) {
+          <app-submitted-app-context [message]="message.message" />
+        }
+        <div class="chat-message-avatar-anchor">
+          <ng-container [ngTemplateOutlet]="text" />
+          <ng-container [ngTemplateOutlet]="avatar() ?? null" />
+        </div>
+      }
+      <app-message-inline-views [blocks]="message.inlineViewBlocks" [options]="options()" />
+      @if (message.hasToolCards || message.failedToolCard) {
+        <div class="chat-bubble__block">
+          <app-bubble-tool-cards [state]="message" />
+        </div>
+      }
+      @if (catalogTruncated()) {
+        <p role="status">{{ "chat.catalogOutputTruncated" | t }}</p>
+      }
+    </ng-template>
+    <ng-template #text>
+      <app-message-text
+        [state]="state()"
+        [messageKey]="messageKey()"
+        [options]="options()"
+        [onOpenSidebar]="onOpenSidebar()"
+      />
+    </ng-template>
+  </div>
+  @if (options().pendingDelivery) {
+    <span class="chat-pending-description sr-only">{{
+      "chat.queue.states.waitingToSend" | t
+    }}</span>
+  }
+  @if (hasWorkContext()) {
+    <app-message-work-context [message]="state().message" />
+  }
+}

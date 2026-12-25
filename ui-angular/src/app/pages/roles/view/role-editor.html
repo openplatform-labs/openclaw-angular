@@ -1,0 +1,73 @@
+<button type="button" class="roles-back" (click)="back.emit()">
+  <svg [appIcon]="icons.arrowLeft"></svg>{{ "rolesPage.back" | t }}
+</button>
+<app-settings-page-header stacked [heading]="name()">
+  <app-role-raw-id data-page-subtitle>gateway.roles.definitions.{{ name() }}</app-role-raw-id>
+  <cds-button
+    data-page-action
+    size="sm"
+    kind="tertiary"
+    [disabled]="!editable()"
+    (click)="duplicate.emit()"
+    ><span>{{ "rolesPage.duplicate" | t }}</span
+    ><svg slot="icon" [appIcon]="icons.copy"></svg
+  ></cds-button>
+  <cds-button
+    data-page-action
+    size="sm"
+    kind="tertiary"
+    [disabled]="!editable()"
+    (click)="assign.emit()"
+    ><span>{{ "rolesPage.assignPeople" | t }}</span
+    ><svg slot="icon" [appIcon]="icons.userPlus"></svg
+  ></cds-button>
+</app-settings-page-header>
+@if (draft.changedElsewhere()) {
+  <app-inline-alert tone="warning"
+    >{{ "rolesPage.errors.changed" | t
+    }}<cds-button data-alert-action size="sm" kind="tertiary" (click)="draft.discard()">{{
+      "rolesPage.reload" | t
+    }}</cds-button></app-inline-alert
+  >
+}
+@if (roles().state().error; as error) {
+  <app-inline-alert tone="danger">{{ error }}</app-inline-alert>
+}
+<app-settings-section
+  [heading]="'rolesPage.summaryTitle' | t"
+  [description]="'rolesPage.summaryDescription' | t"
+>
+  <app-role-summary [definition]="draft.view()" [agentName]="agentName()" />
+</app-settings-section>
+<app-settings-section [heading]="'rolesPage.peopleHeading' | t" [count]="people().length">
+  <cds-button
+    data-section-action
+    size="sm"
+    kind="tertiary"
+    [disabled]="!editable()"
+    (click)="assign.emit()"
+    >{{ "rolesPage.assignPeople" | t }}</cds-button
+  >
+  @for (profile of people(); track profile.id) {
+    <app-settings-row info><app-role-person data-row-label [profile]="profile" /></app-settings-row>
+  } @empty {
+    <app-settings-empty [message]="'rolesPage.peopleEmpty' | t" />
+  }
+</app-settings-section>
+<app-role-sessions-section [draft]="draft" [editable]="editable()" [agentName]="agentName()" />
+<app-role-invited-section [draft]="draft" [editable]="editable()" [savedTools]="savedTools()" />
+<app-role-scopes-section [draft]="draft" [editable]="editable()" />
+<app-settings-section [heading]="'rolesPage.removeHeading' | t">
+  <app-settings-row info [label]="'rolesPage.deleteRole' | t" [description]="deletion()">
+    <cds-button
+      size="sm"
+      kind="danger-tertiary"
+      [disabled]="!editable() || isDefault()"
+      (click)="remove.emit()"
+      >{{ "rolesPage.delete" | t }}</cds-button
+    >
+  </app-settings-row>
+</app-settings-section>
+@if (draft.changed()) {
+  <app-role-save-bar [roles]="roles()" [draft]="draft" [people]="people().length" />
+}

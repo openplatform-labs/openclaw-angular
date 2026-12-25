@@ -1,0 +1,133 @@
+/* The results of the palette in ui/src/styles/command-palette.css. */
+app-command-palette-search {
+  display: contents;
+}
+
+.cmd-palette__filters {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 10px 12px 0;
+}
+
+.cmd-palette__filter {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(14px * var(--openclaw-corner-radius-scale));
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+
+  &:hover {
+    color: var(--text-strong);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--surface-hover);
+    color: var(--text-strong);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  & span {
+    font-weight: var(--control-ui-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+
+  @media (forced-colors: active) {
+    &[aria-pressed="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}
+
+.cmd-palette__results {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(440px, 50dvh);
+  padding: 2px 8px 14px;
+  overflow-y: auto;
+  mask-image: linear-gradient(to bottom, black calc(100% - 14px), transparent);
+  overscroll-behavior: contain;
+}
+
+.cmd-palette__group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cmd-palette__group-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.cmd-palette__item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: calc(12px * var(--openclaw-corner-radius-scale));
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background var(--duration-fast) ease;
+
+  &:hover {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (max-width: 560px) {
+    gap: 10px;
+    padding-inline: 8px;
+  }
+}
+
+.cmd-palette__item--active {
+  background: var(--surface-hover);
+
+  @media (forced-colors: active) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.cmd-palette__source-error {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 8px 18px;
+  overflow-y: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cmd-palette__no-results {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 20px 16px;
+  overflow-y: auto;
+}
+
+@media (max-width: 560px) {
+  .cmd-palette__filters {
+    padding-inline: 8px;
+  }
+}

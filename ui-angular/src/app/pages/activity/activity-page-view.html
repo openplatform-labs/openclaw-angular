@@ -1,0 +1,44 @@
+@if (route() && location()) {
+  @if (!profile()) {
+    <app-hub-page-header
+      active="activity"
+      wide
+      subtitle=""
+      [class.activity-feed-header]="sessionRoute()"
+    />
+  }
+  <app-settings-workspace fillHeight>
+    <div id="activity-mode-panel">
+      @if (feed(); as feed) {
+        <app-session-activity-view [view]="feed" />
+      } @else if (runRoute(); as run) {
+        @if (pending()) {
+          <app-loading-state />
+        } @else {
+          <a class="activity-run-inspector-back" data-app-route [href]="sessionsHref()">
+            <svg [appIcon]="backIcon"></svg>
+            {{ "activityFeed.backToSessions" | t }}
+          </a>
+          @defer (on immediate) {
+            <app-run-inspector
+              [basePath]="context().basePath"
+              [connected]="connected()"
+              [state]="state().runInspector"
+              [request]="state().inspectorRead"
+              [selector]="run.selector"
+              [selectorId]="run.selectorId"
+              (loadMoreExecutions)="page().loadMoreInspectorPage('executions')"
+              (loadMoreDecisions)="page().loadMoreInspectorPage('decisions')"
+              (restart)="page().restartRunInspector()"
+              (retry)="retryRun()"
+            />
+          } @placeholder {
+            <app-loading-state />
+          }
+        }
+      }
+    </div>
+  </app-settings-workspace>
+} @else {
+  <app-loading-state />
+}

@@ -1,0 +1,101 @@
+@if (service.openingPrompt()) {
+  <app-loading-state composer />
+} @else {
+  @if (content() === "catalog") {
+    <app-plugins-hub-header
+      active="plugins"
+      [tabs]="service.hubTabs()"
+      (tabSelect)="selectTab($event)"
+    >
+      <app-plugin-catalog-filter-menu data-header-action [filters]="view.filters" />
+      <button
+        appIconButton
+        data-header-action
+        [size]="36"
+        [icon]="icons.settings"
+        [label]="'pluginsPage.pluginSettings' | t"
+        (click)="view.openSettings(null)"
+      ></button>
+    </app-plugins-hub-header>
+  } @else if (content() === "inventory") {
+    <app-settings-page-header
+      [appRemovalHeading]="page.registerRemovalHeading"
+      [heading]="'tabs.plugins' | t"
+      [subtitle]="'pluginsPage.settingsDescription' | t"
+    />
+  }
+  <app-settings-workspace>
+    <app-plugin-row-message
+      class="notice"
+      [class.wide]="content() !== 'inventory'"
+      [message]="pageNotice()"
+    />
+    @if (surface() === "discovery") {
+      <div
+        #panel
+        [id]="hubPanel().id"
+        [attr.role]="hubPanel().labelledBy ? 'tabpanel' : null"
+        [attr.aria-labelledby]="hubPanel().labelledBy"
+      >
+        @if (loadingInventory(); as state) {
+          <div role="status" [class]="state.named ? 'plugins-loading' : 'sr-only'">
+            {{ "pluginsPage.loading" | t }}
+          </div>
+        }
+        @if (page.state.error; as error) {
+          <app-plugin-retry-error
+            class="notice wide"
+            [error]="error"
+            (retry)="page.refreshCatalog()"
+          />
+        }
+        @switch (content()) {
+          @case ("catalog") {
+            <app-settings-page wide>
+              <app-plugin-catalog-results
+                [page]="page"
+                [view]="view"
+                (openEntry)="openEntry($event)"
+              />
+            </app-settings-page>
+          }
+          @case ("catalog-detail") {
+            <app-chat-import-boundary
+              [source]="lazy.catalogDetail"
+              [inputs]="views"
+              [fallback]="outline"
+            />
+          }
+          @case ("installed-detail") {
+            <app-chat-import-boundary
+              [source]="lazy.installedDetail"
+              [inputs]="views"
+              [fallback]="outline"
+            />
+          }
+        }
+      </div>
+    } @else if (content() === "installed-detail") {
+      <app-chat-import-boundary
+        [source]="lazy.installedDetail"
+        [inputs]="views"
+        [fallback]="outline"
+      />
+    } @else {
+      <app-plugin-settings-inventory [page]="page" [view]="view" />
+    }
+  </app-settings-workspace>
+  @if (wantsPreviews()) {
+    <app-chat-import-boundary inline [source]="lazy.previews" [inputs]="previewInputs" />
+  }
+  @if (wantsSignIn()) {
+    <app-chat-import-boundary inline [source]="lazy.accountSignIn" [inputs]="pageInput" />
+  }
+  @if (wantsConsent()) {
+    <app-chat-import-boundary inline [source]="lazy.consentDialog" [inputs]="pageInput" />
+  }
+}
+
+<ng-template #outline>
+  <app-settings-page><app-settings-skeleton [rows]="5" /></app-settings-page>
+</ng-template>

@@ -1,0 +1,35 @@
+.ocid-access__confirmation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 2 / -1;
+  gap: 10px;
+  min-width: 0;
+  padding-top: calc(var(--space-3) + 6px);
+
+  p {
+    margin: 0;
+  }
+
+  p + p {
+    margin-top: 2px;
+  }
+
+  > .ocid-access__actions {
+    justify-content: flex-end;
+  }
+
+  button[appButton] {
+    flex: 0 1 auto;
+    max-width: 100%;
+
+    > .content {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .ocid-access__confirmation {
+    grid-column: 1 / -1;
+  }
+}
