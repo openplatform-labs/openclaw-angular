@@ -29,15 +29,39 @@ const SCHEDULE_AFTER_EVENT = `${SCHEDULER}
   return () => { pending = false; };
 `;
 
+/**
+ * Tests ask an element of the Solid application for its context. Here the page answers with the
+ * one that Angular injects.
+ */
+const CONTEXT = /factory: \(\) => (inject\w*\(APPLICATION_CONTEXT_OWNER\w*\)\.context)/u;
+const PUBLISH_CONTEXT = "factory: () => globalThis.testApplicationContext = $1";
+const ANSWER_CONTEXT = `<script>
+  const find = Document.prototype.querySelector;
+  Document.prototype.querySelector = function (selector) {
+    return find.call(this, selector === "openclaw-app" ? "app-root" : selector);
+  };
+  addEventListener("context-request", (event) => {
+    if (event.context === "openclaw.application" && globalThis.testApplicationContext) {
+      event.callback(globalThis.testApplicationContext);
+    }
+  });
+</script>`;
+
 function serve(site) {
   const scripts = new Map();
   const read = (file) => {
+    if (path.extname(file) === ".html") {
+      return fs.readFileSync(file, "utf8").replace("<head>", () => `<head>${ANSWER_CONTEXT}`);
+    }
     if (path.extname(file) !== ".js") {
       return fs.readFileSync(file);
     }
     let script = scripts.get(file);
     if (script === undefined) {
-      script = fs.readFileSync(file, "utf8").replace(SCHEDULER, () => SCHEDULE_AFTER_EVENT);
+      script = fs
+        .readFileSync(file, "utf8")
+        .replace(SCHEDULER, () => SCHEDULE_AFTER_EVENT)
+        .replace(CONTEXT, PUBLISH_CONTEXT);
       scripts.set(file, script);
     }
     return script;

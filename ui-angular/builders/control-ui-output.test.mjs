@@ -93,7 +93,10 @@ async function build(t, baseHref, join = keep, options = {}) {
     .readFileSync(path.join(projectRoot, "src/index.html"), "utf8")
     .replace(
       "</head>",
-      '<link rel="stylesheet" href="styles-BBBBBBBB.css" crossorigin="anonymous"></head>',
+      '<link rel="stylesheet" href="styles-BBBBBBBB.css" crossorigin="anonymous">' +
+        // joinChunks has put this one into another file.
+        '<link rel="modulepreload" href="chunk-JOINEDAW.js" crossorigin="anonymous">' +
+        '<link rel="modulepreload" href="chunk-SHAREDAA.js" crossorigin="anonymous"></head>',
     )
     .replace(
       "</body>",
@@ -185,8 +188,8 @@ test("the gateway announces what the opened page needs, and no more", async (t) 
         /rel="modulepreload"[^>]*assets\/([^"]+)"/gu,
       ),
     ].map(([, file]) => file);
-  // What main.ts loads while it connects, for every address.
-  const app = ["main.runtime-RRRRRRRR.js", "chunk-ANGULARA.js"];
+  // What main.ts needs and what it loads while it connects, for every address.
+  const app = ["chunk-SHAREDAA.js", "main.runtime-RRRRRRRR.js", "chunk-ANGULARA.js"];
   // The largest first, and neither the first load nor what loads on demand.
   assert.deepEqual(preloads("chat"), [...app, "chunk-CHATPART.js", "chat.page-DDDDDDDD.js"]);
   assert.deepEqual(preloads("new"), [...app, "new.page-GGGGGGGG.js"]);

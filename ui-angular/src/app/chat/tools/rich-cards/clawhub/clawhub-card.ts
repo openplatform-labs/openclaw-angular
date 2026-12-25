@@ -24,13 +24,7 @@ const body = lazyComponent(() => import("./clawhub-card-body").then((m) => m.Cha
  */
 @Component({
   selector: "openclaw-chat-clawhub-card.chat-clawhub-install",
-  imports: [
-    ChatClawHubCardRow,
-    ChatImportBoundary,
-    PluginOfficialBadge,
-    Spinner,
-    TranslatePipe,
-  ],
+  imports: [ChatClawHubCardRow, ChatImportBoundary, PluginOfficialBadge, Spinner, TranslatePipe],
   template: `
     <app-chat-import-boundary [source]="body" [inputs]="inputs()" [fallback]="waiting" />
     <ng-template #waiting>

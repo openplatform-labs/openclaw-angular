@@ -33,7 +33,7 @@ describe("the header", () => {
     const header = pane.features.header();
     expect(header).toMatchObject({
       title: "Garden",
-      titlePending: false,
+      titlePending: undefined,
       catalog: false,
       incognito: false,
       sessionColor: "green",
@@ -122,7 +122,7 @@ describe("the details", () => {
     const pane = await start();
     pane.host.sessionKey = CATALOG_KEY;
     expect(pane.features.details()).toBeNull();
-    expect(pane.features.header()).toMatchObject({ catalog: true, titlePending: false });
+    expect(pane.features.header()).toMatchObject({ catalog: true, titlePending: undefined });
     expect(pane.features.composer.controls()).toBeNull();
   });
 });

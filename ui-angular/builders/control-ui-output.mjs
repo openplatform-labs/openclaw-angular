@@ -139,6 +139,9 @@ const preload = (start, file) =>
     ? `<link rel="preload" as="style" crossorigin="" href="${start}${inAssets(file)}">`
     : `<link rel="modulepreload" crossorigin="" href="${start}${inAssets(file)}">`;
 
+/** Angular's own preloads name the files as they were before joinChunks. */
+const withoutPreloads = (html) => html.replace(/<link\b[^>]*\brel="modulepreload"[^>]*>/gu, "");
+
 /** The gateway keeps the one of the two lists that fits the address. The largest files come first. */
 function preloadTemplates({ start, outputs, routes, attribute }) {
   return ["chat", "new"]
@@ -247,13 +250,14 @@ export async function finishGatewayOutput({
     (html, file) => html.replaceAll(`"${start}${file}"`, `"${start}${inAssets(file)}"`),
     fs.readFileSync(htmlPath, "utf8").replaceAll(`"${start}${main}"`, `"${start}${renamedMain}"`),
   );
-  const complete = loadBesidePaint(addressed)
+  const besideMain = initial.filter((file) => file.endsWith(".js") && file !== renamedMain);
+  const complete = loadBesidePaint(withoutPreloads(addressed))
     .replaceAll(`/${THEME_BOOT}`, `/${themeAsset}`)
     .replace(/<script\b(?![^>]*\bdata-cfasync\s*=)/giu, '<script data-cfasync="false"')
     .replace(
       /<\/head>/iu,
       (end) =>
-        app.map((file) => preload(start, file)).join("") +
+        [...besideMain, ...app].map((file) => preload(start, file)).join("") +
         preloadTemplates({ start, outputs, routes, attribute }) +
         end,
     );

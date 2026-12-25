@@ -29,6 +29,18 @@ class Host {}
 })
 class OtherRow {}
 
+@Component({
+  imports: [HoverMarquee],
+  template: `
+    <div class="outer" #outer>
+      <app-hover-marquee loop [host]="outer">A long name</app-hover-marquee>
+      <app-hover-marquee stationary [host]="outer">A long author</app-hover-marquee>
+      <button>Menu</button>
+    </div>
+  `,
+})
+class Looping {}
+
 let page: Page<Host>;
 const label = () => page.get("app-hover-marquee");
 const row = () => page.get(".session-row-host");
@@ -42,6 +54,32 @@ function measure(textWidth: number, width: number): void {
   });
   label().style.whiteSpace = "nowrap";
 }
+
+it("goes there and back in a loop, while a stationary name stays", async () => {
+  const other = await renderPage(Looping);
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+    other.fixture.destroy();
+  });
+  const [loop, still] = other.get(".outer").querySelectorAll<HTMLElement>("app-hover-marquee");
+  for (const name of [loop, still]) {
+    Object.defineProperty(name, "clientWidth", { configurable: true, value: 100 });
+    Object.defineProperty(name?.querySelector(".hover-marquee__text"), "scrollWidth", {
+      configurable: true,
+      value: 150,
+    });
+    name!.style.whiteSpace = "nowrap";
+  }
+  expect(loop?.classList.contains("hover-marquee--loop")).toBe(true);
+  expect(loop?.getAttribute("dir")).toBe("auto");
+  other.get(".outer").dispatchEvent(new MouseEvent("pointerenter"));
+  vi.advanceTimersByTime(500);
+  expect(loop?.classList.contains("hover-marquee--scrolling")).toBe(true);
+  // No fade is added to the way, because the fade also moves.
+  expect(loop?.style.getPropertyValue("--hover-marquee-shift")).toBe("-50px");
+  expect(still?.classList.contains("hover-marquee--scrolling")).toBe(false);
+});
 
 describe("HoverMarquee", () => {
   beforeEach(async () => {

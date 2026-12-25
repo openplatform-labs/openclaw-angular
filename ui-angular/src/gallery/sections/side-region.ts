@@ -105,7 +105,8 @@ const BUILDER: Record<string, (layout: SidebarLayout) => SidebarLayout> = {
     const open = openSlot(layout, "detail");
     return toggleSidebarPanelExpanded(open, sidebarActivePanel(open)?.id ?? "");
   },
-  main: (layout) => promoteSidebarPanel(openSlot(openSlot(layout, "conversation"), "detail"), "detail"),
+  main: (layout) =>
+    promoteSidebarPanel(openSlot(openSlot(layout, "conversation"), "detail"), "detail"),
   launcher: (layout) => openSidebarNewTab(openSlot(layout, "detail")),
   empty: (layout) => openSlot(layout, "dashboard"),
   loading: (layout) => openSlot(layout, "workspace"),
@@ -155,14 +156,22 @@ const AVAILABLE: readonly SidebarSlotId[] = [
       </div>
     </ng-template>
     <ng-template #detail>
-      <div class="panel"><p>Four stones are loose.</p><p>North side, below the light.</p></div>
+      <div class="panel">
+        <p>Four stones are loose.</p>
+        <p>North side, below the light.</p>
+      </div>
     </ng-template>
-    <ng-template #terminal><pre class="panel">$ ls stones{{ "\\n" }}north  south</pre></ng-template>
+    <ng-template #terminal>
+      <pre class="panel">$ ls stones{{ "\\n" }}north  south</pre>
+    </ng-template>
     <ng-template #browser>
       <div class="panel" galleryPages data-sidebar-panel-host>The page of the harbour master</div>
     </ng-template>
     <ng-template #page>
-      <div class="panel"><p>What the page of the sheet shows.</p><textarea rows="2" aria-label="Note"></textarea></div>
+      <div class="panel">
+        <p>What the page of the sheet shows.</p>
+        <textarea rows="2" aria-label="Note"></textarea>
+      </div>
     </ng-template>
   `,
   styles: `
@@ -285,7 +294,8 @@ class GalleryRegion {
     openSlot: (slot) => this.update((layout) => openSlot(layout, slot)),
     reorderPanel: (id, target, place) =>
       this.update((layout) => reorderPanel(layout, id, target, place)),
-    resizePanel: (column, size) => this.update((layout) => resizeSidebarPanel(layout, column, size)),
+    resizePanel: (column, size) =>
+      this.update((layout) => resizeSidebarPanel(layout, column, size)),
     setOpen: (open) => this.update((layout) => setSidebarOpen(layout, open)),
   };
 

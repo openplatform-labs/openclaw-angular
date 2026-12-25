@@ -82,9 +82,7 @@ export class DesktopRail {
   );
   protected readonly canExpand = computed(
     () =>
-      this.shown.desktop() &&
-      !this.shown.fullscreen() &&
-      this.shown.toggleExpanded() !== undefined,
+      this.shown.desktop() && !this.shown.fullscreen() && this.shown.toggleExpanded() !== undefined,
   );
   /** In fullscreen mode a machine without sound shows no button for it. */
   protected readonly showsAudio = computed(() => {

@@ -56,7 +56,8 @@ export type BoardWidgetFrameHost = {
 export type BoardWidgetFrameOwner = ReturnType<typeof createBoardWidgetFrame>;
 
 const documentHidden = () => document.visibilityState === "hidden";
-const themeMode = () => (document.documentElement.dataset["themeMode"] === "light" ? "light" : "dark");
+const themeMode = () =>
+  document.documentElement.dataset["themeMode"] === "light" ? "light" : "dark";
 
 /**
  * Everything around the frame of one widget: its address and theme, the messages it may send, its

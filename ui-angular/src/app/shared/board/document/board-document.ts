@@ -49,12 +49,7 @@ registerEnglishCatalog(registerBoardDocumentEnglish);
   imports: [BoardView, Button, PanelLoadingSkeleton, TranslatePipe],
   template: `
     @let shown = state();
-    <main
-      #dashboard
-      class="board-document"
-      tabindex="-1"
-      [attr.aria-label]="'board.label' | t"
-    >
+    <main #dashboard class="board-document" tabindex="-1" [attr.aria-label]="'board.label' | t">
       @if (onDocumentClose(); as close) {
         <button
           appButton

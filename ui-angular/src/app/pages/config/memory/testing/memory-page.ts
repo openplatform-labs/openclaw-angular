@@ -177,8 +177,10 @@ export async function renderMemory(options: Options = {}) {
     },
   };
   const navigate = vi.fn();
-  const settingsViews: { context: ControlUiSettingsContext; snapshot: ControlUiSettingsSnapshot }[] =
-    [];
+  const settingsViews: {
+    context: ControlUiSettingsContext;
+    snapshot: ControlUiSettingsSnapshot;
+  }[] = [];
   const loadSettingsView = vi.fn(async (_placement: object, signal: AbortSignal) => {
     if (!options.packaged) {
       throw new Error("Settings presentation requires one packaged owner.");

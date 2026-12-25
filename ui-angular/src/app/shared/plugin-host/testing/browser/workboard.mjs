@@ -1,6 +1,5 @@
 // The workboard, which draws every component that the app lends to plugins. From ui-angular:
 //   OPENCLAW_UI_PLUGIN_BUNDLES=<folder> node mock/screens.mjs workboard <output> --path /usage \
-//     --component src/app/shared/plugin-host/testing/browser/native-page.ts \
 //     --script src/app/shared/plugin-host/testing/browser/workboard.mjs
 import assert from "node:assert/strict";
 import { installPlugins, isFocused, until } from "./support.mjs";

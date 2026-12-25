@@ -1,9 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import {
-  gatewayClient,
-  type RequestHandler,
-} from "../../../core/adapters/testing/gateway-fixture";
+import { gatewayClient, type RequestHandler } from "../../../core/adapters/testing/gateway-fixture";
 import {
   provideMoveToProjectDialog,
   showMoveToProjectDialog,

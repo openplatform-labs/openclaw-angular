@@ -50,7 +50,8 @@ export function createPaneHandoff(options: {
 }): PaneHandoff {
   const { element, connection, presentation } = options;
   const queuedSubmit = signal<string | null>(null);
-  const focusPending = signal(false);
+  /** Puts the focus into the composer once that is connected. */
+  const focusPending = signal<(() => void) | null>(null);
   let startDictation: StartDictation | undefined;
 
   const owned = (host: ChatPageHost, sessionKey: string): PaneState | undefined => {
@@ -172,10 +173,11 @@ export function createPaneHandoff(options: {
 
   effect(() => {
     const state = options.state();
-    if (focusPending() && state?.composer.element.current()) {
+    const focus = focusPending();
+    if (focus && state?.composer.element.current()) {
       untracked(() => {
-        focusPending.set(false);
-        state.composer.element.focus();
+        focusPending.set(null);
+        focus();
       });
     }
   });
@@ -214,23 +216,26 @@ export function createPaneHandoff(options: {
         if (!boot.focused) {
           return;
         }
-        if (!input.textarea?.isConnected) {
-          focusPending.set(true);
-          return;
-        }
-        input.focus();
-        const offset = draft.length - boot.text.length;
-        const [start, end, direction] = boot.selection;
-        void presentation.awaitDomCommit().then(() => {
-          const { textarea } = input;
-          if (textarea?.value === draft && composerInputHasFocus(textarea)) {
-            input.select(start + offset, end + offset, direction);
-            if (!saved) {
-              const scroll = readComposerEditor(textarea)?.scrollElement ?? textarea;
-              [scroll.scrollLeft, scroll.scrollTop] = boot.scroll;
+        const focus = () => {
+          input.focus();
+          const offset = draft.length - boot.text.length;
+          const [start, end, direction] = boot.selection;
+          void presentation.awaitDomCommit().then(() => {
+            const { textarea } = input;
+            if (textarea?.value === draft && composerInputHasFocus(textarea)) {
+              input.select(start + offset, end + offset, direction);
+              if (!saved) {
+                const scroll = readComposerEditor(textarea)?.scrollElement ?? textarea;
+                [scroll.scrollLeft, scroll.scrollTop] = boot.scroll;
+              }
             }
-          }
-        });
+          });
+        };
+        if (input.textarea?.isConnected) {
+          focus();
+        } else {
+          focusPending.set(focus);
+        }
       }),
   };
 }

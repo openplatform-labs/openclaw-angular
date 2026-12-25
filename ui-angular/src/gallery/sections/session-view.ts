@@ -139,7 +139,13 @@ const pullRequest = (
   additions: 1284,
   deletions: 96,
   ...(checks && {
-    checks: { state: checks, passed: 12, failed: checks === "failing" ? 3 : 0, skipped: 0, running: 1 },
+    checks: {
+      state: checks,
+      passed: 12,
+      failed: checks === "failing" ? 3 : 0,
+      skipped: 0,
+      running: 1,
+    },
   }),
 });
 const pullRequests = [

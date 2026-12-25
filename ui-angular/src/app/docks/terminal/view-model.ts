@@ -2,7 +2,11 @@ import type { IconData } from "@ui/components/icon-data-types.ts";
 import type { TerminalSessionInfo } from "@ui/components/terminal/terminal-connection.ts";
 import { registerTerminalEnglish } from "@ui/i18n/locales/en-terminal.ts";
 import { registerEnglishCatalog, t } from "@ui/lib/reactive/i18n.ts";
-import { terminalPanelHostedTabs, terminalPanelTabIcon, type TerminalHostedTab } from "./panel-tabs";
+import {
+  terminalPanelHostedTabs,
+  terminalPanelTabIcon,
+  type TerminalHostedTab,
+} from "./panel-tabs";
 import type { TerminalUploadProgress } from "./panel-upload";
 import type { TerminalPanelView } from "./terminal-panel";
 

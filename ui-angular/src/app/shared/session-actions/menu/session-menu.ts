@@ -262,7 +262,11 @@ export function createSessionMenu(
       }
       const own = ownPage();
       if (own !== null) {
-        return [backRow("compact:back"), separator("back-divider"), ...(options.pages?.[own]?.() ?? [])];
+        return [
+          backRow("compact:back"),
+          separator("back-divider"),
+          ...(options.pages?.[own]?.() ?? []),
+        ];
       }
       return page() === "root" ? root() : entries.compact(page());
     }),

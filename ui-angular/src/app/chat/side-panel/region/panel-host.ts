@@ -1,4 +1,11 @@
-import { DestroyRef, Directive, ElementRef, inject, InjectionToken, type OnInit } from "@angular/core";
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  inject,
+  InjectionToken,
+  type OnInit,
+} from "@angular/core";
 import type { SidebarPanelHost } from "@ui/pages/chat/components/chat-sidebar-panel-host.ts";
 
 export type RegisterPanelHost = (element: SidebarPanelHost) => () => void;

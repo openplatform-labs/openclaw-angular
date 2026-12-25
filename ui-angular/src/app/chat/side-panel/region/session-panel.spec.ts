@@ -82,7 +82,9 @@ it("gives the data its session, reports its changes and ends it with the panel",
       [finishedOpen]="open()"
       (toggleFinished)="open.set(!open())"
     />
-    <ng-template #row let-name><div role="listitem">{{ name }}</div></ng-template>
+    <ng-template #row let-name
+      ><div role="listitem">{{ name }}</div></ng-template
+    >
   `,
 })
 class Groups {

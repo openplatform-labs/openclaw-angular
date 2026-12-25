@@ -530,9 +530,7 @@ describe("Installing from a ClawHub card", () => {
         skillRecommendation,
         "research",
       );
-      await waitFor(() =>
-        expect(part(card, installed ? "installed" : "install")).not.toBeNull(),
-      );
+      await waitFor(() => expect(part(card, installed ? "installed" : "install")).not.toBeNull());
       expect(Boolean(part(card, "installed"))).toBe(installed);
       const official = isOfficial ?? true;
       expect(Boolean(card.querySelector(".plugin-official-badge"))).toBe(official);
@@ -639,7 +637,8 @@ describe("Signing in from a ClawHub card", () => {
         recommendation,
         "research",
       );
-      const inspections = () => request.mock.calls.filter(([method]) => method === "plugins.inspect");
+      const inspections = () =>
+        request.mock.calls.filter(([method]) => method === "plugins.inspect");
       await waitFor(() => expect(partText(card, "installed")).toContain("Installed"));
       expect(inspections()).toHaveLength(0);
 

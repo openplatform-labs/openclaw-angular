@@ -74,7 +74,12 @@ describe("showSessionGroupDefaultsDialog", () => {
     expect(state.browsing()).toBe(true);
     await vi.waitFor(() => expect(state.browser().view().entries).toHaveLength(2));
     state.browser().setDraft("/workspace/to");
-    expect(state.browser().view().entries.map(({ name }) => name)).toEqual(["tools"]);
+    expect(
+      state
+        .browser()
+        .view()
+        .entries.map(({ name }) => name),
+    ).toEqual(["tools"]);
     expect(state.browser().completeHighlighted()).toBe(true);
     expect(state.browser().draft).toBe("/workspace/tools");
     state.applyFolder(state.browser().usablePath() ?? "");
@@ -256,8 +261,6 @@ describe("showSessionGroupDefaultsDialog", () => {
     const english = state.title();
     await i18n.setLocale("de");
     await vi.waitFor(() => expect(state.title()).not.toBe(english));
-    expect(state.title()).toBe(
-      i18n.t("sessionsView.groupDefaultsTitle", { group: "Project" }),
-    );
+    expect(state.title()).toBe(i18n.t("sessionsView.groupDefaultsTitle", { group: "Project" }));
   });
 });

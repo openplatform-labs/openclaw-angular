@@ -13,7 +13,7 @@ import { iconFor, type IconName } from "../ui/icons";
   imports: [IconDirective],
   template: `
     @if (mask(); as mask) {
-      <i [style.mask-image]="mask"></i>
+      <i class="session-css-icon" [style.mask-image]="mask"></i>
       <img alt="" hidden [attr.src]="iconSvg()" (error)="failed.set(true)" />
     } @else {
       <svg [appIcon]="glyph()"></svg>

@@ -175,7 +175,9 @@ describe("FocusDocumentState", () => {
   ] as const)("says why there is no dashboard: %o", async (route, role, text) => {
     const { close, element, loaded } = render({ focusLocation: dashboard }, route);
     await loaded();
-    expect(element.querySelector(`[role="${role}"]`)?.textContent).toContain(text);
+    const sentence = element.querySelector(`[role="${role}"]`)!;
+    expect(sentence.textContent).toContain(text);
+    expect(sentence.classList.contains("failed")).toBe(role === "alert");
     const button = element.querySelector("button")!;
     expect(button.textContent?.trim()).toBe("Close dashboard");
     button.click();
@@ -209,6 +211,36 @@ describe("FocusDocumentState", () => {
       ["Research", "/focus/dashboard/main/124"],
     ]);
     expect(words(element.querySelector("li small"))).toBe("main · 123");
+  });
+
+  it("focuses the choice that the person comes back from", async () => {
+    vi.stubGlobal("navigation", {
+      updateCurrentEntry: vi.fn(),
+      currentEntry: { index: 1, key: "choices" },
+      activation: {
+        navigationType: "traverse",
+        entry: { index: -1, key: "choices", getState: () => "main/12345678b" },
+        from: { index: 2, url: `${location.origin}/ui/focus/dashboard/main/research-12345678b` },
+      },
+    });
+    const candidate = (idPrefix: string, displayName: string) => ({
+      agentId: "main",
+      idPrefix,
+      displayName,
+      href: `/focus/dashboard/main/${idPrefix}`,
+    });
+    const { element, loaded } = render({ focusLocation: dashboard }, {
+      kind: "ambiguous",
+      data: {
+        kind: "ambiguous",
+        shortId: "12345678",
+        candidates: [candidate("12345678a", "Weekly report"), candidate("12345678b", "Research")],
+        truncated: false,
+        face: "dashboard",
+      },
+    } as FocusDashboardRouteState);
+    await loaded();
+    expect(document.activeElement).toBe(element.querySelectorAll("a")[1]);
   });
 
   it("covers the terminal while it connects, and says when the gateway offers none", async () => {

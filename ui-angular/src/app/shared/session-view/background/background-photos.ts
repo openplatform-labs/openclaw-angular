@@ -29,7 +29,11 @@ export function sharePhoto(
   identity: string,
 ): BackgroundPhoto | undefined {
   const photo = loaded.get(context);
-  if (!photo?.url || photo.identity !== identity || photo.client !== context.gateway.snapshot.client) {
+  if (
+    !photo?.url ||
+    photo.identity !== identity ||
+    photo.client !== context.gateway.snapshot.client
+  ) {
     return undefined;
   }
   photo.panes++;

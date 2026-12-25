@@ -220,8 +220,7 @@ const job = (id: string, schedule: CronCompactJob["schedule"]): CronCompactJob =
   providers: [
     {
       provide: APPLICATION_CONTEXT,
-      useFactory: () =>
-        pictureOfContext(location.hash === "#people-failed" ? "failed" : "ready"),
+      useFactory: () => pictureOfContext(location.hash === "#people-failed" ? "failed" : "ready"),
     },
   ],
   template: `

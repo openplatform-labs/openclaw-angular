@@ -25,14 +25,7 @@ registerEnglishCatalog(registerBoardEnglish);
  */
 @Component({
   selector: "app-board-widget-plugin",
-  imports: [
-    BoardWidgetError,
-    Button,
-    CoreBoardWidget,
-    PluginUiDisabled,
-    PluginView,
-    TranslatePipe,
-  ],
+  imports: [BoardWidgetError, Button, CoreBoardWidget, PluginUiDisabled, PluginView, TranslatePipe],
   template: `
     @if (contribution(); as core) {
       <app-core-board-widget

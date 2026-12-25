@@ -11,8 +11,10 @@
           >
             <openclaw-participant-avatar [user]="sender(suggestion)" [label]="author(suggestion)" />
             <span class="session-suggestion__preview">
-              <b class="session-suggestion__author">{{ author(suggestion) }}</b
-              >&ngsp;<span class="session-suggestion__text">{{ suggestion.text }}</span>
+              <b class="session-suggestion__author">{{ author(suggestion) }}</b>&ngsp;<span
+                class="session-suggestion__text"
+                >{{ suggestion.text }}</span
+              >
             </span>
           </summary>
           <div class="session-suggestion__body">{{ suggestion.text }}</div>

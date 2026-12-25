@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { resolveControlUiAuthToken } from "@ui/app/control-ui-auth.ts";
 import { isBrowserPanelAvailable } from "@ui/app/panel-availability.ts";
-import { type BrowserTabTarget, readBrowserTabTarget } from "@ui/components/browser/browser-target.ts";
+import {
+  type BrowserTabTarget,
+  readBrowserTabTarget,
+} from "@ui/components/browser/browser-target.ts";
 import { GatewayService } from "../../core/gateway/gateway.service";
 import { TranslatePipe } from "../../core/i18n/translate.pipe";
 import { APPLICATION_CONTEXT } from "../../core/runtime/application-context.token";

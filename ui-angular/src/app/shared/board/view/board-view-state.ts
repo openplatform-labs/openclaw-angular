@@ -74,10 +74,13 @@ export function createBoardViewState(options: {
 
   const tabs = computed(() => orderedBoardTabs(props().snapshot?.tabs ?? []));
   const activeTab = computed(() => resolveBoardTab(tabs(), props().activeTabId));
-  const edits = computed(() => {
-    const { commandGeometry, reportPlacements } = presentation();
-    return { commandGeometry, reportPlacements };
-  }, { equal: sameEdits });
+  const edits = computed(
+    () => {
+      const { commandGeometry, reportPlacements } = presentation();
+      return { commandGeometry, reportPlacements };
+    },
+    { equal: sameEdits },
+  );
   const commandLayout = computed(() => {
     const { commandGeometry, reportPlacements } = edits();
     if (!commandGeometry && !reportPlacements) {
@@ -257,7 +260,8 @@ export function createBoardViewState(options: {
         {
           sizeW,
           sizeH,
-          heightMode: source === "preset" && isPluginPage([{ ...widget, sizeW }]) ? "auto" : "fixed",
+          heightMode:
+            source === "preset" && isPluginPage([{ ...widget, sizeW }]) ? "auto" : "fixed",
         },
         source === "preset",
       ),
@@ -417,9 +421,7 @@ export function createBoardViewState(options: {
     ) {
       const tabId =
         tabTarget?.closest("openclaw-board-view") === host ? tabTarget.dataset["boardTabId"] : "";
-      return tabId &&
-        tabId !== activeTab()?.tabId &&
-        tabs().some((tab) => tab.tabId === tabId)
+      return tabId && tabId !== activeTab()?.tabId && tabs().some((tab) => tab.tabId === tabId)
         ? { hoverTabId: tabId, items: gesture.items }
         : undefined;
     }

@@ -33,10 +33,7 @@
       >
         <ng-template appPopoverBody>
           @if (state.browsing()) {
-            <openclaw-place-browser
-              [model]="browser"
-              [placeholder]="'newSession.gateway' | t"
-            />
+            <openclaw-place-browser [model]="browser" [placeholder]="'newSession.gateway' | t" />
           } @else {
             <div class="session-group-defaults__folder-root">
               <button
@@ -94,9 +91,7 @@
             [appMenuTrigger]="environmentMenu"
             [disabled]="state.saving()"
             [attr.data-value]="environment.value"
-            [attr.aria-label]="
-              ('sessionsView.groupDefaultsMode' | t) + ': ' + environment.label
-            "
+            [attr.aria-label]="('sessionsView.groupDefaultsMode' | t) + ': ' + environment.label"
           >
             <svg [appIcon]="icons[environment.icon]"></svg>
             <span class="session-group-defaults__copy">
@@ -131,21 +126,13 @@
   </div>
   <openclaw-modal-actions class="oc-dialog__footer">
     @if (state.canRetry()) {
-      <cds-button
-        kind="tertiary"
-        size="md"
-        [disabled]="state.saving()"
-        (click)="state.inspect()"
-        >{{ "common.retry" | t }}</cds-button
-      >
+      <cds-button kind="tertiary" size="md" [disabled]="state.saving()" (click)="state.inspect()">{{
+        "common.retry" | t
+      }}</cds-button>
     }
-    <cds-button
-      kind="secondary"
-      size="md"
-      [disabled]="state.saving()"
-      (click)="state.cancel()"
-      >{{ "common.cancel" | t }}</cds-button
-    >
+    <cds-button kind="secondary" size="md" [disabled]="state.saving()" (click)="state.cancel()">{{
+      "common.cancel" | t
+    }}</cds-button>
     <cds-button size="md" [disabled]="!state.canSave()" (click)="state.save()">{{
       "common.save" | t
     }}</cds-button>

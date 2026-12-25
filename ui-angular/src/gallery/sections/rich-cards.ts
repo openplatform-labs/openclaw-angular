@@ -48,6 +48,10 @@ import { createCardsContext } from "../../app/shared/cards/testing/cards-context
 import { ToastHost } from "../../app/shared/dialogs/toast-host";
 import { Menu } from "../../app/shared/floating/menu";
 import { MenuTrigger } from "../../app/shared/floating/menu-trigger.directive";
+import { createFakeViewOwner, loadedView } from "../../app/shared/mcp-app/testing/fake-view-owner";
+import { McpAppView } from "../../app/shared/mcp-app/view/mcp-app-view";
+import { MCP_APP_VIEW } from "../../app/shared/mcp-app/view/mcp-app-view.token";
+import { MCP_APP_VIEW_OWNER } from "../../app/shared/mcp-app/view/mcp-app-view-owner";
 import { Button } from "../../app/shared/ui/button";
 import { GalleryState } from "../gallery-state";
 
@@ -170,7 +174,10 @@ const pluginAnswers = (card: ClawHubRecommendation, entry: Entry): Answer => {
   };
 };
 
-const failed = (error: unknown): Answer => () => Promise.reject(error);
+const failed =
+  (error: unknown): Answer =>
+  () =>
+    Promise.reject(error);
 const installError = new GatewayRequestError({
   code: "UNAVAILABLE",
   message: "The package could not be read.",
@@ -311,7 +318,9 @@ function run(): AgentRunFrameRenderItem {
   template: `
     <openclaw-toast-host />
     <ng-template #entry let-item>
-      <div class="chat-bubble"><div class="chat-text">{{ $any(item.message).content }}</div></div>
+      <div class="chat-bubble">
+        <div class="chat-text">{{ $any(item.message).content }}</div>
+      </div>
     </ng-template>
     <ng-template #actions><button appButton kind="ghost" type="button">Reply</button></ng-template>
 
@@ -329,7 +338,9 @@ function run(): AgentRunFrameRenderItem {
       </gallery-state>
     }
 
-    <gallery-state label="Messages of another session: from an agent, from an automation closed and open">
+    <gallery-state
+      label="Messages of another session: from an agent, from an automation closed and open"
+    >
       <div class="stack">
         @for (group of sessionGroups; track group.key) {
           <ng-container
@@ -396,9 +407,13 @@ export default class RichCardsSection {
       label: "ClawHub: loading, official, community, unavailable, without permission",
       parts: [
         this.card(plugin("loading", "Loading"), forever),
-        this.card(plugin("artwork", "With a picture", { iconUrl: "https://example.invalid/a.svg" }), undefined, {
-          installed: true,
-        }),
+        this.card(
+          plugin("artwork", "With a picture", { iconUrl: "https://example.invalid/a.svg" }),
+          undefined,
+          {
+            installed: true,
+          },
+        ),
         this.card(CALENDAR),
         this.card(plugin("community", LONG, { official: false }), undefined, { official: false }),
         this.card(plugin("closed", "Closed"), undefined, { action: "unavailable" }),
@@ -409,7 +424,10 @@ export default class RichCardsSection {
       label: "ClawHub: installed, disabled, sign-in, signed in, preview, status unavailable",
       parts: [
         this.card(plugin("installed", "Installed"), undefined, { installed: true }),
-        this.card(plugin("disabled", "Disabled"), undefined, { installed: true, state: "disabled" }),
+        this.card(plugin("disabled", "Disabled"), undefined, {
+          installed: true,
+          state: "disabled",
+        }),
         this.card(plugin("account", "Needs an account"), undefined, {
           installed: true,
           account: "requires-authorization",
@@ -418,7 +436,10 @@ export default class RichCardsSection {
           installed: true,
           account: "authorized",
         }),
-        this.card(plugin("preview", "Welcome", { loadOn: "interaction", installed: true }), forever),
+        this.card(
+          plugin("preview", "Welcome", { loadOn: "interaction", installed: true }),
+          forever,
+        ),
         this.card(plugin("unread", "Unreadable"), failed(new Error("The catalog does not answer"))),
       ],
     },
@@ -535,14 +556,24 @@ export default class RichCardsSection {
     {
       label: "A skill was learned: with Undo, for a reader, long",
       parts: [
-        this.skills(["operator.admin"], [
-          { name: "deploy-staging", action: "updated", summary: "tightened the rollback step" },
-          { name: "release-notes", action: "created" },
-        ]),
+        this.skills(
+          ["operator.admin"],
+          [
+            { name: "deploy-staging", action: "updated", summary: "tightened the rollback step" },
+            { name: "release-notes", action: "created" },
+          ],
+        ),
         this.skills(["operator.read"], [{ name: "release-notes", action: "created" }]),
-        this.skills(["operator.admin"], [
-          { name: "a-skill-with-a-rather-long-name-that-has-to-wrap", action: "updated", summary: LONG },
-        ]),
+        this.skills(
+          ["operator.admin"],
+          [
+            {
+              name: "a-skill-with-a-rather-long-name-that-has-to-wrap",
+              action: "updated",
+              summary: LONG,
+            },
+          ],
+        ),
       ],
     },
     {
@@ -700,7 +731,14 @@ export default class RichCardsSection {
           ...options,
         },
       },
-      injector: this.app(application(widgetAnswers, ["canvas.document.view"])),
+      injector: this.with([
+        {
+          provide: APPLICATION_CONTEXT,
+          useValue: application(widgetAnswers, ["canvas.document.view"]).context,
+        },
+        { provide: MCP_APP_VIEW, useValue: loadedView(McpAppView) },
+        { provide: MCP_APP_VIEW_OWNER, useValue: createFakeViewOwner().create },
+      ]),
     };
   }
 }

@@ -50,6 +50,8 @@ async function until(
 }
 
 test("agents", async () => {
+  const placed = await ask("agents.list", { includeSessionPlacement: true });
+  assert.deepEqual(placed.sessionPlacement, {}, "new sessions wait for this policy");
   const before = await ask("agents.list");
   await ask("agents.create", { name: "Night Owl", emoji: "🦉", model: "openai/gpt-5.5" });
   assert.notDeepEqual(await ask("agents.list"), before);

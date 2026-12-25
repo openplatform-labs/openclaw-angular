@@ -12,10 +12,7 @@ import { ToolPreview } from "../widgets/tool-preview";
 import type { WidgetCardOptions } from "../widgets/widget-card-types";
 import { type MountedView, mountView } from "./mount-view";
 
-export type CanvasUrlPreview = Extract<
-  ToolPreviewModel,
-  { kind: "canvas"; render: "url" }
->;
+export type CanvasUrlPreview = Extract<ToolPreviewModel, { kind: "canvas"; render: "url" }>;
 
 export const canvasPreview = {
   kind: "canvas",

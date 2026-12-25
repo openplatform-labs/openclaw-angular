@@ -45,8 +45,7 @@ export function createSessionRuntime(
     let reading = false;
     let unavailable = false;
 
-    const publish = () =>
-      state.set({ row: observation?.row ?? undefined, reading, unavailable });
+    const publish = () => state.set({ row: observation?.row ?? undefined, reading, unavailable });
     const isCurrent = (observed: SessionRowObservation | undefined) =>
       alive && isShown() && observation === observed && observed?.isCurrent() === true;
 

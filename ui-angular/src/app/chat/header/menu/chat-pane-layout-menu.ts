@@ -75,8 +75,7 @@ export function runQuickAction(action: ChatQuickAction | undefined, menu: Menu):
           #menu
           placement="bottom-end"
           [panelClass]="
-            'chat-panel-layout-menu' +
-            (props().mobile ? ' chat-panel-layout-menu--mobile' : '')
+            'chat-panel-layout-menu' + (props().mobile ? ' chat-panel-layout-menu--mobile' : '')
           "
           [label]="label()"
           [items]="items"
@@ -270,10 +269,7 @@ function chatQuickActionText(action: ChatQuickAction): ComponentContent {
   };
 }
 
-const panelIn = (
-  layout: SidebarLayout,
-  slot: SidebarPanel["slot"],
-): SidebarPanel | undefined =>
+const panelIn = (layout: SidebarLayout, slot: SidebarPanel["slot"]): SidebarPanel | undefined =>
   layout.columns.flatMap((column) => column.panels).find((panel) => panel.slot === slot);
 
 function dashboardActions(
@@ -333,7 +329,9 @@ function dashboardActions(
 /** The rows of the board for its widget, with the sizes side by side and the tabs in a submenu. */
 function widgetEntries(page: BoardWidgetPageMenu): readonly MenuEntry[] {
   const { sizeH, sizeW } = page.widget;
-  const size = Object.entries(BOARD_SIZE_PRESETS).find(([, { h, w }]) => w === sizeW && h === sizeH);
+  const size = Object.entries(BOARD_SIZE_PRESETS).find(
+    ([, { h, w }]) => w === sizeW && h === sizeH,
+  );
   const entries = boardWidgetMenuEntries({ ...page, disabled: false });
   const having = (test: (id: string) => boolean) => entries.filter((entry) => test(entry.id));
   const tabs = having((id) => id.startsWith("move:"));

@@ -106,9 +106,7 @@ describe("the row menu of the sessions page", () => {
     await Promise.resolve();
     expect(props()).toBeNull();
     await vi.waitFor(() =>
-      expect(patches).toEqual([
-        expect.objectContaining({ key: "agent:main:notes", unread: true }),
-      ]),
+      expect(patches).toEqual([expect.objectContaining({ key: "agent:main:notes", unread: true })]),
     );
     open.onAction({ kind: "snooze", snoozedUntil: Date.now() + 60_000 });
     open.onAction({ kind: "wake" });

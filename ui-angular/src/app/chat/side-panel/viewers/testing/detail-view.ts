@@ -74,8 +74,8 @@ export function mountDetailView(
     },
     /** The rows of the menu that is open. */
     menuItem(label: string): HTMLElement {
-      const item = [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')].find(
-        (row) => row.textContent?.trim().startsWith(label),
+      const item = [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')].find((row) =>
+        row.textContent?.trim().startsWith(label),
       );
       if (!item) {
         throw new Error(`No menu item "${label}"`);

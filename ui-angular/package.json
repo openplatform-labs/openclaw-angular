@@ -10,8 +10,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "pretest": "pnpm prepare:ui",
-    "test": "ng test",
-    "test:source": "pnpm run test:source:chat && pnpm run test:source:send && pnpm run test:source:composer && pnpm run test:source:pane && pnpm run test:source:route && pnpm run test:source:sidebar && pnpm run test:source:actions && pnpm run test:source:links && pnpm run test:source:terminal && pnpm run test:source:desktop && pnpm run test:source:new-session && pnpm run test:source:templates && pnpm run test:source:template-creator && pnpm run test:source:custodian && pnpm run test:source:access && pnpm run test:source:activity && pnpm run test:source:talk && pnpm run test:source:start && pnpm run test:source:browser && pnpm run test:source:native && pnpm run test:source:openclaw-id && pnpm run test:source:mcp-app",
+    "test": "node --max-old-space-size=6144 node_modules/@angular/cli/bin/ng.js test",
+    "test:source": "pnpm run test:source:chat && pnpm run test:source:send && pnpm run test:source:composer && pnpm run test:source:pane && pnpm run test:source:route && pnpm run test:source:sidebar && pnpm run test:source:actions && pnpm run test:source:links && pnpm run test:source:terminal && pnpm run test:source:desktop && pnpm run test:source:new-session && pnpm run test:source:templates && pnpm run test:source:template-creator && pnpm run test:source:custodian && pnpm run test:source:access && pnpm run test:source:activity && pnpm run test:source:talk && pnpm run test:source:start && pnpm run test:source:browser && pnpm run test:source:assistant && pnpm run test:source:native && pnpm run test:source:openclaw-id && pnpm run test:source:mcp-app && pnpm run test:source:board && pnpm run test:source:plugin-host",
     "test:source:chat": "vitest run --config src/app/pages/chat/testing/source-tests.config.mjs",
     "test:source:send": "vitest run --config src/app/pages/chat/send-engine/testing/source-tests.config.mjs",
     "test:source:composer": "vitest run --config src/app/pages/chat/composer-state/testing/source-tests.config.mjs",
@@ -31,12 +31,15 @@
     "test:source:talk": "vitest run --config src/app/chat/voice/session/testing/source-tests.config.mjs",
     "test:source:start": "vitest run --config src/app/core/bootstrap/testing/source-tests.config.mjs",
     "test:source:browser": "vitest run --config src/app/docks/browser/testing/source-tests.config.mjs",
+    "test:source:assistant": "vitest run --config src/app/docks/assistant/testing/source-tests.config.mjs",
     "test:source:native": "vitest run --config src/app/shell/native/testing/source-tests.config.mjs",
     "test:source:openclaw-id": "vitest run --config src/app/features/openclaw-id/account/testing/source-tests.config.mjs",
     "test:source:mcp-app": "vitest run --config src/app/shared/mcp-app/testing/source-tests.config.mjs",
+    "test:source:board": "vitest run --config src/app/shared/board/testing/source-tests.config.mjs",
+    "test:source:plugin-host": "vitest run --config src/app/shared/plugin-host/testing/source-tests.config.mjs",
     "test:build": "node --test \"builders/*.test.mjs\" \"scripts/**/*.test.mjs\" \"src/**/*.test.mjs\"",
     "check:imports": "node scripts/check-imports.mjs",
-    "check:types": "pnpm prepare:ui && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit && ngc -p src/gallery/tsconfig.json --noEmit"
+    "check:types": "pnpm prepare:ui && ngc -p tsconfig.app.json --noEmit && node --max-old-space-size=6144 node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.spec.json --noEmit && ngc -p src/gallery/tsconfig.json --noEmit"
   },
   "private": true,
   "dependencies": {

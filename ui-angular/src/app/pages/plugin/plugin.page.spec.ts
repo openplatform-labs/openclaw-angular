@@ -34,6 +34,7 @@ function mount(options: {
   const listeners = new Set<() => void>();
   const plugins = {
     errors: options.errors ?? [],
+    registrations: () => [],
     isLoading: (pluginId: string) => loading.has(pluginId),
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -48,9 +49,10 @@ function mount(options: {
       { provide: CONTROL_UI_BASE_PATH, useValue: "" },
       {
         provide: APPLICATION_CONTEXT,
-        // SAFETY: the page and the host of the Logbook read nothing else of the context.
+        // SAFETY: the page and the host of the Logbook read nothing else of the context here.
         useValue: {
           basePath: "",
+          config: { current: { embedSandboxMode: "scripts" } },
           gateway: gateway.gateway,
           plugins,
           router,
@@ -86,14 +88,12 @@ function mount(options: {
   };
 }
 
-it("names the tab, and says that this version cannot show it", () => {
+it("shows the web page of the tab", () => {
   const page = mount({ search: "?plugin=notes&id=board" });
-  expect(page.heading()).toBe("Notes");
-  expect(page.text()).toContain("does not include Notes");
-  expect([...page.host.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
-    "/plugins",
-    "/chat",
-  ]);
+  const frame = page.host.querySelector("iframe");
+  expect(frame?.getAttribute("src")).toBe("/plugins/notes/board");
+  expect(frame?.title).toBe("Notes");
+  expect(page.heading()).toBeUndefined();
 });
 
 it("shows the Logbook, which needs no plugin host, and leaves it for another tab", () => {
@@ -102,7 +102,7 @@ it("shows the Logbook, which needs no plugin host, and leaves it for another tab
   expect(page.heading()).toBeUndefined();
   page.go("?plugin=notes&id=board");
   expect(page.host.querySelector("app-logbook-host")).toBeNull();
-  expect(page.heading()).toBe("Notes");
+  expect(page.host.querySelector("iframe")).not.toBeNull();
 });
 
 it("waits for the gateway before it says that there is no such tab", () => {
@@ -116,6 +116,10 @@ it("waits for the gateway before it says that there is no such tab", () => {
   expect(page.heading()).toBe("Plugin");
   expect(page.text()).toMatch(/^Plugin panel unavailable/u);
   expect(page.text()).toContain("is not active on the connected gateway");
+  expect([...page.host.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
+    "/plugins",
+    "/chat",
+  ]);
 });
 
 it("shows why the view of the plugin did not load", () => {

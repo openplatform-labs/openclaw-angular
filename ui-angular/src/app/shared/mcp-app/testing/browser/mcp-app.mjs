@@ -21,7 +21,11 @@ const { origin: SANDBOX, view: payload, friendlyApp } = await startSandbox();
 const DISCOVER = ["mcp.app.discover", "mcp.app.launch", "mcp.app.mention"];
 const equals = (expected) => (value) => JSON.stringify(value) === JSON.stringify(expected);
 const text = (app, id) => app.locator(id).textContent();
-const json = async (app, id) => JSON.parse((await text(app, id)) || "null");
+/** What the app wrote, or undefined while it still says "pending". */
+const json = async (app, id) => {
+  const value = await text(app, id);
+  return /^[[{]/u.test(value) ? JSON.parse(value) : undefined;
+};
 /** The view while it neither moves nor grows. A click on a frame that still moves is lost. */
 const settled = async (view) => {
   let last;
@@ -90,8 +94,11 @@ const checks = {
         else host.style.removeProperty("--board-surface");
         return getComputedStyle(frame).backgroundColor;
       }, surface);
-    assert.equal(await background("rgb(12, 34, 56)"), "rgb(12, 34, 56)");
-    assert.equal(await background(), "rgba(0, 0, 0, 0)");
+    // Forced colours have the last word on every background.
+    if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) {
+      assert.equal(await background("rgb(12, 34, 56)"), "rgb(12, 34, 56)");
+      assert.equal(await background(), "rgba(0, 0, 0, 0)");
+    }
     await view.scrollIntoViewIfNeeded();
     await shot("running");
     // The raw result stays reachable from the menu of the card.
@@ -491,8 +498,23 @@ const checks = {
 
     await page.getByRole("button", { name: "Add attachment", exact: true }).click();
     await page.locator('[data-value="open-resources"]').click();
-    await page.getByRole("menuitem", { name: "Dispatch reference" }).waitFor();
+    const resource = page.getByRole("menuitem", { name: "Dispatch reference" });
+    await resource.waitFor();
     await shot("resources");
+    // From ui/src/e2e/mcp-app-resources.e2e.test.ts, whose build this app does not have.
+    const search = page.getByRole("searchbox", { name: "Search" });
+    await search.fill("dispatch");
+    await until(
+      "the search",
+      () => chat.sent("mcp.app.mention").at(-1)?.params.query ?? null,
+      equals("dispatch"),
+    );
+    await resource.press("Enter");
+    const chip = chat.pane.getByText("Dispatch reference.txt", { exact: true });
+    await chip.waitFor();
+    await until("a closed menu", () => search.count(), equals(0));
+    await chat.pane.getByRole("button", { name: "Remove Dispatch reference.txt" }).click();
+    await chip.waitFor({ state: "detached" });
   },
 
   async "keeps a hostile app in its sandbox"(tools) {
@@ -659,6 +681,77 @@ const checks = {
       .frameLocator("iframe")
       .locator("#state", { hasText: "ready" })
       .waitFor();
+  },
+
+  // From ui/src/components/mcp-app-view.test.ts, which draws the page of ui/src.
+  // The last one: the conversation keeps the panel that it opens.
+  async "runs the app of a link on the Apps page, and forgets what it added"(tools) {
+    const { page, context, gateway, shot } = tools;
+    await advertise(context, DISCOVER);
+    const entry = {
+      title: "Library",
+      toolName: "library",
+      resourceUri: "ui://parts/library",
+      entrypoint: { type: "global" },
+    };
+    let state = null;
+    for (const [method, answer] of Object.entries({
+      "mcp.app.discover": () => ({
+        result: {
+          servers: [{ serverName: "parts", label: "Parts library", entrypoints: [entry] }],
+        },
+      }),
+      "mcp.app.launch": () => ({ result: { viewId: "view-library" } }),
+      "mcp.app.view": () => ({ result: payload(friendlyApp) }),
+      "mcp.app.updateModelContext": ({ content }) => {
+        state = { updateId: `update-${content.length}`, content };
+        return { result: { _meta: { "openai/modelContext": { updateId: state.updateId } } } };
+      },
+      "mcp.app.modelContext": () => ({ result: { state } }),
+      "mcp.app.callTool": appTools,
+    }))
+      gateway.answer(method, answer);
+    await tools.open("/apps?server=parts&tool=library");
+    // The conversation itself can have an app too.
+    const panel = page.locator(".mcp-app-conversation openclaw-mcp-app-panel mcp-app-view");
+    const app = appIn(page, panel);
+    await app.ready();
+    const frame = await app.inner();
+    const items = page.locator(".mcp-app-conversation .mcp-app-context__item");
+    const content = ["Hex bolt", "Washer", "Nut"].map((title) => ({
+      type: "text",
+      text: title,
+      _meta: { "openai/title": title },
+    }));
+    for (const count of [2, 3]) {
+      await frame.evaluate(
+        (next) => proofApp.updateModelContext({ content: next }),
+        content.slice(0, count),
+      );
+      await until(`${count} items`, () => items.count(), equals(count));
+    }
+    await shot("apps-page");
+    const { updateId } = state;
+    state = null;
+    gateway.emit("mcp.app.hostContextChanged", {
+      viewId: "view-library",
+      modelContext: null,
+      updateId,
+    });
+    await until("no items", () => items.count(), equals(0));
+    // The app ends with the page.
+    await page.evaluate(() => {
+      history.pushState(null, "", "/usage");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await until("the end", () => page.locator("mcp-app-view iframe").count(), equals(0));
+    const calls = gateway.requests.filter(({ params }) => params?.viewId === "view-library");
+    assert.deepEqual(
+      calls
+        .filter(({ method }) => method === "mcp.app.callTool")
+        .map(({ params }) => params.toolName),
+      ["cleanup_save"],
+    );
   },
 };
 

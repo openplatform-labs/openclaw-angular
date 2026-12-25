@@ -119,8 +119,7 @@
 </ng-template>
 <ng-template #windowButtons>
   @if (canExpand()) {
-    @let expandLabel =
-      (shown.expanded() ? "desktop.collapsePanel" : "desktop.expandPanel") | t;
+    @let expandLabel = (shown.expanded() ? "desktop.collapsePanel" : "desktop.expandPanel") | t;
     <button
       type="button"
       class="desktop-toolbar-action"

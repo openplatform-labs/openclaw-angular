@@ -31,14 +31,19 @@ function activate(host) {
     placement: "session-header",
     mount: (container) => container.append(element("output", "Fixture accessory")),
   });
-  for (const placement of ["header", "composer", "message"]) {
+  const actions = [
+    { id: "header", placement: "header" },
+    { id: "composer", placement: "composer" },
+    { id: "toolbar", placement: "composer", icon: "plug" },
+    { id: "message", placement: "message" },
+  ];
+  for (const action of actions) {
     ui.registerAction({
-      id: placement,
-      label: `Fixture ${placement} action`,
-      placement,
+      ...action,
+      label: `Fixture ${action.id} action`,
       run: ({ messageId, composer }) => {
-        proof.runs.push({ placement, messageId: messageId ?? null });
-        composer?.setDraft("Written by the plugin");
+        proof.runs.push({ id: action.id, messageId: messageId ?? null });
+        composer?.setDraft(`Written by ${action.id}`);
       },
     });
   }
@@ -93,6 +98,7 @@ const PLUGIN = {
   name: "UI fixture",
   script: `export default { id: "ui-fixture", activate: ${activate} };`,
 };
+const BUILT_IN = "Built-in view";
 const MANAGER = "/settings/plugins?tab=advanced";
 
 const goTo = (page, address) =>
@@ -107,7 +113,7 @@ async function choose(page, part, name) {
   const manager = page.locator("openclaw-plugin-manager");
   const select = manager.getByRole("combobox", { name: part, exact: true });
   await select.waitFor();
-  await select.selectOption({ label: name });
+  await select.selectOption({ label: name === BUILT_IN ? name : `${name} (${PLUGIN.pluginId})` });
 }
 
 const checks = {
@@ -118,41 +124,58 @@ const checks = {
       message(2, "assistant", "Here is the answer."),
     ]);
     await pane.getByText("Fixture accessory").waitFor();
-    const run = async (placement, action) => {
-      await action();
+    const run = async (id, start) => {
+      await start();
       await until(
-        `the ${placement} action`,
-        () => page.evaluate(() => globalThis.pluginProof.runs.at(-1)?.placement),
-        (value) => value === placement,
+        `the ${id} action`,
+        () => page.evaluate(() => globalThis.pluginProof.runs.at(-1)?.id),
+        (value) => value === id,
       );
     };
-    const named = (placement) =>
-      page.getByRole("button", { name: `Fixture ${placement} action` }).filter({ visible: true });
+    const named = (id) =>
+      page
+        .getByRole("button", { name: `Fixture ${id} action` })
+        .filter({ visible: true })
+        .first();
+    const written = (id) =>
+      until(
+        "the draft of the plugin",
+        () => field.inputValue(),
+        (text) => text === `Written by ${id}`,
+      );
     await shot("surfaces-chat");
-    await run("header", () => named("header").first().click());
+    await run("header", () => named("header").click());
     await run("message", async () => {
       await pane.locator(".chat-bubble").last().hover();
-      await named("message").first().click();
+      await named("message").click();
     });
     assert.ok(await page.evaluate(() => globalThis.pluginProof.runs.at(-1).messageId));
-    await run("composer", async () => {
-      if (phone) {
-        await pane.locator(".agent-chat__composer-shell button").first().click();
-        const item = page.getByRole("menuitem", { name: "Fixture composer action" });
-        await item.waitFor();
-        await shot("surfaces-composer-menu");
-        await item.click();
-      } else {
-        await named("composer").first().click();
+    await run("composer", () => named("composer").click());
+    await written("composer");
+    await run("toolbar", async () => {
+      if (!phone) {
+        await named("toolbar").click();
+        return;
       }
+      await pane
+        .locator(".agent-chat__composer-shell")
+        .getByRole("button", { name: /add|attach|more/iu })
+        .first()
+        .click();
+      await page.getByText("UI fixture", { exact: true }).filter({ visible: true }).first().click();
+      const item = page.getByText("Fixture toolbar action").filter({ visible: true }).first();
+      await item.waitFor();
+      await shot("surfaces-composer-menu");
+      await item.click();
     });
-    assert.equal(await field.inputValue(), "Written by the plugin");
+    await written("toolbar");
     await field.fill("");
   },
 
   async "draws the composer"(tools) {
     const { page, openChat, shot } = tools;
-    const { pane, field, sent } = await openChat();
+    const { pane, sent } = await openChat();
+    const field = pane.locator(".agent-chat__composer-combobox textarea");
     await field.fill("Kept by the app");
     await choose(page, "Composer", "Fixture composer");
     await shot("surfaces-manager");
@@ -160,7 +183,7 @@ const checks = {
     const own = pane.getByLabel("Fixture draft");
     await own.waitFor();
     assert.equal(await own.inputValue(), "Kept by the app");
-    assert.equal(await field.isVisible(), false);
+    assert.equal(await field.count(), 0);
     await shot("surfaces-composer");
     await own.fill("Sent by the plugin");
     await pane.getByRole("button", { name: "Fixture send" }).click();
@@ -170,7 +193,7 @@ const checks = {
       (list) => list.length === 1,
     );
     assert.equal(request.params.message, "Sent by the plugin");
-    await choose(page, "Composer", "Built-in");
+    await choose(page, "Composer", BUILT_IN);
     await goTo(page, ADDRESS);
     await field.waitFor();
     assert.equal(await own.count(), 0);
@@ -185,7 +208,7 @@ const checks = {
     await alert.waitFor();
     await pane.locator(".chat-bubble").first().waitFor();
     await shot("surfaces-failed");
-    await choose(page, "Chat", "Built-in");
+    await choose(page, "Chat", BUILT_IN);
     await goTo(page, ADDRESS);
     await until(
       "no error",
@@ -201,10 +224,11 @@ const checks = {
     await goTo(page, ADDRESS);
     await field.waitFor();
     await choose(page, "Workspace", "Fixture workspace");
+    await goTo(page, ADDRESS);
     await page.getByRole("heading", { name: "Fixture workspace" }).waitFor();
     await shot("surfaces-workspace");
     await page.getByRole("button", { name: "Show the built-in workspace" }).click();
-    await page.locator("openclaw-plugin-manager").waitFor();
+    await field.waitFor();
   },
 
   async "adds a page to the sidebar"(tools) {

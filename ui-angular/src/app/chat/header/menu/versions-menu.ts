@@ -12,7 +12,10 @@ import { TranslatePipe } from "../../../core/i18n/translate.pipe";
 import { IconDirective } from "../../../shared/carbon/icon.directive";
 import type { MenuEntry } from "../../../shared/floating/menu-types";
 import { iconFor } from "../../../shared/ui/icons";
-import { type ChatSessionVersionsMobileProps, versionSummary } from "./chat-session-versions-mobile";
+import {
+  type ChatSessionVersionsMobileProps,
+  versionSummary,
+} from "./chat-session-versions-mobile";
 
 registerEnglishCatalog(registerChatSessionEnglish);
 

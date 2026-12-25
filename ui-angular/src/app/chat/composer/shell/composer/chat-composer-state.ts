@@ -1,4 +1,11 @@
-import { computed, effect, signal, untracked, type Signal, type WritableSignal } from "@angular/core";
+import {
+  computed,
+  effect,
+  signal,
+  untracked,
+  type Signal,
+  type WritableSignal,
+} from "@angular/core";
 import { registerChatComposerEnglish } from "@ui/i18n/locales/en-chat-composer.ts";
 import { registerEnglishCatalog, t } from "@ui/lib/reactive/i18n.ts";
 import { hasTerminalRunStatus } from "@ui/pages/chat/chat-run-working.ts";

@@ -54,14 +54,7 @@ let instances = 0;
  */
 @Component({
   selector: "app-chat-session-versions-mobile",
-  imports: [
-    Button,
-    IconDirective,
-    PanelEmptyState,
-    PanelLoadingSkeleton,
-    RadioMark,
-    TranslatePipe,
-  ],
+  imports: [Button, IconDirective, PanelEmptyState, PanelLoadingSkeleton, RadioMark, TranslatePipe],
   template: `
     <section
       class="chat-session-versions-mobile"

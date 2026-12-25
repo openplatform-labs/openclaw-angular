@@ -54,10 +54,7 @@ export function visibilityIcon(visibility: SessionVisibility, external = false):
   selector: "app-chat-session-sharing-mode-icon",
   imports: [IconDirective],
   template: `
-    <svg
-      [appIcon]="icon()"
-      [class.chat-pane__sharing-draft-glyph]="visibility() === 'draft'"
-    ></svg>
+    <svg [appIcon]="icon()" [class.chat-pane__sharing-draft-glyph]="visibility() === 'draft'"></svg>
   `,
   styles: `
     .chat-pane__sharing-draft-glyph {

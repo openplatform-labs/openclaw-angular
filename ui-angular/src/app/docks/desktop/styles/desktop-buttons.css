@@ -107,9 +107,9 @@ openclaw-desktop-panel {
 
   @media (forced-colors: active) {
     :is(.desktop-app-button, .desktop-toolbar-action, .desktop-touch-action):is(
-        :disabled,
-        [aria-disabled="true"]
-      ) {
+      :disabled,
+      [aria-disabled="true"]
+    ) {
       color: GrayText;
     }
 

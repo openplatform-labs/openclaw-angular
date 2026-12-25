@@ -25,11 +25,11 @@
 }
 
 :is(
-    .sidebar-file-view__document,
-    .sidebar-file-view__canvas,
-    .file-view,
-    .sidebar-file-view .chat-html-preview
-  )[hidden] {
+  .sidebar-file-view__document,
+  .sidebar-file-view__canvas,
+  .file-view,
+  .sidebar-file-view .chat-html-preview
+)[hidden] {
   display: none;
 }
 

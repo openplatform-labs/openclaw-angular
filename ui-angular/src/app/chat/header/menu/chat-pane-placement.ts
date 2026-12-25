@@ -8,7 +8,12 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 import { TranslatePipe } from "../../../core/i18n/translate.pipe";
-import { Menu, MenuBody, type MenuEntry, type MenuSelectEvent } from "../../../shared/floating/menu";
+import {
+  Menu,
+  MenuBody,
+  type MenuEntry,
+  type MenuSelectEvent,
+} from "../../../shared/floating/menu";
 import { MenuTrigger } from "../../../shared/floating/menu-trigger.directive";
 import { ElapsedTime } from "../../../shared/ui/elapsed-time";
 import { iconFor } from "../../../shared/ui/icons";

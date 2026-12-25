@@ -92,8 +92,7 @@ describe("the versions on a phone", () => {
 describe("the versions in the menu", () => {
   it("say why the list is not there", () => {
     const base = { branches: [], disabledReason: null, onSelect: vi.fn() };
-    const ids = (entries: ReturnType<typeof versionMenuEntries>) =>
-      entries.map(({ id }) => id);
+    const ids = (entries: ReturnType<typeof versionMenuEntries>) => entries.map(({ id }) => id);
     expect(ids(versionMenuEntries({ ...base, query: { status: "loading" } }))).toEqual([
       "versions-help",
       "versions-status",

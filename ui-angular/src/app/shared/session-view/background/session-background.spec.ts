@@ -266,7 +266,8 @@ it("uses registered composers in DOM order and releases a removed draft target",
 it("tracks replaced theme owners without recreating the lazy background slot", async () => {
   const source = fixture("none");
   const { page, background: slot, set } = mountBackground(undefined);
-  const slotNow = () => (page.nativeElement as HTMLElement).querySelector("openclaw-session-background");
+  const slotNow = () =>
+    (page.nativeElement as HTMLElement).querySelector("openclaw-session-background");
   expect(slot.hidden).toBe(true);
   expect(slot.getAttribute("aria-hidden")).toBe("true");
 
@@ -309,9 +310,7 @@ it("inherits provider preferences and subscriptions until an explicit context ov
   expect(revokeObjectUrl).toHaveBeenCalledWith("blob:background-a");
 
   set.context.set(fixture("none").context);
-  await eventually(() =>
-    expect(background.querySelector(".session-background__image")).toBeNull(),
-  );
+  await eventually(() => expect(background.querySelector(".session-background__image")).toBeNull());
   inherited.settings.background = selectBackgroundSource({ kind: "custom", assetId: "asset-b" });
   inherited.notify();
   await settled();

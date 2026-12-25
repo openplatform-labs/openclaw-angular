@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from "@angular/core";
 import { MenuHeading } from "../../floating/menu-heading";
-import type {
-  CommunicationChoice,
-  CommunicationControls,
-} from "../menu/session-menu.types";
+import type { CommunicationChoice, CommunicationControls } from "../menu/session-menu.types";
 
 /** Whether a session may write to others and hear from them, as two rows of choices. */
 @Component({
@@ -14,11 +11,7 @@ import type {
     @for (row of controls().rows; track row.direction) {
       <div class="session-menu__communication-row" [attr.title]="row.title ?? null">
         <span class="session-menu__text">{{ row.label }}</span>
-        <div
-          class="session-menu__communication-picker"
-          role="group"
-          [attr.aria-label]="row.label"
-        >
+        <div class="session-menu__communication-picker" role="group" [attr.aria-label]="row.label">
           @for (choice of row.choices; track choice.mode) {
             <button
               type="button"

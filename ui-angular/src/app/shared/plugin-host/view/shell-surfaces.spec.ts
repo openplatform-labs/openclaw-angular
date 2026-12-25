@@ -108,7 +108,7 @@ it("moves the shell into a workspace and back, and leaves the plugin pages alone
   await expectBuiltIn();
 }, 20_000);
 
-it("gives a plugin the sessions of the sidebar while the navigation is on screen", async () => {
+it("gives a plugin the sessions of the sidebar and tells it when the navigation is off screen", async () => {
   const { context, all, get, until, update } = await mountSidebar({
     rows: () => [row("Release notes")],
   });
@@ -130,7 +130,9 @@ it("gives a plugin the sessions of the sidebar while the navigation is on screen
   // The rest of the sidebar is not theirs.
   expect(all(".sidebar-rail")).toHaveLength(1);
   await update({ navigationVisible: false });
-  await until(() => expect(dispose).toHaveBeenCalledOnce());
+  await until(() => expect(seen.at(-1)?.presented).toBe(false));
   await update({ navigationVisible: true });
-  await until(() => expect(get(list).textContent).toBe("Sessions of a plugin"));
+  await until(() => expect(seen.at(-1)?.presented).toBe(true));
+  expect(get(list).textContent).toBe("Sessions of a plugin");
+  expect(dispose).not.toHaveBeenCalled();
 });

@@ -67,7 +67,7 @@ Some answers take a few seconds, as the real gateway does:
 
 `/approve/mock-approval` and `/ask/mock_tax_question` show one approval and one question.
 
-A method that neither mock knows answers `{}`. Examples are `sessions.fork`, `sessions.compact` and `board.*`.
+A method that neither mock knows answers `{}`. Examples are `sessions.fork` and `sessions.compact`.
 
 Native plugin pages are Solid bundles, so the mock reports none.
 

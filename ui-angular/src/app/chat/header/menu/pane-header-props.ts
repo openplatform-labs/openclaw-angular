@@ -38,9 +38,7 @@ export function createChatPaneHeaderProps(
   const { actions, header, headerActions, menu } = features;
   const { inputs, placement } = core;
   const row = () => untracked(header)?.session;
-  const layout = computed(() =>
-    panels.usesMobileHost() ? panels.layout() : panels.savedLayout(),
-  );
+  const layout = computed(() => (panels.usesMobileHost() ? panels.layout() : panels.savedLayout()));
   const sideOpen = () => {
     const { expanded, open } = untracked(layout);
     return open === true && !expanded;
@@ -200,10 +198,7 @@ export function createChatPaneHeaderProps(
       onOpenDetails: withDetails ? openDetails : undefined,
       conversationVisible: withDetails ? conversationVisible : undefined,
       onToggleConversation:
-        withDetails &&
-        presentation !== "desktop" &&
-        !conversationMain &&
-        mainSlot !== "dashboard"
+        withDetails && presentation !== "desktop" && !conversationMain && mainSlot !== "dashboard"
           ? toggleConversation
           : undefined,
       runAction: model.runStop,

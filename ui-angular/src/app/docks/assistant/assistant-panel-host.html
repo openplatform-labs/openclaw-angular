@@ -1,0 +1,105 @@
+@let view = shown();
+@let frame = dock();
+<section
+  class="assistant-panel"
+  [class.assistant-panel--bottom]="frame.placement === 'bottom'"
+  [class.assistant-panel--right]="frame.placement === 'right'"
+  [class.assistant-panel--home]="view.kind === 'home'"
+  [style.height]="frame.placement === 'bottom' ? frame.size : null"
+  [style.width]="frame.placement === 'bottom' ? null : frame.size"
+  [hidden]="!view.visible"
+  [attr.aria-label]="'assistantPanel.title' | t"
+  (pointerdown)="claimInput()"
+  (focusin)="claimInput()"
+>
+  @if (!(phone() && frame.rightOnly) && frame.resizer) {
+    <app-dock-resizer
+      class="assistant-panel-resizer"
+      [dock]="frame"
+      [label]="'assistantPanel.resize' | t"
+    />
+  }
+  <header class="rail-header assistant-panel-header" (mousedown)="drag($event)">
+    <div class="assistant-panel-title">
+      @if (view.kind === "home") {
+        <a
+          class="assistant-panel-identity"
+          [attr.href]="view.homeHref"
+          [attr.aria-label]="'assistantPanel.openSessionChat' | t: { title: homeName() }"
+          (click)="openHomePage($event)"
+        >
+          @if (homeAgent(); as agent) {
+            <openclaw-agent-identity-avatar
+              class="assistant-panel-identity__avatar"
+              [agent]="agent"
+            />
+          }
+          <span class="assistant-panel-identity__name">{{ homeName() }}</span>
+        </a>
+      } @else {
+        <openclaw-mascot [mood]="view.thinking ? 'thinking' : 'idle'" [size]="16" />
+        @if (view.session; as session) {
+          <button
+            type="button"
+            class="assistant-panel-tab rail-header__title"
+            aria-pressed="true"
+            [title]="session.label"
+          >
+            {{ session.label }}
+          </button>
+        }
+        @for (tab of view.tabs; track tab.destination) {
+          <button
+            type="button"
+            class="assistant-panel-tab"
+            [attr.aria-pressed]="view.kind === tab.destination"
+            (click)="open(tab.destination)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      }
+    </div>
+    <div class="rail-header__actions assistant-panel-actions">
+      @if (!frame.rightOnly) {
+        <button
+          appIconButton
+          class="rail-header__action assistant-panel-icon"
+          [size]="28"
+          [icon]="placementAction().icon"
+          [label]="placementAction().label"
+          (click)="changePlacement()"
+        ></button>
+      }
+      <button
+        appIconButton
+        class="rail-header__action assistant-panel-icon"
+        [size]="28"
+        [icon]="closeIcon"
+        [label]="'assistantPanel.close' | t"
+        (click)="close()"
+      ></button>
+    </div>
+  </header>
+  @let content = contentPart.state();
+  @if (content.status === "ready") {
+    <ng-container [ngComponentOutlet]="content.value" [ngComponentOutletInputs]="contentInputs()" />
+  } @else if (content.status === "error" && !view.waitingForHome) {
+    <app-lazy-view-error
+      closable
+      [actionLabel]="'common.retry' | t"
+      [error]="content.error"
+      [stale]="content.stale"
+      [busy]="content.retrying"
+      [subtitle]="'assistantPanel.title' | t"
+      (retry)="contentPart.retry()"
+      (dismiss)="close()"
+    />
+  }
+  @if (
+    view.visible &&
+    (view.waitingForHome || content.status === "loading" || content.status === "idle")
+  ) {
+    <app-assistant-panel-loading />
+  }
+</section>

@@ -14,7 +14,7 @@ export const fixtures = await import(
 
 const TYPES = { ".css": "text/css", ".js": "text/javascript" };
 
-function readPlugin(plugin) {
+export function readPlugin(plugin) {
   if (typeof plugin !== "string") return scriptPlugin(plugin);
   const pluginId = plugin;
   const folder = process.env.OPENCLAW_UI_PLUGIN_BUNDLES;

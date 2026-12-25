@@ -45,8 +45,7 @@ describe("communication in the session menu", () => {
     const oldReply = Promise.withResolvers<unknown>();
     const nextReply = Promise.withResolvers<unknown>();
     const fixture = createMenuFixture({
-      "sessions.describe": ({ key }) =>
-        (key === "agent:main:old" ? oldReply : nextReply).promise,
+      "sessions.describe": ({ key }) => (key === "agent:main:old" ? oldReply : nextReply).promise,
     });
     const menu = openMenu({ fixture, session: target("old") });
     await vi.waitFor(() =>
@@ -191,9 +190,7 @@ describe("personal involvement in the session menu", () => {
           expect(separators).toHaveLength((multiple ? 3 : 2) + Number(compact));
         }
         if (multiple) {
-          expect(shown?.label).toBe(
-            hidden ? "Show in Involving me" : "Hide from Involving me",
-          );
+          expect(shown?.label).toBe(hidden ? "Show in Involving me" : "Hide from Involving me");
           const onFirstPage = rowsOf(menu.menu.entries()).some(
             ({ id }) => id === "toggle-involving-me",
           );

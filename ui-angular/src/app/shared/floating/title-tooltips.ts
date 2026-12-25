@@ -136,19 +136,22 @@ class ActiveTitle {
     this.tooltip?.instance.configure({
       anchor: this.anchor,
       content: this.path ? "" : this.text(),
-      disabled: this.dialogOpen(),
+      disabled: this.popupOpen(),
       descriptionTarget: () => this.descriptionTarget(),
     });
   }
 
   private text(): string {
-    return this.ownsPreview() || this.dialogOpen()
+    return this.ownsPreview() || this.popupOpen()
       ? ""
       : (this.anchor.getAttribute("data-tooltip") ?? this.title ?? "");
   }
 
-  private dialogOpen(): boolean {
-    return this.anchor.matches('[aria-haspopup="dialog"][aria-expanded="true"]');
+  /** The tooltip would cover what the element has opened, and take the first Escape from it. */
+  private popupOpen(): boolean {
+    return this.anchor.matches(
+      ':is([aria-haspopup="dialog"], [aria-haspopup="menu"])[aria-expanded="true"]',
+    );
   }
 
   private renderPath(slot: HTMLElement, path: string, failed: OnFailure): void {

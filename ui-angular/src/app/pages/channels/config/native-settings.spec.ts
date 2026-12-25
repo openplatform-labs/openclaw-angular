@@ -14,6 +14,9 @@ import { createApplicationGatewaySnapshot } from "@ui/test-helpers/application-c
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "../../../chat/tools/cards/testing/settle";
+import { DialogService } from "../../../core/dialogs/dialog.service";
+import { provideUiDialogs } from "../../../core/dialogs/ui-dialogs";
+import { APPLICATION_CONTEXT } from "../../../core/runtime/application-context.token";
 import type { ChannelsProps } from "../state/channel-props";
 import {
   createChannelsViewProps,
@@ -316,6 +319,63 @@ describe("the settings view of a channel plugin", () => {
       connected: null,
       busy: false,
     });
+  });
+
+  it("starts and awaits a login only for a connected administrator", async () => {
+    const onWhatsAppStart = vi.fn();
+    const onWhatsAppWait = vi.fn();
+    const f = await fixture({
+      channelId: "whatsapp",
+      props: { onWhatsAppStart, onWhatsAppWait },
+    });
+    const { login } = f.contexts[0]!;
+    await login!.start(true);
+    expect(onWhatsAppStart).toHaveBeenCalledExactlyOnceWith(true);
+    await login!.wait();
+    expect(onWhatsAppWait).toHaveBeenCalledOnce();
+    f.retire("admin");
+    await expect(login!.start(false)).rejects.toThrow();
+    await expect(login!.wait()).rejects.toThrow();
+    expect(() => login!.captureLogout()).toThrow();
+    expect(onWhatsAppStart).toHaveBeenCalledOnce();
+    expect(onWhatsAppWait).toHaveBeenCalledOnce();
+  });
+
+  it("offers the login to WhatsApp alone", async () => {
+    const f = await fixture();
+    expect(f.contexts[0]!.login).toBeUndefined();
+  });
+
+  it("asks before an action, and drops an answer that comes after a reconnect", async () => {
+    TestBed.configureTestingModule({ providers: [provideUiDialogs()] });
+    const f = await fixture();
+    const answers: ((confirmed: boolean) => void)[] = [];
+    const ask = vi
+      .spyOn(TestBed.inject(DialogService), "confirm")
+      .mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+    const prompt = { title: "Log out?", message: "Example", confirmLabel: "Log out", danger: true };
+    for (const answer of [true, false]) {
+      const asked = f.contexts[0]!.confirm!(prompt);
+      answers.shift()!(answer);
+      await expect(asked).resolves.toBe(answer);
+    }
+    expect(ask).toHaveBeenLastCalledWith(expect.objectContaining(prompt));
+    const late = f.contexts[0]!.confirm!(prompt);
+    const signal = ask.mock.lastCall![0].signal!;
+    expect(signal.aborted).toBe(false);
+    f.reconnect();
+    expect(signal.aborted).toBe(true);
+    answers.shift()!(true);
+    await expect(late).rejects.toThrow();
+  });
+
+  it("refreshes the channels until the view ends", async () => {
+    const f = await fixture();
+    await f.contexts[0]!.refresh(true);
+    expect(f.channels.refresh).toHaveBeenCalledExactlyOnceWith(true);
+    f.presentation.reset();
+    await expect(f.contexts[0]!.refresh(false)).rejects.toThrow();
+    expect(f.channels.refresh).toHaveBeenCalledOnce();
   });
 
   it("shows the generic form inside the view until its end", async () => {

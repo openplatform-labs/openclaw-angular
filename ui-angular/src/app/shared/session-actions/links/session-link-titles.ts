@@ -78,6 +78,11 @@ export class SessionLinkTitles {
     });
   }
 
+  /** Asks again for the title of a link that could not be read. */
+  decorate(link: HTMLElement): Promise<void> {
+    return this.#titler.decorate(link);
+  }
+
   /** The title that a link shows, when it is known. Follows the session list. */
   readTitle(sessionKey: string, href: string): string | undefined {
     this.#revision();

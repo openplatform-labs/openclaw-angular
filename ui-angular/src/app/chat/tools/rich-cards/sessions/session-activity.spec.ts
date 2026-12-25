@@ -70,9 +70,9 @@ const entries = (host: HTMLElement) =>
 it("shows the messages of another session with its avatar, their times and actions", () => {
   const { host } = mount(updates("inter_session", 2), { agentId: "main" });
   expect(host.querySelector("details")).toBeNull();
-  expect(host.querySelector(".chat-group--inter-session")?.getAttribute("data-file-session-key")).toBe(
-    senderSession.sessionKey,
-  );
+  expect(
+    host.querySelector(".chat-group--inter-session")?.getAttribute("data-file-session-key"),
+  ).toBe(senderSession.sessionKey);
   expect(host.querySelector(".chat-avatar")?.getAttribute("data-agent")).toBe("research");
   expect(host.querySelector(".chat-reply-attribution")?.getAttribute("data-source-only")).toBe(
     "true",

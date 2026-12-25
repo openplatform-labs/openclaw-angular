@@ -55,7 +55,8 @@ export type PaneSuggestions = {
  */
 export interface PaneHeaderModel {
   readonly title: string;
-  readonly titlePending: boolean;
+  /** Left out where the row of the session says it. */
+  readonly titlePending: boolean | undefined;
   readonly session: GatewaySessionRow | undefined;
   readonly catalog: boolean;
   readonly incognito: boolean;

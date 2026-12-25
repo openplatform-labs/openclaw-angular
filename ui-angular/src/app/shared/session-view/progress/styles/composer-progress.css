@@ -261,8 +261,7 @@
   }
 }
 
-.session-progress-card--composer
-  .session-progress-card__body[data-scrollable]:not([data-at-end]) {
+.session-progress-card--composer .session-progress-card__body[data-scrollable]:not([data-at-end]) {
   mask-image: linear-gradient(black calc(100% - 10px), transparent);
 }
 

@@ -176,6 +176,9 @@ describe("what was typed before the application was loaded", () => {
     const textarea = mountComposer(page);
     await settle();
     expect(document.activeElement).toBe(textarea);
+    await vi.waitFor(() =>
+      expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([1, 3]),
+    );
     page.pane.handoff.clearQueuedSubmit();
     expect(page.pane.handoff.queuedSubmit()).toBeNull();
   });

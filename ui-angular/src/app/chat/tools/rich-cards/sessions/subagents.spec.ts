@@ -180,8 +180,7 @@ describe("handoffs", () => {
     const { host, set } = mountView(ChatHandoffResume, {
       handoff,
       sessions,
-      links: (key: string) =>
-        key === "linked" ? { href: "/chat/main/" + key, open } : undefined,
+      links: (key: string) => (key === "linked" ? { href: "/chat/main/" + key, open } : undefined),
     });
     const toggle = byRole(host, "button", /Resumed/);
     expect(toggle.textContent).toContain("7m");
@@ -230,8 +229,9 @@ describe("subagent completion", () => {
     label: `task-${index}`,
     ...overrides,
   });
-  const names = (host: HTMLElement) =>
-    [...host.querySelectorAll<HTMLElement>(".chat-tool-row__subagent-link")];
+  const names = (host: HTMLElement) => [
+    ...host.querySelectorAll<HTMLElement>(".chat-tool-row__subagent-link"),
+  ];
 
   it("names two subagents, counts the others and opens a session", () => {
     const onOpenSession = vi.fn();
@@ -248,7 +248,9 @@ describe("subagent completion", () => {
 
     set({ completions: [0, 1, 2].map((index) => completion(index)) });
     expect(names(host)).toHaveLength(2);
-    expect(host.querySelector(".chat-tool-row--subagent")?.textContent).toContain("1 more finished");
+    expect(host.querySelector(".chat-tool-row--subagent")?.textContent).toContain(
+      "1 more finished",
+    );
 
     set({ onOpenSession: undefined });
     expect(host.querySelector("button")).toBeNull();

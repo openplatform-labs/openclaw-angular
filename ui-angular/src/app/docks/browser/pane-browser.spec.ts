@@ -8,7 +8,12 @@ import { prepareJsdomForCarbon } from "../../shared/carbon/testing/jsdom";
 import { prepareJsdomForPopovers } from "../../shared/floating/testing/popover-dom";
 import { BrowserPanelHost } from "./browser-panel-host";
 import { paneBrowserInputs, provideChatBrowserPanel } from "./pane-browser";
-import { createBrowserGateway, forgetPanels, mountPanel, stubPictures } from "./testing/mount-panel";
+import {
+  createBrowserGateway,
+  forgetPanels,
+  mountPanel,
+  stubPictures,
+} from "./testing/mount-panel";
 
 prepareJsdomForCarbon();
 prepareJsdomForPopovers();

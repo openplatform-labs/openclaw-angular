@@ -126,10 +126,7 @@ export class PluginSessionDashboard {
     read: (provider) =>
       provider && { snapshot: provider.snapshot$.value, loaded: provider.hasLoadedSnapshot },
     subscribe: (provider, notify) => {
-      const stops = [
-        provider?.snapshot$.subscribe(notify),
-        provider?.loadError$.subscribe(notify),
-      ];
+      const stops = [provider?.snapshot$.subscribe(notify), provider?.loadError$.subscribe(notify)];
       return () => stops.forEach((stop) => stop?.());
     },
   });

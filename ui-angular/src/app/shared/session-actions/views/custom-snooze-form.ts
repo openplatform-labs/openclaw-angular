@@ -63,12 +63,7 @@ let instances = 0;
             <cds-button #cancel kind="secondary" size="sm" (click)="picker().close()">
               {{ "common.cancel" | t }}
             </cds-button>
-            <cds-button
-              #save
-              size="sm"
-              [disabled]="picker().disabled()"
-              (click)="submit($event)"
-            >
+            <cds-button #save size="sm" [disabled]="picker().disabled()" (click)="submit($event)">
               {{ "sessionsView.snooze" | t }}
             </cds-button>
           </div>

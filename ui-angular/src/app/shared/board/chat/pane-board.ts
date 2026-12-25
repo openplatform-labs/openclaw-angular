@@ -1,9 +1,6 @@
 import type { Provider } from "@angular/core";
 import { lazyPaneView } from "../../../chat/side-panel/region/sidebar-panel";
-import {
-  PANE_PANEL_VIEWS,
-  type PanePanelViewSource,
-} from "../../../pages/chat/panels/panel-views";
+import { PANE_PANEL_VIEWS, type PanePanelViewSource } from "../../../pages/chat/panels/panel-views";
 import { lazyComponent } from "../../content-views/lazy-component";
 
 /**

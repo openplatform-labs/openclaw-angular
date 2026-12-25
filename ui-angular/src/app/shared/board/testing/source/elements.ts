@@ -332,7 +332,11 @@ export function defineElement(
 // ----------------------------------------------------------------------------- What JSX becomes
 
 type Props = Readonly<Record<string, unknown>>;
-export type Drawable = { readonly type: Type<unknown>; readonly tag: string; inputs(props: Props): Props };
+export type Drawable = {
+  readonly type: Type<unknown>;
+  readonly tag: string;
+  inputs(props: Props): Props;
+};
 type Drawing = { readonly drawable: Drawable; readonly props: Props };
 type Drawings = Node | Drawing | readonly Drawings[] | undefined;
 
@@ -383,7 +387,11 @@ afterEach(() => {
 export function mountSolid(view: () => Drawings, options: { container?: HTMLElement } = {}) {
   const container = options.container ?? document.body.appendChild(document.createElement("div"));
   const flatten = (content: Drawings): (Node | Drawing)[] =>
-    content === undefined ? [] : Array.isArray(content) ? content.flatMap(flatten) : [content as Node | Drawing];
+    content === undefined
+      ? []
+      : Array.isArray(content)
+        ? content.flatMap(flatten)
+        : [content as Node | Drawing];
   const drawn: Drawn[] = [];
   const nodes: Node[] = [];
   for (const part of flatten(untracked(view))) {
@@ -393,7 +401,9 @@ export function mountSolid(view: () => Drawings, options: { container?: HTMLElem
     } else {
       const element = container.appendChild(document.createElement(part.drawable.tag));
       nodes.push(element);
-      drawn.push(draw(part.drawable.type, element, Object.entries(part.drawable.inputs(part.props))));
+      drawn.push(
+        draw(part.drawable.type, element, Object.entries(part.drawable.inputs(part.props))),
+      );
     }
   }
   const watcher = effect(

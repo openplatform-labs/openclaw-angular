@@ -172,7 +172,11 @@
 }
 
 .session-move
-  :is(.session-move__destination, .session-move__disclosure, .session-move__config-trigger):focus-visible {
+  :is(
+    .session-move__destination,
+    .session-move__disclosure,
+    .session-move__config-trigger
+  ):focus-visible {
   outline: var(--control-ui-focus-ring);
   outline-offset: -2px;
 }

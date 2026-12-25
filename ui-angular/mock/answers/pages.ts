@@ -24,6 +24,11 @@ const portalPage = (port: string, path: string): string => `<!DOCTYPE html>
 const escaped = (value: string): string =>
   value.replace(/[&<>"]/gu, (character) => `&#${character.codePointAt(0)};`);
 
+const workspaceIcon =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+  '<rect width="32" height="32" rx="6" fill="#0f62fe"/>' +
+  '<path d="M8 22V10h6l2 3h8v9z" fill="#fff"/></svg>';
+
 /** The pages and pictures that the answers point to. */
 export function serveAnswerPages(
   req: IncomingMessage,
@@ -39,7 +44,11 @@ export function serveAnswerPages(
   }
   if (serveBoardPage(req, res)) return;
   const user = /^\/api\/users\/([^/]+)\/avatar$/u.exec(pathname)?.[1];
-  const picture = user ? avatarOf(decodeURIComponent(user)) : undefined;
+  const picture = pathname.startsWith("/__openclaw__/workspace-icon/")
+    ? workspaceIcon
+    : user
+      ? avatarOf(decodeURIComponent(user))
+      : undefined;
   if (picture) {
     res.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "no-store" });
     res.end(picture);

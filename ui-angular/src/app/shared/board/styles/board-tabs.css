@@ -110,8 +110,13 @@
 }
 
 @media (forced-colors: active) {
+  /* A transparent border would be drawn, and all tabs would look selected. */
+  .board-tabs__tab {
+    border-bottom-color: Canvas;
+  }
+
   .board-tabs__tab--active {
-    border-bottom-color: SelectedItem;
+    border-bottom-color: Highlight;
   }
 
   .board-tabs__tab--drop {

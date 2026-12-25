@@ -47,8 +47,7 @@ export function projectChatSessionSharingRoster(
   const result = state?.result;
   const identities = new Map(result?.identities.map((identity) => [identity.id, identity]));
   const toolGrants = projectChatSessionToolGrants(result);
-  const invitationOnly =
-    session?.visibility !== "read-only" && session?.visibility !== "suggest";
+  const invitationOnly = session?.visibility !== "read-only" && session?.visibility !== "suggest";
   const rows = (result?.permissions ?? [])
     .flatMap((permission): ChatSessionSharingRosterRow[] => {
       const identity = identities.get(permission.identityId);

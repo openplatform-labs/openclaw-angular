@@ -63,7 +63,10 @@
           (cancelRename)="header.onCancelRename()"
         />
       } @else if (readOnly()) {
-        <span class="chat-pane__session-title" [title]="header.renameDisabledReason ?? header.title">
+        <span
+          class="chat-pane__session-title"
+          [title]="header.renameDisabledReason ?? header.title"
+        >
           <app-session-title [mobileHost]="false" [header]="header" />
         </span>
       } @else {

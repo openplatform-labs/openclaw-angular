@@ -229,15 +229,14 @@ class SharingMobilePerson {
     @if (data().firstRead) {
       <app-panel-loading-skeleton compact variant="file-list" [label]="'common.loading' | t" />
     } @else {
-      <div
-        class="chat-sharing-mobile__group"
-        [attr.aria-busy]="data().reading || data().loading"
-      >
+      <div class="chat-sharing-mobile__group" [attr.aria-busy]="data().reading || data().loading">
         @for (row of matches(); track row.identity.id) {
           <app-chat-sharing-mobile-person [row]="row" [data]="data()" />
         } @empty {
           <p class="chat-sharing-mobile__status" role="status">
-            {{ (query().trim() ? "sessionsView.noPeopleMatch" : "chat.sessionSharing.noPeople") | t }}
+            {{
+              (query().trim() ? "sessionsView.noPeopleMatch" : "chat.sessionSharing.noPeople") | t
+            }}
           </p>
         }
       </div>
@@ -254,9 +253,7 @@ class SharingMobilePermissions {
   private readonly scope = computed(() => this.data().scope);
   protected readonly searching = linkedSignal({ source: this.scope, computation: () => false });
   protected readonly query = linkedSignal({ source: this.scope, computation: () => "" });
-  protected readonly matches = computed(() =>
-    searchRoster(this.data().rows, this.query(), false),
-  );
+  protected readonly matches = computed(() => searchRoster(this.data().rows, this.query(), false));
   private readonly injector = inject(Injector);
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>("search");
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>("toggle");

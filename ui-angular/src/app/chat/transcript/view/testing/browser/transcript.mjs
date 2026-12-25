@@ -82,6 +82,8 @@ const idle = (thread) =>
 const visibleRows = (thread) =>
   thread.evaluate((element) => {
     const viewport = element.getBoundingClientRect();
+    // The message box covers this part of the thread.
+    const covered = Number.parseFloat(getComputedStyle(element).paddingBottom);
     const rows = [...element.querySelectorAll(".chat-virtual-row:not([data-prepared-row])")]
       .map((row) => ({ row, rect: row.getBoundingClientRect() }))
       .filter(({ rect }) => rect.bottom > viewport.top && rect.top < viewport.bottom)
@@ -89,6 +91,7 @@ const visibleRows = (thread) =>
     return {
       top: viewport.top,
       bottom: viewport.bottom,
+      end: viewport.bottom - covered,
       rows: rows.map(({ row, rect }) => ({
         key: row.dataset.virtualRowKey,
         top: Math.round(rect.top - viewport.top),
@@ -99,7 +102,7 @@ const visibleRows = (thread) =>
   });
 
 /** Rows follow each other without a gap or an overlap, and fill the viewport. */
-function assertFilled({ rows, top, bottom }, what) {
+function assertFilled({ rows, top, end }, what) {
   assert.ok(rows.length > 0, `${what}: no row is on screen`);
   for (let index = 1; index < rows.length; index += 1) {
     const gap = rows[index].top - rows[index - 1].bottom;
@@ -109,7 +112,7 @@ function assertFilled({ rows, top, bottom }, what) {
     );
   }
   assert.ok(rows[0].top <= 80, `${what}: the first row starts at ${rows[0].top}`);
-  assert.ok(rows.at(-1).bottom >= bottom - top - 60, `${what}: empty space at the end`);
+  assert.ok(rows.at(-1).bottom >= end - top - 2, `${what}: empty space at the end`);
 }
 
 /** The largest movement of a message on screen while `act` changes what is above or below it. */

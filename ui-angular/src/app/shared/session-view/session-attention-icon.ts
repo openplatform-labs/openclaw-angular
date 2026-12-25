@@ -55,9 +55,8 @@ export class SessionAttentionIcon {
   readonly attention = input.required<SidebarSessionAttention>();
   readonly size = input(12);
 
-  protected readonly parts = computed(
-    (): { status?: string; preview?: string; more?: string } =>
-      sessionAttentionTooltipParts(this.attention(), t),
+  protected readonly parts = computed((): { status?: string; preview?: string; more?: string } =>
+    sessionAttentionTooltipParts(this.attention(), t),
   );
   protected readonly label = computed(() => {
     const { status, preview, more } = this.parts();

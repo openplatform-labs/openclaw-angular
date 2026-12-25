@@ -1,6 +1,9 @@
+import { TestBed } from "@angular/core/testing";
 import { buildFallbackSlashCommands, replaceSlashCommands } from "@ui/lib/chat/commands.ts";
 import type { LobsterPetProps } from "@ui/components/lobster-pet-contract.ts";
+import { NewSessionModelControl } from "@ui/pages/new-session/model-control.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ChatModelControls } from "../../../../chat/model-controls";
 import { prepareJsdomForComposer } from "../../../../chat/composer/shell/testing/composer-page";
 import { composerContext } from "../testing/composer-harness";
 import { renderComposerView } from "./testing/composer-view-page";
@@ -19,6 +22,21 @@ const skill = (name: string) => ({
   description: name,
   source: "skill" as const,
   skillReferenceable: true,
+});
+
+describe("the Enter key", () => {
+  it("starts a session with text that was typed in the same moment", async () => {
+    const onSubmit = vi.fn();
+    const view = await renderComposerView({ canSubmit: false, onSubmit });
+    view.startWhenWritten();
+    // No render between the two events.
+    const field = view.field();
+    field.value = "Plan the release";
+    field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
+    const event = await view.key("Enter");
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(event.defaultPrevented).toBe(true);
+  });
 });
 
 describe("menus of the composer", () => {
@@ -287,4 +305,16 @@ describe("visitors of the composer", () => {
       view.get(".agent-chat__composer-actions"),
     ]);
   });
+});
+
+it("does not read the model catalog again while the text is typed", async () => {
+  TestBed.overrideComponent(ChatModelControls, { set: { template: "", imports: [] } });
+  const read = vi.spyOn(NewSessionModelControl.prototype, "renderProps");
+  const view = await renderComposerView({ isCatalogTarget: false });
+  read.mockClear();
+  await view.type("Fix the build");
+  expect(view.field().value).toBe("Fix the build");
+  expect(read).not.toHaveBeenCalled();
+  await view.change({ submitting: true });
+  expect(read).toHaveBeenCalled();
 });

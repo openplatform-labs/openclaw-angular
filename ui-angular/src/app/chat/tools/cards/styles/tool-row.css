@@ -194,6 +194,11 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   cursor: var(--cursor-action);
+
+  /* The row cuts what is outside of its text. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .chat-tool-row__limit {

@@ -173,10 +173,9 @@ it("opens the menu of a session at its button and closes it on the second click"
     connect: vi.fn(),
     disconnect: vi.fn(),
   };
-  const dismissPersonCard = vi.fn(() => true);
   const { destroy, sidebar } = await startSidebar({
     rows: () => [row("a")],
-    owner: { menus, dismissPersonCard },
+    owner: { menus },
   });
   expect(menus.connect).toHaveBeenCalledOnce();
   const [session] = sidebar.list().rows;
@@ -188,6 +187,7 @@ it("opens the menu of a session at its button and closes it on the second click"
   expect(menus.openSessionMenu).toHaveBeenCalledExactlyOnceWith(session, 0, 4, button);
   sidebar.owner.toggleSessionMenu(session, button);
   expect(menus.closeSessionMenu).toHaveBeenCalledOnce();
+  const dismissPersonCard = vi.spyOn(sidebar.people, "dismiss").mockReturnValueOnce(true);
   expect(sidebar.owner.dismissTransientMenus()).toBe(true);
   destroy();
   expect(menus.disconnect).toHaveBeenCalledOnce();

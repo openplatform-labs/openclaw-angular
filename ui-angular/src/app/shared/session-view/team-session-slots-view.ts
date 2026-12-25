@@ -63,7 +63,8 @@ import { summarizeTeamSessionSlots } from "./team-session-slots";
               <span
                 role="img"
                 [attr.aria-label]="
-                  'sessionsView.cloudWorkerDescendantConflicts' | t: { count: '' + groupConflicts() }
+                  'sessionsView.cloudWorkerDescendantConflicts'
+                    | t: { count: '' + groupConflicts() }
                 "
               >
                 <i [appSessionCssIcon]="'globe'"></i>

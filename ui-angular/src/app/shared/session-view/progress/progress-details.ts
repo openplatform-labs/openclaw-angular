@@ -18,12 +18,7 @@ import { IconDirective } from "../../carbon/icon.directive";
 import { MarkdownStyles } from "../../content-views/markdown-styles";
 import { Tooltip } from "../../floating/tooltip.directive";
 import { iconFor } from "../../ui/icons";
-import {
-  CardActivity,
-  presentProgressCard,
-  ProgressRuntime,
-  Steps,
-} from "./progress-card-content";
+import { CardActivity, presentProgressCard, ProgressRuntime, Steps } from "./progress-card-content";
 import { ProgressCardMarkdown } from "./progress-card-markdown";
 import { SessionProgressStyles } from "./progress-styles";
 
@@ -92,10 +87,8 @@ export class ProgressDetailsContent {
         type="button"
         class="task-progress-details__refresh"
         [attr.aria-label]="
-          (pending()
-            ? 'sessionProgressCard.refresh.pending'
-            : 'sessionProgressCard.refresh.label'
-          ) | t
+          (pending() ? 'sessionProgressCard.refresh.pending' : 'sessionProgressCard.refresh.label')
+            | t
         "
         [attr.aria-busy]="pending()"
         [attr.aria-disabled]="action() ? null : 'true'"

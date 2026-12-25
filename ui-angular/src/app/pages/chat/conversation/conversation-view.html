@@ -208,7 +208,11 @@
                       @for (creation of [owner]; track creation) {
                         <app-chat-import-boundary
                           [source]="setupComposerView"
-                          [inputs]="{ composer: creation, openImage: view.frame.openImage }"
+                          [inputs]="{
+                            composer: creation,
+                            openImage: view.frame.openImage,
+                            mobileComposer: chat.mobileComposer,
+                          }"
                         />
                       }
                     }

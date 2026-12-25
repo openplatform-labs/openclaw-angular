@@ -18,6 +18,7 @@ import { ImageLightbox } from "../../shared/lightbox/image-lightbox";
 import { SessionBackground } from "../../shared/session-view/background/session-background";
 import { SessionBackgroundLayoutScope } from "../../shared/session-view/background/session-background-layout";
 import { LazyViewError } from "../../shared/ui/lazy-view-error";
+import { ChatDialogs } from "../chat/page-view/chat-dialogs";
 import { ConnectMachineDialog } from "./pickers/connect-machine-dialog";
 import { createNewSessionRoute } from "./places/new-session-route";
 import { createNewSessionDraftPage } from "./submission/draft-page";
@@ -80,9 +81,12 @@ export class NewSessionPage {
   protected readonly creationInputs = computed(() => ({
     composer: this.view.creationComposer(),
     openImage: this.page.owner().setImageLightbox,
+    mobileComposer: this.view.mobileComposer(),
   }));
 
   constructor() {
+    // The mention menu can invite somebody new.
+    inject(ChatDialogs);
     const following = computed(() => Boolean(this.view.creationComposer()));
     effect(() => {
       if (following()) {

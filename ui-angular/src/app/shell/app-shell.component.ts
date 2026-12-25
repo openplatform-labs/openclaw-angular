@@ -16,6 +16,7 @@ import {
 import { beginNativeWindowDragFromTopInset } from "@ui/app/native-window-drag.ts";
 import { buildExternalLinkRel, EXTERNAL_LINK_TARGET } from "@ui/lib/external-link.ts";
 import { TranslatePipe } from "../core/i18n/translate.pipe";
+import { ShellAssistant } from "../docks/assistant/shell-assistant";
 import { ShellBrowser } from "../docks/browser/shell-browser";
 import { ShellDesktop } from "../docks/desktop/shell-desktop";
 import { ShellLinkPreviews } from "../docks/link-reader/hovercard/shell-link-previews";
@@ -78,6 +79,7 @@ import { SidebarSessionsRegistry } from "./sidebar/session-data/sidebar-sessions
     PluginSurface,
     RouteOutlet,
     SessionProgressHovercardProvider,
+    ShellAssistant,
     ShellBrowser,
     ShellChromeControls,
     ShellDesktop,

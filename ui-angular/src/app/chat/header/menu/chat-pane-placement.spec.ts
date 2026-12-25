@@ -68,7 +68,14 @@ it.each(["profile", "device"] as const)("says that it saves the files: %s", asyn
 });
 
 it.each([
-  ["available", "starting", "profile", "Runs on device", "Move session…", "Stop session on device…"],
+  [
+    "available",
+    "starting",
+    "profile",
+    "Runs on device",
+    "Move session…",
+    "Stop session on device…",
+  ],
   [
     "offline",
     "failed",

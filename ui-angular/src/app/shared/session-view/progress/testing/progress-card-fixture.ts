@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, signal, viewChild } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  signal,
+  viewChild,
+} from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import type { ProgressCard, SessionRunStatus } from "@openclaw/gateway-protocol";
 import type { SessionProgressCardRefreshAction } from "@ui/components/session-progress-card.ts";

@@ -77,10 +77,8 @@
           type="button"
           data-form-control
           [attr.aria-label]="
-            (searchOpen()
-              ? 'chat.sessionSharing.closeSearch'
-              : 'chat.sessionSharing.searchPeople'
-            ) | t
+            (searchOpen() ? 'chat.sessionSharing.closeSearch' : 'chat.sessionSharing.searchPeople')
+              | t
           "
           [attr.aria-expanded]="searchOpen()"
           (click)="toggleSearch($event)"
@@ -115,11 +113,7 @@
     <div class="chat-pane__sharing-roster-frame">
       @if (presentation.firstRead()) {
         <div class="chat-pane__sharing-roster">
-          <app-panel-loading-skeleton
-            compact
-            variant="file-list"
-            [label]="'common.loading' | t"
-          />
+          <app-panel-loading-skeleton compact variant="file-list" [label]="'common.loading' | t" />
         </div>
       } @else {
         <div

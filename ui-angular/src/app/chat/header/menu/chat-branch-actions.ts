@@ -104,13 +104,13 @@ export class ChatBranchActions {
     const publication = this.publication();
     return Boolean(
       publication &&
-        publication.result?.status !== "published" &&
-        (publication.result ||
-          publication.locked ||
-          (publication.onPublish &&
-            !publication.selection &&
-            !publication.options?.shared &&
-            personalGitHubPublicationSelection(publication.options))),
+      publication.result?.status !== "published" &&
+      (publication.result ||
+        publication.locked ||
+        (publication.onPublish &&
+          !publication.selection &&
+          !publication.options?.shared &&
+          personalGitHubPublicationSelection(publication.options))),
     );
   });
   protected readonly stateLabel = computed(() => {
@@ -137,9 +137,9 @@ export class ChatBranchActions {
   protected readonly hasActions = computed(() =>
     Boolean(
       this.accounts() ||
-        this.inMenu() ||
-        this.publication()?.error ||
-        (this.branch() && this.dismiss()),
+      this.inMenu() ||
+      this.publication()?.error ||
+      (this.branch() && this.dismiss()),
     ),
   );
   protected readonly items = computed((): readonly MenuEntry[] => {

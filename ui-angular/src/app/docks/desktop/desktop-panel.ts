@@ -22,10 +22,7 @@ import { createAfterRender } from "../terminal/after-render";
 import { createDesktopAppLauncher, type DesktopAppLauncher } from "./desktop-app-launcher";
 import { createDesktopAudio, type DesktopAudio } from "./desktop-audio";
 import { createDesktopFullscreen, type DesktopFullscreen } from "./desktop-fullscreen";
-import {
-  createDesktopMobileKeyboard,
-  type DesktopMobileKeyboard,
-} from "./desktop-mobile-keyboard";
+import { createDesktopMobileKeyboard, type DesktopMobileKeyboard } from "./desktop-mobile-keyboard";
 import {
   createDesktopPictureInPicture,
   type DesktopPictureInPicture,

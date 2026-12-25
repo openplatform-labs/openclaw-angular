@@ -81,9 +81,9 @@ describe("the sheet of a phone", () => {
     await region.update({ mobileHost: { ...host, destination: { area: "panels" } } });
     expect(region.query(".chat-mobile-host__page")).toBeNull();
     expect(region.get(".chat-mobile-host__panels").hidden).toBe(false);
-    expect(region.get<HTMLElement>(".chat-mobile-host").style.getPropertyValue("--mobile-push")).toBe(
-      "-1",
-    );
+    expect(
+      region.get<HTMLElement>(".chat-mobile-host").style.getPropertyValue("--mobile-push"),
+    ).toBe("-1");
   });
 
   it("offers the panels while none is open", async () => {
@@ -97,20 +97,31 @@ describe("the sheet of a phone", () => {
     expect(region.callbacks().openSlot).toHaveBeenCalledExactlyOnceWith("detail");
   });
 
-  it("gives the focus to the new tab, because its button goes away", async () => {
+  it("gives the focus to the tab that opens, because its button goes away", async () => {
     const { host } = mobileHost();
     const layout = openSlot({ columns: [] }, "detail");
     const region = await mountSheet(host, layout);
     const opened: Promise<void>[] = [];
-    vi.mocked(region.callbacks().newTab!.open).mockImplementation(() => {
-      opened.push(region.update({ layout: openSidebarNewTab(layout) }));
-    });
+    const open = () => void opened.push(region.update({ layout: openSidebarNewTab(layout) }));
+    const newTab = { open, close: vi.fn(), openPanel: vi.fn(), finishCloseAll: () => false };
+    await region.update({ callbacks: { ...region.callbacks(), newTab } });
     const button = region.get(".tabstrip-new");
     button.focus();
     button.click();
     await Promise.all(opened);
     await vi.waitFor(() => expect(document.activeElement?.textContent).toContain("New tab"));
     expect(button.isConnected).toBe(false);
+    expect(document.activeElement?.getAttribute("role")).toBe("tab");
+
+    newTab.openPanel.mockImplementation(() => void opened.push(region.update({ layout })));
+    const option = region
+      .all(".chat-panel-launcher-mobile__option")
+      .find((candidate) => candidate.textContent?.includes("Review"));
+    option?.focus();
+    option?.click();
+    await Promise.all(opened);
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toContain("Review"));
+    expect(option?.isConnected).toBe(false);
     expect(document.activeElement?.getAttribute("role")).toBe("tab");
   });
 

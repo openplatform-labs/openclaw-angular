@@ -100,9 +100,7 @@ export class SidebarPanel {
         (content?.kind === "mcp-app-preview" && Boolean(content.view)))
     );
   });
-  protected readonly attachActions = computed(() =>
-    attachToSessionAction(this.panel.attachment),
-  );
+  protected readonly attachActions = computed(() => attachToSessionAction(this.panel.attachment));
   protected readonly hasRawText = computed(() => Boolean(this.content()?.rawText?.trim()));
   protected readonly openImage = computed(() => this.props().onOpenImage ?? undefined);
 

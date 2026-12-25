@@ -101,6 +101,24 @@ describe("TitleTooltips", () => {
     expect(shown()).toEqual([]);
   });
 
+  it("does not cover the menu or dialog that its element has open", async () => {
+    const icon = page.get("#icon");
+    for (const kind of ["menu", "dialog"]) {
+      icon.setAttribute("aria-haspopup", kind);
+      icon.setAttribute("aria-expanded", "true");
+      await over("#icon");
+      expect(shown()).toEqual([]);
+      icon.setAttribute("aria-expanded", "false");
+      await over("#plain");
+      await over("#icon");
+      expect(shown()).toEqual(["Search"]);
+      icon.setAttribute("aria-expanded", "true");
+      await wait(300);
+      expect(shown()).toEqual([]);
+      await over("#plain");
+    }
+  });
+
   it("follows a title that changes while it is shown", async () => {
     await over("#icon");
     page.host.title.set("Find");

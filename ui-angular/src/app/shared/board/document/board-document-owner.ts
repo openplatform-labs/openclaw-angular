@@ -15,7 +15,10 @@ import {
 import type { BoardViewCallbacks, BoardWidgetFrameUrl } from "@ui/lib/board/view-types.ts";
 import { isPassiveBoardWidget } from "@ui/lib/board/widgets/index.ts";
 import { formatUiError } from "@ui/lib/format-error.ts";
-import { isGatewayCapabilityAdvertised, isGatewayMethodAdvertised } from "@ui/lib/gateway-methods.ts";
+import {
+  isGatewayCapabilityAdvertised,
+  isGatewayMethodAdvertised,
+} from "@ui/lib/gateway-methods.ts";
 import { readSessionMethodScopeAccess } from "@ui/lib/session-method-access.ts";
 import type {
   SessionCapability,
@@ -48,13 +51,7 @@ export type BoardDocumentBoard = {
 };
 
 export type BoardDocumentState = {
-  readonly kind:
-    | "loading"
-    | "ready"
-    | "missing-session"
-    | "not-found"
-    | "unavailable"
-    | "error";
+  readonly kind: "loading" | "ready" | "missing-session" | "not-found" | "unavailable" | "error";
   readonly error: string;
   readonly canRetry: boolean;
   readonly board: BoardDocumentBoard | undefined;
@@ -148,7 +145,8 @@ export function createBoardDocument(options: {
     const auth = gateway.hello?.auth ?? null;
     if (
       connected &&
-      (!hasOperatorSelfReadAccess(auth) || isGatewayMethodAdvertised(gateway, "board.get") === false)
+      (!hasOperatorSelfReadAccess(auth) ||
+        isGatewayMethodAdvertised(gateway, "board.get") === false)
     ) {
       release();
       kind = "unavailable";

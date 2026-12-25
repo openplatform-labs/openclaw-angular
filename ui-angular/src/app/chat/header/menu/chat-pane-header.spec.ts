@@ -6,12 +6,7 @@ import { openSlot } from "@ui/pages/chat/sidebar-layout.ts";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { SessionMenu } from "../../../pages/chat/session-features/session-menu";
 import { prepareJsdomForPopovers } from "../../../shared/floating/testing/popover-dom";
-import {
-  headerRow,
-  headerSharing,
-  mobileHostDouble,
-  mountHeader,
-} from "./testing/header-fixture";
+import { headerRow, headerSharing, mobileHostDouble, mountHeader } from "./testing/header-fixture";
 
 prepareJsdomForPopovers();
 
@@ -471,9 +466,9 @@ describe("the title", () => {
       const header = await mountHeader({ mergedChrome, narrow: mergedChrome });
       const trigger = ".chat-pane__workspace-chip";
       const values = async () =>
-        [...(await header.openMenu(trigger)).querySelectorAll<HTMLElement>('[role="menuitem"]')].map(
-          (item) => item.dataset["value"],
-        );
+        [
+          ...(await header.openMenu(trigger)).querySelectorAll<HTMLElement>('[role="menuitem"]'),
+        ].map((item) => item.dataset["value"]);
       expect(await values()).toEqual(["copy-path", "copy-branch", "reveal"]);
       for (const action of ["copy-path", "copy-branch", "reveal"] as const) {
         await header.select(trigger, action);

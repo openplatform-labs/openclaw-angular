@@ -1,7 +1,8 @@
 // The remote desktop in the panel of a chat, with the real @novnc/novnc:
-//   node mock/screens.mjs chat <output folder> --path /chat --width 1280 \
+//   node mock/screens.mjs chat <output folder> --path /chat --width 400 --width 1280 \
 //     --script src/app/docks/desktop/testing/browser/chat.mjs
-// See desktop.mjs. Only this bar offers the sizes that fill one side and scroll the other.
+// See desktop.mjs. Only this bar offers the sizes that fill one side and
+// scroll the other, and only on a wide screen.
 import assert from "node:assert/strict";
 import { QUARTERS } from "./rfb-server.mjs";
 import { connectMachine, HOST, quartersOf, screenOf, until, untilEqual } from "./support.mjs";
@@ -9,15 +10,18 @@ import { connectMachine, HOST, quartersOf, screenOf, until, untilEqual } from ".
 const near = (a, b) => Math.abs(a - b) <= 1.5;
 
 export default async function run(kit) {
-  const { page, shot, settle } = kit;
+  const { page, shot, settle, width } = kit;
   const setup = await connectMachine(kit, { size: { width: 1000, height: 500 } });
   const { machine } = setup;
   setup.environments = [HOST];
   const panel = page.locator("app-pane-desktop-panel openclaw-desktop-panel");
   const canvas = panel.locator(".desktop-surface canvas");
   const control = panel.locator(".desktop-rail__control");
+  /** On a phone the bar has the sizes, on a wide screen its menu. */
   const chooseSize = async (name) => {
-    await panel.getByRole("button", { name: "Desktop actions" }).click();
+    const sizes = panel.locator(".desktop-sizing-menu__trigger");
+    const menu = panel.getByRole("button", { name: "Desktop actions" });
+    await ((await sizes.count()) ? sizes : menu).click();
     await page.getByRole("menuitemradio", { name, exact: true }).click();
   };
   /** The place of the picture, and what of it can be scrolled. */
@@ -32,6 +36,8 @@ export default async function run(kit) {
   });
   try {
     await page.reload();
+    // Without a connection there is no remote desktop, and nothing would open.
+    await page.locator(".chat-bubble").first().waitFor();
     await settle(page);
     await page.evaluate(() =>
       window.dispatchEvent(
@@ -42,27 +48,29 @@ export default async function run(kit) {
     await untilEqual("colours", () => quartersOf(canvas), QUARTERS);
     await shot("1-viewing");
 
-    await chooseSize("Fit height");
-    await until(
-      "fit height",
-      viewOf,
-      ({ box, scroll }) => near(box.height, scroll.height) && scroll.x > 0 && scroll.y === 0,
-    );
-    await shot("2-fit-height");
-    machine.resize(400, 1200);
-    await chooseSize("Fit width");
-    await until(
-      "fit width",
-      viewOf,
-      ({ box, scroll }) => near(box.width, scroll.width) && scroll.y > 0 && scroll.x === 0,
-    );
-    await shot("3-fit-width");
+    if (width >= 900) {
+      await chooseSize("Fit height");
+      await until(
+        "fit height",
+        viewOf,
+        ({ box, scroll }) => near(box.height, scroll.height) && scroll.x > 0 && scroll.y === 0,
+      );
+      await shot("2-fit-height");
+      machine.resize(400, 1200);
+      await chooseSize("Fit width");
+      await until(
+        "fit width",
+        viewOf,
+        ({ box, scroll }) => near(box.width, scroll.width) && scroll.y > 0 && scroll.x === 0,
+      );
+      await shot("3-fit-width");
+    }
 
     await control.click();
     await until(
       "control",
       () => control.textContent(),
-      (text) => text.includes("viewing"),
+      (text) => /viewing|View only/u.test(text),
     );
     await until("connected", () => control.isEnabled());
     await chooseSize("Match");

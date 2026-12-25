@@ -98,9 +98,7 @@ export class ReadAloudPlayback {
         untracked(this.text),
         "tts.speak",
         () =>
-          isCurrent() &&
-          this.canSpeak() &&
-          client.connectionGeneration === connectionGeneration,
+          isCurrent() && this.canSpeak() && client.connectionGeneration === connectionGeneration,
         resolveSpeechTextLimit(this.speechConfig()),
       );
     } catch (error) {

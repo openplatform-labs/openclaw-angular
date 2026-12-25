@@ -125,8 +125,7 @@ html:is(.openclaw-native-macos, .openclaw-native-desktop)
     --chat-header-tint-strength: 7%;
 
     background: linear-gradient(
-      color-mix(in srgb, var(--chat-header-tint) var(--chat-header-tint-strength), transparent)
-        44px,
+      color-mix(in srgb, var(--chat-header-tint) var(--chat-header-tint-strength), transparent) 44px,
       transparent 240px
     );
   }

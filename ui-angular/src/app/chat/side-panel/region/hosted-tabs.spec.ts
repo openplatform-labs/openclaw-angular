@@ -68,9 +68,9 @@ async function mount(
     hostedTabs: options.tabs ?? tabs,
     activeHostedTabId: "remote:page:1",
     selectHostedTab: vi.fn(),
-    closeHostedTab: vi.fn<(id: string) => Promise<void | boolean | "verified">>().mockResolvedValue(
-      undefined,
-    ),
+    closeHostedTab: vi
+      .fn<(id: string) => Promise<void | boolean | "verified">>()
+      .mockResolvedValue(undefined),
     handleToggleRequest: vi.fn(),
   }) satisfies PanelHostedTabsElement;
   const wrapped = options.wrapped !== false;

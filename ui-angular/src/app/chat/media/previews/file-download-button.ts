@@ -42,9 +42,7 @@ registerEnglishCatalog(registerChatComposerEnglish);
         [disabled]="disabled() || action.pending()"
         (click)="start($event)"
       >
-        {{
-          (action.pending() ? "chat.detailPanel.downloading" : "chat.attachments.download") | t
-        }}
+        {{ (action.pending() ? "chat.detailPanel.downloading" : "chat.attachments.download") | t }}
       </button>
     } @else {
       <button

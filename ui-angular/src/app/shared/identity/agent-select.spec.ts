@@ -91,6 +91,25 @@ describe("AgentSelect", () => {
     }
   });
 
+  it("marks its options as the browser tests of ui/src look for them", async () => {
+    await open();
+    const options = [
+      ...document.querySelectorAll('.agent-select__option[data-agent-option][role="option"]'),
+    ];
+    expect(options.map((option) => option.getAttribute("value"))).toEqual([
+      "",
+      "main",
+      "owl",
+      "reviewer",
+    ]);
+    expect(options.map((option) => option.hasAttribute("data-selected"))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+  });
+
   it("reports a new choice only, and none that is disabled", async () => {
     await open();
     expect(row("main").getAttribute("aria-selected")).toBe("true");

@@ -297,7 +297,7 @@ export function createSessionHeader(
     agentIdentity();
     return {
       title,
-      titlePending: !catalog() && !title,
+      titlePending: !catalog() && !title ? true : undefined,
       session: row,
       sessionColor: catalog()
         ? core.catalogSession()?.color

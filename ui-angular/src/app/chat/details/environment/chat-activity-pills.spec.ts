@@ -251,3 +251,21 @@ it("follows the current pill order after pull requests move or leave the strip",
   button(4).click();
   expect(onOpen).toHaveBeenCalledExactlyOnceWith(fourth, button(4));
 });
+
+it("finds the moving picture of many agents from the script, not from the page", () => {
+  const view = mountPills({
+    subagents: {
+      activities: Array.from({ length: 10 }, (_, index) => ({
+        session: { key: `agent:main:subagent:${index}`, kind: "direct" as const },
+        key: `agent:main:subagent:${index}`,
+        label: `Part ${index}`,
+        status: "running" as const,
+        listed: true,
+      })),
+      onOpen: vi.fn(),
+    },
+  });
+  const flow = view.button("10 working").querySelector<HTMLElement>(".activity-pill__atlas");
+  const picture = flow?.style.getPropertyValue("--activity-pill-atlas") ?? "";
+  expect(picture).toMatch(/^url\("[a-z]+:\/\/.*chat-activity-pills-atlas[^/]*\.png"\)$/u);
+});

@@ -23,8 +23,7 @@ import type {
 import type { ChatCompletionDelay } from "../message-views";
 
 export type RunFramePart =
-  | Exclude<AgentRunFrameRenderItem["parts"][number], { kind: "stream-run" }>
-  | TranscriptStreamPart;
+  Exclude<AgentRunFrameRenderItem["parts"][number], { kind: "stream-run" }> | TranscriptStreamPart;
 
 /** What woke the run again before a part, and after how long. */
 export type RunFrameResume = {

@@ -65,7 +65,10 @@ it("never links a script address", async () => {
 
 it("asks for a session file again to download it", async () => {
   const save = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-  vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => new Response(null, { status: 403 })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () => new Response(null, { status: 403 })),
+  );
   const download = vi.fn(async () => ({ url: ticket, filename: "brief.pdf" }));
   const page = open({ src: "", file: { path: "brief.pdf", download } });
   await eventually(() => expect(page.element.querySelector('[role="alert"]')).not.toBeNull());

@@ -99,7 +99,10 @@ describe("session hovercard", () => {
     );
     const channelAvatarUrl = "/__openclaw__/channel-avatar/agent%3Amain%3Awork";
     const authTokens = ["device-token", "saved-token"];
-    const waiting = { row: row({ channelAvatarUrl }), avatarAuth: { authTokens: [], authReady: false } };
+    const waiting = {
+      row: row({ channelAvatarUrl }),
+      avatarAuth: { authTokens: [], authReady: false },
+    };
     const container = renderCard(waiting);
     const avatar = container.querySelector(".session-hovercard__creator-avatar app-channel-avatar");
     expect(avatar).not.toBeNull();
@@ -277,9 +280,7 @@ describe("session hovercard", () => {
     expect(links[1]?.querySelector(".session-hovercard__pr-number")).toBeNull();
     expect(links[2]?.querySelector(".session-hovercard__pr-number")?.textContent).toBe("#3");
     expect(container.querySelector(".session-hovercard__pr-count")?.textContent).toBe("12");
-    expect(container.querySelector(".session-hovercard__more")?.textContent?.trim()).toBe(
-      "2 more",
-    );
+    expect(container.querySelector(".session-hovercard__more")?.textContent?.trim()).toBe("2 more");
 
     renderCard({ pullRequests: snapshot({ pullRequests: pullRequests.slice(0, 10) }) }, container);
     expect(container.querySelectorAll(".session-hovercard__pr-row")).toHaveLength(10);
@@ -318,7 +319,10 @@ describe("session hovercard", () => {
       expect(container?.querySelector<HTMLAnchorElement>(".session-hovercard__pr-row")?.href).toBe(
         pullRequest.url,
       );
-      container = renderCard({ pullRequests: snapshot({ pullRequests: [pullRequest] }) }, container);
+      container = renderCard(
+        { pullRequests: snapshot({ pullRequests: [pullRequest] }) },
+        container,
+      );
       expect(container.querySelector('[role="status"]')).toBeNull();
       expect(container.textContent).toContain(pullRequest.title);
     },
@@ -443,9 +447,7 @@ describe("session hovercard", () => {
     );
     expect(
       container.querySelector(".session-hovercard__notepad-title")?.textContent?.trim() ?? null,
-    ).toBe(
-      step || markdown ? "Task progress" : null,
-    );
+    ).toBe(step || markdown ? "Task progress" : null);
     expect(Boolean(container.querySelector(".session-hovercard__commentary"))).toBe(
       Boolean(markdown),
     );
@@ -498,17 +500,15 @@ describe("session hovercard", () => {
         identity: { type: "profile", id: "self" },
         label: "You",
       };
-      const container = renderCard(
-        {
-          selfUserId: "self",
-          row: row({
-            participants: expanded ? [self, ...participants.slice(0, 3)] : participants,
-            expandedParticipants: expanded ? [self, ...participants] : undefined,
-            participantCount: 5,
-          }),
-          personActivity: expanded ? { basePath: "", navigate } : undefined,
-        },
-      );
+      const container = renderCard({
+        selfUserId: "self",
+        row: row({
+          participants: expanded ? [self, ...participants.slice(0, 3)] : participants,
+          expandedParticipants: expanded ? [self, ...participants] : undefined,
+          participantCount: 5,
+        }),
+        personActivity: expanded ? { basePath: "", navigate } : undefined,
+      });
 
       const facepile = container.querySelector("openclaw-viewer-facepile");
       if (!expanded) {
@@ -560,7 +560,9 @@ describe("session hovercard", () => {
     });
     clickOn(container.querySelector<HTMLElement>("button.session-hovercard__attribution-others")!);
     await overlaySettled();
-    const items = [...container.querySelectorAll('.session-hovercard__participant-menu [role="listitem"]')];
+    const items = [
+      ...container.querySelectorAll('.session-hovercard__participant-menu [role="listitem"]'),
+    ];
     expect(items.map((item) => item.textContent?.trim())).toEqual(["Mira", "3 more participants"]);
   });
 

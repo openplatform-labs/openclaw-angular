@@ -193,9 +193,10 @@ export function createChatEnvironmentPlacement(
   /** Undefined unless a machine other than the gateway runs the session. */
   readonly host: Signal<string | undefined>;
 } {
-  const placement = computed(
-    (): ChatPanePlacementProps => ({ session: selectedSession(), ...placementOverride() }),
-  );
+  const placement = computed((): ChatPanePlacementProps => ({
+    session: selectedSession(),
+    ...placementOverride(),
+  }));
   const machine = createChatMachinePresentation(placement);
   return {
     placement,

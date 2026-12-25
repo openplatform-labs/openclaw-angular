@@ -55,7 +55,9 @@ export function createBrowserGateway(answers: BrowserAnswers = {}) {
     answers: all,
     calls: (path: string) =>
       // SAFETY: as above.
-      request.mock.calls.map(([, call]) => call as BrowserCall).filter((call) => call.path === path),
+      request.mock.calls
+        .map(([, call]) => call as BrowserCall)
+        .filter((call) => call.path === path),
   };
 }
 

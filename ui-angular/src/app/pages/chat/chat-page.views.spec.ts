@@ -33,8 +33,7 @@ const answers = {
 
 const button = ({ page }: OpenedChatPage, name: string) =>
   [...page.querySelectorAll("button")].find(
-    (candidate) =>
-      (candidate.getAttribute("aria-label") ?? candidate.textContent?.trim()) === name,
+    (candidate) => (candidate.getAttribute("aria-label") ?? candidate.textContent?.trim()) === name,
   );
 
 /** The window of jsdom always has 1024 px. */
@@ -87,7 +86,9 @@ describe("a session that is being created", { timeout: 30_000 }, () => {
 
     const displayName = scenario.agent ? "New agent" : "New conversation";
     if (scenario.agent) {
-      Object.assign(page.context.agents.state, { pendingAgent: { id: agentId, name: displayName } });
+      Object.assign(page.context.agents.state, {
+        pendingAgent: { id: agentId, name: displayName },
+      });
     }
     const clear = page.context.chatSubmissions.beginCreate({
       creation: { sessionKey, admitted: false },

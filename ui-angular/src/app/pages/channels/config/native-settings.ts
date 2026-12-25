@@ -31,6 +31,7 @@ import { linkedChannel } from "@ui/pages/channels/channel-link.ts";
 import { configTargetIdFromHash } from "@ui/pages/config/route-data.ts";
 import { controlUiSettingsDistributions } from "@ui/plugins/control-ui-settings-distribution.ts";
 import { parkedSignal } from "../../../core/adapters/owner-signal";
+import { APPLICATION_CONTEXT } from "../../../core/runtime/application-context.token";
 import {
   attachComponent,
   createControlUiSettingsComponents,

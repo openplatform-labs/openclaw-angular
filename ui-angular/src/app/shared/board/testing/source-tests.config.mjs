@@ -56,7 +56,10 @@ const replaced = new Map(
     "components/board/board-widget-cell.solid.tsx": standIn("cell"),
     "components/board/core-board-widget.tsx": standIn("core-board-widget"),
     // cell-plugin counts the calls of these two, so it needs the modules that the cell imports.
-    "components/board/board-mcp-app-lifecycle.ts": path.join(folder, "mcp-app/mcp-app-lifecycle.ts"),
+    "components/board/board-mcp-app-lifecycle.ts": path.join(
+      folder,
+      "mcp-app/mcp-app-lifecycle.ts",
+    ),
     "components/board/board-widget-frame.tsx": path.join(folder, "frame/widget-frame-owner.ts"),
     "app-routes.ts": path.join(routes, "app-routes-with-router.ts"),
     "components/mcp-app-view.tsx": standIn("mcp-app-view"),
@@ -81,7 +84,10 @@ const frameModules = new Set(
 );
 /** Our modules that load a part which a test replaces. */
 const ownModules = new Map([
-  [path.join(folder, "widgets/report-widget.ts"), ["cell/core-board-widget.ts", standIn("lazy-report")]],
+  [
+    path.join(folder, "widgets/report-widget.ts"),
+    ["cell/core-board-widget.ts", standIn("lazy-report")],
+  ],
   [
     path.join(folder, "plugin/plugin-session-board.ts"),
     ["plugin/plugin-session-dashboard.ts", standIn("dashboard-board")],
@@ -130,7 +136,10 @@ const renamed = [
   [".lazy-view-error__action", "app-lazy-view-error button"],
   [".lazy-view-error", "app-lazy-view-error"],
   // Our menu keeps its rows only while it is open. Its button is what can be used again.
-  [`querySelector<HTMLButtonElement>('[role="menuitem"]')?.disabled`, `querySelector<HTMLButtonElement>(".board-widget__menu-trigger")?.disabled`],
+  [
+    `querySelector<HTMLButtonElement>('[role="menuitem"]')?.disabled`,
+    `querySelector<HTMLButtonElement>(".board-widget__menu-trigger")?.disabled`,
+  ],
   // Every element has a title, and one that document.createElement makes must not set it itself.
   ['override title = "";', ""],
   // The button itself has the text of its tooltip.

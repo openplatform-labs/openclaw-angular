@@ -143,9 +143,7 @@ export function layoutBoard(
       next.delete(cell.key);
       return [current];
     }
-    return cell.widget.contentKind === "mcp-app"
-      ? [{ ...cell, present: false, shown: false }]
-      : [];
+    return cell.widget.contentKind === "mcp-app" ? [{ ...cell, present: false, shown: false }] : [];
   });
   return {
     cells: [...kept, ...next.values()],

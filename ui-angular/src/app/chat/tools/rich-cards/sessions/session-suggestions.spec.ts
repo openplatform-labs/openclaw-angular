@@ -71,7 +71,10 @@ describe("chat session suggestions", () => {
   });
 
   it("draws nothing without a suggestion that this person may see", () => {
-    const { host, set } = mount({ role: "viewer", suggestions: [{ ...suggestion, state: "accepted" }] });
+    const { host, set } = mount({
+      role: "viewer",
+      suggestions: [{ ...suggestion, state: "accepted" }],
+    });
     expect(host.querySelector(".session-suggestions")).toBeNull();
     set({ suggestions: [] });
     expect(host.querySelector(".session-suggestions")).toBeNull();

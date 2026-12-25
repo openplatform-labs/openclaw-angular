@@ -21,6 +21,7 @@ type ScenarioOptions = {
 };
 type Scenario = {
   controlUiTabs?: unknown[];
+  controlUiWidgetKinds?: unknown[];
   featureMethods?: string[];
   methodResponses?: Record<string, unknown>;
   nativePlugins?: readonly unknown[];

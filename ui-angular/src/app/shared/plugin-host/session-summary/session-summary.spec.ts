@@ -278,6 +278,36 @@ describe("openclaw-plugin-session-summary", () => {
     expect(view.text()).not.toContain("Retained reply");
   });
 
+  it("keeps the focus of its retry button, and gives it to the messages after a success", async () => {
+    useClock();
+    const view = setup();
+    await waitFor(() => expect(view.requests).toHaveLength(1));
+    view.requests[0]?.reject(new Error("History read unavailable"));
+    await waitFor(() => expect(view.find(HISTORY_ERROR)).not.toBeNull());
+    const button = view.find<HTMLButtonElement>(".plugin-session-summary > button")!;
+    button.focus();
+    const retryOnce = async (requests: number) => {
+      view.retry();
+      view.retry();
+      await advance(0);
+      await waitFor(() => expect(view.requests).toHaveLength(requests));
+      expect(button.getAttribute("aria-busy")).toBe("true");
+      expect(document.activeElement).toBe(button);
+    };
+
+    await retryOnce(2);
+    view.requests[1]?.reject(new Error("Still unavailable"));
+    await waitFor(() => expect(button.getAttribute("aria-busy")).toBeNull());
+    expect(document.activeElement).toBe(button);
+    expect(view.find(HISTORY_ERROR)).not.toBeNull();
+
+    await advance(15_000);
+    await retryOnce(3);
+    await view.reply(2, "Recovered reply");
+    await waitFor(() => expect(button.isConnected).toBe(false));
+    expect(document.activeElement).toBe(view.find(".plugin-session-summary__history"));
+  });
+
   it("ignores summary-only changes and retains paced transcript catch-up", async () => {
     useClock();
     const view = setup();

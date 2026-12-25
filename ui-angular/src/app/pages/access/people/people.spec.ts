@@ -486,7 +486,8 @@ describe("Remote access", () => {
         "Chrome on Linux (11111111) removed · 2 connections closed · 1 task stopped",
       ),
     );
-    expect(page.all(".ocid-access__device")).toHaveLength(1);
+    // The list is read again after the message.
+    await page.waitFor(() => expect(page.all(".ocid-access__device")).toHaveLength(1));
     expect(page.text()).toContain("Device (44444444)");
   });
 

@@ -52,8 +52,7 @@ export function resolveSessionLeadingState(props: SessionLeadingProps): SessionL
   const ownRun = session.isRunVisuallyActive ?? session.hasActiveRun;
   const ownRunQueued = ownRun && session.status === "queued";
   const childrenWork =
-    !trailingState &&
-    (session.subagentSummary?.runningChildCount ?? session.runningChildCount) > 0;
+    !trailingState && (session.subagentSummary?.runningChildCount ?? session.runningChildCount) > 0;
   const waitLabel = resolveSessionYieldWaitLabel(session.yieldWaitReasons);
   const pausedForMessage =
     !ownRun &&
@@ -64,8 +63,7 @@ export function resolveSessionLeadingState(props: SessionLeadingProps): SessionL
   const showRun = running && !trailingState && session.attention.kind !== "question";
 
   const showsAttention = attention && !trailingState;
-  const hasIcon =
-    showsAttention || pausedForMessage || icon !== undefined || Boolean(session.icon);
+  const hasIcon = showsAttention || pausedForMessage || icon !== undefined || Boolean(session.icon);
   const hasChannel = Boolean(session.channelAvatarUrl);
   const hasOwner = Boolean(props.ownerActor?.id?.trim());
   const participants = session.participantCount ?? session.participants?.length ?? 0;

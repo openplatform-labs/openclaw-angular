@@ -224,8 +224,7 @@ export function createClawHubCard(options: {
     read.set({ phase: "pending", retained: entry?.status });
     controller = new AbortController();
     const { signal: abort } = controller;
-    const current = () =>
-      active && generation === requestGeneration && connection.isCurrent(scope);
+    const current = () => active && generation === requestGeneration && connection.isCurrent(scope);
     const previous = untracked(presentation);
     if (
       !previous ||
@@ -597,8 +596,7 @@ export function createClawHubCard(options: {
     online,
     /** The status is on its way and nothing else is more important to say. */
     checking: computed(
-      () =>
-        statusPending() && !installing() && !authorizing() && !authFailure() && !failed(),
+      () => statusPending() && !installing() && !authorizing() && !authFailure() && !failed(),
     ),
     busy: computed(() => statusPending() || iconPending() || installing() || authorizing()),
     working: computed(() => (installing() || authorizing()) && !status()?.disabled),

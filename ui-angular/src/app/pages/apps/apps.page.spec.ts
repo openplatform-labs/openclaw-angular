@@ -1,18 +1,24 @@
-import { signal } from "@angular/core";
+import { Component, input, signal, type Type } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import type { RouteLocation } from "@openclaw/uirouter";
 import type { ApplicationContext } from "@ui/app/context.ts";
+import type { McpAppOpenDetail } from "@ui/components/mcp-app-launch.ts";
 import type { ApplicationGatewaySnapshot } from "@ui/app/gateway.ts";
 import { i18n } from "@ui/i18n/index.ts";
 import { onTestFinished } from "vitest";
-import { createGatewayFixture, gatewayHello } from "../../core/adapters/testing/gateway-fixture";
+import {
+  createGatewayFixture,
+  gatewayClient,
+  gatewayHello,
+} from "../../core/adapters/testing/gateway-fixture";
 import { APPLICATION_GATEWAY } from "../../core/gateway/gateway.service";
 import { CONTROL_UI_BASE_PATH } from "../../core/routing/base-path";
 import { APPLICATION_CONTEXT } from "../../core/runtime/application-context.token";
 import { prepareJsdomForCarbon } from "../../shared/carbon/testing/jsdom";
+import { MCP_APP_VIEW } from "../../shared/mcp-app";
 import { ROUTE_PAGE } from "../../shell/outlet/route-page";
 import { createNativeDevice } from "../device/testing/native-device";
-import { AppsPage } from "./apps.page";
+import { APPS_CONVERSATION_LOADER, AppsPage } from "./apps.page";
 
 const EXTERNAL_HREFS = [
   "https://apps.apple.com/app/openclaw-ai-that-does-things/id6780396132",
@@ -38,8 +44,40 @@ const EXTERNAL_HREFS = [
 prepareJsdomForCarbon();
 beforeEach(() => i18n.setLocale("en"));
 
+/** Stands in for the conversation, which has the code of the whole chat. */
+@Component({ selector: "app-test-conversation", template: "" })
+class Conversation {
+  readonly launch = input<McpAppOpenDetail>();
+  readonly missingApp = input(false);
+  readonly connectionRevision = input(0);
+  readonly request = input<{ promise: Promise<void> }>();
+}
+
+const partsLibrary = {
+  servers: [
+    {
+      serverName: "parts",
+      label: "Parts library",
+      entrypoints: [
+        {
+          title: "Library",
+          toolName: "library",
+          resourceUri: "ui://parts/library",
+          entrypoint: { type: "global" },
+        },
+      ],
+      settings: { readTool: "read-settings" },
+    },
+  ],
+};
+
 function mountApps(
   options: {
+    discovered?: Promise<unknown>;
+    load?: () => Promise<Type<unknown>>;
+    preload?: () => Promise<void>;
+    selectedId?: string;
+    sessionKey?: string;
     search?: string;
     phase?: ApplicationGatewaySnapshot["phase"];
     gatewayUrl?: string;
@@ -47,11 +85,20 @@ function mountApps(
     nativeDeviceSettings?: ApplicationContext["nativeDeviceSettings"];
   } = {},
 ) {
+  const request = vi.fn(async (_method: string, _params: unknown) => {
+    await options.discovered;
+    return partsLibrary;
+  });
+  const load = vi.fn(options.load ?? (async () => Conversation));
+  const preload = vi.fn(options.preload ?? (async () => undefined));
   const { gateway, publish } = createGatewayFixture({
     phase: options.phase ?? "connected",
-    hello: gatewayHello([], options.scopes),
+    hello: gatewayHello(["mcp.app.discover"], options.scopes),
+    client: gatewayClient(request),
+    sessionKey: options.sessionKey ?? "agent:main:one",
   });
   Object.assign(gateway, {
+    subscribeEvents: () => () => undefined,
     connection: { gatewayUrl: options.gatewayUrl ?? "ws://127.0.0.1:18789", token: "" },
   });
   const navigate = vi.fn();
@@ -70,12 +117,20 @@ function mountApps(
         // SAFETY: the page reads nothing else of the context.
         useValue: {
           basePath: "",
+          gateway,
           navigate,
+          agentSelection: {
+            state: { selectedId: options.selectedId ?? "main" },
+            subscribe: () => () => undefined,
+          },
+          sessions: { describe: async () => ({ session: { key: "agent:main:one" } }) },
           overlays: { openDevicePairSetup },
           nativeDeviceSettings: options.nativeDeviceSettings ?? null,
         } as unknown as ApplicationContext,
       },
       { provide: ROUTE_PAGE, useValue: { location, connect: () => {} } },
+      { provide: APPS_CONVERSATION_LOADER, useValue: load },
+      { provide: MCP_APP_VIEW, useValue: { preload } },
     ],
   });
   const fixture = TestBed.createComponent(AppsPage);
@@ -99,6 +154,18 @@ function mountApps(
     gallery: () => host.querySelector<HTMLElement>(".apps-page"),
     launch: () => host.querySelector<HTMLAnchorElement>("a[href^='openclaw:']"),
     pairHint: () => host.querySelector(".apps-pair-hint"),
+    request,
+    load,
+    preload,
+    bumpConnection() {
+      Object.assign(gateway, { connectionRevision: gateway.connectionRevision + 1 });
+      publish({});
+      TestBed.tick();
+    },
+    text: (role: "status" | "alert") => host.querySelector(`[role="${role}"]`)?.textContent,
+    conversation: (): Conversation | null =>
+      fixture.debugElement.query((node) => node.nativeElement.localName === "app-test-conversation")
+        ?.componentInstance ?? null,
   };
 }
 
@@ -204,26 +271,140 @@ it("sets up the Chrome extension in the OpenClaw app, and only there", async () 
   expect(setup.closest(".apps-card")?.querySelector("h3")?.textContent).toBe("Chrome extension");
 });
 
-it("says that it cannot open the app of an MCP server, and leads to the gallery", () => {
-  const { host, gallery, go } = mountApps({ search: "?server=parts&tool=library" });
-  expect(gallery()).toBeNull();
-  const status = host.querySelector('[role="status"]')?.textContent;
-  expect(status).toContain("Not available in this version");
-  expect(status).toContain("opens an app of an MCP server");
-  expect([...host.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
-    "/apps",
-    "/chat",
+it("names the page with one level-one heading", () => {
+  const { host } = mountApps();
+  expect([...host.querySelectorAll("h1")].map((heading) => heading.textContent.trim())).toEqual([
+    "Apps",
   ]);
-  go("");
-  expect(gallery()).not.toBeNull();
-  go("?tool=library");
-  expect(gallery()).not.toBeNull();
 });
 
-it("explains that link in the language of the page", async () => {
-  await i18n.setLocale("de");
-  onTestFinished(() => i18n.setLocale("en"));
-  await i18n.prepareLocale();
-  const { host } = mountApps({ search: "?server=parts&tool=library" });
-  expect(host.querySelector('[role="status"]')?.textContent).toContain("App eines MCP-Servers");
+const drawn = (check: () => void) =>
+  vi.waitFor(() => {
+    TestBed.tick();
+    check();
+  });
+
+it("loads the app view and the conversation beside the discovery, retries, and forgets a closed link", async () => {
+  const downloads: PromiseWithResolvers<Type<unknown>>[] = [];
+  const discovered = Promise.withResolvers<undefined>();
+  const page = mountApps({
+    discovered: discovered.promise,
+    preload: () => Promise.reject(new Error("App view preload failed")),
+    load: () => {
+      const download = Promise.withResolvers<Type<unknown>>();
+      downloads.push(download);
+      return download.promise;
+    },
+  });
+  expect(page.gallery()).not.toBeNull();
+  expect(page.load).not.toHaveBeenCalled();
+  expect(page.preload).not.toHaveBeenCalled();
+  expect(page.request).not.toHaveBeenCalled();
+  expect(page.host.classList.contains("mcp-app-workspace")).toBe(false);
+
+  page.go("?server=parts&tool=library");
+  expect(page.load).toHaveBeenCalledOnce();
+  expect(page.preload).toHaveBeenCalledOnce();
+  expect(page.host.classList.contains("mcp-app-workspace")).toBe(true);
+  expect(page.host.querySelector(".hub-page-header")).toBeNull();
+  await drawn(() => expect(page.request).toHaveBeenCalledOnce());
+  expect(page.text("status")).toContain("Loading");
+  expect(page.text("alert")).toBeUndefined();
+
+  downloads[0]?.reject(new Error("Conversation download failed"));
+  await drawn(() => expect(page.text("alert")).toContain("Conversation download failed"));
+  const retry = page.host.querySelector("button");
+  expect(retry?.textContent.trim()).toBe("Try again");
+  retry?.click();
+  TestBed.tick();
+  expect(page.load).toHaveBeenCalledTimes(2);
+  expect(page.text("status")).toContain("Loading");
+
+  page.go("");
+  expect(page.gallery()).not.toBeNull();
+  downloads[1]?.reject(new Error("Retired conversation download"));
+  await Promise.resolve();
+  TestBed.tick();
+  expect(page.text("alert")).toBeUndefined();
+
+  page.go("?server=parts&tool=library");
+  expect(page.load).toHaveBeenCalledTimes(3);
+  downloads[2]?.resolve(Conversation);
+  await drawn(() => expect(page.conversation()).not.toBeNull());
+  expect(page.conversation()?.launch()).toBeUndefined();
+  discovered.resolve(undefined);
+  await drawn(() =>
+    expect(page.conversation()?.launch()).toMatchObject({
+      sessionKey: "agent:main:one",
+      serverName: "parts",
+      deepLink: "/",
+      settings: false,
+      quickAction: false,
+    }),
+  );
+  const conversation = page.conversation();
+  page.go("?server=parts&tool=library&path=/updated&quickAction=1");
+  expect(page.conversation()).toBe(conversation);
+  expect(conversation?.launch()).toMatchObject({ deepLink: "/updated", quickAction: true });
+});
+
+it("keeps the opened app through a new discovery, and opens it again on a new connection", async () => {
+  const page = mountApps({ search: "?server=parts&tool=library" });
+  await drawn(() => expect(page.conversation()?.launch()).toBeDefined());
+  const launch = page.conversation()?.launch();
+  page.publish({ offlineStable: true });
+  expect(page.conversation()?.launch()).toBe(launch);
+  page.bumpConnection();
+  await drawn(() => expect(page.conversation()?.connectionRevision()).toBe(1));
+  expect(page.conversation()?.launch()).not.toBe(launch);
+});
+
+it("opens the settings of an app only when the link asks for them", async () => {
+  const page = mountApps({ search: "?server=parts&tool=read-settings" });
+  await drawn(() => expect(page.conversation()).not.toBeNull());
+  await drawn(() => expect(page.conversation()?.missingApp()).toBe(false));
+  expect(page.conversation()?.launch()).toBeUndefined();
+  page.go("?server=parts&tool=read-settings&settings=1");
+  await drawn(() =>
+    expect(page.conversation()?.launch()).toMatchObject({
+      settings: true,
+      entrypoint: { title: "Parts library", entrypoint: { type: "settings" } },
+    }),
+  );
+});
+
+it("does not suggest signing in when no session was available for the discovery", async () => {
+  const page = mountApps({ search: "?plugin=issues&tool=show", sessionKey: "" });
+  await drawn(() => expect(page.conversation()).not.toBeNull());
+  expect(page.conversation()?.missingApp()).toBe(false);
+  expect(page.request).not.toHaveBeenCalled();
+});
+
+it("offers sign-in recovery for a missing app but not for a bad link to an available one", async () => {
+  const page = mountApps({ search: "?plugin=issues&tool=show" });
+  await drawn(() => expect(page.conversation()?.missingApp()).toBe(true));
+  expect(page.conversation()?.launch()).toBeUndefined();
+  page.go("?server=parts&tool=unknown");
+  await drawn(() => expect(page.conversation()?.missingApp()).toBe(false));
+  expect(page.conversation()?.launch()).toBeUndefined();
+});
+
+it("discovers for the agent of the session while the selection is switching", async () => {
+  const page = mountApps({
+    search: "?server=parts&tool=library",
+    selectedId: "claude",
+    sessionKey: "agent:main:main",
+  });
+  await drawn(() =>
+    expect(page.conversation()?.launch()).toMatchObject({
+      sessionKey: "agent:main:main",
+      agentId: "main",
+      serverName: "parts",
+    }),
+  );
+  expect(page.request).toHaveBeenCalledOnce();
+  expect(page.request).toHaveBeenCalledWith("mcp.app.discover", {
+    sessionKey: "agent:main:main",
+    agentId: "main",
+  });
 });

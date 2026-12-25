@@ -88,9 +88,7 @@ it("switches a table to its text", async () => {
   const cells = (row: Element, selector: string) =>
     [...row.querySelectorAll(selector)].map((cell) => cell.textContent);
   expect(cells(page.element, 'th[scope="col"]')).toEqual(["Rank", "PR", "Action"]);
-  expect(
-    [...page.element.querySelectorAll("tbody tr")].map((row) => cells(row, "td")),
-  ).toEqual([
+  expect([...page.element.querySelectorAll("tbody tr")].map((row) => cells(row, "td"))).toEqual([
     ["1", "188791", 'Inspect, then "rerun".\nReview'],
     ["2", "190002", ""],
   ]);
@@ -189,7 +187,9 @@ it("says why a file is not shown and reads it again", async () => {
 @Component({
   imports: [ChatTextAttachment],
   template: `
-    <ng-template #more><button id="wrap">{{ label() }}</button></ng-template>
+    <ng-template #more
+      ><button id="wrap">{{ label() }}</button></ng-template
+    >
     <openclaw-chat-text-attachment label="notes.txt" [actions]="template()" />
   `,
 })

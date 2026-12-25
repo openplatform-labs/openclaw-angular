@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  ApplicationRef,
   computed,
   DestroyRef,
   effect,
@@ -142,6 +143,7 @@ export function createNewSessionComposer(options: {
   readonly referenceEditor?: ReferenceEditorBinding;
 }): NewSessionComposer {
   const injector = inject(Injector);
+  const application = inject(ApplicationRef);
   const textarea = computed(options.textarea);
   const menus = computed<ComposerMenus>(() => {
     const { slashMenu, skillMenu, mentionMenu, emojiMenu } = textarea();
@@ -309,6 +311,11 @@ export function createNewSessionComposer(options: {
       }),
       on("keydown", (event) => {
         handleTextareaOverflowInteraction(event);
+        // The page says through an input whether the draft can start. Someone who types fast presses
+        // Enter before that input has followed the text.
+        if (event.key === "Enter") {
+          application.tick();
+        }
         liveFrame().handleComposerKeydown(event);
       }),
       on("paste", onPaste),

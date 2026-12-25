@@ -136,9 +136,7 @@ export class SessionProgressWidget {
 
   private readonly application = injectBoardApplication();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  protected readonly connected = computed(
-    () => this.application.gateway()?.phase === "connected",
-  );
+  protected readonly connected = computed(() => this.application.gateway()?.phase === "connected");
 
   private readonly target = computed(() => resolveSessionTarget(this.widget(), this.session()), {
     equal: sameTarget,

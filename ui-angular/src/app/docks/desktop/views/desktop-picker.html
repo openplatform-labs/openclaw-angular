@@ -39,9 +39,7 @@
     [class.session-panel-rail]="shown.desktop()"
     [attr.data-presentation]="shown.desktop() ? 'desktop' : null"
   >
-    <span>{{
-      (shown.mobile() ? "desktop.availableDesktops" : "desktop.pickerTitle") | t
-    }}</span>
+    <span>{{ (shown.mobile() ? "desktop.availableDesktops" : "desktop.pickerTitle") | t }}</span>
     <span class="desktop-toolbar__spacer"></span>
     @let refresh = (loading() ? "desktop.refreshing" : "desktop.refresh") | t;
     @if (shown.desktop()) {

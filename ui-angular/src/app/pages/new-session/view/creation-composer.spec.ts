@@ -69,3 +69,10 @@ it("offers the way back when the start failed", async () => {
   await page.click(page.button("Try again"));
   expect(retry).toHaveBeenCalledOnce();
 });
+
+it("is the composer of a phone where the page says so", async () => {
+  const page = await mount();
+  expect(page.query('[data-mobile-composer="true"]')).toBeNull();
+  await page.set({ mobileComposer: true });
+  await page.eventually(() => expect(page.query('[data-mobile-composer="true"]')).not.toBeNull());
+});

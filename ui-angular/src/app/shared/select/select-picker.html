@@ -269,12 +269,16 @@
 >
   <div
     class="picker-select__option"
+    [class]="partClasses().option"
     role="option"
     [class.picker-select__option--windowed]="position"
     [id]="optionId(option.value)"
     [style.transform]="position ? 'translateY(' + position.start + 'px)' : null"
     [attr.data-index]="position?.index"
     [attr.data-value]="option.value"
+    [attr.value]="partClasses().agents ? option.value : null"
+    [attr.data-agent-option]="partClasses().agents ? '' : null"
+    [attr.data-selected]="partClasses().agents && option.value === value() ? '' : null"
     [attr.data-active]="option.value === highlighted() ? '' : null"
     [attr.title]="showOptionTooltips() ? option.value : null"
     [attr.aria-selected]="option.value === value()"

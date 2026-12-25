@@ -70,10 +70,9 @@ export class ChatTextAttachment {
   readonly onBrowseFiles = input<() => void>();
 
   private readonly injector = inject(Injector);
-  private readonly browseButton = viewChild<string, ElementRef<HTMLButtonElement>>(
-    "browseButton",
-    { read: ElementRef },
-  );
+  private readonly browseButton = viewChild<string, ElementRef<HTMLButtonElement>>("browseButton", {
+    read: ElementRef,
+  });
 
   protected readonly downloadIcon = iconData.download;
   protected readonly preview = createTextPreview(
@@ -89,9 +88,7 @@ export class ChatTextAttachment {
     { canBrowseFiles: () => Boolean(this.onBrowseFiles()) },
   );
   protected readonly linkedFile = createLinkedFileChoice(() => this.onBrowseFiles() ?? null);
-  protected readonly typeLabel = computed(
-    () => this.mimeType() || this.label().split(".").at(-1),
-  );
+  protected readonly typeLabel = computed(() => this.mimeType() || this.label().split(".").at(-1));
   protected readonly size = computed(() => {
     const bytes = this.sizeBytes();
     return bytes === undefined ? undefined : formatBytes(bytes);

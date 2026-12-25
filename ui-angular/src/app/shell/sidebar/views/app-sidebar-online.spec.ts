@@ -173,3 +173,55 @@ it("closes the menu when its person leaves", async () => {
   await until(() => expect(openMenu().size).toBe(0));
   expect(triggers()).toHaveLength(2);
 });
+
+describe("the card of a person", () => {
+  const card = () => document.querySelector<HTMLElement>(".person-activity-hovercard");
+  const openCard = async () => {
+    const view = await start({ people: [...PEOPLE(), RAW] });
+    // The card belongs to a person inside the sidebar, which TestBed took out of the page.
+    document.body.append(view.element);
+    view.element.append(view.content);
+    const trigger = view.person("Raw Ada");
+    trigger.click();
+    await vi.waitFor(() => expect(card()?.textContent).toContain("Raw Ada"), { timeout: 10_000 });
+    return { ...view, trigger };
+  };
+
+  it("opens by a click, follows the person and closes by the next click", async () => {
+    const { publish, trigger, until } = await openCard();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(card()?.getAttribute("aria-label")).toBe("Activity for Raw Ada");
+    const opened = card();
+    await publish([...PEOPLE(), { ...RAW, user: { id: "raw", name: "Ada Raw" } }]);
+    await until(() => expect(card()?.textContent).toContain("Ada Raw"));
+    expect(card()).toBe(opened);
+    trigger.click();
+    await until(() => expect(card()).toBeNull());
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("closes with Escape, with the menus of the sidebar and with the connection", async () => {
+    const { inputs, settle, sidebar, trigger, until } = await openCard();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await until(() => expect(card()).toBeNull());
+
+    trigger.click();
+    await until(() => expect(card()).not.toBeNull());
+    expect(sidebar.owner.dismissTransientMenus()).toBe(true);
+    expect(sidebar.owner.dismissTransientMenus()).toBe(false);
+    await until(() => expect(card()).toBeNull());
+
+    trigger.click();
+    await until(() => expect(card()).not.toBeNull());
+    inputs.update((value) => ({ ...value, connected: false }));
+    await settle();
+    await until(() => expect(card()).toBeNull());
+  });
+
+  it("leaves the link to the activity page alone", async () => {
+    const { person, settle } = await start();
+    person("ada").click();
+    await settle();
+    expect(card()).toBeNull();
+  });
+});

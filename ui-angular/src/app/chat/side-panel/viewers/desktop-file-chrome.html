@@ -60,9 +60,7 @@
   }
   <div class="session-panel-rail__group sidebar-file-view__management">
     @if (toolbar.edit(); as edit) {
-      <span class="sidebar-file-view__wide-action"
-        ><app-file-action-button [action]="edit"
-      /></span>
+      <span class="sidebar-file-view__wide-action"><app-file-action-button [action]="edit" /></span>
     }
     @if (download(); as file) {
       <app-file-download-button

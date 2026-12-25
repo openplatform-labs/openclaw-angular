@@ -107,9 +107,7 @@ export class ChatSkillLearnedNotice {
     // The answer of an earlier connection says nothing about this gateway.
     const settle = (state: Undo) => {
       if (!this.destroyed && untracked(this.notice) === notice) {
-        this.state.set(
-          context.gateway.snapshot.client === client ? state : { pending: false },
-        );
+        this.state.set(context.gateway.snapshot.client === client ? state : { pending: false });
       }
     };
     this.state.set({ pending: true });

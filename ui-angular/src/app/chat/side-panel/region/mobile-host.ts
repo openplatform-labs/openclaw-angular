@@ -173,9 +173,7 @@ export class MobileHostBackdrop {
             [attr.aria-label]="expandLabel()"
             (click)="drag.toggleExpanded()"
           >
-            <svg
-              [appIcon]="expanded ? icons.sessionPanelRestore : icons.sessionPanelExpand"
-            ></svg>
+            <svg [appIcon]="expanded ? icons.sessionPanelRestore : icons.sessionPanelExpand"></svg>
           </button>
         }
         @if (returns()) {
@@ -233,9 +231,7 @@ export class MobileHostChrome {
       }
       const presentation = untracked(this.context.visualPresentation);
       onCleanup(
-        fades.connect((ports) =>
-          createMobileSheetScrollFadeConnection(ports, sheet, presentation),
-        ),
+        fades.connect((ports) => createMobileSheetScrollFadeConnection(ports, sheet, presentation)),
       );
     });
   }

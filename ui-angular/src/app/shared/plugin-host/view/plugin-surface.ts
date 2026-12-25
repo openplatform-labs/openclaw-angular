@@ -24,6 +24,14 @@ import { lazyComponent } from "../../content-views/lazy-component";
 import { layoutlessContainer } from "./container";
 import type { PluginDefaultMount, PluginView } from "./plugin-view";
 
+/** Kept for all places: one that is drawn again shows its replacement at once. */
+let loadedView: Type<PluginView> | undefined;
+
+/** For where a replacement is selected, so that the first one does not come a moment late. */
+export async function loadPluginView(): Promise<Type<PluginView>> {
+  return (loadedView ??= (await import("./plugin-view")).PluginView);
+}
+
 /**
  * A place of the application that a plugin can replace with a view of its own:
  *
@@ -57,9 +65,7 @@ export class PluginSurface<S extends ControlUiSurface> {
   private readonly container = inject(ViewContainerRef);
   private readonly context = inject(APPLICATION_CONTEXT, { optional: true });
   private readonly contentPresented = injectPresented();
-  private readonly view = lazyComponent(() =>
-    import("./plugin-view").then((module) => module.PluginView),
-  );
+  private readonly view = lazyComponent(loadPluginView);
   private readonly shown = computed(() => this.presented() && this.contentPresented());
   private readonly runtime = subscribableSignal(
     () => (this.shown() ? this.context?.plugins : undefined),
@@ -78,14 +84,17 @@ export class PluginSurface<S extends ControlUiSurface> {
   constructor() {
     effect(() => {
       const replaced = this.replaced();
-      const view = replaced ? this.view.component() : undefined;
+      const view = replaced ? (loadedView ?? this.view.component()) : undefined;
       const load = replaced && !view && !this.view.failure();
       untracked(() => {
         if (view) {
           this.showReplacement(view);
           return;
         }
-        this.showBuiltin();
+        // Content that nobody selected must not flash, take the focus or load its data.
+        if (!load || this.builtin || this.retained()) {
+          this.showBuiltin();
+        }
         if (load) {
           this.view.load();
         }

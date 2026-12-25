@@ -27,8 +27,8 @@ export type ChatQuickAction = HeaderMenuQuickAction & {
 /** The name of an action with its explanation below. */
 @Component({
   selector: "app-chat-quick-action-text",
-  template: `{{ label()
-    }}@if (description(); as description) {
+  template: `{{ label() }}
+    @if (description(); as description) {
       <span class="session-menu__description">{{ description }}</span>
     }`,
   host: { class: "session-menu__text" },

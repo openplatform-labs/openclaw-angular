@@ -100,7 +100,9 @@ function selectItem(props: ChatSessionSharingProps, value: string): ChatSessionS
   const separator = value.indexOf(":", "permission:".length);
   const level = value.slice("permission:".length, separator);
   const identityId = value.slice(separator + 1);
-  const row = projectChatSessionSharingRoster(props).find(({ identity }) => identity.id === identityId);
+  const row = projectChatSessionSharingRoster(props).find(
+    ({ identity }) => identity.id === identityId,
+  );
   const access = row?.options.find((option) => option === level);
   if (!row || row.fixed || row.disabledReason || row.level === level || !access) {
     return UNAVAILABLE;
@@ -168,8 +170,7 @@ export function createChatSessionSharingPresentation(
   ): Promise<void | ChatSessionSharingOutcome> => {
     const retired = Promise.withResolvers<void>();
     const stop =
-      target.signal &&
-      listen(target.signal, "abort", () => retired.resolve(), { once: true });
+      target.signal && listen(target.signal, "abort", () => retired.resolve(), { once: true });
     if (target.signal?.aborted) {
       retired.resolve();
     }

@@ -1,6 +1,5 @@
 // The pages of plugins in the app. From ui-angular:
 //   OPENCLAW_UI_PLUGIN_BUNDLES=<folder> node mock/screens.mjs plugin <output> --path /usage \
-//     --component src/app/shared/plugin-host/testing/browser/native-page.ts \
 //     --script src/app/shared/plugin-host/testing/browser/pages.mjs
 // PLUGIN_CHECK=<part of a name> runs only these checks.
 import assert from "node:assert/strict";

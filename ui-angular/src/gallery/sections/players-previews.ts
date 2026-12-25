@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  inject,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from "@angular/core";
 import type { YouTubeVideo } from "@ui/lib/chat/youtube-video.ts";
 import type { FileReaderDownload } from "@ui/pages/chat/components/chat-sidebar-content-types.ts";
 import { ChatAudioPlayer } from "../../app/chat/media/players/chat-audio-player";
@@ -493,7 +487,13 @@ class PlayersPreviewsSection {
       sizeBytes: 32_044,
       opens: true,
     },
-    { src: SOUND_URL, sourceIdentity: "note", label: "note.wav", durationMs: 4_000, voiceNote: true },
+    {
+      src: SOUND_URL,
+      sourceIdentity: "note",
+      label: "note.wav",
+      durationMs: 4_000,
+      voiceNote: true,
+    },
     {
       src: "/media/preparing.caf",
       sourceIdentity: "preparing",
@@ -510,14 +510,18 @@ class PlayersPreviewsSection {
     },
   ];
   protected readonly youTube = youTube("AbCdEfGhI_1");
-  protected readonly youTubeStrict = { ...youTube("JkLmNoPqR_2"), thumbnailUrl: "data:image/png,x" };
+  protected readonly youTubeStrict = {
+    ...youTube("JkLmNoPqR_2"),
+    thumbnailUrl: "data:image/png,x",
+  };
 
   protected readonly sources = [
     {
       url: "https://example.com/harbour",
       title: "The harbour, its history and the people who still work there",
       domain: "example.com",
-      excerpt: "The first quay was finished in 1842. It was extended twice before the railway came.",
+      excerpt:
+        "The first quay was finished in 1842. It was extended twice before the railway came.",
       excerptKind: "page" as const,
     },
     {

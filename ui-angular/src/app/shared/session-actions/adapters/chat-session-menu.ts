@@ -10,11 +10,7 @@ import type {
   SessionMenu as ChatSessionMenu,
   SessionMenuModel,
 } from "../../../pages/chat/session-features/session-menu";
-import {
-  createSessionMenu,
-  type SessionMenu,
-  type SessionMenuOptions,
-} from "../menu/session-menu";
+import { createSessionMenu, type SessionMenu, type SessionMenuOptions } from "../menu/session-menu";
 import { separator, submenuRow } from "../menu/session-menu-entries";
 import type { SessionMenuEntry, SessionMenuProps } from "../menu/session-menu.types";
 import { ownerMenuOf } from "../substitutes/session-owner-menu";
@@ -86,10 +82,7 @@ export function createChatSessionMenu(
   });
 
   const created: SessionMenu = createSessionMenu(props, {
-    ownerMenu: ownerMenuOf(
-      { choices: menu.owners, load: () => menu.opened() },
-      () => gateway,
-    ),
+    ownerMenu: ownerMenuOf({ choices: menu.owners, load: () => menu.opened() }, () => gateway),
     openInExtra: () => {
       const reason = menu.model()?.blockReasons["continue-in-terminal"];
       return [
@@ -149,10 +142,7 @@ export function createChatSessionMenu(
   return created;
 }
 
-type FromModel = Omit<
-  SessionMenuProps,
-  "anchor" | "trigger" | "compact" | "onClose" | "onAction"
->;
+type FromModel = Omit<SessionMenuProps, "anchor" | "trigger" | "compact" | "onClose" | "onAction">;
 
 /** Without a session every action is disabled. */
 function sessionProps(model: SessionMenuModel | null): FromModel {

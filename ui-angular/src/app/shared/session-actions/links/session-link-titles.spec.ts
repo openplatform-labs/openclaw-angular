@@ -67,7 +67,10 @@ function setup(preview: (key: unknown) => unknown = () => ({ title: "Research pl
   };
 }
 
-afterEach(() => stops.splice(0).forEach((stop) => stop()));
+afterEach(() => {
+  vi.restoreAllMocks();
+  stops.splice(0).forEach((stop) => stop());
+});
 
 describe("SessionLinkTitles", () => {
   it("shows the title in links that came before it and in later ones, with one request", async () => {
@@ -128,5 +131,19 @@ describe("SessionLinkTitles", () => {
     await new Promise((resolve) => setTimeout(resolve));
     expect(removed.target.textContent).toBe("agent:main:removed");
     expect(kept.target.textContent).toBe("agent:main:kept");
+  });
+
+  it("asks again for a failed title when somebody points at the link", async () => {
+    let answer: () => Promise<object> = () => Promise.reject(new Error("Unavailable"));
+    const page = setup(() => answer());
+    page.start();
+    const link = anchor();
+    await vi.waitFor(() => expect(page.calls(PREVIEW)).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve));
+    answer = async () => ({ title: "Research" });
+    // A failure counts for half a minute.
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 31_000);
+    await TestBed.inject(SessionLinkTitles).decorate(link.target);
+    expect(link.target.textContent).toBe("Research");
   });
 });

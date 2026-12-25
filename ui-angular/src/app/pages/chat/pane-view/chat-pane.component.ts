@@ -10,6 +10,7 @@ import {
   Injector,
   input,
   linkedSignal,
+  model,
   type OnInit,
   runInInjectionContext,
   type Signal,
@@ -129,7 +130,7 @@ export class ChatPaneComponent implements OnInit {
   readonly focusComposer = input<ChatPaneInputs["focusComposer"]>(false);
   readonly ownsRouteComposer = input<ChatPaneInputs["ownsRouteComposer"]>(false);
   readonly workContext = input<ChatPaneInputs["workContext"]>();
-  readonly workContextAttachment = input<ChatPaneInputs["workContextAttachment"]>();
+  readonly workContextAttachment = model<ChatPaneInputs["workContextAttachment"]>();
   readonly mcpAppLaunch = input<ChatPaneInputs["mcpAppLaunch"]>();
   readonly chatMessagesBySession = input<ChatPaneInputs["chatMessagesBySession"]>();
   readonly sessionSnapshotStore = input<ChatPaneInputs["sessionSnapshotStore"]>();

@@ -37,9 +37,7 @@ const work = (groups: WorkGroupRenderItem["groups"]) =>
 
 describe("The frame around a run", () => {
   it("shows only the state of a run that has said nothing", () => {
-    const { host, set } = mount(
-      runFrame([streams(reading)], { outcome: { kind: "active" } }),
-    );
+    const { host, set } = mount(runFrame([streams(reading)], { outcome: { kind: "active" } }));
     expect(host.querySelector(".chat-stream-group")?.textContent).toBe("1 parts");
     expect(host.querySelector(".chat-group")).toBeNull();
 
@@ -110,7 +108,13 @@ describe("The frame around a run", () => {
     toggle.click();
     expect(onToggleWork).toHaveBeenCalledExactlyOnceWith("work-1", false);
 
-    set({ options: frameOptions({ onToggleWork, isWorkExpanded: () => true, partDependencies: (part) => [part, true] }) });
+    set({
+      options: frameOptions({
+        onToggleWork,
+        isWorkExpanded: () => true,
+        partDependencies: (part) => [part, true],
+      }),
+    });
     expect(bubbles(host)).toEqual(["group:detail"]);
     expect(byRole(host, "button")).toBe(toggle);
     toggle.click();
@@ -175,9 +179,7 @@ describe("The frame around a run", () => {
     set({ frame: piece([answer], false, true) });
     expect(shell()).toMatchObject({ header: "false", footer: "true", actionOwner: "answer" });
     expect(host.querySelector(".chat-agent-run-body")).not.toBeNull();
-    expect(host.querySelector<HTMLElement>(".chat-bubble")?.dataset["firstBubble"]).toBe(
-      "opening",
-    );
+    expect(host.querySelector<HTMLElement>(".chat-bubble")?.dataset["firstBubble"]).toBe("opening");
   });
 });
 

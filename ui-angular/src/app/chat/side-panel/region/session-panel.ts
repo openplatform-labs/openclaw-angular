@@ -45,9 +45,15 @@ type SessionPanelData = {
  * `syncSelection` runs after the data got its inputs. The data changes in place, so the signal
  * reports each change. Source: useSessionPanel in chat-session-panel.tsx.
  */
-export function createSessionPanel<Data extends SessionPanelData, Inputs extends SessionPanelInputs>(
+export function createSessionPanel<
+  Data extends SessionPanelData,
+  Inputs extends SessionPanelInputs,
+>(
   readInputs: () => Inputs,
-  DataType: new (context: ApplicationContext, changed: () => void) => Data & {
+  DataType: new (
+    context: ApplicationContext,
+    changed: () => void,
+  ) => Data & {
     sync(input: Inputs): void;
   },
   syncSelection: (identityChanged: boolean) => void,

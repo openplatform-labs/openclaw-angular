@@ -34,6 +34,10 @@
     {{ (shown.view ? "common.loading" : waiting()) | t }}
   </div>
 } @else {
-  <div role="status" [attr.aria-label]="'common.loading' | t" [style.min-height.px]="height()"></div>
+  <div
+    role="status"
+    [attr.aria-label]="'common.loading' | t"
+    [style.min-height.px]="height()"
+  ></div>
 }
 <div #slot style="display: contents"></div>

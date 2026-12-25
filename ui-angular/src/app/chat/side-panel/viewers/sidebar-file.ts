@@ -24,11 +24,7 @@ import { MarkdownView } from "../../../shared/content-views/markdown-view";
 import { Tooltip } from "../../../shared/floating/tooltip.directive";
 import { PanelLoadingSkeleton } from "../../../shared/panel/loading-skeleton";
 import { Button } from "../../../shared/ui/button";
-import {
-  FileDownloadButton,
-  HtmlPreview,
-  HtmlPreviewSourceFallback,
-} from "../../media/previews";
+import { FileDownloadButton, HtmlPreview, HtmlPreviewSourceFallback } from "../../media/previews";
 import { DETAIL_PANEL } from "./detail-context";
 import { DetailElementDirective } from "./detail-element.directive";
 import { DesktopFileChrome } from "./desktop-file-chrome";

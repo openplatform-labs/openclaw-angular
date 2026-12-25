@@ -69,6 +69,8 @@ registerEnglishCatalog(registerNewSessionSetupEnglish);
 export class CreationComposer {
   readonly composer = input.required<CreationComposerOwner>();
   readonly openImage = input.required<(item: ImageLightboxItem) => void>();
+  /** The composer of a phone, which is one line until its text gets the focus. */
+  readonly mobileComposer = input<boolean>();
 
   private readonly followUp = viewChild(FollowUpComposer);
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -81,6 +83,7 @@ export class CreationComposer {
       release: () => undefined,
     },
     onOpenImage: (item) => this.openImage()(item),
+    mobileComposer: this.mobileComposer,
   });
 
   constructor() {

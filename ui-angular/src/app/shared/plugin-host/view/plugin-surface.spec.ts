@@ -172,6 +172,19 @@ describe("a place that a plugin can replace", () => {
     expect(source.listeners.size).toBe(0);
   });
 
+  it("never makes the built-in content of a place that is drawn while it is replaced", async () => {
+    const { view, mount } = recordReplacement("composer", "Plugin composer");
+    const first = mountSurface(view, { surface: "composer" });
+    await waitFor(() => expect(mount).toHaveBeenCalledOnce());
+    expect(first.host.textContent).toContain("Plugin composer");
+    // With the code here, the replacement is there with the first drawing.
+    const again = TestBed.createComponent(Host);
+    onTestFinished(() => again.destroy());
+    again.detectChanges();
+    expect(pluginView(again.nativeElement as HTMLElement)).not.toBeNull();
+    expect(created).not.toHaveBeenCalled();
+  });
+
   it("restores our controls when a replacement stops showing the built-in content", async () => {
     let stopDefault: (() => void) | undefined;
     const toolbar = document.createElement("button");

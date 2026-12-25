@@ -73,6 +73,12 @@ const ENDED = "This plugin UI view has ended.";
     openclaw-plugin-view {
       display: contents;
     }
+
+    /* Above the fade at the top of a transcript. */
+    .plugin-view-error {
+      position: relative;
+      z-index: 3;
+    }
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,

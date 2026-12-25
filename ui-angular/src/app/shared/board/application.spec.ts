@@ -35,7 +35,10 @@ it("follows the owners once for all cells, also when they change in place", asyn
     providers: [
       {
         provide: APPLICATION_CONTEXT,
-        useValue: { gateway: gateway.owner, plugins: plugins.owner } as unknown as ApplicationContext,
+        useValue: {
+          gateway: gateway.owner,
+          plugins: plugins.owner,
+        } as unknown as ApplicationContext,
       },
     ],
   });

@@ -56,8 +56,7 @@
           tabindex="0"
           [attr.aria-label]="label()"
           [hidden]="!content.source"
-          >{{ view.text }}</pre
-        >
+          >{{ view.text }}</pre>
       }
       @case ("markdown") {
         @if (linkedFile.path(); as path) {

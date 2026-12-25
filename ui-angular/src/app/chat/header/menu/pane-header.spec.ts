@@ -23,6 +23,15 @@ describe("the header of a pane", () => {
     expect(pane.headerElement.current).toBeUndefined();
   });
 
+  it("holds a place for a name that the Gateway is still working on", async () => {
+    const key = "agent:main:dashboard:release";
+    const row = sessionRow({ key, derivedTitle: "Compare the notes", titlePending: true });
+    const pane = await mountPaneHeader({ sessionKey: key, rows: [row] });
+    const title = pane.need(".chat-pane__session-title-text");
+    expect(title.querySelector(".session-title-placeholder")).not.toBeNull();
+    expect(title.textContent.trim()).toBe("");
+  });
+
   it("renames the session through its features", async () => {
     const pane = await mountPaneHeader();
     await pane.click(".chat-pane__session-title-button");
@@ -102,10 +111,7 @@ describe("the header of a pane", () => {
     onTestFinished(installDialogPolyfill());
     const pane = await mountPaneHeader();
     const command = vi.spyOn(pane.pane.features.actions, "closeContinueInTerminal");
-    await pane.pane.features.actions.run(
-      { kind: "continue-in-terminal" },
-      sessionRow({ ...TASK }),
-    );
+    await pane.pane.features.actions.run({ kind: "continue-in-terminal" }, sessionRow({ ...TASK }));
     await vi.waitFor(async () => {
       await pane.refresh();
       expect(document.querySelector("app-continue-in-terminal-dialog")).not.toBeNull();
@@ -341,8 +347,7 @@ describe("the computer of a phone session", () => {
     workspaceBaseManifestRef: "manifest",
     remoteWorkspaceDir: "/workspace",
   } as const;
-  const setup = () =>
-    mountPaneHeader({ phone: true, rows: [sessionRow({ ...TASK, placement })] });
+  const setup = () => mountPaneHeader({ phone: true, rows: [sessionRow({ ...TASK, placement })] });
   const choice = { status: "loading" } as never;
 
   it("moves it on a page of its own and goes back when that is done", async () => {

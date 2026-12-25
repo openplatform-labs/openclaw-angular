@@ -38,10 +38,7 @@ export type ChatPaneLayoutMenuProps = {
   readonly panelMenuActions?: readonly HeaderPanelAction[];
   readonly layoutMenuActions?: readonly HeaderMenuQuickAction[];
   readonly sidebarLayout?: SidebarLayout;
-  readonly panelDefinitions?: readonly Pick<
-    PanePanelDefinition,
-    "slot" | "label" | "headerLink"
-  >[];
+  readonly panelDefinitions?: readonly Pick<PanePanelDefinition, "slot" | "label" | "headerLink">[];
   readonly onLayoutChange?: ChatPageHost["updateSidebarLayout"];
   readonly onToggleSidePanel?: () => void;
   readonly onCloseSidePanel?: (slot: SidebarSlotId) => void;

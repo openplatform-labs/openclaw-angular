@@ -182,12 +182,21 @@ export function createModelPicker(
   const sessionModelPinned = computed(() => options().sessionModelPinned);
   const targetGroups = computed(() => options().targetGroups);
   const targetStates = createTargetGroupStates(targetGroups);
-  const rowScope = computed(() => ({
-    disabled: disabled(),
-    selectedModelValue: selectedModelValue(),
-    selectedAgentRuntime: selectedAgentRuntime(),
-    sessionModelPinned: sessionModelPinned(),
-  }));
+  const rowScope = computed(
+    () => ({
+      disabled: disabled(),
+      selectedModelValue: selectedModelValue(),
+      selectedAgentRuntime: selectedAgentRuntime(),
+      sessionModelPinned: sessionModelPinned(),
+    }),
+    {
+      equal: (left, right) =>
+        left.disabled === right.disabled &&
+        left.selectedModelValue === right.selectedModelValue &&
+        left.selectedAgentRuntime === right.selectedAgentRuntime &&
+        left.sessionModelPinned === right.sessionModelPinned,
+    },
+  );
 
   const presentationOf = (provider: string) =>
     modelOptions().find((option) => option.provider === provider && option.presentation)
@@ -249,11 +258,21 @@ export function createModelPicker(
 
   // ---- Search
 
+  // On its own: a large list is not prepared again because an account changed.
+  const modelRows = computed(() => {
+    const filtering = search.filtering();
+    return modelSearchRows(locked() ? [] : groups().providerGroups, rowScope(), {
+      heading: headingOf,
+      filtering,
+      favorites: filtering ? opening().keys : [],
+      modelOptions: filtering ? runtimeModelOptions() : [],
+      defaultLabel: t("chat.modelControls.default"),
+    });
+  });
   const catalog = computed((): ModelSearchCatalog => {
     const current = groups();
     const providerGroups = locked() ? [] : current.providerGroups;
     const targets = locked() ? [] : current.targetGroups;
-    const filtering = search.filtering();
     const account = accounts();
     return {
       activeProvider: current.openingProvider,
@@ -262,13 +281,7 @@ export function createModelPicker(
         ...targets.map((group) => `target:${group.id}`),
       ],
       rows: [
-        ...modelSearchRows(providerGroups, rowScope(), {
-          heading: headingOf,
-          filtering,
-          favorites: filtering ? opening().keys : [],
-          modelOptions: filtering ? runtimeModelOptions() : [],
-          defaultLabel: t("chat.modelControls.default"),
-        }),
+        ...modelRows(),
         ...targets.flatMap((group) =>
           group.options.map((entry) => ({
             key: `target:${group.id}:${entry.value}`,
@@ -524,6 +537,9 @@ export function createModelPicker(
     keyboard: boolean,
   ) =>
     untracked(() => {
+      if (keyboard) {
+        keepRowFocus(provider, source);
+      }
       if (provider === FAVORITES_GROUP) {
         favorites.move(source, destination, side);
         return;
@@ -535,11 +551,6 @@ export function createModelPicker(
       const all = [...group.lead, ...group.more].filter(({ entry }) => !entry.isDefault);
       const next = all.map(({ entry }) => entry.value).filter((value) => value !== source);
       next.splice(next.indexOf(destination) + Number(side === "after"), 0, source);
-      const inMore = (value: string) => group.more.some(({ entry }) => entry.value === value);
-      if (keyboard && inMore(source) !== inMore(destination)) {
-        // The row moves into the other list, so it is a new element there.
-        focusRow = all.find(({ entry }) => entry.value === source)?.key;
-      }
       const order = new Map(modelOrder());
       const visible = new Set(next);
       order.set(provider, [
@@ -549,6 +560,14 @@ export function createModelPicker(
       modelOrder.set(order);
       saveProviderModelOrder(order);
     });
+  /** A row that changes its place is taken out of the document for a moment, and loses the focus. */
+  const keepRowFocus = (provider: string, value: string) => {
+    const group = groupRows().find((candidate) => candidate.provider === provider);
+    focusRow = [...(group?.lead ?? []), ...(group?.more ?? [])].find(
+      ({ entry }) => entry.value === value,
+    )?.key;
+    afterNextRender(focusPendingRow, { injector });
+  };
   const reorderOf = (provider: string) => {
     const existing = reorders.get(provider);
     if (existing) {
@@ -927,12 +946,13 @@ export function createModelPicker(
     untracked(() => prefetch?.());
   });
   effect((onCleanup) => {
-    const surface = elements.surface();
-    if (!surface) {
+    // The button is in it too: a digit or a slash typed there belongs to the picker, not to the text.
+    const picker = elements.surface()?.closest("details");
+    if (!picker) {
       return;
     }
     onCleanup(
-      registerMenuShortcuts(surface, () => {
+      registerMenuShortcuts(picker, () => {
         const rows = untracked(search.selectable)
           .slice(0, 9)
           .flatMap((row, index) => {

@@ -58,8 +58,9 @@ type AmbiguousRoute = Extract<FocusDashboardRouteState, { kind: "ambiguous" }>["
       gap: var(--space-3);
       place-content: safe center;
       justify-items: start;
-      min-height: 100%;
+      height: 100%;
       padding: 32px;
+      overflow: auto;
       color: var(--muted);
       overflow-wrap: anywhere;
     }
@@ -78,8 +79,10 @@ type AmbiguousRoute = Extract<FocusDashboardRouteState, { kind: "ambiguous" }>["
       display: grid;
       gap: var(--space-2);
       width: 100%;
+      min-height: 0;
       margin: 0;
       padding: 0;
+      overflow: auto;
       list-style: none;
     }
 
@@ -113,6 +116,13 @@ type AmbiguousRoute = Extract<FocusDashboardRouteState, { kind: "ambiguous" }>["
 
     button {
       margin-inline-start: calc(1px - 1.25rem);
+    }
+
+    @media (pointer: coarse) {
+      /* Stronger than the size of the button. */
+      button[data-size] {
+        min-height: 44px;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

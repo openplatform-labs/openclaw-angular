@@ -5,6 +5,7 @@ import type {
   ControlUiSurfaceProps,
   ControlUiViewContext,
 } from "@openclaw-src/plugin-sdk/control-ui.ts";
+import { createNestedToolActivity } from "@openclaw-src/sessions/nested-tool-activity.ts";
 import { resetChatThreadState } from "@ui/pages/chat/chat-thread.ts";
 import { resetThreadPresentation } from "@ui/pages/chat/components/chat-thread-interactions.ts";
 import { createInertViewHost } from "@ui/plugins/control-ui-view.test-support.ts";
@@ -405,4 +406,103 @@ describe("a view of a plugin in a message", { timeout: 30_000 }, () => {
     expect(mount).toHaveBeenCalledOnce();
     expect(dispose).not.toHaveBeenCalled();
   });
+
+  it.each([false, true])(
+    "stands below the tool that brought it, live and from history (nested=%s)",
+    async (nested) => {
+      const dispose = vi.fn();
+      const mount = vi.fn<ControlUiReplacement<"workspace">["mount"]>((container) => {
+        container.appendChild(document.createElement("input")).dataset["height"] = "80";
+        return { dispose };
+      });
+      const { page, all, count, save } = await openPluginChat({ inlineView: mount });
+      page.pane().chatProps().onDraftChange("Connect the app");
+      await page.settle();
+      void page.pane().chatProps().onSend();
+      await page.settle();
+      const runId = String(page.calls("chat.send")[0]?.params["idempotencyKey"]);
+      const own = (id: string, seq: number) => ({ __openclaw: { id, seq, runId } });
+      const views = ["show_connection", "show_details"];
+      const rows = ["read", "read", ...views].map((name, index) => {
+        const toolCallId = `call-${index}`;
+        const isView = name !== "read";
+        const args = isView ? {} : { path: `note-${index}.md` };
+        const answer = {
+          content: [{ type: "text", text: "OK" }],
+          details: isView ? { pluginView: { ...block({}), toolName: name, toolCallId } } : {},
+        };
+        const timestamp = now + 10 + index;
+        for (const [step, data] of [
+          { phase: "start", args },
+          { phase: "result", result: answer },
+        ].entries()) {
+          page.emit("agent", {
+            sessionKey: SESSION_KEY,
+            runId,
+            seq: index * 2 + step + 1,
+            ts: timestamp,
+            stream: "tool",
+            data: { name, toolCallId, ...data },
+          });
+        }
+        const row =
+          nested && isView
+            ? createNestedToolActivity({
+                runId,
+                scopeId: "scope",
+                afterEntryId: null,
+                startOrder: index,
+                toolCallId,
+                toolName: name,
+                input: args,
+                result: answer,
+                isError: false,
+                startedAt: timestamp,
+                timestamp,
+              })
+            : {
+                role: "toolResult",
+                toolCallId,
+                toolName: name,
+                timestamp,
+                isError: false,
+                ...answer,
+              };
+        return { ...row, ...own(`saved-${index}`, index + 4) };
+      });
+      const order = () =>
+        all(
+          '.chat-activity-group__summary[aria-expanded="false"], .chat-tool-row__title, [data-plugin-inline-view], .chat-group.assistant .chat-group-footer__meta',
+        ).map(
+          (node) =>
+            node.dataset["pluginInlineView"] ??
+            (node.matches(".chat-group-footer__meta") ? "footer" : node.textContent?.trim()),
+        );
+      const expected = ["Read files", "Show Connection", "call-2", "Show Details", "call-3"];
+      await page.until(() => expect(order()).toEqual(expected));
+
+      const calls = {
+        role: "assistant",
+        timestamp: now + 11,
+        content: views.map((name, index) => ({
+          type: "toolCall",
+          id: `call-${index + 2}`,
+          name,
+          arguments: {},
+        })),
+        ...own("calls", 6),
+      };
+      save(
+        { ...stored("user", "Connect the app", 2), ...own("ask", 2) },
+        ...rows.slice(0, 2),
+        ...(nested ? [] : [calls]),
+        ...rows.slice(2),
+      );
+      page.chat(runId, "final", {});
+      await page.until(() => expect(order()).toEqual([...expected, "footer"]));
+      expect(count("[data-plugin-inline-view]")).toBe(2);
+      expect(mount).toHaveBeenCalledTimes(2);
+      expect(dispose).not.toHaveBeenCalled();
+    },
+  );
 });

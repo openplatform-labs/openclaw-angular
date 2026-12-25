@@ -60,7 +60,9 @@ registerEnglishCatalog(registerSettingsEnglish);
   `,
   styles: `
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
       min-width: 0;
     }
   `,

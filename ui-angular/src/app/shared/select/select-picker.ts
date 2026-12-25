@@ -170,7 +170,7 @@ export class SelectPicker<Option extends PickerOption = PickerOption> {
   readonly showOptionTooltips = input(true, { transform: booleanAttribute });
   readonly showSelectedDescription = input(false, { transform: booleanAttribute });
   readonly menuClass = input("");
-  /** A second name for the parts of the trigger: `agent-select` adds `agent-select__label`. */
+  /** A second name for the parts of the picker: `agent-select` adds `agent-select__label`. */
   readonly partClass = input<string>();
   /** The options are on their way. Those that are there already can be used. */
   readonly loading = input(false, { transform: booleanAttribute });
@@ -208,6 +208,9 @@ export class SelectPicker<Option extends PickerOption = PickerOption> {
       label: part("label"),
       badge: part("badge"),
       chevron: part("chevron"),
+      option: part("option"),
+      /** The attributes by which the browser tests of ui/src find the options of its agent picker. */
+      agents: name === "agent-select",
     };
   });
 

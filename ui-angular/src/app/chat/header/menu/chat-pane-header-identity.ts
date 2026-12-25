@@ -49,7 +49,8 @@ registerEnglishCatalog(registerChatSessionEnglish);
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentCrumb {
-  readonly header = input.required<Pick<ChatPaneHeaderProps, "mergedChrome" | "onOpenAgentSettings">>();
+  readonly header =
+    input.required<Pick<ChatPaneHeaderProps, "mergedChrome" | "onOpenAgentSettings">>();
   readonly agent = input.required<NonNullable<ChatPaneHeaderProps["agent"]>>();
 }
 
@@ -89,8 +90,13 @@ class CrumbSeparator {
       appTextOverflow
       [class]="mobileHost() ? 'mobile-header__title-text' : 'chat-pane__session-title-text'"
       [attr.data-side-chat]="sideTitle() ? '' : null"
-      >@if (pending()) {<app-session-title-placeholder />} @else {{{ sideTitle() ?? header().title }}}</span
     >
+      @if (pending()) {
+        <app-session-title-placeholder />
+      } @else {
+        {{ sideTitle() ?? header().title }}
+      }
+    </span>
   `,
   host: { "[style.display]": "'contents'" },
   changeDetection: ChangeDetectionStrategy.OnPush,

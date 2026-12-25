@@ -141,16 +141,16 @@
 
 .sidebar-region--desktop.sidebar-region--left {
   --desktop-panel-start: calc(-1 * var(--desktop-panel-width));
-  grid-template-columns: minmax(0, var(--desktop-side-reserve)) var(
-      --desktop-divider-reserve
-    ) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, var(--desktop-side-reserve)) var(--desktop-divider-reserve)
+    minmax(0, 1fr);
   grid-template-areas: "side-header divider main-header" "side divider main";
 
   &.sidebar-region--open:is(:not(.sidebar-region--expanded), .sidebar-region--expanded-side) {
     --desktop-panel-start: 0px;
-    grid-template-columns: minmax(0, var(--desktop-side-reserve)) var(
-        --desktop-divider-reserve
-      ) minmax(0, 1fr);
+    grid-template-columns:
+      minmax(0, var(--desktop-side-reserve)) var(--desktop-divider-reserve)
+      minmax(0, 1fr);
     grid-template-areas: "side-header divider main-header" "side divider main";
   }
 }
@@ -164,18 +164,18 @@
   --desktop-panel-start: 0px;
   --desktop-panel-top: 100%;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) var(--desktop-divider-reserve) var(
-      --desktop-header-reserve
-    ) minmax(0, var(--desktop-side-reserve));
+  grid-template-rows:
+    auto minmax(0, 1fr) var(--desktop-divider-reserve) var(--desktop-header-reserve)
+    minmax(0, var(--desktop-side-reserve));
   grid-template-areas: "main-header" "main" "divider" "side-header" "side";
 
   &.sidebar-region--open:is(:not(.sidebar-region--expanded), .sidebar-region--expanded-side) {
     --desktop-side-reserve: min(var(--side-panel-height), var(--side-panel-max-height));
     --desktop-panel-top: calc(100% - var(--desktop-panel-height) - var(--desktop-header-height));
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) var(--desktop-divider-reserve) var(
-        --desktop-header-reserve
-      ) minmax(0, var(--desktop-side-reserve));
+    grid-template-rows:
+      auto minmax(0, 1fr) var(--desktop-divider-reserve) var(--desktop-header-reserve)
+      minmax(0, var(--desktop-side-reserve));
     grid-template-areas: "main-header" "main" "divider" "side-header" "side";
   }
 }

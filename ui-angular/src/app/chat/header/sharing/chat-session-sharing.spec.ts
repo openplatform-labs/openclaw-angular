@@ -250,9 +250,7 @@ describe("the sharing panel of the header", () => {
       state: sharingState(),
       onPublicShareChange,
     });
-    const toggle = view.root.querySelector<HTMLButtonElement>(
-      ".chat-pane__sharing-public-toggle",
-    )!;
+    const toggle = view.root.querySelector<HTMLButtonElement>(".chat-pane__sharing-public-toggle")!;
     expect(view.part("sharing-permissions")).toBeNull();
     toggle.click();
     await view.until(() =>

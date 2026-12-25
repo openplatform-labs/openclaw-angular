@@ -237,7 +237,7 @@ describe("a session menu in app-menu", () => {
     expect(menu.page.openNames("menu")).toHaveLength(1);
     expect(focused()?.dataset["value"]).toBe("compact:back");
     await menu.click("compact:open-icon");
-    const choice = menu.page.get('openclaw-appearance-picker button:not([disabled])');
+    const choice = menu.page.get("openclaw-appearance-picker button:not([disabled])");
     choice.click();
     await menu.page.settle();
     expect(menu.isOpen()).toBe(true);
@@ -262,8 +262,7 @@ describe("a session menu in app-menu", () => {
     expect(document.querySelector('input[type="datetime-local"]')).toBeNull();
     expect(menu.isOpen()).toBe(true);
     await menu.click("snooze-custom");
-    (menu.page.get('input[type="datetime-local"]') as HTMLInputElement).value =
-      "2099-01-01T09:00";
+    (menu.page.get('input[type="datetime-local"]') as HTMLInputElement).value = "2099-01-01T09:00";
     menu.page.get("#set").click();
     await menu.page.settle();
     expect(menu.calls).toEqual(["close", "snooze"]);

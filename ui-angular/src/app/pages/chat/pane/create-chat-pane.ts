@@ -426,6 +426,7 @@ export function createChatPane(options: ChatPaneOptions): ChatPane {
     scroll: state.scroll,
     filtered: () => getTranscriptState(presentationId).search.snapshot.query.trim() !== "",
     history: { older: run.older, presented: presentation.conversationPresented },
+    geometryEventTarget: element,
     getComposerFloat: () => untracked(presentation.composerFloat),
     getComposerActivityLayout: () => untracked(presentation.activityLayout),
   });

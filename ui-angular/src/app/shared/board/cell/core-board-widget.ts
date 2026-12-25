@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  linkedSignal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from "@angular/core";
 import type { BoardGetParams } from "@openclaw/gateway-protocol";
 import { registerBoardDocumentEnglish } from "@ui/i18n/locales/en-board-document.ts";
 import type { BoardWidget } from "@ui/lib/board/types.ts";

@@ -192,7 +192,9 @@ export function createSessionMenuEntries(
       ? [
           item("toggle-involving-me", {
             icon: hidden ? "eye" : "eyeOff",
-            label: t(hidden ? "sessionsView.showInInvolvingMe" : "sessionsView.hideFromInvolvingMe"),
+            label: t(
+              hidden ? "sessionsView.showInInvolvingMe" : "sessionsView.hideFromInvolvingMe",
+            ),
           }),
         ]
       : [];
@@ -330,9 +332,7 @@ export function createSessionMenuEntries(
         icon: "copy",
         label: t("sessionsView.forkSession"),
         shortcut: "f",
-        title: state().forkFromLastCompleted
-          ? t("sessionsView.forkFromLastCompleted")
-          : undefined,
+        title: state().forkFromLastCompleted ? t("sessionsView.forkFromLastCompleted") : undefined,
       }),
       submenu("copy", { icon: "copy", label: t("sessionsView.copyDetails") }),
       separator("communication-divider"),
@@ -488,9 +488,7 @@ export function createSessionMenuEntries(
     prepareView,
     primary,
     organization,
-    advanced: () => [
-      submenu("advanced", { icon: "settings", label: t("sessionsView.advanced") }),
-    ],
+    advanced: () => [submenu("advanced", { icon: "settings", label: t("sessionsView.advanced") })],
     deleteAction,
     compact: (view) =>
       view === "root"

@@ -1,0 +1,38 @@
+.dashboards-header .hub-page-header__actions {
+  min-height: var(--settings-control-height);
+}
+
+.dashboards-gallery {
+  width: 100%;
+  padding-top: var(--space-6);
+}
+
+.dashboards-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (max-width: 768px) {
+  .content-header.hub-page-header.dashboards-header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "actions";
+    align-items: center;
+    overflow: visible;
+
+    .hub-page-header__actions {
+      justify-self: stretch;
+    }
+  }
+
+  .dashboards-tools {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dashboards-gallery {
+    padding-top: var(--space-4);
+  }
+}

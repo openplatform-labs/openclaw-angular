@@ -194,7 +194,8 @@ function createReview(initial: ProviderReviewView): ProviderReview {
     open: () => set({ open: true }),
     close: () => set({ open: false }),
     acknowledge: async () => set({ submitted: true }),
-    refresh: async () => set({ error: "Couldn’t check whether continuation was accepted. Check again." }),
+    refresh: async () =>
+      set({ error: "Couldn’t check whether continuation was accepted. Check again." }),
     reset: async () => set({ open: false }),
   };
 }
@@ -427,7 +428,12 @@ export default class ChatPaneSection {
     this.frames().map(({ nativeElement: pane }, index): DropIndicator => {
       const { left, top, width, height } = pane.getBoundingClientRect();
       const zone = ZONES[index] ?? ZONES[0];
-      return { pane, paneId: "p1", x: left + width * zone.x, y: top + height * zone.y } as DropIndicator;
+      return {
+        pane,
+        paneId: "p1",
+        x: left + width * zone.x,
+        y: top + height * zone.y,
+      } as DropIndicator;
     }),
   );
 

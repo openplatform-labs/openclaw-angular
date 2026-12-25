@@ -1,6 +1,11 @@
 @if (video(); as item) {
   @for (video of [item]; track videoKey()) {
-    <app-chat-import-boundary inline [source]="videoCard" [inputs]="videoInputs()" [fallback]="link" />
+    <app-chat-import-boundary
+      inline
+      [source]="videoCard"
+      [inputs]="videoInputs()"
+      [fallback]="link"
+    />
   }
   <ng-template #link>
     <a

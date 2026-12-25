@@ -196,6 +196,10 @@
     animation: plugin-view-spin 0.7s linear infinite;
   }
 
+  .refresh-button[aria-busy="true"] svg {
+    animation: plugin-view-spin 0.9s linear infinite;
+  }
+
   .session-run-spinner {
     color: var(--accent);
     animation-duration: 1.6s;
@@ -920,6 +924,16 @@
       width: 100%;
       max-width: 100%;
     }
+
+    .settings-row--nav {
+      flex-wrap: nowrap;
+
+      > .settings-row__control {
+        width: auto;
+        max-width: 50%;
+        justify-content: flex-end;
+      }
+    }
   }
 
   @media (max-width: 400px) {
@@ -934,6 +948,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .btn__spinner,
+    .refresh-button[aria-busy="true"] svg,
     .session-run-spinner {
       animation: none;
     }

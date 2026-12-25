@@ -3,8 +3,5 @@ export {
   SessionProgressHovercardProvider,
   type SessionProgressHovercardElement,
 } from "./session-progress-hovercard-provider";
-export type {
-  SessionHovercardSidebar,
-  SessionHovercardTitles,
-} from "./session-progress-hovercard";
+export type { SessionHovercardSidebar, SessionHovercardTitles } from "./session-progress-hovercard";
 export type { SessionHovercardInput } from "./session-hovercard";

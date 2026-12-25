@@ -52,9 +52,9 @@
       }
     </div>
     @if (!canPlay()) {
-      <p class="notice" role="status">{{
-        (enabled() ? "chat.youtube.narrow" : "chat.youtube.strict") | t
-      }}</p>
+      <p class="notice" role="status">
+        {{ (enabled() ? "chat.youtube.narrow" : "chat.youtube.strict") | t }}
+      </p>
     }
   </section>
   <ng-template #picture>

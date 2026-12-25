@@ -2,11 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
-  Directive,
   effect,
   ElementRef,
-  inject,
   input,
   linkedSignal,
   output,
@@ -29,20 +26,6 @@ const MORE_WIDTH = 34;
 
 type Measured = { readonly width: number; readonly tabs: ReadonlyMap<string, number> };
 
-/** Puts the focus on the selected tab when the menu goes because every tab has room again. */
-@Directive({ selector: "[appBoardTabOverflow]" })
-class BoardTabOverflow {
-  constructor() {
-    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const tabs = inject(BoardTabs);
-    inject(DestroyRef).onDestroy(() => {
-      if (element.contains(document.activeElement) && !untracked(tabs.overflow).length) {
-        queueMicrotask(() => tabs.focusActive());
-      }
-    });
-  }
-}
-
 /**
  * The tabs of a board. Those without room are in a menu, never the selected one. A widget can be
  * dropped on each of them, which finds them by `data-board-tab-id`.
@@ -52,15 +35,18 @@ class BoardTabOverflow {
  */
 @Component({
   selector: "app-board-tabs",
-  imports: [BoardTabOverflow, Menu, MenuTrigger, TranslatePipe],
+  imports: [Menu, MenuTrigger, TranslatePipe],
   template: `
     @if (tabs().length > 1) {
       <nav #row class="board-tabs" [attr.aria-label]="'board.tabsLabel' | t">
         <div #sizing class="board-tabs__sizing" aria-hidden="true" inert>
           @for (tab of tabs(); track tab.tabId) {
-            <button type="button" class="board-tabs__tab" [attr.data-measure-tab]="tab.tabId">{{
-              tab.title
-            }}</button>
+            <button
+              type="button"
+              class="board-tabs__tab"
+              [attr.data-measure-tab]="tab.tabId"
+              [textContent]="tab.title"
+            ></button>
           }
         </div>
         <div
@@ -82,15 +68,14 @@ class BoardTabOverflow {
               [attr.data-tab-value]="tab.tabId"
               [attr.aria-selected]="selected"
               [tabIndex]="tab.tabId === reachable() ? 0 : -1"
+              [textContent]="tab.title"
               (click)="choose(tab.tabId)"
               (keydown)="keyDown($event, tab.tabId)"
-            >
-              {{ tab.title }}
-            </button>
+            ></button>
           }
         </div>
         @if (overflow().length) {
-          <div class="board-tabs__overflow" appBoardTabOverflow>
+          <div #menuBox class="board-tabs__overflow">
             <button
               type="button"
               class="board-tabs__overflow-trigger"
@@ -130,6 +115,7 @@ export class BoardTabs {
   private readonly row = viewChild<ElementRef<HTMLElement>>("row");
   private readonly sizing = viewChild<ElementRef<HTMLElement>>("sizing");
   private readonly track = viewChild<ElementRef<HTMLElement>>("track");
+  private readonly menuBox = viewChild<ElementRef<HTMLElement>>("menuBox");
   private readonly measured = signal<Measured | undefined>(undefined);
 
   protected readonly visible = computed(() =>
@@ -162,6 +148,16 @@ export class BoardTabs {
   });
 
   constructor() {
+    // Every tab has room again: the menu goes, and with it the focus. An effect of a component runs
+    // before its view changes, so the menu is still there.
+    effect(() => {
+      if (
+        !this.overflow().length &&
+        untracked(this.menuBox)?.nativeElement.contains(document.activeElement)
+      ) {
+        queueMicrotask(() => this.focusActive());
+      }
+    });
     createResizeObserver(
       () => {
         this.tabs();

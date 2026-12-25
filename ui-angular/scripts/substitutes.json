@@ -80,6 +80,7 @@
   "ui/src/pages/chat/components/chat-details-content-presence.ts": "src/app/chat/details/shell/chat-details-content-presence.ts",
   "ui/src/pages/chat/components/session-worker-stop-dialog.tsx": "src/app/pages/chat/session-features/substitutes/session-worker-stop-dialog.ts",
   "ui/src/pages/chat/chat-pane-model-control.tsx": "src/app/pages/chat/session-features/substitutes/chat-pane-model-control.ts",
+  "ui/src/components/person-activity-card.tsx": "src/app/shell/sidebar/session-data/substitutes/person-activity-card.ts",
   "ui/src/components/portaled-hovercard.ts": "src/app/shared/floating/portaled-hovercard.ts",
   "ui/src/components/solid/menu.tsx": "src/app/shared/floating/menu-registry.ts",
   "ui/src/pages/agents-home/template-artwork.tsx": "src/app/pages/templates/catalog/template-artwork.ts",

@@ -517,109 +517,104 @@ Added at 21:00, from the reports of `early-start` and `openclaw-id-people`:
 - **Plugin host:** `core/runtime/application-context.spec.ts` still expects that native plugins are refused.
 - Take `AUTOMATION_RESULT_READER` from `pages/cron/state/result-reader.token`, not from `cron-context`, or the automations return to the first load.
 
-## State of the code on 2026-12-25, 15:30
+## State of the code on 2026-12-26, 01:15
 
-The login page, the shell with its sidebars, and every page of the settings and of the operator work against the mock gateway. Not built yet:
+The shell, the chat with its panels, and every page work together against the mock gateway. Every address of the route table has its page. Not built:
 
-| Address                                    | Shows now                                                | Missing                                                                          |
-| ------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `/chat`, `/dashboard`                      | a plain placeholder                                      | the pane component in `pages/chat`; its parts exist in `chat/` and `pages/chat/` |
-| `/dashboards`, `/workboard`                | "Not available in this version", with the way to Chat    | the units themselves; the sidebar still links to them                            |
-| `/plugin`                                  | the state of the plugin and why its panel is unavailable | a host for the native views of plugins (decision 2)                              |
-| `/focus/dashboard`, `/desktop`, `/browser` | a message                                                | their docks; `/focus/terminal` works                                             |
-| `/systems`, "View screen"                  | says that it cannot load                                 | `SYSTEMS_DESKTOP_VIEW` (`docks/desktop`)                                         |
-| `/settings/profile`, OpenClaw ID           | hidden                                                   | `OPENCLAW_ID_LINKER` (`features/openclaw-id`)                                    |
+| Part                            | Shows now | Missing                     |
+| ------------------------------- | --------- | --------------------------- |
+| Telemetry of the original start | nothing   | see `../../ARCHITECTURE.md` |
 
-"Logic done" means that the state, its actions and its tests exist, as reported by the agent that wrote them. The chat and shell units of 2026-12-25 were also read against the original by a second agent. The rows of the pages (O, CM, AP) were brought up to date at 15:30, the rows of CC and CP and most of SH are from 06:26. For the others nobody compared the folders line by line with the unit's file list. Do that before closing a unit.
+"Logic done" means that the state, its actions and its tests exist, as reported by the agent that wrote them. The chat and shell units of 2026-12-25 were also read against the original by a second agent. The rows were brought up to date on 2026-12-26. For the shared units nobody compared the folders line by line with the unit's file list. Do that before closing a unit.
 
-| Unit                   | Folder                                                                        | Logic            | Still missing                                                                                                         |
-| ---------------------- | ----------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------- |
-| SH-S01                 | `core/adapters`, `core/state`, `core/substitutes`                             | done             |                                                                                                                       |
-| SH-S02                 | `core/routing`, `core/navigation`                                             | done             |                                                                                                                       |
-| SH-S03                 | `core/gateway`, `core/settings`, `core/i18n`, `core/runtime`                  | done             |                                                                                                                       |
-| SH-S04                 | `core/runtime`, `core/bootstrap`                                              | done             | service worker, boot frame and the other points under "Not ported from the original start" in `../../ARCHITECTURE.md` |
-| SH-S06                 | `core/dialogs`, `core/toasts`, `shell/hosts`                                  | done             | dialogs for group defaults and mention invitations                                                                    |
-| SH-S12                 | `shared/content`                                                              | partly           | link reader, views                                                                                                    |
-| SH-S19                 | `shared/session-view`                                                         | partly           | started for the sidebar: presentation and viewers; the rest and the views                                             |
-| SH-S20                 | `shell/outlet`                                                                | done, with views |                                                                                                                       |
-| SH-S21                 | `shell/root`                                                                  | done             | views of approval, question and focus documents                                                                       |
-| SH-S22                 | `shell/login`                                                                 | done, with view  |                                                                                                                       |
-| SH-S23                 | `shell/frame`                                                                 | done, with views |                                                                                                                       |
-| SH-S26                 | `shell/sidebar/session-data`                                                  | done             |                                                                                                                       |
-| SH-S27                 | `shared/session-actions`                                                      | done, with views |                                                                                                                       |
-| SH-S30                 | `shell/sidebar/catalogs`                                                      | done, with views |                                                                                                                       |
-| SH-S33                 | `shell/updates`                                                               | done, with view  | nothing opens the dialog before the updates page or the sidebar card                                                  |
-| SH-S36                 | `shell/pairing`, `pages/devices/pairing`                                      | done, with view  |                                                                                                                       |
-| SH-S38                 | `shell/shortcuts`                                                             | done, with view  |                                                                                                                       |
-| SH-S39                 | `docks/terminal`                                                              | done, with views |                                                                                                                       |
-| CC-U01                 | `pages/chat/platform`                                                         | done             |                                                                                                                       |
-| CC-U02                 | `pages/chat/run-engine`, `pages/chat/live-events`                             | done             |                                                                                                                       |
-| CC-U03                 | `pages/chat/send-engine`                                                      | done             | failed-reply view                                                                                                     |
-| CC-U04                 | `pages/chat/composer-state`                                                   | done             | views; Gemini voice needs a package                                                                                   |
-| CC-U05                 | `pages/chat/thread-model`                                                     | done             |                                                                                                                       |
-| CC-U06                 | `pages/chat/route-page`                                                       | done             | pane layout in the page, views of its states                                                                          |
-| CC-U07                 | `pages/chat/pane`                                                             | done             | pane component, composer view                                                                                         |
-| CC-U08                 | `pages/chat/session-features`                                                 | done             | views; dialogs for project, worker stop and placement                                                                 |
-| CC-U09                 | `pages/chat/panels`                                                           | done             | side region view and the views of the panels                                                                          |
-| CC-U10                 | `pages/chat/view`                                                             | done             | views                                                                                                                 |
-| CP-C01a, CP-C01b       | `chat/transcript/engine`, `chat/transcript/view`                              | done             | message views, menus, popovers; scrolling in a real browser is untested                                               |
-| CP-C03c                | `chat/media/previews`                                                         | done             | views                                                                                                                 |
-| CP-C05a, CP-C05b       | `chat/composer-menus`                                                         | done             | views                                                                                                                 |
-| CP-C06b                | `chat/composer/editor`                                                        | done, with view  | nothing in the chat page mounts it                                                                                    |
-| CP-C07a, CP-C07b       | `chat/model-controls`                                                         | done             | views                                                                                                                 |
-| CP-C08a, CP-C08b       | `chat/questions-approvals`                                                    | done             | views                                                                                                                 |
-| CP-C09b, CP-C09c       | `chat/side-panel/files`, `chat/side-panel/viewers`                            | done             | nothing in the chat page mounts them                                                                                  |
-| O01 to O03, O05        | `pages/lobsterdex`, `logs`, `debug`, `terminal`                               | done, with views |                                                                                                                       |
-| O04                    | `pages/debug/overlay`                                                         | done, with view  | `DebugOverlayMount` is mounted only by the debug page; the shell has to mount it                                      |
-| O07, O46               | `pages/apps`                                                                  | gallery done     | the conversation with an MCP app (O46)                                                                                |
-| O08 to O11             | `pages/sessions`                                                              | done, with views | cards of the bound automations in the archive question                                                                |
-| O12, O13, O39          | `pages/worktrees`, `portals`, `projects`                                      | done, with views |                                                                                                                       |
-| O14, O15               | `pages/meetings`                                                              | done, with views |                                                                                                                       |
-| O17, O18               | `pages/systems`                                                               | done, with views | the remote desktop, `SYSTEMS_DESKTOP_VIEW`                                                                            |
-| O19 to O31             | `pages/cron`, `activity`, `usage`                                             | done, with views |                                                                                                                       |
-| O32 to O37             | `pages/new-session`                                                           | done, with views | another workflow owns it                                                                                              |
-| O40 to O45             | `pages/cloud-workers`, `profile`                                              | done, with views | `OPENCLAW_ID_LINKER`                                                                                                  |
-| O06, O16               | `pages/workboard`, `dashboards`                                               | no               | everything; the pages say that they are not available                                                                 |
-| CM-U06 to CM-U21       | `pages/config`, `pages/plugins/credentials`                                   | done, with views | Talk (CM-U16, CM-U17) belongs to another workflow                                                                     |
-| CM-U22 to CM-U26       | `pages/model-providers`, `model-setup`                                        | done, with views |                                                                                                                       |
-| CM-U27 to CM-U36       | `pages/search`, `secrets`, `labs`, `about`, `connection`, `device`, `devices` | done, with views |                                                                                                                       |
-| AP01, AP04             | `pages/approvals`, `memory-import`                                            | done, with views |                                                                                                                       |
-| AP05 to AP11           | `pages/agents`                                                                | done, with views |                                                                                                                       |
-| AP07, AP33 to AP37     | `pages/plugins`                                                               | done, with views |                                                                                                                       |
-| AP12 to AP15           | `pages/skills`                                                                | done, with views | the hovercard of the link reader                                                                                      |
-| AP16 to AP20           | `pages/skill-workshop`, `roles`, `access`                                     | done, with views |                                                                                                                       |
-| AP21 to AP23           | `pages/templates`                                                             | done, with views |                                                                                                                       |
-| AP25, AP27, AP29, AP30 | `pages/channels`                                                              | done, with views | the native settings views of plugins (AP32)                                                                           |
-| AP24, AP26             | `pages/custodian`                                                             | done, with views | another workflow owns it                                                                                              |
-| AP28, AP31, AP32       | `pages/plugin`                                                                | no               | the host for native views of plugins and Logbook                                                                      |
-| X-GITHUB               | `features/github-connections`                                                 | done, with views |                                                                                                                       |
+| Unit                   | Folder                                                                        | Logic            | Still missing                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| SH-S01                 | `core/adapters`, `core/state`, `core/substitutes`                             | done             |                                                                                      |
+| SH-S02                 | `core/routing`, `core/navigation`                                             | done             |                                                                                      |
+| SH-S03                 | `core/gateway`, `core/settings`, `core/i18n`, `core/runtime`                  | done             |                                                                                      |
+| SH-S04                 | `core/runtime`, `core/bootstrap`, `src/main.ts`                               | done             |                                                                                      |
+| SH-S06                 | `core/dialogs`, `core/toasts`, `shell/hosts`                                  | done, with views |                                                                                      |
+| SH-S12                 | `shared/content`, `shared/content-views`                                      | done, with views |                                                                                      |
+| SH-S19                 | `shared/session-view`                                                         | done, with views |                                                                                      |
+| SH-S20                 | `shell/outlet`                                                                | done, with views |                                                                                      |
+| SH-S21                 | `shell/root`                                                                  | done, with views |                                                                                      |
+| SH-S22                 | `shell/login`                                                                 | done, with view  |                                                                                      |
+| SH-S23                 | `shell/frame`                                                                 | done, with views |                                                                                      |
+| SH-S26                 | `shell/sidebar`                                                               | done, with views |                                                                                      |
+| SH-S27                 | `shared/session-actions`                                                      | done, with views |                                                                                      |
+| SH-S30                 | `shell/sidebar/catalogs`                                                      | done, with views |                                                                                      |
+| SH-S33                 | `shell/updates`                                                               | done, with view  |                                                                                      |
+| SH-S36                 | `shell/pairing`, `pages/devices/pairing`                                      | done, with view  |                                                                                      |
+| SH-S38                 | `shell/shortcuts`                                                             | done, with view  |                                                                                      |
+| SH-S39                 | `docks/terminal`                                                              | done, with views |                                                                                      |
+| SH-S40, SH-S41, SH-S42 | `docks/browser`, `desktop`, `link-reader`                                     | done, with views | a real remote screen was not tried                                                   |
+| SH-S43                 | `docks/assistant`                                                             | done, with views | `workboard-sidebar.e2e` was not run: it builds a Solid plugin                        |
+| CC-U01                 | `pages/chat/platform`                                                         | done             |                                                                                      |
+| CC-U02                 | `pages/chat/run-engine`, `pages/chat/live-events`                             | done             |                                                                                      |
+| CC-U03                 | `pages/chat/send-engine`                                                      | done, with views |                                                                                      |
+| CC-U04                 | `pages/chat/composer-state`, `chat/composer`, `chat/voice`                    | done, with views |                                                                                      |
+| CC-U05                 | `pages/chat/thread-model`                                                     | done             |                                                                                      |
+| CC-U06                 | `pages/chat/route-page`, `page-view`                                          | done, with views |                                                                                      |
+| CC-U07                 | `pages/chat/pane`, `conversation`                                             | done, with views |                                                                                      |
+| CC-U08                 | `pages/chat/session-features`, `chat/header`, `chat/details`                  | done, with views |                                                                                      |
+| CC-U09                 | `pages/chat/panels`, `chat/side-panel`                                        | done, with views |                                                                                      |
+| CC-U10                 | `pages/chat/view`                                                             | done, with views |                                                                                      |
+| CP-C01a, CP-C01b       | `chat/transcript`, `chat/messages`, `chat/tools`                              | done, with views |                                                                                      |
+| CP-C03c                | `chat/media`                                                                  | done, with views |                                                                                      |
+| CP-C05a, CP-C05b       | `chat/composer-menus`                                                         | done, with views |                                                                                      |
+| CP-C06b                | `chat/composer/editor`                                                        | done, with views |                                                                                      |
+| CP-C07a, CP-C07b       | `chat/model-controls`                                                         | done, with views |                                                                                      |
+| CP-C08a, CP-C08b       | `chat/questions-approvals`                                                    | done, with views |                                                                                      |
+| CP-C09b, CP-C09c       | `chat/side-panel/files`, `chat/side-panel/viewers`                            | done, with views |                                                                                      |
+| O01 to O03, O05        | `pages/lobsterdex`, `logs`, `debug`, `terminal`                               | done, with views |                                                                                      |
+| O04                    | `pages/debug/overlay`                                                         | done, with view  |                                                                                      |
+| O07, O46               | `pages/apps`                                                                  | done, with views |                                                                                      |
+| O08 to O11             | `pages/sessions`                                                              | done, with views |                                                                                      |
+| O12, O13, O39          | `pages/worktrees`, `portals`, `projects`                                      | done, with views |                                                                                      |
+| O14, O15               | `pages/meetings`                                                              | done, with views |                                                                                      |
+| O17, O18               | `pages/systems`                                                               | done, with views |                                                                                      |
+| O19 to O31             | `pages/cron`, `activity`, `usage`                                             | done, with views |                                                                                      |
+| O32 to O37             | `pages/new-session`                                                           | done, with views |                                                                                      |
+| O40 to O45             | `pages/cloud-workers`, `profile`                                              | done, with views |                                                                                      |
+| O06, O16               | `pages/workboard`, `dashboards`, `shared/board`                               | done, with views |                                                                                      |
+| CM-U06 to CM-U21       | `pages/config`, `pages/plugins/credentials`                                   | done, with views |                                                                                      |
+| CM-U22 to CM-U26       | `pages/model-providers`, `model-setup`                                        | done, with views |                                                                                      |
+| CM-U27 to CM-U36       | `pages/search`, `secrets`, `labs`, `about`, `connection`, `device`, `devices` | done, with views |                                                                                      |
+| AP01, AP04             | `pages/approvals`, `memory-import`                                            | done, with views |                                                                                      |
+| AP05 to AP11           | `pages/agents`                                                                | done, with views |                                                                                      |
+| AP07, AP33 to AP37     | `pages/plugins`                                                               | done, with views |                                                                                      |
+| AP12 to AP15           | `pages/skills`                                                                | done, with views |                                                                                      |
+| AP16 to AP20           | `pages/skill-workshop`, `roles`, `access`                                     | done, with views |                                                                                      |
+| AP21 to AP23           | `pages/templates`                                                             | done, with views |                                                                                      |
+| AP25, AP27, AP29, AP30 | `pages/channels`                                                              | done, with views |                                                                                      |
+| AP24, AP26             | `pages/custodian`                                                             | done, with views |                                                                                      |
+| AP28, AP31, AP32       | `pages/plugin`, `shared/plugin-host`                                          | done, with views | which plugin settings bundles a release contains (`OPENCLAW_UI_PLUGIN_SETTINGS_DIR`) |
+| OpenClaw ID            | `features/openclaw-id`                                                        | done, with views |                                                                                      |
+| X-GITHUB               | `features/github-connections`                                                 | done, with views |                                                                                      |
 
-The shared views on Carbon (`shared/carbon`, `ui`, `dialogs`, `floating`, `brand`, `select`, `panel`, `settings-kit`, `lightbox`, `content-views`, `identity`, `model`, `step-dialog`, `config-form`, `cards`) and `src/gallery` are written. Another workflow was still reviewing and changing them at this time. Read `../carbon-usage.md` before writing a view.
+The shared views on Carbon (`shared/`) and `src/gallery` are written. Read `../carbon-usage.md` before writing a view.
 
 **First in line:**
 
-1. **The chat page**, whose pane also draws `/dashboard`. The settings start there too: `/settings` leads to `/chat`.
-2. The missing units in the first table.
-3. `sw.js` and `OPENCLAW_CONTROL_UI_BUILD_INFO`, without which the pages About and Updates cannot tell the version of the web app.
-4. More methods in the mock gateway. By itself it does not offer what the pages Agents, Access, Portals, Secrets, Memory, Templates and Updates read, so they show their message about missing access.
-
-`../../ARCHITECTURE.md` says under "Root and shell" and "Chat" what each of these views has to call.
+1. A run against a real gateway. The mock answers with prepared data.
+2. Safari, Firefox and a screen reader.
+3. `builders/control-ui-output.mjs`: `joinChunks` merges files but leaves their `modulepreload` lines in `index.html`, so each start asks for files that do not exist (404).
+4. The test helper of `pages/templates/catalog` (see below).
 
 Checked together on this date, on the whole tree:
 
-- `pnpm check:imports` (4,162 files), `pnpm check:types` (app, specs, gallery) and `pnpm build` pass.
-- `pnpm test`: 14,202 tests in 1,012 files pass.
-- `pnpm test:source`: 3,667 tests in 216 files pass and 90 are skipped, 69 of them in `new-session` because they work a Solid view.
-- `pnpm test:build`: 49 tests pass.
-- The production build in headless Chromium against the mock gateway: 68 addresses at 400 and 1280 px in light and dark. No sideways scrolling, no untranslated keys. The only failed request is a picture that the mock does not have.
-- A task on each of 28 pages, worked by keyboard alone at 400 and 1280 px in the development build, with answers of the gateway prepared by a script.
+- `pnpm check:imports` (4,664 files) and `pnpm check:types` (app, specs, gallery) pass.
+- `pnpm test`: 15,489 of 15,490 tests in 1,130 files pass. `pages/access/people/people.spec.ts`, "shows device provenance and confirms the full cascade before signing", failed once in the full run and passes when its folder runs alone.
+- `pnpm test:source`, all 24 parts: 5,102 tests pass, 102 are skipped and 8 fail. The 8 are in `test:source:templates`: `scripts/substitutes.json` leads `test-helpers/mount-solid.ts` to the helper of the link reader, and `replaced` in `pages/templates/catalog/testing/source-tests.config.mjs` still looks for the original file. Add the path of that helper there, as `docks/terminal/testing/source-tests.config.mjs` does. The script stops at the first part that fails.
+- `pnpm test:build`: 83 tests pass.
+- The production build in headless Chromium against the mock gateway, at 400 and 1280 px in light and dark, by mouse and keyboard: sign in, pages, sessions with search, palette, session menu with rename, archive with undo, send, stream and stop, approve and answer, attach, files and details, split view (not on phones), new session, lost connection, card of a person. `pages/chat/testing/browser` and `chat/transcript/view/testing/browser` pass on it as well.
 
-The build warns about size:
+Sizes of the production build:
 
-- The first load is 1.27 MB, 271 kB over the budget of 1.00 MB and close to the limit of 1.50 MB. The largest parts were Angular core (191 kB), the session stores of `ui/src` (176 kB), typebox (165 kB) and the router (92 kB) when they were last measured.
-- Eight component stylesheets exceed 8 kB, at most by 9 kB: `markdown-code.css`, `markdown-text.css`, `select-picker.css`, `composer-chips.css`, `activity-pills.css`, `rail-items.css`, `meetings.css` and `processes-panel.css`. `angular.json` warns at 8 kB and fails at 20 kB.
+- First load: 9 files, 1,280 kB (414 kB with gzip), of a limit of 1.50 MB. The entry is 341 kB. The original has a budget of 325 kB with gzip.
+- Eight component stylesheets exceed 8 kB, at most by 9 kB. `angular.json` warns at 8 kB and fails at 20 kB.
 
-The mock gateway answers with prepared data, so this does not prove the pages against a real gateway. Nothing was tried in Safari or Firefox, or with a screen reader.
+The mock gateway has two marks that are no faults of the app: messages that you send stand on the left, because its user has no profile identity, and the portal "Documentation" shows a broken picture, because its icon is a word and not an address.
 
 ## What this review did not check
 

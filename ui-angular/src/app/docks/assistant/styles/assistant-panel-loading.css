@@ -1,0 +1,69 @@
+/* From ui/src/styles/assistant-panel.css. */
+.assistant-panel-loading {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.assistant-panel-loading__content {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  padding: 10px 16px 16px;
+  animation: fade-in 160ms ease-out 180ms both;
+}
+
+.assistant-panel-loading__lines span,
+.assistant-panel-loading__composer {
+  background: var(--bg-accent);
+}
+
+.assistant-panel-loading__messages {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 32px;
+  overflow: hidden;
+  padding-top: 6px;
+}
+
+.assistant-panel-loading__message--reply {
+  align-self: flex-end;
+  width: 62%;
+}
+
+.assistant-panel-loading__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 6px;
+}
+
+.assistant-panel-loading__lines span {
+  width: 92%;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 4px;
+}
+
+.assistant-panel-loading__lines span:last-child {
+  width: 62%;
+}
+
+.assistant-panel-loading__composer {
+  min-height: 86px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-panel-loading__content {
+    animation-duration: 0s;
+  }
+}

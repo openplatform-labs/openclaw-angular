@@ -180,6 +180,16 @@ describe("commands", () => {
     expect(document.activeElement).toBe(other.textarea());
   });
 
+  it("starts the values of a command at the top, however far the commands were scrolled", () => {
+    const page = setup();
+    page.type("/verbose");
+    const commands = page.list();
+    expect(commands?.classList).not.toContain("slash-menu--args");
+    page.key("Tab");
+    expect(page.list()?.classList).toContain("slash-menu--args");
+    expect(page.list()).not.toBe(commands);
+  });
+
   it("shows the values of a command, with the one in use", () => {
     const page = setup({ sessions: null });
     page.type("/verbose ");

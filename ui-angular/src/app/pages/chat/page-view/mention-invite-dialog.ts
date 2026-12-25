@@ -36,15 +36,7 @@ registerEnglishCatalog(registerChatMentionInviteEnglish);
  */
 @Component({
   selector: "app-mention-invite-dialog",
-  imports: [
-    Button,
-    CdsTextInput,
-    CopyButton,
-    InlineAlert,
-    ModalActions,
-    RolePicker,
-    TranslatePipe,
-  ],
+  imports: [Button, CdsTextInput, CopyButton, InlineAlert, ModalActions, RolePicker, TranslatePipe],
   template: `
     <h2 #heading tabindex="-1">{{ "chat.mentions.inviteTitle" | t }}</h2>
     @if (state.created(); as created) {
@@ -73,13 +65,7 @@ registerEnglishCatalog(registerChatMentionInviteEnglish);
           </button>
         }
         @if (state.primaryShown()) {
-          <button
-            #primary
-            appButton
-            type="button"
-            [busy]="state.busy()"
-            (click)="state.confirm()"
-          >
+          <button #primary appButton type="button" [busy]="state.busy()" (click)="state.confirm()">
             {{ state.primaryLabel() }}
           </button>
         }
@@ -201,8 +187,7 @@ export class MentionInviteDialog {
   protected readonly dialog = inject(DIALOG_REF);
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>("heading");
-  private readonly email =
-    viewChild<ElementRef<HTMLElementTagNameMap["cds-text-input"]>>("email");
+  private readonly email = viewChild<ElementRef<HTMLElementTagNameMap["cds-text-input"]>>("email");
   private readonly copy = viewChild<string, ElementRef<HTMLElement>>("copy", { read: ElementRef });
   private readonly close = viewChild<string, ElementRef<HTMLElement>>("close", {
     read: ElementRef,

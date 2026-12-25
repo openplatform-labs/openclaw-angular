@@ -4,11 +4,7 @@ import {
   reviewFileDrafts,
   type FileDraft,
 } from "../../../pages/chat/live-events/substitutes/file-draft-recovery-dialog";
-import {
-  button,
-  installDialogDom,
-  openModals,
-} from "../../../shared/dialogs/testing/dialog-dom";
+import { button, installDialogDom, openModals } from "../../../shared/dialogs/testing/dialog-dom";
 import { FileDraftReviewHost } from "./file-draft-review-host";
 
 let dom: ReturnType<typeof installDialogDom>;

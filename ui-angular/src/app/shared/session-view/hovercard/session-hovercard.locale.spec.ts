@@ -21,8 +21,7 @@ const request = {
 
 function mountCard(input: SessionHovercardInput) {
   const container = renderCard(input);
-  const find = (suffix = "") =>
-    container.querySelector<HTMLElement>(`.session-hovercard${suffix}`);
+  const find = (suffix = "") => container.querySelector<HTMLElement>(`.session-hovercard${suffix}`);
   return {
     find,
     set: (next: SessionHovercardInput) => renderCard(next, container),

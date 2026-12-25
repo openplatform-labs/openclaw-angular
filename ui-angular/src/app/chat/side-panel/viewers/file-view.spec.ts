@@ -108,13 +108,16 @@ it("searches with the field of the bar and gives the focus back", async () => {
 it("shows a markdown file as a page, and its source at the choice of the reader", async () => {
   const onOpenImage = vi.fn();
   const scrollPorts = new Set<Element>();
-  const page = mountDetailView(textFile("# Title\n\n![Boat](data:image/png;base64,cG5n)", MARKDOWN), {
-    onOpenImage,
-    onScrollPortRef: (element: HTMLElement) => {
-      scrollPorts.add(element);
-      return () => scrollPorts.delete(element);
+  const page = mountDetailView(
+    textFile("# Title\n\n![Boat](data:image/png;base64,cG5n)", MARKDOWN),
+    {
+      onOpenImage,
+      onScrollPortRef: (element: HTMLElement) => {
+        scrollPorts.add(element);
+        return () => scrollPorts.delete(element);
+      },
     },
-  });
+  );
   await eventually(() => expect(page.query("article h1")?.textContent).toBe("Title"));
   const scroll = page.get(".sidebar-file-view__markdown-scroll");
   expect(scrollPorts).toEqual(new Set([scroll, page.get(".sidebar-file-view__markdown")]));
@@ -214,7 +217,9 @@ it("has the phone reader edit, search and go back", async () => {
   );
   TestBed.tick();
   expect(page.query("[role=search]")).not.toBeNull();
-  page.button("Close").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  page
+    .button("Close")
+    .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   await eventually(() => {
     expect(page.query("[role=search]")).toBeNull();
     expect(document.activeElement).toBe(page.button("Search in file"));

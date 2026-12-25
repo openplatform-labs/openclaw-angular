@@ -70,13 +70,9 @@ export class SessionGroupDefaults {
   /** Empty means the workspace of the selected agent. */
   readonly folder = computed(() => this.#cwd().trim());
   readonly folderLabel = computed(() =>
-    this.folder()
-      ? pathDisplayName(this.folder())
-      : t("sessionsView.groupDefaultsCwdPlaceholder"),
+    this.folder() ? pathDisplayName(this.folder()) : t("sessionsView.groupDefaultsCwdPlaceholder"),
   );
-  readonly folderDetail = computed(
-    () => this.folder() || t("sessionsView.groupDefaultsCwdHint"),
-  );
+  readonly folderDetail = computed(() => this.folder() || t("sessionsView.groupDefaultsCwdHint"));
   readonly repository = this.#repository.asReadonly();
   readonly saving = this.#saving.asReadonly();
   /** Why the last attempt to save failed. */
@@ -120,8 +116,7 @@ export class SessionGroupDefaults {
     () => this.#repository() === "unavailable" || this.#repository() === "restricted",
   );
   readonly canSave = computed(
-    () =>
-      !this.#saving() && (this.#repository() === "git" || this.#repository() === "not_git"),
+    () => !this.#saving() && (this.#repository() === "git" || this.#repository() === "not_git"),
   );
 
   constructor(
@@ -258,7 +253,6 @@ export function showSessionGroupDefaultsDialog(
     signal: options.signal,
     cancelValue: undefined,
     canCancel: () => !state?.saving(),
-    createState: (finish) =>
-      (state = new SessionGroupDefaults(options, () => finish(undefined))),
+    createState: (finish) => (state = new SessionGroupDefaults(options, () => finish(undefined))),
   });
 }

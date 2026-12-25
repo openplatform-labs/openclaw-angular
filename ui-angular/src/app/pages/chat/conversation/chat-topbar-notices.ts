@@ -25,8 +25,7 @@ import { StatusNoticeCard } from "./status-notice";
   `,
   host: {
     class: "chat-topbar-notices",
-    "[hidden]":
-      "!notices().diskSpace && !notices().workerRuntimeInstall && !notices().error",
+    "[hidden]": "!notices().diskSpace && !notices().workerRuntimeInstall && !notices().error",
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -69,9 +69,7 @@ describe("trying a failed run again when the limit resets", () => {
   it("tells the row that offers it when it is no longer possible", async () => {
     const page = await openFailed();
     const resetAt = Date.now() + 60_000;
-    const offered = computed(() =>
-      Boolean(page.timer().prepare("run-1", resetAt, page.retry)),
-    );
+    const offered = computed(() => Boolean(page.timer().prepare("run-1", resetAt, page.retry)));
     expect(offered()).toBe(true);
     page.element.presented = false;
     await settle();

@@ -37,8 +37,8 @@ import { BROWSER_PANEL, type BrowserController } from "./browser-panel";
             [value]="option.index"
             [disabled]="option.disabled"
             [selected]="option.selected"
-            >{{ option.group ? option.group + " — " + option.label : option.label }}</option
-          >
+            [textContent]="option.group ? option.group + ' — ' + option.label : option.label"
+          ></option>
         }
       </select>
     </div>
@@ -117,11 +117,7 @@ export class BrowserSelect {
   protected click(event: MouseEvent, list: HTMLSelectElement): void {
     const option = list.selectedOptions[0];
     const { target } = event;
-    if (
-      option &&
-      !option.disabled &&
-      !(target instanceof HTMLOptionElement && target.disabled)
-    ) {
+    if (option && !option.disabled && !(target instanceof HTMLOptionElement && target.disabled)) {
       this.finish(option);
     }
   }

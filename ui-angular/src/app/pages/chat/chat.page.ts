@@ -1,17 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
-import { provideBackgroundPanels } from "../../chat/details/agents-processes/registration";
-import { providePaneContextPanel } from "../../chat/model-controls/context/chat-context-panel";
-import { provideSessionDiscussionPanel } from "../../chat/side-panel/diff/registration";
-import { provideSessionFilesPanel } from "../../chat/side-panel/files/registration";
-import { detailFileViewer, provideDetailPanel } from "../../chat/side-panel/viewers/registration";
-import { provideChatBrowserPanel } from "../../docks/browser/pane-browser";
-import { provideChatDesktopPanel } from "../../docks/desktop/pane-desktop";
-import { provideChatLinkReaderPanel } from "../../docks/link-reader/pane-link-reader";
-import { provideChatTerminalPanel } from "../../docks/terminal/pane-terminal";
-import { provideChatBoardPanel } from "../../shared/board/chat/pane-board";
-import { providePluginPanels } from "../../shared/plugin-host/chat/registration";
 import { SessionDialogs } from "../../shared/session-actions/views/session-dialogs";
 import { LoadingSkeleton } from "../../shared/ui/loading-state";
+import { provideChatPanePanels } from "./chat-pane-panels";
 import { ChatRouteState, ChatSessionPage } from "./page-view";
 import { ChatDialogs } from "./page-view/chat-dialogs";
 import { ChatSnapshotCache } from "./platform";
@@ -51,22 +41,7 @@ import { createChatRouteResolver, createChatRouteView } from "./route-page";
       color: var(--muted);
     }
   `,
-  providers: [
-    ChatSnapshotCache,
-    provideDetailPanel(),
-    provideSessionFilesPanel(detailFileViewer),
-    provideSessionDiscussionPanel(),
-    providePaneContextPanel(),
-    provideChatTerminalPanel(),
-    provideChatBrowserPanel(),
-    provideChatBoardPanel(),
-    provideChatDesktopPanel(),
-    provideChatLinkReaderPanel(),
-    providePluginPanels(),
-    provideBackgroundPanels(() =>
-      import("./pane-view/chat-pane.component").then((module) => module.ChatPaneComponent),
-    ),
-  ],
+  providers: [ChatSnapshotCache, provideChatPanePanels()],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatPage {

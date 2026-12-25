@@ -33,11 +33,7 @@ import { createReturningFocus } from "./retain-content-focus";
     <div class="desktop-stage">
       <div class="desktop-surface" [terminalRef]="view.surfaceRef"></div>
       @if (!shown.connected()) {
-        <app-panel-loading-skeleton
-          overlay
-          variant="desktop"
-          [label]="'desktop.connecting' | t"
-        />
+        <app-panel-loading-skeleton overlay variant="desktop" [label]="'desktop.connecting' | t" />
       }
       <textarea
         class="desktop-keyboard-input"

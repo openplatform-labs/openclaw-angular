@@ -1,10 +1,7 @@
 import { untracked } from "@angular/core";
 import { registryFor } from "@ui/components/overlay-registry.ts";
 import type { SidebarPanel } from "@ui/pages/chat/sidebar-layout-types.ts";
-import {
-  isSidebarNewTabActive,
-  sidebarActivePanel,
-} from "@ui/pages/chat/sidebar-layout.ts";
+import { isSidebarNewTabActive, sidebarActivePanel } from "@ui/pages/chat/sidebar-layout.ts";
 import {
   closeEmptyMobileHost,
   readRegionHostedTabs,

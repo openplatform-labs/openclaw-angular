@@ -300,6 +300,7 @@ export class ChatSidebarRegion implements RegionRuntime {
       } else {
         callbacks?.openSlot(slot);
       }
+      this.catchFocus(slot);
       const request = HOSTED_TAB_REQUESTS.find(([panel]) => panel === slot);
       if (!wasOpen || !request) {
         return;
@@ -327,15 +328,27 @@ export class ChatSidebarRegion implements RegionRuntime {
   protected openSlot(type: PanePanelDefinition): void {
     type.prepare?.();
     this.context.callbacks()?.openSlot(type.slot);
+    this.catchFocus(type.slot);
   }
 
   openMobileLauncher(): void {
     this.context
       .callbacks()
       ?.newTab?.open({ returnPanelId: this.context.layout().columns[0]?.activePanelId });
-    // The button that opens the launcher goes away with it, so its tab takes the focus.
+    this.catchFocus();
+  }
+
+  /**
+   * A button that opens a tab often goes away with it. Then the tab takes the focus, but not for a
+   * side chat, which opens beside the panels and focuses its message box itself.
+   */
+  private catchFocus(slot?: SidebarSlotId): void {
     void this.updateComplete().then(() => {
-      if (!this.destroyed && document.activeElement === document.body) {
+      if (
+        !this.destroyed &&
+        document.activeElement === document.body &&
+        (!slot || sidebarActivePanel(untracked(this.context.layout))?.slot === slot)
+      ) {
         this.focusActiveSideTab({ preventScroll: true });
       }
     });

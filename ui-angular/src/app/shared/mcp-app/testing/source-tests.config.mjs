@@ -4,7 +4,7 @@
  * `pnpm test:source:mcp-app`.
  *
  * One test of mcp-app-view.test.ts is left out by name: it draws the whole chat pane inside the
- * Apps page of ui/src. mcp-app-view.browser.test.ts needs a browser: testing/browser/ has it.
+ * Apps page of ui/src. testing/browser/ has it, and mcp-app-view.browser.test.ts, for the built app.
  */
 import path from "node:path";
 import { createImportGraph, repoRoot } from "../../../../../scripts/import-graph.mjs";

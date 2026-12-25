@@ -87,7 +87,10 @@ describe("the dialog that asks where a session should run", () => {
     const { click, get, settle, values } = await open({
       catalog: {
         devices: [device("desk", "Desk")],
-        profiles: [{ id: "aws", providerId: "aws" }, { id: "blocked", providerId: "aws" }],
+        profiles: [
+          { id: "aws", providerId: "aws" },
+          { id: "blocked", providerId: "aws" },
+        ],
       },
       profileDisabledReason: ({ id }) => (id === "blocked" ? "Unavailable" : undefined),
     });

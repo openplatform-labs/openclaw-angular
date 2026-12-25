@@ -60,43 +60,42 @@ export function createRegionTabs(context: RegionContext, runtime: RegionRuntime)
       runtime.element.isConnected &&
       untracked(() => panelIdPrefix() === prefix && mobileScope() === mobile);
   };
-  const closeScope = computed(
-    (): CloseScope => ({ closing: signal(false), current: captureScope() }),
-  );
+  const closeScope = computed((): CloseScope => ({
+    closing: signal(false),
+    current: captureScope(),
+  }));
   const closing = computed(() => closeScope().closing());
   let activeClose: CloseScope | undefined;
 
   const hostedPanelTabs = ({ panel, element, tabs }: HostedPanel, canRestore: boolean) =>
-    tabs.map(
-      (tab): RegionTab => ({
-        id: `hosted:${panel.id}:${tab.id}`,
-        domId: `${panelIdPrefix()}-tab-${encodeURIComponent(JSON.stringify([panel.id, tab.id]))}`,
-        contentId: `${panelIdPrefix()}-${encodeURIComponent(panel.slot)}`,
-        label: tab.label,
-        title: tab.title || tab.label,
-        hostedTab: tab,
-        audio: tab.audio,
-        statusLabel: tab.statusLabel,
-        badge: tab.badge,
-        className: tab.className,
-        closeLabel: `${t("browser.closeTab")}: ${tab.label}`,
-        closeDisabled: tab.closeDisabled,
-        group: panel.id,
-        draggable: false,
-        reorderId: panel.id,
-        onActivate:
-          canRestore && tab.id === element.activeHostedTabId
-            ? () => callbacks()?.togglePanelExpanded(panel.id)
-            : tab.onActivate
-              ? () => {
-                  if (layout().columns[0]?.activePanelId !== panel.id) {
-                    callbacks()?.activatePanel(panel.id);
-                  }
-                  tab.onActivate?.();
+    tabs.map((tab): RegionTab => ({
+      id: `hosted:${panel.id}:${tab.id}`,
+      domId: `${panelIdPrefix()}-tab-${encodeURIComponent(JSON.stringify([panel.id, tab.id]))}`,
+      contentId: `${panelIdPrefix()}-${encodeURIComponent(panel.slot)}`,
+      label: tab.label,
+      title: tab.title || tab.label,
+      hostedTab: tab,
+      audio: tab.audio,
+      statusLabel: tab.statusLabel,
+      badge: tab.badge,
+      className: tab.className,
+      closeLabel: `${t("browser.closeTab")}: ${tab.label}`,
+      closeDisabled: tab.closeDisabled,
+      group: panel.id,
+      draggable: false,
+      reorderId: panel.id,
+      onActivate:
+        canRestore && tab.id === element.activeHostedTabId
+          ? () => callbacks()?.togglePanelExpanded(panel.id)
+          : tab.onActivate
+            ? () => {
+                if (layout().columns[0]?.activePanelId !== panel.id) {
+                  callbacks()?.activatePanel(panel.id);
                 }
-              : undefined,
-      }),
-    );
+                tab.onActivate?.();
+              }
+            : undefined,
+    }));
 
   const panelTab = (panel: SidebarPanel, canRestore: boolean): RegionTab => {
     const { columns, expanded, expandedSide } = layout();
@@ -118,9 +117,7 @@ export function createRegionTabs(context: RegionContext, runtime: RegionRuntime)
             panel: type.label,
           })
         : label,
-      onActivate: activatesExpansion
-        ? () => callbacks()?.togglePanelExpanded(panel.id)
-        : undefined,
+      onActivate: activatesExpansion ? () => callbacks()?.togglePanelExpanded(panel.id) : undefined,
       conversationAvatar: conversation?.avatar,
       iconName: conversation ? undefined : type.icon,
       iconSvg: conversation ? undefined : type.iconSvg,

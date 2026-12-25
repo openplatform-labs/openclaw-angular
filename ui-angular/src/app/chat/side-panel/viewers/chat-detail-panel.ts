@@ -87,34 +87,32 @@ export class ChatDetailPanel implements OnInit {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
-  private readonly props = computed(
-    (): DetailPanelProps => ({
-      attachmentChat: this.attachmentChat(),
-      onScrollPortRef: this.onScrollPortRef(),
-      panelPresentation: this.panelPresentation(),
-      panelActive: this.panelActive(),
-      filePresentation: this.filePresentation(),
-      fileBack: this.fileBack(),
-      filePresented: this.filePresented(),
-      fileWorkspace: this.fileWorkspace(),
-      onFileInteraction: this.onFileInteraction(),
-      onFileDraftChange: this.onFileDraftChange(),
-      content: this.content(),
-      fileNavigation: this.fileNavigation(),
-      execNode: this.execNode(),
-      attachmentRuntime: this.attachmentRuntime(),
-      basePath: this.basePath(),
-      canvasPluginSurfaceUrl: this.canvasPluginSurfaceUrl(),
-      embedSandboxMode: this.embedSandboxMode(),
-      allowExternalEmbedUrls: this.allowExternalEmbedUrls(),
-      embedded: this.embedded(),
-      onOpenWorkspaceFile: this.onOpenWorkspaceFile(),
-      onBrowseFiles: this.onBrowseFiles(),
-      onOpenSessionLink: this.onOpenSessionLink(),
-      onRevealInWorkspace: this.onRevealInWorkspace(),
-      onOpenImage: this.onOpenImage(),
-    }),
-  );
+  private readonly props = computed((): DetailPanelProps => ({
+    attachmentChat: this.attachmentChat(),
+    onScrollPortRef: this.onScrollPortRef(),
+    panelPresentation: this.panelPresentation(),
+    panelActive: this.panelActive(),
+    filePresentation: this.filePresentation(),
+    fileBack: this.fileBack(),
+    filePresented: this.filePresented(),
+    fileWorkspace: this.fileWorkspace(),
+    onFileInteraction: this.onFileInteraction(),
+    onFileDraftChange: this.onFileDraftChange(),
+    content: this.content(),
+    fileNavigation: this.fileNavigation(),
+    execNode: this.execNode(),
+    attachmentRuntime: this.attachmentRuntime(),
+    basePath: this.basePath(),
+    canvasPluginSurfaceUrl: this.canvasPluginSurfaceUrl(),
+    embedSandboxMode: this.embedSandboxMode(),
+    allowExternalEmbedUrls: this.allowExternalEmbedUrls(),
+    embedded: this.embedded(),
+    onOpenWorkspaceFile: this.onOpenWorkspaceFile(),
+    onBrowseFiles: this.onBrowseFiles(),
+    onOpenSessionLink: this.onOpenSessionLink(),
+    onRevealInWorkspace: this.onRevealInWorkspace(),
+    onOpenImage: this.onOpenImage(),
+  }));
 
   /** For the parts of this panel. */
   readonly context: DetailPanelContext = this.createContext();

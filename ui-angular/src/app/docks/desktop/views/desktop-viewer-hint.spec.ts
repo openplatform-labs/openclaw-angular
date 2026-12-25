@@ -9,11 +9,7 @@ import "../testing/register-texts";
     @if (shown()) {
       <div #stage class="stage">
         <div class="desktop-surface"><canvas></canvas></div>
-        <span
-          [appDesktopViewerHint]="stage"
-          [active]="active()"
-          [fullscreen]="fullscreen()"
-        ></span>
+        <span [appDesktopViewerHint]="stage" [active]="active()" [fullscreen]="fullscreen()"></span>
       </div>
     }
   `,

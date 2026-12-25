@@ -89,8 +89,7 @@ export class SessionBackgroundContent {
 
   private readonly photoElement = viewChild<ElementRef<HTMLImageElement>>("photo");
   private readonly revision = signal(0);
-  private readonly accessibility =
-    typeof matchMedia === "function" ? matchMedia(NO_ARTWORK) : null;
+  private readonly accessibility = typeof matchMedia === "function" ? matchMedia(NO_ARTWORK) : null;
   private fadeLayout: ReturnType<typeof createBackgroundFadeLayout> | undefined;
   private request: BackgroundPhoto | null = null;
   private failedIdentity: string | null = null;

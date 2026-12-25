@@ -7,7 +7,7 @@ import { Button } from "../../shared/ui/button";
   selector: "app-document-message",
   imports: [Button],
   template: `
-    <p [attr.role]="role()">{{ message() }}</p>
+    <p [attr.role]="role()" [class.failed]="failed()">{{ message() }}</p>
     @if (actionLabel(); as label) {
       <button appButton type="button" kind="ghost" size="md" (click)="action.emit()">
         {{ label }}
@@ -35,6 +35,10 @@ import { Button } from "../../shared/ui/button";
       font-size: var(--control-ui-text-md);
       line-height: 1.5;
       overflow-wrap: anywhere;
+
+      &.failed {
+        color: var(--danger);
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +48,8 @@ export class DocumentMessage {
   /** Without it there is no button. */
   readonly actionLabel = input<string | null>(null);
   readonly role = input<"alert" | "status">("alert");
+  /** Something went wrong, so the sentence has the colour of an error. */
+  readonly failed = input(false);
   readonly action = output();
 
   constructor() {

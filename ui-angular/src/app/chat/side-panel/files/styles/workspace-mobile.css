@@ -235,8 +235,18 @@
 .chat-workspace-mobile__item--actions {
   display: flex;
   align-items: center;
-  border-radius: var(--radius-lg);
   background: var(--bg-hover);
+
+  /* One list with round corners, like the files below it. */
+  &:not(.chat-workspace-mobile__item--actions + *) {
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+  }
+
+  &:not(:has(+ .chat-workspace-mobile__item--actions)) {
+    border-end-start-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
 }
 
 .chat-workspace-mobile__item--actions > .chat-workspace-mobile__row {

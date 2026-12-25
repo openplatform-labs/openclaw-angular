@@ -31,7 +31,9 @@
             <table [class.settings-table--stacked]="block.columns.length > 3">
               @if (block.title) {
                 <caption>
-                  {{ block.title }}
+                  {{
+                    block.title
+                  }}
                 </caption>
               }
               <thead>
@@ -64,7 +66,9 @@
             <ul class="board-report__links">
               @for (item of block.items; track $index) {
                 <li>
-                  <a target="_blank" rel="noopener noreferrer" [href]="item.url">{{ item.label }}</a>
+                  <a target="_blank" rel="noopener noreferrer" [href]="item.url">{{
+                    item.label
+                  }}</a>
                   @if (item.detail) {
                     <span>{{ item.detail }}</span>
                   }

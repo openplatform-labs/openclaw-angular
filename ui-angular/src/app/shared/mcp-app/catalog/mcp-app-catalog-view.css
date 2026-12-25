@@ -34,6 +34,11 @@
   margin: 0;
   padding: 0;
   border: 0;
+
+  /* Clear of the round corner of the composer. */
+  .mcp-app-catalog__entries {
+    padding-inline: 12px;
+  }
 }
 
 .mcp-app-catalog__entries {

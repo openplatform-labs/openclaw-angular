@@ -145,10 +145,10 @@ export class ChatPaneHeader {
     const bubbles = header.sessionMenu?.viewOptions().some(({ id }) => id === "speech-bubbles");
     return Boolean(
       this.mobile() ||
-        header.sessionMenu?.model() ||
-        bubbles ||
-        (!header.actionsDisabled &&
-          (header.onClosePane || (!header.mergedChrome && header.onOpenSplitView))),
+      header.sessionMenu?.model() ||
+      bubbles ||
+      (!header.actionsDisabled &&
+        (header.onClosePane || (!header.mergedChrome && header.onOpenSplitView))),
     );
   });
   protected readonly offlineMachine = computed(() => {

@@ -2,11 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { eventually } from "../previews/testing/preview-page";
 import { ChatVideoPlayer } from "./chat-video-player";
-import {
-  mountView,
-  stubManualIntersectionObserver,
-  type Mounted,
-} from "./testing/player-page";
+import { mountView, stubManualIntersectionObserver, type Mounted } from "./testing/player-page";
 
 type Player = Mounted<ChatVideoPlayer>;
 

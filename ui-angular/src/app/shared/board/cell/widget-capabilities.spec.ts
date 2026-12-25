@@ -10,10 +10,7 @@ const declared = { netOrigins: ["https://api.example.com"], tools: ["health"] };
 
 async function mountQuestion(widget: Partial<BoardWidget>, disabled = false) {
   const fixture = TestBed.createComponent(BoardPendingCapabilities);
-  fixture.componentRef.setInput(
-    "widget",
-    createBoardWidget({ grantState: "pending", ...widget }),
-  );
+  fixture.componentRef.setInput("widget", createBoardWidget({ grantState: "pending", ...widget }));
   fixture.componentRef.setInput("disabled", disabled);
   const answers: string[] = [];
   fixture.componentInstance.grant.subscribe((answer) => answers.push(answer));

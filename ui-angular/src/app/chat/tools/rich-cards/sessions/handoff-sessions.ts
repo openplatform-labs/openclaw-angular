@@ -52,10 +52,7 @@ export class ChatContinuationDelay {
   imports: [ChatContinuationDelay, IconDirective, TranslatePipe],
   template: `
     <div class="chat-tool-msg-collapse">
-      <div
-        class="chat-tool-msg-summary chat-continuation-activity"
-        [attr.data-source]="source()"
-      >
+      <div class="chat-tool-msg-summary chat-continuation-activity" [attr.data-source]="source()">
         <span class="chat-tool-msg-summary__icon" aria-hidden="true"
           ><svg [appIcon]="icon()"></svg
         ></span>

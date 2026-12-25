@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
-import { readMcpConnectAction, type McpConnectAction } from "@openclaw-src/agents/mcp-connect-action.js";
+import {
+  readMcpConnectAction,
+  type McpConnectAction,
+} from "@openclaw-src/agents/mcp-connect-action.js";
 import { registerChatToolLabelsEnglish } from "@ui/i18n/locales/en-chat-tool-labels.ts";
 import type { MessageGroup } from "@ui/lib/chat/chat-types.ts";
 import { extractToolCardsCached } from "@ui/lib/chat/tool-cards.ts";

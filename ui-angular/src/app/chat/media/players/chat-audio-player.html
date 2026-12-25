@@ -39,9 +39,7 @@
           appIconButton
           class="chat-audio-player__toggle"
           [icon]="playback.playing() ? icons.pause : icons.play"
-          [label]="
-            (playback.playing() ? 'chat.mediaPlayer.pause' : 'chat.mediaPlayer.play') | t
-          "
+          [label]="(playback.playing() ? 'chat.mediaPlayer.pause' : 'chat.mediaPlayer.play') | t"
           [disabled]="playbackMode() === 'transcode' && playback.readiness() !== 'ready'"
           (click)="playback.toggle()"
         ></button>
@@ -89,8 +87,8 @@
         class="chat-voice-clip__caption"
         dir="auto"
         [attr.aria-label]="'chat.composer.voiceTranscript' | t"
-        >{{ caption() }}</div
-      >
+        [textContent]="caption()"
+      ></div>
     }
     <audio
       #media
@@ -109,11 +107,7 @@
   </div>
 } @else if (voiceNote()) {
   <div class="chat-assistant-attachment-card chat-assistant-attachment-card--voice-note">
-    <div
-      class="chat-audio-player"
-      role="group"
-      [attr.aria-label]="'chat.messages.voiceNote' | t"
-    >
+    <div class="chat-audio-player" role="group" [attr.aria-label]="'chat.messages.voiceNote' | t">
       <span class="chat-assistant-attachment-card__reason" role="status">{{
         "chat.attachments.previewUnavailable" | t
       }}</span>

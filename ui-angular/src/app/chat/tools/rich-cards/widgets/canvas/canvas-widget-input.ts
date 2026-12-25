@@ -2,7 +2,9 @@ import { observeWindowMessage } from "@ui/lib/reactive/window-message.ts";
 import { generateUUID } from "@ui/lib/uuid.ts";
 import { buildWidgetInputShell, parseWidgetInputDocument } from "@ui/lib/widget-input-document.ts";
 import { postWidgetTheme, registerWidgetThemeFrame } from "@ui/lib/widget-theme.ts";
-import runtimeUrl from "../../../../../../../../ui/src/lib/widget-input-runtime.js" with { loader: "file" };
+import runtimeUrl from "../../../../../../../../ui/src/lib/widget-input-runtime.js" with {
+  loader: "file",
+};
 
 const MIN_HEIGHT = 48;
 const MAX_HEIGHT = 8000;
@@ -64,9 +66,7 @@ export function createCanvasWidgetInput(options: {
       Number.isFinite(event.data.height) &&
       event.data.height > 0
     ) {
-      options.onHeight(
-        Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, Math.trunc(event.data.height))),
-      );
+      options.onHeight(Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, Math.trunc(event.data.height))));
     }
   }
 

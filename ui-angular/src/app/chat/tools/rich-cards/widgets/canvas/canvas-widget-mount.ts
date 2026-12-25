@@ -74,20 +74,18 @@ export class CanvasWidgetMount {
   private readonly presented = injectPresented();
   private readonly key = computed(() => `${this.sessionKey()}\0${this.docId()}`);
   private readonly current = signal<CanvasWidgetHandle | undefined>(undefined);
-  private readonly inputs = computed(
-    (): WidgetInputs => ({
-      docId: this.docId(),
-      sessionKey: this.sessionKey(),
-      messageTimestamp: this.messageTimestamp(),
-      title: this.title(),
-      preferredHeight: this.preferredHeight(),
-      onHeightChange: this.onHeightChange(),
-      allowScripts: this.allowScripts(),
-      inputPreview: this.inputPreview(),
-      connectionGeneration: this.connectionGeneration(),
-      presentationActive: this.presented(),
-    }),
-  );
+  private readonly inputs = computed((): WidgetInputs => ({
+    docId: this.docId(),
+    sessionKey: this.sessionKey(),
+    messageTimestamp: this.messageTimestamp(),
+    title: this.title(),
+    preferredHeight: this.preferredHeight(),
+    onHeightChange: this.onHeightChange(),
+    allowScripts: this.allowScripts(),
+    inputPreview: this.inputPreview(),
+    connectionGeneration: this.connectionGeneration(),
+    presentationActive: this.presented(),
+  }));
 
   constructor() {
     const removal = inject(WIDGET_ROW_REMOVAL);
@@ -175,10 +173,7 @@ export class CanvasWidgetMount {
     cover.setAttribute("aria-hidden", "true");
     layers.append(output, cover);
     this.container.append(layers);
-    view.setInput(
-      "inputFrameHeight",
-      Number.parseFloat(prior.container.style.height) || undefined,
-    );
+    view.setInput("inputFrameHeight", Number.parseFloat(prior.container.style.height) || undefined);
     takeParkedWidget(inputKey, prior, cover);
     const uncover = () => {
       view.setInput("onPresentationReady", undefined);

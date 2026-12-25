@@ -109,7 +109,13 @@ export class PendingSessionMessage {
 /** The transcript of a session that is being created, or whose creation failed. */
 @Component({
   selector: "app-pending-session-body",
-  imports: [Button, ChatWorkingIndicator, InlineAlert, PendingSessionMessage, SessionBackgroundTarget],
+  imports: [
+    Button,
+    ChatWorkingIndicator,
+    InlineAlert,
+    PendingSessionMessage,
+    SessionBackgroundTarget,
+  ],
   template: `
     @let shown = view();
     <div class="sr-only" role="status" aria-live="polite">{{ announcement() }}</div>
@@ -151,7 +157,9 @@ export class PendingSessionMessage {
           <div class="chat-group assistant chat-group--working">
             <div class="chat-group-messages">
               @if (shown.completion) {
-                <app-inline-alert tone="info" role="status">{{ shown.completion }}</app-inline-alert>
+                <app-inline-alert tone="info" role="status">{{
+                  shown.completion
+                }}</app-inline-alert>
               } @else {
                 <app-chat-working-indicator [part]="indicator()" [options]="indicatorOptions()" />
               }

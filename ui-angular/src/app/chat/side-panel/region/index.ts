@@ -10,13 +10,13 @@
  */
 export { PaneSidebarRegion } from "./pane-sidebar-region";
 export { PaneViewOutlet } from "./pane-view-outlet";
-export { REGISTER_PANEL_HOST, SidebarPanelHostDirective, type RegisterPanelHost } from "./panel-host";
+export {
+  REGISTER_PANEL_HOST,
+  SidebarPanelHostDirective,
+  type RegisterPanelHost,
+} from "./panel-host";
 export type { ConversationTab, RegionHostedTab } from "./region-context";
 export { ScrollPortDirective } from "./mobile-panel-launcher";
 export { lazyPaneView, PANEL_DEFINITION, PanelPlaceholder } from "./sidebar-panel";
-export {
-  createSessionPanel,
-  SessionPanelGroups,
-  type SessionPanelInputs,
-} from "./session-panel";
+export { createSessionPanel, SessionPanelGroups, type SessionPanelInputs } from "./session-panel";
 export { SidebarRegionView } from "./sidebar-region-view";

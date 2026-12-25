@@ -53,7 +53,7 @@ export function portalAnswers(world: World, origin: string): Answers {
     }),
     portal(8080, "Documentation", now - 3 * HOUR, {
       path: "/guide",
-      permanent: { name: "docs", icon: "book" },
+      permanent: { name: "docs" },
     }),
   ];
   let closed: Closed[] = [
@@ -79,11 +79,16 @@ export function portalAnswers(world: World, origin: string): Answers {
       const { port } = params;
       if (typeof port !== "number") throw new Refusal("invalid params: port must be integer");
       const known = closed.find((entry) => entry.port === port);
-      const opened = portal(port, optionalText(params, "title") ?? known?.title ?? `Port ${port}`, Date.now(), {
-        description: optionalText(params, "description") ?? known?.description,
-        path: optionalText(params, "path"),
-        ...(known ? { permanent: { name: known.name, icon: known.icon } } : {}),
-      });
+      const opened = portal(
+        port,
+        optionalText(params, "title") ?? known?.title ?? `Port ${port}`,
+        Date.now(),
+        {
+          description: optionalText(params, "description") ?? known?.description,
+          path: optionalText(params, "path"),
+          ...(known ? { permanent: { name: known.name, icon: known.icon } } : {}),
+        },
+      );
       closed = closed.filter((entry) => entry !== known);
       portals = [...portals.filter((entry) => entry.id !== opened.id), opened];
       changed(emit);

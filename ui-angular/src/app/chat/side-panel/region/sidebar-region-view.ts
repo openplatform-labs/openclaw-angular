@@ -260,7 +260,9 @@ export class SidebarRegionView implements RegionContext {
   );
   protected readonly detailsHidden = computed(() => {
     const destination = this.mobileHost()?.destination;
-    return destination?.area !== "details" || Boolean(destination.page && !destination.page.details);
+    return (
+      destination?.area !== "details" || Boolean(destination.page && !destination.page.details)
+    );
   });
   protected readonly panelsHidden = computed(() => {
     const destination = this.mobileHost()?.destination;

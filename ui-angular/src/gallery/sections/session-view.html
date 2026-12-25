@@ -1,4 +1,6 @@
-<gallery-state label="Glyphs: quiet, running, queued, unread; round; in pairs; bare; waiting; spinner; dot">
+<gallery-state
+  label="Glyphs: quiet, running, queued, unread; round; in pairs; bare; waiting; spinner; dot"
+>
   <div class="line">
     <app-session-glyph><app-session-icon icon="braces" /></app-session-glyph>
     <app-session-glyph running><app-session-icon icon="braces" /></app-session-glyph>
@@ -33,7 +35,9 @@
   </div>
 </gallery-state>
 
-<gallery-state label="Rows: indicator, name, color, badges, subtitle; a title that is not there yet">
+<gallery-state
+  label="Rows: indicator, name, color, badges, subtitle; a title that is not there yet"
+>
   <div class="rows">
     @for (item of owned; track item.row.label) {
       <div class="row">
@@ -72,7 +76,9 @@
   </div>
 </gallery-state>
 
-<gallery-state label="Changes: in the hover card, in the chat, in the activity feed, as a button; a link">
+<gallery-state
+  label="Changes: in the hover card, in the chat, in the activity feed, as a button; a link"
+>
   <div class="line">
     <app-session-git-diff classPrefix="session-hovercard" [item]="diff" />
     <app-session-git-diff classPrefix="chat-pr" [item]="diff" />
@@ -114,7 +120,9 @@
   </div>
 </gallery-state>
 
-<gallery-state label="Progress above the composer: open, with a long plan, collapsed, done, delegated">
+<gallery-state
+  label="Progress above the composer: open, with a long plan, collapsed, done, delegated"
+>
   @if (!dismissed()) {
     <div id="composer-card">
       <app-session-progress-card
@@ -221,7 +229,9 @@
   </openclaw-session-progress-hovercard-provider>
 </gallery-state>
 
-<gallery-state label="Background: of the theme, a picture, a picture that fills the page; in a session; a preview">
+<gallery-state
+  label="Background: of the theme, a picture, a picture that fills the page; in a session; a preview"
+>
   <div class="columns">
     <div class="page new-session-page" appSessionBackgroundLayout>
       <openclaw-session-background surface="new-session" [context]="themed" />

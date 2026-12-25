@@ -4,12 +4,12 @@
 }
 
 @container chat-composer (max-width: 560px) {
-  .new-session-page .chat-controls__effort-picker--reserved {
+  .new-session-page .chat-controls__effort-picker--reserved:where(:not([data-model-pending] *)) {
     display: block;
     visibility: hidden;
   }
 
-  .new-session-page .agent-chat__composer-controls,
+  .new-session-page .agent-chat__input .agent-chat__composer-controls,
   .new-session-page .chat-composer-model-control,
   .new-session-page .chat-controls__model-picker {
     flex: 1;

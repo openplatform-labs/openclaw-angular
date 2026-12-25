@@ -10,7 +10,11 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 import { registerChatSessionEnglish } from "@ui/i18n/locales/en-chat-session.ts";
-import { clearCompositionEnd, isComposingKeyboardEvent, recordCompositionEnd } from "@ui/lib/ime.ts";
+import {
+  clearCompositionEnd,
+  isComposingKeyboardEvent,
+  recordCompositionEnd,
+} from "@ui/lib/ime.ts";
 import { registerEnglishCatalog } from "@ui/lib/reactive/i18n.ts";
 import { TranslatePipe } from "../../../core/i18n/translate.pipe";
 

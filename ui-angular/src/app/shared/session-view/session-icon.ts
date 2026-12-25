@@ -74,5 +74,7 @@ export class SessionIcon {
   protected readonly picture = computed(() =>
     this.icon().startsWith(SESSION_ICON_SVG_DATA_URL_PREFIX),
   );
-  protected readonly glyph = computed(() => SESSION_ICON_GLYPH_IDS.find((id) => id === this.icon()));
+  protected readonly glyph = computed(() =>
+    SESSION_ICON_GLYPH_IDS.find((id) => id === this.icon()),
+  );
 }

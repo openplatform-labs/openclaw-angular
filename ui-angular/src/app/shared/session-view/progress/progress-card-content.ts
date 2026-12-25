@@ -48,7 +48,8 @@ export function presentProgressCard(state: ProgressCardState): ProgressCardView 
 /** When the card changed last, and how far it is. */
 @Component({
   selector: "span[appCardActivity]",
-  template: `{{ composer() ? count() : "" }}<time
+  template: `{{ composer() ? count() : ""
+    }}<time
       [attr.datetime]="datetime()"
       [attr.aria-label]="label()"
       [attr.title]="hideTooltip() ? null : label()"

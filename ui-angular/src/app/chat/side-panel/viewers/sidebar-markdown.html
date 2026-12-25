@@ -37,7 +37,8 @@
         <span>{{
           (panel.showingRawText()
             ? "chat.detailPanel.viewSource"
-            : "chat.detailPanel.renderedMarkdown") | t
+            : "chat.detailPanel.renderedMarkdown"
+          ) | t
         }}</span>
       </div>
       @if (!panel.showingRawText()) {

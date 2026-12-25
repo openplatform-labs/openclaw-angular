@@ -102,9 +102,7 @@ it("rechecks visibility after changes while the card is offscreen", async () => 
   expect(history.host.textContent).not.toContain(job.name);
   expect(card.request).toHaveBeenCalledTimes(2);
   later.resolve({ ...job, name: "Updated digest" });
-  await waitFor(() =>
-    expect(byRole(history.host, "link").textContent).toContain("Updated digest"),
-  );
+  await waitFor(() => expect(byRole(history.host, "link").textContent).toContain("Updated digest"));
   history.unmount();
   const { snapshot } = card.source.gateway;
   card.source.publish({ ...snapshot, phase: "reconnecting" });
@@ -272,9 +270,7 @@ it("keeps a removed job in the group without actions and reconciles later visibi
   const pause = await action(card, "toggle");
   expect(isDisabled(pause)).toBe(true);
   expect(isDisabled(itemNamed(card, ITEMS.run))).toBe(true);
-  expect(itemNamed(card, ITEMS.open)?.getAttribute("href")).toBe(
-    "/automations?job=a&tab=settings",
-  );
+  expect(itemNamed(card, ITEMS.open)?.getAttribute("href")).toBe("/automations?job=a&tab=settings");
   pause.click();
   expect(card.request.mock.calls.some(([method]) => method === "cron.update")).toBe(false);
   jobs.delete(alpha.id);

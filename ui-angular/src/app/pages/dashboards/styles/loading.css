@@ -1,0 +1,15 @@
+.dashboards-loading {
+  pointer-events: none;
+}
+
+.dashboards-loading .dashboard-preview {
+  background: var(--skeleton-base, var(--bg-muted));
+}
+
+.dashboards-loading .dashboard-card__meta .skeleton-line {
+  width: 50%;
+}
+
+.dashboards-loading__title {
+  height: 14px;
+}

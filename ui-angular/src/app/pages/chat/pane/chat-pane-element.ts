@@ -1,4 +1,4 @@
-import { DestroyRef, inject, untracked, type Provider } from "@angular/core";
+import { DestroyRef, inject, untracked, type Provider, type WritableSignal } from "@angular/core";
 import type { ApplicationContext } from "@ui/app/context.ts";
 import { formatUiError } from "@ui/lib/format-error.ts";
 import { registerChatPane } from "@ui/pages/chat/chat-pane-elements.ts";
@@ -7,6 +7,7 @@ import {
   CHAT_PANE_TAG,
   type ChatPaneHandle,
   type ChatPaneHostElement,
+  type ChatPaneInputs,
   type ChatPaneInputSignals,
 } from "../../../chat/contracts/chat-pane";
 import { PANE_CORE } from "../../../chat/contracts/pane-core";
@@ -27,10 +28,9 @@ type PageMembers = Omit<ChatPaneHostElement, keyof HTMLElement | keyof ChatPaneH
 export function attachChatPaneElement(
   element: HTMLElement,
   pane: Pick<ChatPane, "handle" | "selected" | "state" | "presentation" | PaneSetter>,
-  inputs: Pick<
-    ChatPaneInputSignals,
-    "paneId" | "sessionKey" | "routeFace" | "workContextAttachment"
-  >,
+  inputs: Pick<ChatPaneInputSignals, "paneId" | "sessionKey" | "routeFace"> & {
+    readonly workContextAttachment: WritableSignal<ChatPaneInputs["workContextAttachment"]>;
+  },
 ): void {
   if (element.localName !== CHAT_PANE_TAG) {
     throw new Error(`A chat pane belongs on <${CHAT_PANE_TAG}>, not on <${element.localName}>.`);
@@ -47,6 +47,10 @@ export function attachChatPaneElement(
     },
     get workContextAttachment() {
       return untracked(inputs.workContextAttachment);
+    },
+    /** The assistant dock hands it to the chat of the page. */
+    set workContextAttachment(value) {
+      inputs.workContextAttachment.set(value);
     },
     get active() {
       return untracked(pane.selected);

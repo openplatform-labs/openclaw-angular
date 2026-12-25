@@ -188,7 +188,11 @@ export function agentAnswers(world: World): Answers {
   const publish = () => world.set("agents.list", { ...base, agents });
 
   return {
-    "agents.list": list,
+    // Only a client that asks learns where sessions may run. Without it none can be started.
+    "agents.list": async (params) => ({
+      ...(params.includeSessionPlacement === true ? { sessionPlacement: {} } : {}),
+      ...(await list()),
+    }),
     "agent.identity.get": (params) => {
       const agent = agents.find((entry) => entry.id === (params.agentId ?? base.defaultId));
       const avatar = agent?.identity?.avatar ?? "";

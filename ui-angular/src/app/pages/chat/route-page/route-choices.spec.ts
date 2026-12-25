@@ -78,13 +78,22 @@ describe("createSessionRouteChoices", () => {
 
 describe("focus document", () => {
   const sessionPath = "/dashboard/release-01/checklist-deadbeef1";
-  function stubNavigation(from: string, options: { index?: number; state?: unknown } = {}) {
+  function stubNavigation(
+    from: string,
+    options: { index?: number; state?: unknown; currentKey?: string } = {},
+  ) {
     const updateCurrentEntry = vi.fn();
     const navigation = {
       updateCurrentEntry,
+      currentEntry: { index: 1, key: options.currentKey ?? "choices" },
       activation: {
         navigationType: "traverse",
-        entry: { index: 1, getState: () => options.state ?? "release-01/deadbeef1" },
+        // As the browser reports it once the router has replaced the entry.
+        entry: {
+          index: -1,
+          key: "choices",
+          getState: () => options.state ?? "release-01/deadbeef1",
+        },
         from: { index: options.index ?? 2, url: new URL(from, window.location.href).href },
       },
     };
@@ -105,15 +114,17 @@ describe("focus document", () => {
   }
 
   it("focuses the choice that the reader comes back from", () => {
-    stubNavigation(focusPath());
+    const { updateCurrentEntry } = stubNavigation(focusPath());
     const { link } = mount(setup([checklist], true));
     TestBed.tick();
     expect(document.activeElement).toBe(link);
+    expect(updateCurrentEntry).toHaveBeenCalledExactlyOnceWith({ state: "release-01/deadbeef1" });
   });
 
   it.each([
     ["the way forward", { index: 0 }],
     ["another choice", { state: "release-01/deadbeef2" }],
+    ["a later address in the same document", { currentKey: "elsewhere" }],
   ])("leaves the focus alone after %s", (_, options) => {
     stubNavigation(focusPath(), options);
     mount(setup([checklist], true));

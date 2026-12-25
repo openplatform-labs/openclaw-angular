@@ -80,9 +80,7 @@ export default {
     expect: { poll: { interval: 100, timeout: 15_000 } },
     globalSetup: [path.join(import.meta.dirname, "source-e2e.global-setup.mjs")],
     setupFiles: [path.join(import.meta.dirname, "source-e2e.setup.mjs")],
-    include: wanted.map((name) =>
-      name.includes("/") ? name : `ui/src/e2e/${name}.e2e.test.ts`,
-    ),
+    include: wanted.map((name) => (name.includes("/") ? name : `ui/src/e2e/${name}.e2e.test.ts`)),
     exclude: ["**/*.real-gateway.e2e.test.ts", "**/*.production.e2e.test.ts"],
   },
 };

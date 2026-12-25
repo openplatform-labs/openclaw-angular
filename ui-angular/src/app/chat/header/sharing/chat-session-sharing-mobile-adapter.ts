@@ -10,7 +10,10 @@ import {
   type PreparedChatSessionSharing,
 } from "../../../pages/chat/session-features/substitutes/session-sharing-shared";
 import { allowedVisibilities, createChatSessionSharingPresentation } from "./sharing-presentation";
-import { projectChatSessionSharingRoster, type ChatSessionSharingRosterRow } from "./sharing-roster";
+import {
+  projectChatSessionSharingRoster,
+  type ChatSessionSharingRosterRow,
+} from "./sharing-roster";
 
 registerEnglishCatalog(registerChatSessionEnglish);
 registerEnglishCatalog(registerChatSessionSharingEnglish);
@@ -145,9 +148,7 @@ export function createChatSessionSharingMobileAdapter(
     const copyDisabledReason =
       unavailable() ??
       wait ??
-      (enabled && url && current
-        ? undefined
-        : t("chat.sessionSharing.linkUnavailable"));
+      (enabled && url && current ? undefined : t("chat.sessionSharing.linkUnavailable"));
     return {
       enabled,
       url,
@@ -168,8 +169,7 @@ export function createChatSessionSharingMobileAdapter(
 
   const permissions = computed((): ChatSessionPermissions => {
     const current = source();
-    const toolGrantRevokeDisabledReason =
-      unavailable() ?? current?.toolGrantRevokeDisabledReason;
+    const toolGrantRevokeDisabledReason = unavailable() ?? current?.toolGrantRevokeDisabledReason;
     return {
       scope: presentation.scope(),
       rows: rows(),

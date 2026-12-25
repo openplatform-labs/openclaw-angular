@@ -607,9 +607,7 @@ describe("owners in the session menu", () => {
     const menu = openMenu({ fixture });
     await vi.waitFor(() => {
       expect(fixture.calls("users.list")).toHaveLength(1);
-      expect(rowsOf(menu.menu.entries(), true).map(({ label }) => label)).not.toContain(
-        "Loading…",
-      );
+      expect(rowsOf(menu.menu.entries(), true).map(({ label }) => label)).not.toContain("Loading…");
     });
     const assign = menu.row("submenu:assign-owner");
     expect(Boolean(assign && !assign.disabled)).toBe(expected);
@@ -659,9 +657,9 @@ describe("owners in the session menu", () => {
       search.setQuery(query);
       expect(people(menu), query).toEqual(labels);
     }
-    expect(
-      entryOf(menu.row("submenu:assign-owner")!.children!(), "message").label,
-    ).toBe("No people or agents match your search.");
+    expect(entryOf(menu.row("submenu:assign-owner")!.children!(), "message").label).toBe(
+      "No people or agents match your search.",
+    );
   });
 
   it("keeps a search while people load, until the connection changes", async () => {

@@ -75,10 +75,7 @@ export class FileActionMenu {
   selector: "app-file-session-menu",
   imports: [FileActionMenu, TranslatePipe],
   template: `
-    <app-file-action-menu
-      [label]="'chat.detailPanel.moreFileActions' | t"
-      [actions]="actions()"
-    />
+    <app-file-action-menu [label]="'chat.detailPanel.moreFileActions' | t" [actions]="actions()" />
   `,
   host: { "[style.display]": "'contents'" },
   changeDetection: ChangeDetectionStrategy.OnPush,

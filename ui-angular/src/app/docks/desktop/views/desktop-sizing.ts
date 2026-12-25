@@ -77,8 +77,9 @@ export function desktopSizingItems(
         [selected]="options().mode === mode"
         [disabled]="mode === 'match' && !options().canResize"
         [attr.title]="mode === 'match' ? ('desktop.matchRequirement' | t) : null"
-        >{{ "desktop." + mode | t }}</option
       >
+        {{ "desktop." + mode | t }}
+      </option>
     }
   `,
   styleUrl: "../styles/desktop-sizing.css",

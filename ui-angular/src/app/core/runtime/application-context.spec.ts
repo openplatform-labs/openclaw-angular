@@ -163,7 +163,7 @@ it("navigates with the Angular Router and reports the shell's outlet", async () 
   expect(context.routeOutlet).toBeUndefined();
 });
 
-it("reports a native plugin UI as failed instead of leaving it pending", async () => {
+it("reports a native plugin UI that the Gateway does not serve as failed", async () => {
   const report = vi.fn((_params: unknown) => ({}));
   const { context } = await start({
     "plugins.controlUi.list": () => ({
@@ -187,7 +187,7 @@ it("reports a native plugin UI as failed instead of leaving it pending", async (
   expect(plugins.hasPlugins).toBe(false);
   expect(plugins.registrations("pages")).toEqual([]);
   expect(plugins.errors).toEqual([
-    { pluginId: "demo", message: expect.stringContaining("not supported") },
+    { pluginId: "demo", message: expect.stringContaining("served by this web app’s Gateway") },
   ]);
   expect(report.mock.calls[0]?.[0]).toMatchObject({
     reports: [{ pluginId: "demo", status: "failed" }],

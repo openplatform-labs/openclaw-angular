@@ -1,0 +1,73 @@
+.dashboards-chips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+
+.dashboards-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 2px 0 6px;
+  white-space: nowrap;
+  border-radius: var(--radius-full);
+  background: var(--bg-hover);
+  color: var(--text-strong);
+  font-size: calc(13px * var(--control-ui-text-scale));
+  font-weight: var(--control-ui-font-weight-semibold);
+}
+
+.dashboards-chip:not(:has(openclaw-session-owner-chip)) {
+  padding-inline-start: 11px;
+}
+
+.dashboards-chip__prefix {
+  color: var(--muted);
+  font-weight: var(--control-ui-font-weight-normal);
+}
+
+.dashboards-chip__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dashboards-chip .session-owner-chip {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  box-shadow: none;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.dashboards-chip__stack {
+  display: inline-flex;
+}
+
+.dashboards-chip__stack > openclaw-session-owner-chip + openclaw-session-owner-chip {
+  margin-inline-start: -2px;
+}
+
+.dashboards-chip__stack .session-owner-chip {
+  box-shadow: 0 0 0 2px var(--bg-hover);
+}
+
+.dashboards-chip .dashboards-chip__remove {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+
+.dashboards-chip openclaw-session-owner-chip {
+  display: inline-flex;
+  flex: none;
+}
+
+@media (forced-colors: active) {
+  .dashboards-chip {
+    border: 1px solid CanvasText;
+  }
+}

@@ -148,7 +148,10 @@ const attachment = (patch: Partial<AttachmentSidebarContent> = {}): AttachmentSi
 
 it("downloads an attachment, says why that failed, and tries again", async () => {
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL() {} }));
+  vi.stubGlobal(
+    "URL",
+    Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL() {} }),
+  );
   const first = Promise.withResolvers<Blob | null>();
   const download = vi
     .fn<NonNullable<AttachmentSidebarContent["download"]>>()
@@ -195,7 +198,10 @@ it.each(["pdf", "text", "video", "audio", "image", "file"] as const)(
 );
 
 it("puts a pasted text back into the message field, or removes it", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response("Preserve this paste")));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("Preserve this paste")),
+  );
   const paste = registerChatAttachmentPayload({
     attachment: { id: "paste", mimeType: "text/plain", fileName: "paste.txt", origin: "paste" },
     dataUrl: "data:text/plain,Preserve%20this%20paste",

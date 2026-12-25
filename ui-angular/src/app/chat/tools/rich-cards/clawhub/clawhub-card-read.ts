@@ -110,9 +110,7 @@ export async function readSkillStatus(
     description: skill.summary ?? undefined,
     official:
       skill.isOfficial ??
-      (card.official &&
-        detail.registry === card.registry &&
-        detail.installRef === card.skillRef),
+      (card.official && detail.registry === card.registry && detail.installRef === card.skillRef),
     installed,
     canInstall: !installed,
     restricted: false,

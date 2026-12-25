@@ -32,7 +32,8 @@ const time = ({ element }: Player) =>
 const seek = ({ element }: Player) =>
   element.querySelector<HTMLInputElement>('input[type="range"]')!;
 
-const ticket = (name: string) => `/__openclaw__/assistant-media?source=voice.caf&mediaTicket=${name}`;
+const ticket = (name: string) =>
+  `/__openclaw__/assistant-media?source=voice.caf&mediaTicket=${name}`;
 const transcodePlayer = () =>
   open("voice", {
     src: ticket("ticket"),
@@ -193,9 +194,7 @@ describe("audio player", () => {
         }
         TestBed.tick();
         expect(downloadLink(player).getAttribute("download")).toBe(`focus-${target}.mp3`);
-        expect(document.activeElement).toBe(
-          target === "toggle" ? downloadLink(player) : outside,
-        );
+        expect(document.activeElement).toBe(target === "toggle" ? downloadLink(player) : outside);
       }
     },
   );

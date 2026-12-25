@@ -73,7 +73,13 @@ registerEnglishCatalog(registerCronEnglish);
         />
       </span>
     } @else {
-      <div appAutomationCardCopy truncate role="status" [heading]="name()" [detail]="absence()"></div>
+      <div
+        appAutomationCardCopy
+        truncate
+        role="status"
+        [heading]="name()"
+        [detail]="absence()"
+      ></div>
       <span class="chat-created-automations__action">
         @if (state().readFailure === "retryable" && !state().loading) {
           <button
@@ -254,7 +260,9 @@ export class ChatLiveAutomation {
     >
       @if (plan().grouped) {
         <h3 class="chat-created-automations__heading">
-          <app-automation-card-clock class="chat-created-automations__clock" />{{ "chat.sessionDetails.automations" | t }}
+          <app-automation-card-clock class="chat-created-automations__clock" />{{
+            "chat.sessionDetails.automations" | t
+          }}
         </h3>
       }
       <ul class="chat-created-automations__rows" role="list">

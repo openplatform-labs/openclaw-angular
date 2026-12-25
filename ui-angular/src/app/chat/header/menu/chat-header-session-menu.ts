@@ -588,8 +588,7 @@ export class ChatHeaderSessionMenu {
 
   private versionsGroup(): readonly MenuEntry[] {
     const versions = this.versions();
-    return versions &&
-      (!versions.hidden || this.versionsOpen() || this.menu.page() === "versions")
+    return versions && (!versions.hidden || this.versionsOpen() || this.menu.page() === "versions")
       ? [
           this.group("versions", t("chat.sessionHeader.branches"), "history", {
             title: versions.disabledReason ?? undefined,

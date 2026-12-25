@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { BOARD_WIDGET_KINDS } from "./answers/boards.ts";
 import { seedConfig } from "./answers/config.ts";
 import { createAnswers, ORIGINAL_METHODS } from "./answers/index.ts";
 import type { World } from "./answers/kit.ts";
@@ -68,6 +69,7 @@ export async function createMockGateway(args: string[]) {
   if (!scopes || scopes.some((scope) => /^operator\.(?:admin|write)$/u.test(scope))) {
     scenario.controlUiTabs = [...(scenario.controlUiTabs ?? []), LOGBOOK_TAB];
   }
+  scenario.controlUiWidgetKinds ??= BOARD_WIDGET_KINDS;
   const prepared = (scenario.methodResponses ??= {});
   if (!fixture) seedConfig(prepared);
   // Then the original mock answers with the changed session, as the gateway does.
@@ -83,11 +85,7 @@ export async function createMockGateway(args: string[]) {
   };
   const answers = createAnswers(world, origin, fixture);
   scenario.featureMethods = [
-    ...new Set([
-      ...(scenario.featureMethods ?? []),
-      ...ORIGINAL_METHODS,
-      ...Object.keys(answers),
-    ]),
+    ...new Set([...(scenario.featureMethods ?? []), ...ORIGINAL_METHODS, ...Object.keys(answers)]),
   ];
   for (const method of Object.keys(answers)) {
     if (method in prepared) prepared[originalName(method)] = prepared[method];

@@ -120,8 +120,7 @@ describe("the side region", () => {
     await rename("Research assistant", "research-assistant", "🦉");
     expect(label()).toBe("Research assistant");
     expect(region.get(tab).title).toBe("Research assistant");
-    const avatar = () =>
-      region.query(`${tab} .identity-avatar__text`)?.getAttribute("data-avatar");
+    const avatar = () => region.query(`${tab} .identity-avatar__text`)?.getAttribute("data-avatar");
     expect(avatar()).toBe("🦉");
     expect(region.query('button[aria-label="Close Chat"]')).not.toBeNull();
     expect(region.all(".tabstrip-tab__label").map((node) => node.textContent)).toContain("Files");
@@ -223,7 +222,10 @@ describe("the side region", () => {
       // SAFETY: only the size is read.
       target.getBoundingClientRect = () => box as DOMRect;
     };
-    const divider = () => region.get(".sidebar-column__divider [role=separator], .sidebar-column__divider[role=separator]");
+    const divider = () =>
+      region.get(
+        ".sidebar-column__divider [role=separator], .sidebar-column__divider[role=separator]",
+      );
     size(primary, { height: 440 });
     size(panel, { height: 360 });
     size(region.shell(), { height: 800 });
@@ -484,14 +486,45 @@ describe("opening panels", () => {
     await eventually(region, () => expect(visible).toHaveBeenCalledWith(true));
   });
 
+  it.each([
+    ["workspace", true],
+    ["companion", false],
+  ] as const)("opens %s with the focus on its tab: %s", async (opened, focused) => {
+    const region = await mountRegion({ layout: openSidebarNewTab(slots("dashboard")) });
+    const open = vi.fn((slot: SidebarSlotId) => {
+      region.page.layout.update((layout) =>
+        // A side chat opens beside the panels and focuses its message box itself.
+        slot === "companion" ? closeSidebarNewTab(layout) : openSlot(layout, slot),
+      );
+    });
+    region.page.callbacks.set(createSidebarRegionCallbackMocks({ openSlot: open }));
+    const [base] = region.page.definitions();
+    await region.update({
+      definitions: [
+        ...region.page.definitions().map((entry) => ({ ...entry, available: false })),
+        { ...base!, slot: "companion" as const, available: false, label: "Side chat" },
+      ].map((entry) => (entry.slot === opened ? { ...entry, available: true } : entry)),
+    });
+    const button = region.get(".side-panel-launcher button:not([aria-disabled=true])");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    button.click();
+    await eventually(region, () => expect(region.query(".side-panel-launcher")).toBeNull());
+    await region.settle();
+    expect(open).toHaveBeenCalledExactlyOnceWith(opened);
+    expect(document.activeElement?.getAttribute("role") === "tab").toBe(focused);
+  });
+
   it("names the reason why Browser cannot be opened", async () => {
     const region = await mountRegion({ layout: openSidebarNewTab({ columns: [] }) });
     await region.update({
-      definitions: region.page.definitions().map((definition) =>
-        definition.slot === "browser"
-          ? { ...definition, available: false, unavailableReason: "Turned off by the gateway" }
-          : definition,
-      ),
+      definitions: region.page
+        .definitions()
+        .map((definition) =>
+          definition.slot === "browser"
+            ? { ...definition, available: false, unavailableReason: "Turned off by the gateway" }
+            : definition,
+        ),
     });
     const card = region.get('.side-panel-launcher__card[aria-disabled="true"]');
     expect(card.getAttribute("aria-description")).toBe("Turned off by the gateway");

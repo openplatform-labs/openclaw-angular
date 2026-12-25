@@ -3,7 +3,7 @@
 //   OPENCLAW_UI_PLUGIN_SETTINGS_DIR=<folder> node mock/screens.mjs all <output> \
 //     --path /usage --script src/app/shared/plugin-host/testing/browser/settings.mjs
 import assert from "node:assert/strict";
-import { answerFixture, fixtures, tabTo, until } from "./support.mjs";
+import { answerFixture, fixtures, installPlugins, tabTo, until } from "./support.mjs";
 
 const now = Date.now();
 const memoryRow = (path, snippet, score) => ({
@@ -14,6 +14,22 @@ const memoryRow = (path, snippet, score) => ({
   source: "memory",
   snippet,
 });
+
+/** The picture of the fixture has one transparent pixel. */
+const visibleCode = (page) =>
+  page.evaluate(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 264, height: 264 });
+    const draw = canvas.getContext("2d");
+    draw.fillStyle = "white";
+    draw.fillRect(0, 0, 264, 264);
+    draw.fillStyle = "black";
+    for (let cell = 0; cell < 625; cell += 1) {
+      if ((cell * 7919) % 5 < 2) {
+        draw.fillRect(32 + (cell % 25) * 8, 32 + Math.floor(cell / 25) * 8, 8, 8);
+      }
+    }
+    return canvas.toDataURL("image/png");
+  });
 
 async function openChannel(page, name) {
   await page
@@ -77,6 +93,7 @@ const checks = {
 
   async whatsapp({ page, gateway, open, shot }) {
     const fixture = fixtures.createWhatsAppFixture(now);
+    fixture.qrDataUrl = await visibleCode(page);
     answerFixture(gateway, fixture);
     await open("/settings/channels");
     const detail = await openChannel(page, "WhatsApp");
@@ -139,9 +156,11 @@ const checks = {
 export default async function run(tools) {
   const wanted = process.env.PLUGIN_CHECK ?? "";
   const failures = [];
+  const plugins = await installPlugins(tools, [], { methods: ["memory.search"] });
   for (const [name, check] of Object.entries(checks)) {
     if (!name.includes(wanted)) continue;
     tools.gateway.reset();
+    plugins.answer();
     try {
       await check(tools);
       console.log(`ok   ${tools.width} ${tools.mode}: ${name}`);

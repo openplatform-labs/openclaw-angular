@@ -91,9 +91,7 @@ export function boardWidgetCapabilities(widget: BoardWidget): readonly string[] 
     ...(declared.netOrigins ?? []).map((origin) =>
       t("board.widget.networkCapability", { capability: origin }),
     ),
-    ...(declared.tools ?? []).map((tool) =>
-      t("board.widget.toolCapability", { capability: tool }),
-    ),
+    ...(declared.tools ?? []).map((tool) => t("board.widget.toolCapability", { capability: tool })),
     ...(declared.queries ?? []).map((query) =>
       t("board.widget.queryCapability", {
         name: query.name,

@@ -77,7 +77,11 @@
     }
   </section>
   <footer class="sidebar-session-menu-footer">
-    <a class="sidebar-session-filter-footer" [href]="links().sessions" (click)="openSessions($event)">
+    <a
+      class="sidebar-session-filter-footer"
+      [href]="links().sessions"
+      (click)="openSessions($event)"
+    >
       <span aria-hidden="true"><svg [appIcon]="icons.sessions"></svg></span>
       {{ "chat.sidebar.viewAllSessions" | t }}
     </a>

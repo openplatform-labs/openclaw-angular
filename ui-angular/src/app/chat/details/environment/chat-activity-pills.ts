@@ -37,6 +37,7 @@ import {
   publicationPill,
   pullRequestPill,
 } from "./activity-pill-model";
+import atlasUrl from "./styles/chat-activity-pills-atlas.png" with { loader: "file" };
 
 /** The icon of a pill. Some are drawn bolder than in the icon set, for this small size. */
 @Component({
@@ -89,6 +90,12 @@ class ActivityGlyph {
   });
 }
 
+/**
+ * An address in a component's stylesheet starts from the page, which can be /chat/main/…, so the
+ * picture is found from this script.
+ */
+const ATLAS = `url("${new URL(atlasUrl, import.meta.url).href}")`;
+
 type PillFamily = "subagents" | "goal" | "progress" | "pull-request" | "publication";
 
 @Component({
@@ -98,7 +105,7 @@ type PillFamily = "subagents" | "goal" | "progress" | "pull-request" | "publicat
     @let pill = view();
     @if (flow()) {
       <span class="activity-pill__flow" aria-hidden="true">
-        <span class="activity-pill__atlas"></span>
+        <span class="activity-pill__atlas" [style.--activity-pill-atlas]="atlas"></span>
       </span>
     }
     @if (agents(); as agents) {
@@ -159,6 +166,7 @@ class ActivityPill {
   readonly agents = input<readonly { key: string; hue: number; colors: readonly string[] }[]>();
   readonly open = output<HTMLButtonElement>();
 
+  protected readonly atlas = ATLAS;
   readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
   private readonly label = viewChild.required<ElementRef<HTMLElement>>("label");
   protected readonly accessibleLabel = computed(() => {

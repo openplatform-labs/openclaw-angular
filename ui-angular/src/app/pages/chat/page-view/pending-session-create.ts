@@ -102,7 +102,11 @@ const EMPTY_HEADER = {
             />
             <div class="chat-footer">
               @if (view.composer; as composer) {
-                <app-creation-composer [composer]="composer" [openImage]="pending.openImage" />
+                <app-creation-composer
+                  [composer]="composer"
+                  [openImage]="pending.openImage"
+                  [mobileComposer]="viewport()?.mergedChrome"
+                />
               } @else {
                 <app-follow-up-composer [props]="waitingComposer()" />
               }

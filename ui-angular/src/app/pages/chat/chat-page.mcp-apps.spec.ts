@@ -98,7 +98,14 @@ describe("MCP apps in a conversation", { timeout: 30_000 }, () => {
     });
     expect(app.closest(".chat-virtual-row")).not.toBeNull();
     expect(page.runs.calls).toContain("start");
-    expect(page.find(".chat-tool-card__widget-actions")).not.toBeNull();
+
+    expect(page.find(".chat-tool-card__widget-raw pre")).toBeNull();
+    page.find(".chat-tool-card__widget-actions-trigger")!.click();
+    await page.until(() => expect(page.button("Show raw details")).toBeDefined());
+    page.button("Show raw details")!.click();
+    await page.until(() =>
+      expect(page.find(".chat-tool-card__widget-raw pre")?.textContent).toContain('"seats"'),
+    );
   });
 
   // From ui/src/e2e/mcp-app-resources.e2e.test.ts.

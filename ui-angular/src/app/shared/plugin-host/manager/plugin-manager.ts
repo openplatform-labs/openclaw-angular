@@ -21,6 +21,7 @@ import { SettingsRow } from "../../settings-kit/settings-row";
 import { SettingsSection } from "../../settings-kit/settings-section";
 import { SettingsSelect } from "../../settings-kit/settings-select";
 import { Button } from "../../ui/button";
+import { loadPluginView } from "../view/plugin-surface";
 import { CUSTOM_UI_DISABLED, PluginUiDisabled } from "./plugin-ui-disabled";
 
 type Operation = { readonly revision: number; readonly error?: string };
@@ -41,7 +42,7 @@ type Operation = { readonly revision: number; readonly error?: string };
               <button
                 appButton
                 type="button"
-                kind="secondary"
+                kind="tertiary"
                 size="sm"
                 [busy]="reloading()"
                 (click)="reload()"
@@ -52,7 +53,7 @@ type Operation = { readonly revision: number; readonly error?: string };
             <button
               appButton
               type="button"
-              kind="secondary"
+              kind="tertiary"
               size="sm"
               [busy]="refreshing()"
               (click)="retry()"
@@ -72,7 +73,7 @@ type Operation = { readonly revision: number; readonly error?: string };
               <button
                 appButton
                 type="button"
-                kind="secondary"
+                kind="tertiary"
                 size="sm"
                 [attr.aria-label]="'pluginUi.keepViewFor' | t: { surface: entry.label }"
                 (click)="keep(entry.surface)"
@@ -208,6 +209,10 @@ export class PluginManager {
 
   protected select(surface: ControlUiSurface, key: string): void {
     this.context.plugins.selectReplacement(surface, key || null);
+    if (key) {
+      // The place itself loads it again, and handles a failure.
+      loadPluginView().catch(() => undefined);
+    }
   }
 
   /** Stores what is shown now, also when it is only the default. */

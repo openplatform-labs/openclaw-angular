@@ -11,10 +11,7 @@ import {
 
 type Permission = NonNullable<SessionMembersListEvidenceResult["permissions"]>[number];
 
-const roster = (
-  permissions: Permission[],
-  patch: Parameters<typeof sharingProps>[0] = {},
-) =>
+const roster = (permissions: Permission[], patch: Parameters<typeof sharingProps>[0] = {}) =>
   projectChatSessionSharingRoster(
     sharingProps({
       session: sharingSession({ visibility: "read-only" }),

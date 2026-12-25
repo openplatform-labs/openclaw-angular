@@ -202,9 +202,7 @@ describe("the session menu of the sidebar", () => {
     menu.onClose();
     menu.onAction({ kind: "toggle-unread" });
     await vi.waitFor(() =>
-      expect(patches).toEqual([
-        expect.objectContaining({ key: "agent:main:one", unread: true }),
-      ]),
+      expect(patches).toEqual([expect.objectContaining({ key: "agent:main:one", unread: true })]),
     );
   });
 

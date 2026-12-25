@@ -36,9 +36,7 @@ export function createSessionAppearance(
   let attached: { focusFirst(): void } | undefined;
   const disabled = (kind: "set-icon" | "set-color") =>
     computed((): boolean | string =>
-      actions.actionDisabled(kind)
-        ? (readState().actionDisabledReasons[kind] ?? true)
-        : false,
+      actions.actionDisabled(kind) ? (readState().actionDisabledReasons[kind] ?? true) : false,
     );
   const action = ({ changed, color, icon }: AppearanceChange): SessionManagementAction => {
     switch (changed) {

@@ -72,8 +72,6 @@ it("offers a file that cannot be shown", async () => {
   expect(page.image()).toBeNull();
   expect(page.loaded).toHaveBeenCalledOnce();
   expect(page.element.querySelector("a[download]")?.getAttribute("href")).toBe("/vector.svg");
-  page.element
-    .querySelector<HTMLButtonElement>(".chat-assistant-attachment-card__expand")!
-    .click();
+  page.element.querySelector<HTMLButtonElement>(".chat-assistant-attachment-card__expand")!.click();
   expect(onExpand).toHaveBeenCalledOnce();
 });

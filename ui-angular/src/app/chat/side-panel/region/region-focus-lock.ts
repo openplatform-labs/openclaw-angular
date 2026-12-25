@@ -19,8 +19,7 @@ export function createRegionFocusLock(context: RegionContext, tabFocus: PanelTab
     const { shell, outlet } = context.elements;
     const active = focused();
     const given = context.sideFocusOrigin()?.() ?? null;
-    const origin =
-      active && shell.contains(active) && !outlet?.contains(active) ? active : given;
+    const origin = active && shell.contains(active) && !outlet?.contains(active) ? active : given;
     if (!origin) {
       return;
     }

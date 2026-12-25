@@ -197,8 +197,7 @@ export function createSessionMenuPages(options: SessionMenuPagesOptions) {
       rows: () =>
         kind === "assign-owner" ? owners() : kind === "group" ? groups(query()) : session(),
       conversation: () => options.viewRows().filter(({ id }) => PHONE_VIEW_ROWS.includes(id)),
-      communication: () =>
-        body("advanced").filter(({ id }) => COMMUNICATION_ROWS.includes(id)),
+      communication: () => body("advanced").filter(({ id }) => COMMUNICATION_ROWS.includes(id)),
       takeFocus: () => {
         const wanted = wantsFocus;
         wantsFocus = false;
@@ -220,9 +219,7 @@ export function createSessionMenuPages(options: SessionMenuPagesOptions) {
       },
       view: { component: SessionActionsPage, inputs: { request } },
       actionsView:
-        kind === "group"
-          ? { component: SessionGroupSearchToggle, inputs: { request } }
-          : undefined,
+        kind === "group" ? { component: SessionGroupSearchToggle, inputs: { request } } : undefined,
       expandable: kind === "advanced" || kind === "icon",
       presentation: kind === "group" ? "sheet" : undefined,
       resizable: kind === "group",
@@ -385,7 +382,11 @@ class SessionActionsRows {
               />
             </label>
           }
-          <div class="session-actions-page__group" role="group" [attr.aria-label]="shown.page.title">
+          <div
+            class="session-actions-page__group"
+            role="group"
+            [attr.aria-label]="shown.page.title"
+          >
             <app-session-actions-rows [rows]="shown.rows()" (choose)="choose($event)" />
           </div>
         }

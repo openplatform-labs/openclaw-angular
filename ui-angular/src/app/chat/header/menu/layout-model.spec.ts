@@ -17,8 +17,7 @@ const model = (patch: Partial<ChatPaneLayoutMenuProps> = {}) =>
     onLayoutChange: vi.fn(),
     ...patch,
   });
-const ids = (patch?: Partial<ChatPaneLayoutMenuProps>) =>
-  model(patch).actions.map(({ id }) => id);
+const ids = (patch?: Partial<ChatPaneLayoutMenuProps>) => model(patch).actions.map(({ id }) => id);
 
 it("offers what the open panels allow", () => {
   expect(ids({ onToggleSidePanel: vi.fn(), onCloseSidePanel: vi.fn() })).toEqual([

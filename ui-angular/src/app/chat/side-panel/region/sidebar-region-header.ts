@@ -102,10 +102,7 @@ export class HostedActionsDirective {
         }
       } @else {
         @if (tabs.hostedActions(); as actions) {
-          <div
-            class="rail-header__actions side-panel__actions"
-            [appHostedActions]="actions"
-          ></div>
+          <div class="rail-header__actions side-panel__actions" [appHostedActions]="actions"></div>
         }
         @if (!context.mobileHost()) {
           <app-panel-type-menu />

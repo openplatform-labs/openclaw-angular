@@ -4,10 +4,7 @@
       <app-chat-continuation-activity [source]="resume.source" [elapsed]="resume.elapsed" />
     }
     @if (view.stream; as inputs) {
-      <ng-container
-        [ngComponentOutlet]="views.streamPart"
-        [ngComponentOutletInputs]="inputs()"
-      />
+      <ng-container [ngComponentOutlet]="views.streamPart" [ngComponentOutletInputs]="inputs()" />
     } @else if (view.work; as work) {
       <app-work-group-summary [item]="work.item" [options]="work.summary()" />
       @if (!frame().fragment && work.summary().expanded) {
@@ -54,10 +51,7 @@
 </ng-template>
 
 @if (status(); as statusInputs) {
-  <ng-container
-    [ngComponentOutlet]="views.streamGroup"
-    [ngComponentOutletInputs]="statusInputs"
-  />
+  <ng-container [ngComponentOutlet]="views.streamGroup" [ngComponentOutletInputs]="statusInputs" />
 } @else {
   <ng-container
     [ngComponentOutlet]="views.messageGroup"

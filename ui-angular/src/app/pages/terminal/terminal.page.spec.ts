@@ -1,10 +1,7 @@
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import type { ApplicationContext } from "@ui/app/context.ts";
-import {
-  createGatewayFixture,
-  gatewayHello,
-} from "../../core/adapters/testing/gateway-fixture";
+import { createGatewayFixture, gatewayHello } from "../../core/adapters/testing/gateway-fixture";
 import { APPLICATION_CONTEXT } from "../../core/runtime/application-context.token";
 import { TERMINAL_RENDERER } from "../../docks/terminal/renderer";
 import type { TerminalPanelElement } from "../../docks/terminal/terminal-panel";
@@ -77,9 +74,7 @@ it("fills the page with a terminal of the selected agent", async () => {
 
 it("attaches to the session of the address, and gives another one a panel of its own", async () => {
   const { calls, fixture, location, panel } = openPage({ path: "/terminal/replay" });
-  await vi.waitFor(() =>
-    expect(calls("terminal.attach")).toMatchObject([{ sessionId: "replay" }]),
-  );
+  await vi.waitFor(() => expect(calls("terminal.attach")).toMatchObject([{ sessionId: "replay" }]));
   const first = panel();
   location.set({ pathname: "/terminal/replay", search: "", hash: "#end" });
   await fixture.whenStable();

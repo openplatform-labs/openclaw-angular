@@ -4,11 +4,13 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   type OnInit,
   signal,
   untracked,
+  viewChild,
 } from "@angular/core";
 import { createSessionProjection, reduceSessionProjection } from "@openclaw/gateway-client/browser";
 import type { BoardGetParams } from "@openclaw/gateway-protocol";
@@ -89,7 +91,9 @@ type Progress = ReturnType<typeof readSessionProgressCard>;
       </section>
     }
     <section
+      #historySection
       class="plugin-session-summary__history"
+      tabindex="-1"
       [attr.aria-label]="'pluginUi.sessionRecentMessages' | t"
     >
       <h3>{{ "pluginUi.sessionRecentMessages" | t }}</h3>
@@ -126,8 +130,17 @@ type Progress = ReturnType<typeof readSessionProgressCard>;
         }
       }
     </section>
-    @if (failed() || progress().error) {
-      <button appButton type="button" kind="secondary" size="sm" (click)="retry()">
+    @if (failed() || progress().error || retrying()) {
+      <button
+        #retryButton
+        appButton
+        type="button"
+        kind="secondary"
+        size="sm"
+        [busy]="retrying()"
+        [attr.aria-disabled]="retrying() ? 'true' : null"
+        (click)="retry()"
+      >
         {{ "common.retry" | t }}
       </button>
     }
@@ -145,6 +158,8 @@ export class PluginSessionHistory implements OnInit {
   protected readonly bot = iconFor("bot");
   protected readonly history = signal<ChatHistoryResult | null>(null);
   protected readonly failed = signal(false);
+  /** The button stays meanwhile, and keeps the focus. */
+  protected readonly retrying = signal(false);
   protected readonly sessionInfo = signal<ChatHistoryResult["sessionInfo"]>(undefined);
   protected readonly infoKnown = signal(false);
   protected readonly progress = signal<Progress>(readSessionProgressCard(undefined, undefined), {
@@ -160,12 +175,15 @@ export class PluginSessionHistory implements OnInit {
     summarizeMessages(this.history()?.messages ?? [], this.scope().session, this.agents()),
   );
 
+  private readonly retryButton = viewChild("retryButton", { read: ElementRef<HTMLElement> });
+  private readonly historySection = viewChild.required<ElementRef<HTMLElement>>("historySection");
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshes = createSessionEventRefreshCoordinator({
     active: true,
     refresh: () => this.refresh(),
   });
   private progressStore: SessionProgressCardStore | undefined;
+  private progressRead: Promise<unknown> | undefined;
   private cursor: string | undefined;
   private alive = true;
 
@@ -214,8 +232,12 @@ export class PluginSessionHistory implements OnInit {
   }
 
   protected retry(): void {
+    if (this.retrying()) {
+      return;
+    }
+    this.retrying.set(true);
+    this.progressRead = this.progressStore?.load(this.scope().session).catch(() => undefined);
     this.refreshes.scheduleRetry(0);
-    this.progressStore?.load(this.scope().session).catch(() => undefined);
   }
 
   protected identityOf(message: SummaryMessage) {
@@ -261,6 +283,25 @@ export class PluginSessionHistory implements OnInit {
     if (!this.isCurrent()) {
       return;
     }
+    await this.read();
+    if (this.retrying()) {
+      await this.progressRead;
+      this.endRetry();
+    }
+  }
+
+  private endRetry(): void {
+    if (!this.alive) {
+      return;
+    }
+    const button = this.retryButton()?.nativeElement;
+    if (button?.matches(":focus") && !this.failed() && !this.progress().error) {
+      this.historySection().nativeElement.focus({ preventScroll: true });
+    }
+    this.retrying.set(false);
+  }
+
+  private async read(): Promise<void> {
     this.infoKnown.set(false);
     this.failed.set(false);
     try {

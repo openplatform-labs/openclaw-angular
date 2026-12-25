@@ -65,7 +65,9 @@ async function showReview(initial: Partial<ProviderReviewView> = {}) {
     },
     settle,
     button: (name: string) =>
-      [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === name),
+      [...document.querySelectorAll("button")].find(
+        (button) => button.textContent?.trim() === name,
+      ),
   };
 }
 

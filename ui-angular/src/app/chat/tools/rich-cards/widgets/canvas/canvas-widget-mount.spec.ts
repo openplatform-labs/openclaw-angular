@@ -258,7 +258,8 @@ describe("A canvas widget that goes to another row", () => {
         payload: { sessionKey: key, message: { role: "toolResult", toolName: "show_widget" } },
       });
       await later(0);
-      const views = () => request.mock.calls.filter(([method]) => method === "canvas.document.view");
+      const views = () =>
+        request.mock.calls.filter(([method]) => method === "canvas.document.view");
       expect(views()).toHaveLength(1);
       set({ rows: ["committed"] });
       expect(onElement.mock.calls).toEqual([[element], [undefined], [element]]);

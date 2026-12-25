@@ -22,8 +22,7 @@ export class SessionBackgroundLayout {
 
   register(target: SessionBackgroundLayoutTarget): () => void {
     this.registered.update((targets) => [...targets, target]);
-    return () =>
-      this.registered.update((targets) => targets.filter((entry) => entry !== target));
+    return () => this.registered.update((targets) => targets.filter((entry) => entry !== target));
   }
 }
 

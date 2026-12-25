@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, effect, input, viewChild } from "@angular/core";
 import { AppearanceGlyph } from "../../brand/appearance-glyph";
 import { AppearancePicker } from "../../brand/appearance-picker";
 import type { SessionAppearance } from "../menu/session-appearance";
@@ -16,7 +10,9 @@ import type { SessionAppearance } from "../menu/session-appearance";
   template: `
     @if (layout() === "page") {
       <div class="identity">
-        <span><openclaw-appearance-glyph [icon]="picker().icon()" [color]="picker().color()" /></span>
+        <span
+          ><openclaw-appearance-glyph [icon]="picker().icon()" [color]="picker().color()"
+        /></span>
         <strong>{{ picker().label() }}</strong>
       </div>
     }

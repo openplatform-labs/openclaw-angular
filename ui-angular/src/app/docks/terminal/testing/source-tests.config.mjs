@@ -45,7 +45,8 @@ const ported = new Map([
   [source("components/terminal/terminal-panel-registration.tsx"), element],
   [source("test-helpers/application-context.ts"), element],
   [source("components/terminal/terminal-panel-upload.ts"), path.join(folder, "panel-upload.ts")],
-  [source("test-helpers/mount-solid.ts"), solid],
+  // scripts/substitutes.json already leads mount-solid.ts to the one of the link reader.
+  [path.join(folder, "../link-reader/testing/mount-solid.ts"), solid],
   [source("test-helpers/solid-settle.ts"), solid],
 ]);
 

@@ -22,7 +22,11 @@ const setup = (patch: Partial<ChatSessionSharingProps> = {}) => {
 const people = {
   identities: [human("alice", "Alice")],
   permissions: [
-    { identityId: "alice", level: "read" as const, options: ["read", "send"] as ("read" | "send")[] },
+    {
+      identityId: "alice",
+      level: "read" as const,
+      options: ["read", "send"] as ("read" | "send")[],
+    },
   ],
 };
 

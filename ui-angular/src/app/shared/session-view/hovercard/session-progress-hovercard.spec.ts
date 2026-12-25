@@ -341,9 +341,11 @@ describe("session progress hovercard intent", () => {
     [
       "Escape",
       (row: HTMLElement) =>
-        row.querySelector("a")!.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
-        ),
+        row
+          .querySelector("a")!
+          .dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+          ),
     ],
     ["the removal of the row", (row: HTMLElement) => row.remove()],
   ])("closes on %s", async (_label, act) => {

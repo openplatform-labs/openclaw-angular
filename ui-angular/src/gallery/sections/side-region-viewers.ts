@@ -186,7 +186,9 @@ class GalleryViewer {
     }
     await edit.edit();
     const text = await this.waitFor(() =>
-      this.view().context.elements.editorHost()?.querySelector<HTMLElement>("[contenteditable=true]"),
+      this.view()
+        .context.elements.editorHost()
+        ?.querySelector<HTMLElement>("[contenteditable=true]"),
     );
     text.focus();
     document.execCommand("insertText", false, typed);
@@ -267,7 +269,13 @@ const denied = async (): Promise<never> => {
 /** Files, images, attachments and texts beside the chat, in every state. */
 @Component({
   selector: "gallery-side-region-viewers",
-  imports: [ChatDetailSlot, GalleryState, GalleryViewer, GalleryViewerFailing, GalleryViewerLoading],
+  imports: [
+    ChatDetailSlot,
+    GalleryState,
+    GalleryViewer,
+    GalleryViewerFailing,
+    GalleryViewerLoading,
+  ],
   template: `
     @for (state of states; track state.name) {
       <gallery-state [label]="state.label">

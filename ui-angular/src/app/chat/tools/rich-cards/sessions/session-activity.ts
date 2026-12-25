@@ -81,9 +81,7 @@ export class ChatSessionActivity {
     () => this.options().isToolMessageExpanded?.(this.disclosureId()) ?? false,
   );
   /** A hit of the search is always open. */
-  protected readonly expanded = computed(
-    () => Boolean(this.options().searchResult) || this.open(),
-  );
+  protected readonly expanded = computed(() => Boolean(this.options().searchResult) || this.open());
 
   constructor() {
     useToolCardStyles();

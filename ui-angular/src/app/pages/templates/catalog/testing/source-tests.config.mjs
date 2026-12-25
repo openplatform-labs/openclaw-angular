@@ -9,13 +9,12 @@ import base from "../../../chat/send-engine/testing/source-tests.config.mjs";
 
 const page = path.join(import.meta.dirname, "source-page.ts");
 const test = path.join(repoRoot, "ui/src/pages/agents-home/templates-admission.test.ts");
-const replaced = new Set(
-  [
-    "pages/agents-home/agents-home-page.test-helpers.ts",
-    "pages/new-session/creation-composer-render.tsx",
-    "test-helpers/mount-solid.ts",
-  ].map((file) => path.join(repoRoot, "ui/src", file)),
-);
+const replaced = new Set([
+  path.join(repoRoot, "ui/src/pages/agents-home/agents-home-page.test-helpers.ts"),
+  path.join(repoRoot, "ui/src/pages/new-session/creation-composer-render.tsx"),
+  // scripts/substitutes.json already leads test-helpers/mount-solid.ts there.
+  path.resolve(import.meta.dirname, "../../../../docks/link-reader/testing/mount-solid.ts"),
+]);
 const graph = createImportGraph();
 const sourcePage = {
   name: "source-page",

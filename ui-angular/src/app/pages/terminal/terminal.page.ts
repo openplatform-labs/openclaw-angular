@@ -30,22 +30,12 @@ import { ROUTE_PAGE } from "../../shell/outlet/route-page";
 registerEnglishCatalog(registerTerminalEnglish);
 
 const targetKey = (target: TerminalRouteTarget): string =>
-  !target
-    ? ""
-    : "sessionId" in target
-      ? target.sessionId
-      : buildCatalogSessionKey(target.catalog);
+  !target ? "" : "sessionId" in target ? target.sessionId : buildCatalogSessionKey(target.catalog);
 
 /** /terminal, /terminal/<session> and the terminal of a session in a catalog, over the whole page. */
 @Component({
   selector: "openclaw-terminal-page",
-  imports: [
-    CdsButton,
-    PanelEmptyState,
-    PanelLoadingSkeleton,
-    TerminalPanelHost,
-    TranslatePipe,
-  ],
+  imports: [CdsButton, PanelEmptyState, PanelLoadingSkeleton, TerminalPanelHost, TranslatePipe],
   template: `
     <!-- Another address is another panel, with terminals of its own. -->
     @for (panel of panels(); track panel.key) {

@@ -45,6 +45,7 @@ it("opens the preview of a resource as an MCP app of the session", async () => {
         agentId: "main",
         selected: new Set<string>(),
         disabled: false,
+        onSelection: () => undefined,
       }),
     }),
   );

@@ -1,4 +1,11 @@
-import { Directive, ElementRef, inject, input, type OnChanges, type OnDestroy } from "@angular/core";
+import {
+  Directive,
+  ElementRef,
+  inject,
+  input,
+  type OnChanges,
+  type OnDestroy,
+} from "@angular/core";
 
 /**
  * Hands its element to one of the refs of the panel, and takes it back with undefined:

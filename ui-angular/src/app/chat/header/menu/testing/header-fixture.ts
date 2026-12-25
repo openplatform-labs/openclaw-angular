@@ -109,7 +109,9 @@ export async function mountHeader(
   options: { readonly context?: unknown; readonly slots?: ChatPaneHeaderSlots } = {},
 ) {
   TestBed.configureTestingModule({
-    providers: [{ provide: APPLICATION_CONTEXT, useValue: options.context ?? createCardsContext().context }],
+    providers: [
+      { provide: APPLICATION_CONTEXT, useValue: options.context ?? createCardsContext().context },
+    ],
   });
   const fixture = TestBed.createComponent(ChatPaneHeader);
   const element = fixture.nativeElement as HTMLElement;

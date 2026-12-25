@@ -40,11 +40,7 @@
   <div class="sidebar-image-view__canvas">
     @if (expandAction(); as expand) {
       <div class="sidebar-image-view__tools">
-        <app-file-action-button
-          [action]="expand"
-          [icon]="icons.expand"
-          [tooltip]="false"
-        />
+        <app-file-action-button [action]="expand" [icon]="icons.expand" [tooltip]="false" />
       </div>
       <button
         type="button"

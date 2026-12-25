@@ -119,17 +119,12 @@ export class SessionHovercard {
       return null;
     }
     const branch = project?.branch ?? this.branch()?.branch;
-    const kind = t(
-      project ? "sessionHovercard.projectLabel" : "sessionHovercard.workspaceLabel",
-    );
+    const kind = t(project ? "sessionHovercard.projectLabel" : "sessionHovercard.workspaceLabel");
     const path = project?.cwd ?? context?.path;
     return {
       name,
       branch,
-      label: [
-        `${kind}: ${name}`,
-        branch ? `${t("sessionHovercard.branchLabel")}: ${branch}` : "",
-      ]
+      label: [`${kind}: ${name}`, branch ? `${t("sessionHovercard.branchLabel")}: ${branch}` : ""]
         .filter(Boolean)
         .join(", "),
       title: path ? `${kind}: ${path}` : null,

@@ -1,0 +1,95 @@
+/* From ui/src/styles/assistant-panel.css and rail-header.css. */
+openclaw-assistant-panel {
+  position: fixed;
+  z-index: 60;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.assistant-panel {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.assistant-panel--bottom,
+.assistant-panel--right {
+  right: calc(
+    var(--oc-terminal-reserve-right, 0px) + var(--oc-browser-reserve-right, 0px) +
+      var(--oc-link-reader-reserve-right, 0px)
+  );
+  bottom: calc(
+    var(--oc-terminal-reserve-bottom, 0px) + var(--oc-browser-reserve-bottom, 0px) +
+      var(--oc-link-reader-reserve-bottom, 0px)
+  );
+}
+
+.assistant-panel--bottom {
+  left: var(--shell-nav-width, 0);
+}
+
+.assistant-panel--right {
+  top: max(
+    var(--shell-topbar-height, 0px),
+    min(
+      var(--openclaw-native-window-controls-width, 0px),
+      var(--openclaw-native-titlebar-height, 0px)
+    )
+  );
+}
+
+.assistant-panel-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 7px;
+  color: var(--text-strong);
+  font-size: 12px;
+}
+
+.assistant-panel-title openclaw-mascot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --oc-assistant-sidebar-reserve-right: 0px;
+  }
+
+  .assistant-panel--right {
+    inset-inline: 0;
+    bottom: 0;
+    width: auto !important;
+  }
+}
+
+.assistant-panel-tab {
+  border: 0;
+  padding: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  white-space: nowrap;
+}
+
+.assistant-panel-tab[aria-pressed="true"] {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.assistant-panel[hidden] {
+  display: none;
+}
+
+.assistant-panel-tab.rail-header__title {
+  overflow: hidden;
+  font-size: var(--rail-header-title-size);
+  font-weight: var(--rail-header-title-weight);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}

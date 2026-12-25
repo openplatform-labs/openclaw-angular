@@ -1,5 +1,6 @@
 import { chatPanesWithin } from "@ui/pages/chat/chat-pane-elements.ts";
 import { PRESENTATION_CHANGED_EVENT } from "@ui/lib/presentation.ts";
+import { SIDEBAR_GEOMETRY_COMMIT_EVENT } from "@ui/pages/chat/sidebar-layout.ts";
 import { CHAT_ROUTE_READY_EVENT } from "@ui/pages/chat/chat-history-events.ts";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -42,6 +43,21 @@ describe("createChatPane", () => {
     pane.core.composer.element.attach(document.createElement("textarea"));
     await settle();
     expect(events().filter((type) => type === CHAT_ROUTE_READY_EVENT)).toHaveLength(1);
+  });
+
+  it("lets the transcript follow a side panel that has changed its size", async () => {
+    const { pane, element } = createChatPaneApplication().openChatPane();
+    const listened: string[] = [];
+    const listen = element.addEventListener.bind(element);
+    element.addEventListener = (...parameters: Parameters<HTMLElement["addEventListener"]>) => {
+      listened.push(parameters[0]);
+      listen(...parameters);
+    };
+
+    pane.transcript.renderSession(SESSION_KEY, () => undefined);
+    await settle();
+
+    expect(listened).toContain(SIDEBAR_GEOMETRY_COMMIT_EVENT);
   });
 
   it("registers on the page until it is destroyed, and then lets go of the application", async () => {

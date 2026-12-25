@@ -27,6 +27,7 @@ import { ShellRootService } from "./shell-root.service";
           <app-document-message
             [message]="shown.message"
             [role]="shown.role"
+            [failed]="shown.role === 'alert'"
             [actionLabel]="document.offersClose ? shown.closeLabel : null"
             (action)="document.close()"
           />

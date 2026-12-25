@@ -210,7 +210,10 @@ function props(patch: Partial<ChatPaneHeaderProps> = {}): ChatPaneHeaderProps {
     canReveal: true,
     copiedAction: null,
     sidebarLayout: { columns: [], open: false },
-    panelMenuActions: [panel("terminal", "Terminal", "terminal"), panel("browser", "Browser", "globe")],
+    panelMenuActions: [
+      panel("terminal", "Terminal", "terminal"),
+      panel("browser", "Browser", "globe"),
+    ],
     sessionMenu: sessionMenu(),
     onToggleSidePanel: nothing,
     onSplitDown: nothing,
@@ -300,12 +303,12 @@ const NARROW: readonly (readonly [string, Partial<ChatPaneHeaderProps>])[] = [
 
 const PHONES: readonly (readonly [string, Partial<ChatPaneHeaderProps>])[] = [
   ["Phone", {}],
-  ["Phone, long title and public", { title: LONG, publicAccessIndicator: sharing("shared", { published: true }) }],
-  ["Phone, dashboard and incognito", { onOpenDashboard: nothing, incognito: true }],
   [
-    "Phone, disconnected",
-    { gatewayStatus: { kind: "offline", queuedCount: 2, onRetry: nothing } },
+    "Phone, long title and public",
+    { title: LONG, publicAccessIndicator: sharing("shared", { published: true }) },
   ],
+  ["Phone, dashboard and incognito", { onOpenDashboard: nothing, incognito: true }],
+  ["Phone, disconnected", { gatewayStatus: { kind: "offline", queuedCount: 2, onRetry: nothing } }],
   ["Phone, title not loaded yet", { titlePending: true }],
   ["Phone, agent", { agent: { id: "writer", name: "Writer" } }],
 ];
@@ -440,7 +443,9 @@ class PhoneHeader {
         </gallery-state>
       }
       @for (phone of phones; track phone[0]) {
-        <gallery-state [label]="phone[0]"><gallery-phone-header [header]="phone[1]" /></gallery-state>
+        <gallery-state [label]="phone[0]"
+          ><gallery-phone-header [header]="phone[1]"
+        /></gallery-state>
       }
       <gallery-state label="Phone, a new session">
         <div class="phone"><app-chat-pane-mobile-header title="New session" /></div>
@@ -461,7 +466,10 @@ class PhoneHeader {
         </gallery-state>
       }
       <gallery-state label="Access page">
-        <app-chat-session-access-mobile class="phone" [access]="sharingPages[0]!.adapter.access()" />
+        <app-chat-session-access-mobile
+          class="phone"
+          [access]="sharingPages[0]!.adapter.access()"
+        />
         <div class="phone gap">
           <app-chat-session-sharing-options visibility="suggest" [publicShare]="false" />
           <app-chat-session-sharing-options visibility="shared" [publicShare]="true" />
@@ -499,8 +507,12 @@ class PhoneHeader {
           />
         </div>
         <app-chat-dashboard-menu id="dashboard" [props]="dashboard" />
-        <button type="button" class="btn" id="terminal" (click)="terminal.set(true)">Terminal</button>
-        <button type="button" class="btn" id="message" (click)="message.set(true)">Message menu</button>
+        <button type="button" class="btn" id="terminal" (click)="terminal.set(true)">
+          Terminal
+        </button>
+        <button type="button" class="btn" id="message" (click)="message.set(true)">
+          Message menu
+        </button>
       </div>
     </gallery-state>
     @if (message()) {

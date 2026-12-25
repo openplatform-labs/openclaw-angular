@@ -21,7 +21,12 @@ import { retryLazy } from "../sharing/retry-lazy";
     @if (source().component(); as component) {
       <ng-container *ngComponentOutlet="component; inputs: inputs()" />
     } @else if (source().failure(); as failure) {
-      <app-lazy-view-error inline [error]="failure.error" [stale]="failure.stale" (retry)="retry()" />
+      <app-lazy-view-error
+        inline
+        [error]="failure.error"
+        [stale]="failure.stale"
+        (retry)="retry()"
+      />
     } @else {
       <app-panel-loading-skeleton compact variant="file-list" [label]="'common.loading' | t" />
     }

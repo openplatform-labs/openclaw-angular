@@ -93,9 +93,7 @@ describe("skill review notice", () => {
   });
 
   it("offers no Undo to an operator without admin scope", () => {
-    const { host } = mount(
-      createContext(vi.fn(), { ...undoMethods, scopes: ["operator.read"] }),
-    );
+    const { host } = mount(createContext(vi.fn(), { ...undoMethods, scopes: ["operator.read"] }));
     expect(host.textContent).toContain("deploy-staging");
     expect(undoButton(host)).toBeUndefined();
   });

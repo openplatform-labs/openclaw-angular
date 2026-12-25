@@ -266,7 +266,7 @@
   position: absolute;
   inset: 0;
   background: var(--accent);
-  mask: url("./chat-activity-pills-atlas.png") 0 0 / 100% 100% no-repeat;
+  mask: var(--activity-pill-atlas) 0 0 / 100% 100% no-repeat;
 }
 .chat-activity-pills .activity-pill--attention::before {
   content: "";

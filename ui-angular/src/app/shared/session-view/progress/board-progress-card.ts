@@ -15,14 +15,7 @@ import { ProgressCardMarkdown } from "./progress-card-markdown";
 /** The progress of a session on a board or in a plugin. */
 @Component({
   selector: "app-board-progress-card",
-  imports: [
-    CardActivity,
-    IconButton,
-    ProgressCardMarkdown,
-    ProgressRuntime,
-    Steps,
-    TranslatePipe,
-  ],
+  imports: [CardActivity, IconButton, ProgressCardMarkdown, ProgressRuntime, Steps, TranslatePipe],
   template: `
     @let card = state().card;
     <section

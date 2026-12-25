@@ -1,4 +1,10 @@
-import { InjectionToken, type Provider, type Signal, type TemplateRef, type Type } from "@angular/core";
+import {
+  InjectionToken,
+  type Provider,
+  type Signal,
+  type TemplateRef,
+  type Type,
+} from "@angular/core";
 import type { MessageGroup } from "@ui/lib/chat/chat-types.ts";
 import type {
   TranscriptGroupOptions,

@@ -384,9 +384,7 @@ export class AudioPlayback {
             owner.readiness === "unavailable" &&
             (activeElement === focused || activeElement === body)
           ) {
-            host
-              .querySelector<HTMLAnchorElement>("a[download]")
-              ?.focus({ preventScroll: true });
+            host.querySelector<HTMLAnchorElement>("a[download]")?.focus({ preventScroll: true });
           }
         },
         { injector },

@@ -162,16 +162,14 @@ export function createChatPaneMobileComposition(options: ChatPaneMobileCompositi
       untracked(() => (presented() && isAt(accessPage, true) ? accessPage : undefined)),
   };
   const sharingView = (page: "sharing" | "access", destination: () => PaneMobileDestination) =>
-    computed(
-      (): PaneView => ({
-        component: LazyHeaderPage,
-        inputs: {
-          source: sharingParts,
-          inputs: { page, sharing: sharing(), navigation: sharingNavigation },
-          isWanted: isWanted(destination()),
-        },
-      }),
-    );
+    computed((): PaneView => ({
+      component: LazyHeaderPage,
+      inputs: {
+        source: sharingParts,
+        inputs: { page, sharing: sharing(), navigation: sharingNavigation },
+        isWanted: isWanted(destination()),
+      },
+    }));
   const sharingContent = sharingView("sharing", () => sharingPage);
   const accessContent = sharingView("access", () => accessPage);
   const sharingPage: PaneMobileDestination = {

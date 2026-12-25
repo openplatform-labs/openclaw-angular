@@ -112,11 +112,7 @@
         [onRetry]="shown.retry"
       >
         @if (expandImage(); as expand) {
-          <div
-            appSidebarFileMobileImageControls
-            [name]="content().title"
-            [onExpand]="expand"
-          ></div>
+          <div appSidebarFileMobileImageControls [name]="content().title" [onExpand]="expand"></div>
         }
       </app-attachment-state-card>
     }

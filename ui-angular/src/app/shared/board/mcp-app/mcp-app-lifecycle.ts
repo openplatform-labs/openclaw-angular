@@ -17,13 +17,7 @@ export type AppViewCallbacks = {
 
 /** An app that was started for this widget is of no use for a widget with another key. */
 const appViewKey = (sessionKey: string, widget: BoardWidget) =>
-  [
-    sessionKey,
-    widget.name,
-    widget.revision,
-    widget.instanceId ?? "",
-    widget.grantState,
-  ].join("\0");
+  [sessionKey, widget.name, widget.revision, widget.instanceId ?? "", widget.grantState].join("\0");
 
 /**
  * Asks the gateway to start the app of a widget as soon as the widget is near the visible part of

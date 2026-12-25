@@ -79,6 +79,22 @@ const queue = lazyComponent(() =>
   `,
   // The frame of the composer that would load them is not there.
   styleUrl: "../../../chat/composer/shell/frame/styles/frame.css",
+  styles: `
+    app-chat-composer-companion > .chat-footer__context {
+      width: calc(100% - var(--chat-composer-side-inset));
+      max-width: var(--chat-thread-max-width);
+      margin: var(--chat-composer-top-margin) auto 0;
+    }
+
+    @media (max-width: 768px),
+      (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+      app-chat-composer-companion > .chat-footer__context {
+        position: relative;
+        width: calc(100% - 2 * var(--chat-mobile-edge-inset));
+        margin-inline: auto;
+      }
+    }
+  `,
   encapsulation: ViewEncapsulation.None,
   host: { "[style.display]": "'contents'" },
   changeDetection: ChangeDetectionStrategy.OnPush,

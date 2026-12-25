@@ -1,0 +1,85 @@
+@if (!homeDock() || selection()) {
+  <div class="assistant-panel-context">
+    @if (!homeDock()) {
+      @if (!workContextAttachment()) {
+        @if (includeContext()) {
+          <details>
+            <summary>
+              {{ "assistantPanel.context" | t: { context: context().title || context().page } }}
+            </summary>
+            <pre>{{ contextText() }}</pre>
+          </details>
+          <button
+            appIconButton
+            class="rail-header__action"
+            [size]="28"
+            [icon]="removeIcon"
+            [label]="'assistantPanel.removeContext' | t"
+            (click)="includeContext.set(false)"
+          ></button>
+        } @else {
+          <button
+            appButton
+            class="assistant-panel-context__action"
+            type="button"
+            kind="tertiary"
+            (click)="includeContext.set(true)"
+          >
+            {{ "assistantPanel.includeContext" | t }}
+          </button>
+        }
+      }
+      <app-plugin-selection-button [within]="host" (attach)="attachSelection($event)" />
+    }
+    @if (selection()) {
+      <button
+        appButton
+        class="assistant-panel-context__action"
+        type="button"
+        kind="tertiary"
+        [attr.aria-label]="'assistantPanel.removeSelection' | t"
+        (click)="selection.set('')"
+      >
+        {{ "assistantPanel.selection" | t }}
+        <svg [appIcon]="removeIcon"></svg>
+      </button>
+    }
+  </div>
+}
+@let home = availability.state();
+@switch (home.status) {
+  @case ("available") {
+    @for (mount of [paneMount()]; track mount.key) {
+      <openclaw-chat-pane
+        #pane
+        inputRegion="dock"
+        [paneId]="mount.identity"
+        [presentationId]="mount.identity"
+        [sessionKey]="sessionKey()"
+        [agentId]="agentId()"
+        [active]="true"
+        [compact]="true"
+        [viewport]="viewport"
+        [workContext]="sentContext()"
+        [workContextAttachment]="workContextAttachment()"
+      />
+    }
+  }
+  @case ("unavailable") {
+    <app-home-session-unavailable [agentId]="agentId()" />
+  }
+  @case ("failed") {
+    <app-lazy-view-error
+      closable
+      [actionLabel]="'common.retry' | t"
+      [error]="home.error"
+      [busy]="home.retrying"
+      [subtitle]="'assistantPanel.title' | t"
+      (retry)="availability.retry()"
+      (dismiss)="onClose()?.()"
+    />
+  }
+  @default {
+    <app-loading-state />
+  }
+}

@@ -38,6 +38,7 @@ export function createCreationComposerView(options: {
   readonly composer: () => CreationComposer | undefined;
   readonly input: CreationComposerInput;
   readonly onOpenImage: (item: ImageLightboxItem) => void;
+  readonly mobileComposer?: () => boolean | undefined;
 }): CreationComposerView {
   const { input } = options;
   const source = ownerSignal(options.composer);
@@ -85,7 +86,12 @@ export function createCreationComposerView(options: {
 
   const prepared = computed(() => {
     const composer = visible();
-    return composer && prepareCreationComposer(composer, options.onOpenImage);
+    return (
+      composer && {
+        ...prepareCreationComposer(composer, options.onOpenImage),
+        mobileComposer: options.mobileComposer?.(),
+      }
+    );
   });
 
   return {

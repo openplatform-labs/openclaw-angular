@@ -164,8 +164,7 @@ export class BoardWidgetCell {
       : undefined;
   });
   protected readonly fixedReport = computed(
-    () =>
-      this.current()?.heightMode === "fixed" && this.contribution()?.kind === "session:report",
+    () => this.current()?.heightMode === "fixed" && this.contribution()?.kind === "session:report",
   );
   /** A long report is drawn once it comes near the visible part of the page. */
   protected readonly reportEntered = signal(false);
@@ -175,12 +174,7 @@ export class BoardWidgetCell {
   });
   protected readonly exactHeight = computed(() => {
     const widget = this.layoutPreview() ?? this.current();
-    if (
-      !widget ||
-      this.dragging() ||
-      this.pageChrome() ||
-      this.current()?.contentKind !== "html"
-    ) {
+    if (!widget || this.dragging() || this.pageChrome() || this.current()?.contentKind !== "html") {
       return null;
     }
     // Follows the pointer that the device has, which decides about the bar.
@@ -191,9 +185,7 @@ export class BoardWidgetCell {
       boardChromeRowPx(),
       this.fitAutoContent() ? BOARD_DOCUMENT_AUTO_MAX_ROWS : undefined,
     );
-    return height === undefined
-      ? null
-      : `calc(${height}px - var(--board-widget-height-trim, 0px))`;
+    return height === undefined ? null : `calc(${height}px - var(--board-widget-height-trim, 0px))`;
   });
 
   // ---------------------------------------------------------------------- The frame and the app
@@ -278,8 +270,7 @@ export class BoardWidgetCell {
       this.frameContent().failure instanceof BoardWidgetSandboxUnavailableError,
   );
   private readonly frameRefused = computed(
-    () =>
-      this.body() === "error" && !this.frameState()?.error && this.frameFailure() !== undefined,
+    () => this.body() === "error" && !this.frameState()?.error && this.frameFailure() !== undefined,
   );
 
   // -------------------------------------------------------------------------------- Its actions
@@ -433,6 +424,11 @@ export class BoardWidgetCell {
     const widget = this.widget();
     const callbacks = this.callbacks();
     if (widget && callbacks) {
+      const root = this.root()?.nativeElement;
+      // The buttons go with the answer, and would take the focus with them.
+      if (root?.contains(document.activeElement)) {
+        root.focus({ preventScroll: true });
+      }
       this.run(
         () => callbacks.grant(widget.name, decision),
         t(decision === "granted" ? "board.widget.allowFailed" : "board.widget.rejectFailed"),
@@ -511,8 +507,7 @@ export class BoardWidgetCell {
         bridgeEnabled: () => this.bridgeEnabled(),
         context: () => context,
         refreshFrame: () => this.callbacks()?.frameLoadFailed,
-        reportContentHeight: (name, height) =>
-          this.callbacks()?.reportContentHeight(name, height),
+        reportContentHeight: (name, height) => this.callbacks()?.reportContentHeight(name, height),
         scrollBy: (top) =>
           this.element.closest("openclaw-board-view")?.scrollBy({ top, behavior: "auto" }),
         resolveFrameUrl: () => this.widgetFrameUrl(),

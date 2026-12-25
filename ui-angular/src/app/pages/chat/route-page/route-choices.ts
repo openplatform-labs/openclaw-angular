@@ -75,10 +75,14 @@ export function createSessionRouteChoices(
   if (focusDocument && window.navigation) {
     const { navigation } = window;
     const restoreFocus = () => {
-      const { activation } = navigation;
+      const { activation, currentEntry } = navigation;
+      // The first navigation of the router replaces the entry: the one that the document started
+      // with has no index any more and alone still knows the choice.
       if (
         activation?.navigationType !== "traverse" ||
-        activation.from?.index !== activation.entry.index + 1 ||
+        !currentEntry ||
+        activation.entry.key !== currentEntry.key ||
+        activation.from?.index !== currentEntry.index + 1 ||
         !activation.from.url ||
         document.activeElement !== document.body
       ) {
@@ -92,9 +96,11 @@ export function createSessionRouteChoices(
       const choice: unknown = activation.entry.getState();
       if (session?.kind === "short" && choice === `${session.agentId}/${session.shortId}`) {
         links.get(choice)?.focus();
+        navigation.updateCurrentEntry({ state: choice });
       }
     };
-    afterNextRender(restoreFocus);
+    // In a later phase than the one in which the links register themselves.
+    afterNextRender({ read: restoreFocus });
     const stop = listen(window, "pageshow", (event) => {
       if (event.persisted) {
         restoreFocus();

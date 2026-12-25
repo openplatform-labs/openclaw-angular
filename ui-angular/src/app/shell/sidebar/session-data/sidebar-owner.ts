@@ -40,8 +40,6 @@ declare global {
 
 export type SidebarOwnerOptions = {
   menus?: SidebarMenusPort;
-  /** Closes the card of a person. Returns whether one was open. */
-  dismissPersonCard?: () => boolean;
 };
 
 /**
@@ -58,7 +56,7 @@ export class SidebarOwner extends AppSidebarSessionNavigationElement {
   override readonly sidebarMenus: SidebarMenusPort;
   readonly catalogMenu: CatalogMenuState;
   readonly people = new SidebarPeoplePreferences(() => this.invalidate());
-  peopleView?: Pick<SidebarPeople, "directory">;
+  peopleView?: Pick<SidebarPeople, "directory" | "dismiss">;
   readonly snapshot = createSidebarSnapshot(this);
   readonly scroll = new SidebarScroll(this);
   readonly narrationLoader = createSidebarNarrationLoader(() =>
@@ -67,7 +65,6 @@ export class SidebarOwner extends AppSidebarSessionNavigationElement {
   catalogProjectGrouping: CatalogProjectGrouping = loadStoredSidebarCatalogGrouping();
   catalogLoadFailed = false;
 
-  readonly #dismissPersonCard: () => boolean;
   #catalogLoading: Promise<void> | undefined;
 
   constructor(
@@ -76,9 +73,7 @@ export class SidebarOwner extends AppSidebarSessionNavigationElement {
     options: SidebarOwnerOptions = {},
   ) {
     super(context, host);
-    const { menus, dismissPersonCard = () => false } = options;
-    this.#dismissPersonCard = dismissPersonCard;
-    this.sidebarMenus = menus ?? createNoSidebarMenus(new CatalogMenuState());
+    this.sidebarMenus = options.menus ?? createNoSidebarMenus(new CatalogMenuState());
     this.catalogMenu = this.sidebarMenus.catalogMenu;
   }
 
@@ -103,7 +98,7 @@ export class SidebarOwner extends AppSidebarSessionNavigationElement {
   override disconnectedCallback(): void {
     this.sidebarMenus.disconnect();
     this.sessionData.disconnect();
-    this.#dismissPersonCard();
+    this.peopleView?.dismiss();
     this.narrationLoader.disconnect();
     super.disconnectedCallback();
     this.snapshot.disconnect();
@@ -339,7 +334,7 @@ export class SidebarOwner extends AppSidebarSessionNavigationElement {
   // Menus
 
   override dismissTransientMenus(): boolean {
-    const dismissedCard = this.#dismissPersonCard();
+    const dismissedCard = this.peopleView?.dismiss() ?? false;
     return super.dismissTransientMenus() || dismissedCard;
   }
 

@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { menuOwnsShortcut } from "@ui/components/menu-shortcuts.ts";
 import type { ChatModelAccountSection } from "@ui/pages/chat/components/chat-model-account-control.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestHandler } from "../../../core/adapters/testing/gateway-fixture";
@@ -210,6 +211,31 @@ describe("model picker view", () => {
     expect(view.text('[aria-live="polite"].sr-only')).toContain("1 / 2");
     await view.type("fast");
     expect(view.find('[role="tablist"]')).toBeNull();
+  });
+
+  it.each([
+    ["ArrowDown", "anthropic/opus", ["anthropic/sonnet", "anthropic/opus"]],
+    ["ArrowUp", "anthropic/sonnet", ["anthropic/sonnet", "anthropic/opus"]],
+  ])("keeps the focus on a model that %s moves", async (key, moved, order) => {
+    const view = await mountPicker({ modelOptions: models.slice(2) });
+    await view.open();
+    view.get(row(moved)).focus();
+    await view.press(key, { altKey: true });
+    expect(view.values()).toEqual(order);
+    expect(document.activeElement).toBe(view.get(row(moved)));
+  });
+
+  it("owns a slash and the digits while its button has the focus", async () => {
+    const view = await mountPicker();
+    const trigger = view.get(TRIGGER);
+    const picker = view.get("details");
+    expect(menuOwnsShortcut(picker, "/")).toBe(false);
+    await view.open();
+    trigger.focus();
+    expect(menuOwnsShortcut(picker, "/")).toBe(true);
+    expect(menuOwnsShortcut(picker, "2")).toBe(true);
+    await view.press("/");
+    expect(document.activeElement).toBe(view.get(SEARCH));
   });
 
   it("moves a tab by dragging", async () => {

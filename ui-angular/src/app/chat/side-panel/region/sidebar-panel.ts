@@ -17,7 +17,10 @@ import type { SidebarPanel as LayoutPanel } from "@ui/pages/chat/sidebar-layout-
 import { isSidebarSlotVisible } from "@ui/pages/chat/sidebar-layout.ts";
 import type { LazyComponent } from "../../../shared/content-views/lazy-component";
 import { PanelEmptyState } from "../../../shared/panel/empty-state";
-import { PanelLoadingSkeleton, type PanelSkeletonVariant } from "../../../shared/panel/loading-skeleton";
+import {
+  PanelLoadingSkeleton,
+  type PanelSkeletonVariant,
+} from "../../../shared/panel/loading-skeleton";
 import { iconFor } from "../../../shared/ui/icons";
 import type { PanePanelDefinition, PaneView } from "../../contracts";
 import { ChatImportBoundary } from "../../tools/cards/chat-import-boundary";
@@ -160,8 +163,6 @@ export class SidebarPanelView implements OnInit {
   }
 
   ngOnInit(): void {
-    this.destroyRef.onDestroy(
-      this.runtime.registerPanelElement(this.panel().id, this.element),
-    );
+    this.destroyRef.onDestroy(this.runtime.registerPanelElement(this.panel().id, this.element));
   }
 }

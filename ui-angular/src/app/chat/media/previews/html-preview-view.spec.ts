@@ -118,9 +118,9 @@ it("says what the preview leaves out", async () => {
     },
   );
   await eventually(() => expect(page.frame()).not.toBeNull());
-  const notices = [
-    ...page.element.querySelectorAll('.file-view__save-notice[role="status"]'),
-  ].map((notice) => notice.textContent.trim());
+  const notices = [...page.element.querySelectorAll('.file-view__save-notice[role="status"]')].map(
+    (notice) => notice.textContent.trim(),
+  );
   expect(notices).toHaveLength(2);
   expect(notices[1]).toContain("2");
 });

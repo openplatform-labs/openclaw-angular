@@ -98,7 +98,9 @@ const FADE = { duration: 100, easing: "ease-in-out" };
             [attr.aria-expanded]="group().expanded()"
             (click)="toggle($event)"
           >
-            {{ (group().expanded() ? "sessionsView.moveShowLess" : "sessionsView.moveShowMore") | t }}
+            {{
+              (group().expanded() ? "sessionsView.moveShowLess" : "sessionsView.moveShowMore") | t
+            }}
             <svg [appIcon]="group().expanded() ? icons.chevronUp : icons.chevronDown"></svg>
           </button>
         }
@@ -167,10 +169,7 @@ export class PlacementGroup {
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         this.animation = calm
           ? list.animate([{ opacity: 0.6 }, { opacity: 1 }], FADE)
-          : list.animate(
-              [{ height: `${height}px` }, { height: `${list.scrollHeight}px` }],
-              RESIZE,
-            );
+          : list.animate([{ height: `${height}px` }, { height: `${list.scrollHeight}px` }], RESIZE);
       },
       { injector: this.injector },
     );

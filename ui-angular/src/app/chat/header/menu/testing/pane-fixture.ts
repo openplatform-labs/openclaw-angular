@@ -28,7 +28,11 @@ import { mobileHostDouble, settle } from "./header-fixture";
       </div>
     }
     <ng-template #peopleGrid let-people>
-      <button class="people-grid" [attr.aria-expanded]="people.expanded" (click)="open(people, $event)">
+      <button
+        class="people-grid"
+        [attr.aria-expanded]="people.expanded"
+        (click)="open(people, $event)"
+      >
         {{ people.people.header.length }}
       </button>
     </ng-template>
