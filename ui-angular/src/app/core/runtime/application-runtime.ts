@@ -21,7 +21,6 @@ import {
 import { createStartupLifecycle } from "@ui/app/startup-lifecycle.ts";
 import { createAgentIdentityCapability } from "@ui/lib/agents/identity.ts";
 import { createAgentCapability } from "@ui/lib/agents/index.ts";
-import { createRuntimeConfigCapability } from "@ui/lib/config/runtime-config-capability.ts";
 import { homeVisibleAtStartup } from "@ui/lib/sessions/home-session.ts";
 import { createSessionCapability } from "@ui/lib/sessions/index.ts";
 import { resolveUiConfiguredMainKey } from "@ui/lib/sessions/session-key.ts";
@@ -30,6 +29,7 @@ import { startBrowserSignInRecovery } from "../bootstrap/browser-sign-in";
 import { applyDocumentPreferences } from "../bootstrap/document-preferences";
 import { startWarmBoot } from "../bootstrap/warm-boot";
 import type { ApplicationStartup } from "./application-startup.token";
+import { createRuntimeConfig } from "./runtime-config";
 
 export type ApplicationRuntime = ReturnType<typeof createApplicationRuntime>;
 
@@ -138,7 +138,7 @@ export function createApplicationRuntime({ initial, earlyGateway }: ApplicationS
       (!usesBrowserDrawer(isMobileNavLayout()) && navigationUsesSessionRoster(startRoute)),
   });
   warmBoot.persist({ agents, sessions });
-  const runtimeConfig = createRuntimeConfigCapability(gateway, {
+  const runtimeConfig = createRuntimeConfig(gateway, {
     current: () => {
       const served = config.preferences;
       return isDocumentGateway() &&

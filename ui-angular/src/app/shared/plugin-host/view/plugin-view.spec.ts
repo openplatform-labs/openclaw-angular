@@ -275,6 +275,46 @@ describe("a view of a plugin", () => {
     expect(reportError).toHaveBeenCalledTimes(2);
   });
 
+  it("removes a retired view with its plugin, before a drawing that the plugin has queued", async () => {
+    const draw = vi.fn();
+    let redraw = () => {};
+    const { context, invalidate } = mountPluginView(
+      replacement("workspace", (_container, { host }) => {
+        let disposed = false;
+        redraw = () =>
+          queueMicrotask(() => {
+            if (!disposed) {
+              draw();
+              // Fails once the view has ended.
+              void host.connection;
+            }
+          });
+        return {
+          dispose: () => {
+            disposed = true;
+          },
+        };
+      }),
+    );
+    const plugin = new AbortController();
+    const entry = context.plugins.selectedReplacement("workspace")!;
+    const registered = vi
+      .spyOn(context.plugins, "selectedReplacement")
+      .mockReturnValue({ ...entry, signal: plugin.signal });
+    invalidate();
+    await turn();
+    redraw();
+    await turn();
+    expect(draw).toHaveBeenCalledOnce();
+    // A lost connection: the plugin hears of it, all plugins go, and then this one ends.
+    redraw();
+    registered.mockReturnValue(undefined);
+    invalidate();
+    plugin.abort();
+    await turn();
+    expect(draw).toHaveBeenCalledOnce();
+  });
+
   it("aborts an invalidated view that fails during update and remounts it on retry", async () => {
     const roots: HTMLElement[] = [];
     const signals: AbortSignal[] = [];

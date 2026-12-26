@@ -9,7 +9,9 @@ import { projectRoot, repoRoot } from "../scripts/import-graph.mjs";
 import { PLUGIN_SETTINGS_FOLDER, readPluginSettings } from "./plugin-settings.mjs";
 import { repoSourcesPlugin } from "./repo-sources-plugin.mjs";
 
-const VIEW = path.join(repoRoot, "ui/src/plugins/control-ui-settings-distribution.ts");
+const PLUGINS = path.join(repoRoot, "ui/src/plugins");
+const SETTINGS_VIEWS = ["control-ui-settings-distribution.ts", "controlUiSettingsDistributions"];
+const VIEWS = ["control-ui-distribution.ts", "controlUiPluginDistributions"];
 const FILES = { "chunk-1.js": "export const a = 1;", "index.css": "p{}", "index.js": "export {}" };
 const PLACES = [{ section: "memory", panel: "overview" }];
 
@@ -39,6 +41,10 @@ function writePlugin(folder, id, { files = FILES, controlUi, generation, ...mani
       ...manifest,
     }),
   );
+  fs.writeFileSync(
+    path.join(root, "package.json"),
+    JSON.stringify({ name: `@fixture/${id}`, version: "1.2.3" }),
+  );
   return path.join(root, directory);
 }
 
@@ -48,23 +54,23 @@ function temporary(t) {
   return folder;
 }
 
-async function distributions(modules, name = "app.js") {
+async function distributions(modules, name = "app.js", [source, exported] = SETTINGS_VIEWS) {
+  const entry = path.join(PLUGINS, source);
   const { outputFiles } = await build({
     absWorkingDir: projectRoot,
-    entryPoints: [VIEW],
+    entryPoints: [entry],
     outfile: name,
     bundle: true,
     format: "esm",
     write: false,
     logLevel: "silent",
-    plugins: [repoSourcesPlugin({ entry: VIEW, modules })],
+    plugins: [repoSourcesPlugin({ entry, modules })],
   });
   const text = outputFiles[0].text.replace(
     "import.meta.url",
     JSON.stringify(`https://gateway.test/ui/${name}`),
   );
-  return (await import(`data:text/javascript,${encodeURIComponent(text)}`))
-    .controlUiSettingsDistributions;
+  return (await import(`data:text/javascript,${encodeURIComponent(text)}`))[exported];
 }
 
 test("a build without a folder has no settings views and asks for nothing", async () => {
@@ -79,9 +85,6 @@ test("a build without a folder has no settings views and asks for nothing", asyn
 test("copies the files of plugins with settings views and names them to the app", async (t) => {
   const folder = temporary(t);
   const input = writePlugin(folder, "memory-fixture");
-  writePlugin(folder, "page-fixture", {
-    controlUi: { activation: undefined, settingsViews: undefined },
-  });
   fs.mkdirSync(path.join(folder, "no-plugin"));
   fs.writeFileSync(path.join(input, "index.js.gz"), "not an asset");
   const { modules, serve, write } = await readPluginSettings(folder);
@@ -120,10 +123,38 @@ test("copies the files of plugins with settings views and names them to the app"
   assert.equal(body.toString(), FILES["index.css"]);
 });
 
+// The gateway serves these views only to an app that it serves itself.
+test("takes the pages of plugins along, for an app on another origin", async (t) => {
+  const folder = temporary(t);
+  writePlugin(folder, "memory-fixture");
+  writePlugin(folder, "page-fixture", {
+    controlUi: { activation: undefined, settingsViews: undefined },
+  });
+  const { modules, write } = await readPluginSettings(folder);
+  const site = temporary(t);
+  write(site);
+  const [revision] = fs.readdirSync(path.join(site, "assets/plugins/page-fixture"));
+  const output = `https://gateway.test/ui/assets/plugins/page-fixture/${revision}`;
+  assert.deepEqual(await distributions(modules, "assets/app.js", VIEWS), [
+    {
+      pluginId: "page-fixture",
+      revision,
+      bundledDistribution: { packageName: "@fixture/page-fixture", packageVersion: "1.2.3" },
+      imports: [],
+      entry: `${output}/index.js`,
+      styles: [`${output}/index.css`],
+    },
+  ]);
+  assert.deepEqual(
+    (await distributions(modules)).map(({ pluginId }) => pluginId),
+    ["memory-fixture"],
+  );
+});
+
 test("refuses what does not come from a finished build", async (t) => {
   const folder = temporary(t);
   await assert.rejects(readPluginSettings(path.join(folder, "missing")), /there is no folder/u);
-  await assert.rejects(readPluginSettings(folder), /has settings views/u);
+  await assert.rejects(readPluginSettings(folder), /has native views/u);
   const directory = writePlugin(folder, "memory-fixture");
   fs.writeFileSync(path.join(directory, "index.js"), "export const changed = true;");
   await assert.rejects(readPluginSettings(folder), /Incomplete or invalid .* generation/u);

@@ -103,6 +103,7 @@ export function createSidebarSessions(options: SidebarSessionsOptions) {
   });
   owner.peopleView = people;
   const pageView = createSidebarPageView(context, owner);
+  owner.pageView = pageView;
   const snapshot = subscribableSignal(
     () => owner.snapshot,
     (saved) => saved.read(),

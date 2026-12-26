@@ -9,10 +9,18 @@ import { runRepoScript } from "../scripts/prepare/bundle-script.mjs";
  * folder for each: `dist/extensions` of a built repository or of an installed gateway, or packages
  * from the registry that somebody unpacked. Nothing is ever fetched. Without it the places of those
  * views say that they are not part of this build.
+ *
+ * The other native views (workboard, clawrouter) come along. The gateway serves these too, but only
+ * to an app that it serves itself. From another origin the app shows the ones of its own build, if
+ * they are of the version that the gateway has.
  */
 export const PLUGIN_SETTINGS_FOLDER = "OPENCLAW_UI_PLUGIN_SETTINGS_DIR";
 
-const DISTRIBUTION = path.join(repoRoot, "ui/src/plugins/control-ui-settings-distribution.ts");
+const DISTRIBUTION = path.join(repoRoot, "ui/src/plugins/control-ui-distribution.ts");
+const SETTINGS_DISTRIBUTION = path.join(
+  repoRoot,
+  "ui/src/plugins/control-ui-settings-distribution.ts",
+);
 const NONE = {
   modules: new Map(),
   serve: (_request, _response, next) => next(),
@@ -85,13 +93,13 @@ async function load() {
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
-/** One plugin with settings views, checked as the original build checks it. */
+/** One plugin with native views, checked as the original build checks it. */
 async function readPlugin(repo, folder, id) {
   const root = path.join(folder, id);
   const manifestFile = path.join(root, "openclaw.plugin.json");
   if (!fs.existsSync(manifestFile)) return undefined;
   const manifest = readJson(manifestFile);
-  if (!manifest?.controlUi?.settingsViews) return undefined;
+  if (!manifest?.controlUi) return undefined;
   const pluginId = typeof manifest.id === "string" ? manifest.id.trim() : "";
   if (!pluginId) throw new Error(`Invalid packaged plugin manifest for ${id}: missing plugin id`);
   const declared = repo.normalizeManifestControlUi(manifest.controlUi, manifest.channels, pluginId);
@@ -99,6 +107,10 @@ async function readPlugin(repo, folder, id) {
     throw new Error(`Invalid packaged plugin manifest for ${id}: ${declared.error}`);
   }
   const controlUi = declared.value;
+  const { name: packageName, version: packageVersion } = readJson(path.join(root, "package.json"));
+  if (!packageName || !packageVersion) {
+    throw new Error(`Packaged native UI ${id} requires package identity`);
+  }
   const built = await repo.readPluginControlUiAssets(root, controlUi, { rejectHardlinks: false });
   const generation = repo.pluginControlUiGenerationHash(
     [...built.assets].map(([name, { body }]) => ({ name, contents: body })),
@@ -115,28 +127,29 @@ async function readPlugin(repo, folder, id) {
     built.navigationIcon?.dataUrl,
   );
   const address = `assets/plugins/${encodeURIComponent(pluginId)}/${revision}`;
-  return { pluginId, controlUi, built, address };
+  const bundledDistribution = { packageName, packageVersion };
+  return { pluginId, controlUi, built, address, revision, bundledDistribution };
 }
 
-function moduleOf(plugins) {
-  const entries = plugins.map(({ pluginId, controlUi, built, address }) => {
-    const at = (name) => `at(${JSON.stringify(`${address}/${name}`)})`;
+function moduleOf(name, plugins, describe) {
+  const entries = plugins.map((plugin) => {
+    const { pluginId, built, address } = plugin;
+    const at = (file) => `at(${JSON.stringify(`${address}/${file}`)})`;
     return `  {
-    pluginId: ${JSON.stringify(pluginId)},
+    ...${JSON.stringify({ pluginId, ...describe(plugin) })},
     entry: ${at(built.entryName)},
     styles: [${built.styles.map(at).join(", ")}],
-    settingsViews: ${JSON.stringify(controlUi.settingsViews)},
   },\n`;
   });
   // A build for the gateway has its scripts in assets/, every other one beside it.
   return `const here = new URL(".", import.meta.url);
 const start = here.pathname.endsWith("/assets/") ? new URL("..", here) : here;
 const at = (file) => new URL(file, start).href;
-export const controlUiSettingsDistributions = [\n${entries.join("")}];\n`;
+export const ${name} = [\n${entries.join("")}];\n`;
 }
 
 /**
- * What a build needs for the settings views: `modules` for repoSourcesPlugin(), `write` for its
+ * What a build needs for the views of plugins: `modules` for repoSourcesPlugin(), `write` for its
  * finished output (Angular copies no asset from outside this package) and `serve` for the
  * development server.
  */
@@ -156,7 +169,7 @@ export async function readPluginSettings(folder = process.env[PLUGIN_SETTINGS_FO
     if (plugin) plugins.push(plugin);
   }
   if (plugins.length === 0) {
-    throw new Error(`${PLUGIN_SETTINGS_FOLDER}: no plugin in ${directory} has settings views.`);
+    throw new Error(`${PLUGIN_SETTINGS_FOLDER}: no plugin in ${directory} has native views.`);
   }
   const files = new Map(
     plugins.flatMap(({ address, built }) =>
@@ -164,7 +177,24 @@ export async function readPluginSettings(folder = process.env[PLUGIN_SETTINGS_FO
     ),
   );
   return {
-    modules: new Map([[DISTRIBUTION, moduleOf(plugins)]]),
+    modules: new Map([
+      [
+        DISTRIBUTION,
+        moduleOf(
+          "controlUiPluginDistributions",
+          plugins.filter(({ controlUi }) => controlUi.activation !== "settings-only"),
+          ({ revision, bundledDistribution }) => ({ revision, bundledDistribution, imports: [] }),
+        ),
+      ],
+      [
+        SETTINGS_DISTRIBUTION,
+        moduleOf(
+          "controlUiSettingsDistributions",
+          plugins.filter(({ controlUi }) => controlUi.settingsViews?.length),
+          ({ controlUi: { settingsViews } }) => ({ settingsViews }),
+        ),
+      ],
+    ]),
     serve(request, response, next) {
       const asset = files.get(request.url?.split("?", 1)[0]);
       if (!asset) {

@@ -64,3 +64,15 @@ it("leaves the portals when the sidebar is no longer beside its page", () => {
   view.synchronize();
   expect(owner.navigationView).toBe("sessions");
 });
+
+it("opens the view of the page again after the saved sidebar of another page", () => {
+  const { owner, view } = setup("activity");
+  const stop = view.connect();
+  expect(owner.navigationView).toBe("online");
+  owner.navigationView = "automations";
+  view.synchronize();
+  expect(owner.navigationView).toBe("automations");
+  view.restored();
+  expect(owner.navigationView).toBe("online");
+  stop();
+});

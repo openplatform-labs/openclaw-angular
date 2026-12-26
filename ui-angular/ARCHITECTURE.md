@@ -29,7 +29,7 @@ Run `pnpm prepare:ui` yourself before a direct `ng build` or `ng test`. It repla
 
 To serve below a path, build with `--base-href /ui/`. The gateway sends `base-uri 'none'`, so there is no `<base>` element: `builders/index-html.mjs` writes absolute addresses into `index.html` and records the path in `data-openclaw-control-ui-base-path` on `<html>`, where `ui/src` looks for it. Never write a relative address that depends on the current page, and none in a component style: `url("./...")` breaks below `/chat/...`.
 
-`builders/control-ui-output.mjs` finishes a production build for the gateway: it moves the files to `assets/`, writes the boot frame, the preloads, `sw.js` and `social-card.png`, and fails when the first load exceeds 1.50 MB. The budget in `angular.json` sees only what `main.ts` imports. When you move or rename a file of its list `BOOT_ENTRIES`, change it there. `OPENCLAW_UI_PLUGIN_SETTINGS_DIR` names a folder for the settings views of plugins; see `builders/plugin-settings.mjs`.
+`builders/control-ui-output.mjs` finishes a production build for the gateway: it moves the files to `assets/`, writes the boot frame, the preloads, `sw.js` and `social-card.png`, and fails when the first load exceeds 1.50 MB. The budget in `angular.json` sees only what `main.ts` imports. When you move or rename a file of its list `BOOT_ENTRIES`, change it there. `OPENCLAW_UI_PLUGIN_SETTINGS_DIR` names a folder for the native views of plugins; see `builders/plugin-settings.mjs`.
 
 ## Layout
 

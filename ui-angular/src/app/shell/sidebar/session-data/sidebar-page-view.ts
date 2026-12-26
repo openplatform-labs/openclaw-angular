@@ -70,6 +70,11 @@ export function createSidebarPageView(context: ApplicationContext, owner: PageVi
 
   return {
     synchronize,
+    /** The saved sidebar brings the view of the previous page, which may be another one. */
+    restored(): void {
+      previous = "";
+      synchronize();
+    },
     connect(): () => void {
       const stops = [
         context.router.subscribe(synchronize),

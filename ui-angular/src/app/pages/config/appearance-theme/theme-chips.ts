@@ -3,11 +3,14 @@ import type { CatalogTheme } from "@ui/app/theme-catalog.ts";
 
 type Chip = { readonly bg: string; readonly accent: string; readonly accent2: string };
 
-/** The colours of the built-in themes, from ui/src/styles/config.css: light, then dark. */
+/**
+ * The colours of the built-in themes: light, then dark. Claw has the Carbon colours that
+ * styles/_bridge.scss gives it here, the others those of ui/src/styles/config.css.
+ */
 export const BUILTIN_THEME_CHIPS: Record<BuiltinThemeId, readonly [light: Chip, dark: Chip]> = {
   claw: [
-    { bg: "#f4f4f4", accent: "#bd4531", accent2: "#0d9488" },
-    { bg: "#111318", accent: "#ff5c5c", accent2: "#14b8a6" },
+    { bg: "#f4f4f4", accent: "#0043ce", accent2: "#005d5d" },
+    { bg: "#161616", accent: "#78a9ff", accent2: "#9ef0f0" },
   ],
   knot: [
     { bg: "#f0f0f3", accent: "#c41e30", accent2: "#5a626e" },

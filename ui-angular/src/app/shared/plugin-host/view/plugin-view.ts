@@ -100,7 +100,10 @@ export class PluginView implements OnChanges, OnInit {
   protected readonly error = signal("");
 
   private registration: Registration | undefined;
+  /** Ends what the mounted view may do. */
   private mountAbort: AbortController | undefined;
+  /** Ends when the view leaves the page, which can be a moment later. */
+  private mountRemoval: AbortController | undefined;
   private viewContext: ControlUiViewContext<unknown> | undefined;
   private handle: ReturnType<ControlUiView<unknown>> = undefined;
   private readonly defaults = new Map<HTMLElement, () => void>();
@@ -286,7 +289,11 @@ export class PluginView implements OnChanges, OnInit {
       this.unmount();
       this.schedule();
     };
-    listen(registration.signal, "abort", ended, { once: true, signal: abort.signal });
+    // Also for a view that has been retired: when its plugin goes too, a drawing that the plugin has
+    // queued must not find the ended host any more.
+    const removal = new AbortController();
+    this.mountRemoval = removal;
+    listen(registration.signal, "abort", ended, { once: true, signal: removal.signal });
     try {
       this.viewContext = {
         reportError: (failure) => {
@@ -352,6 +359,8 @@ export class PluginView implements OnChanges, OnInit {
   private unmount(): void {
     this.mountAbort?.abort();
     this.mountAbort = undefined;
+    this.mountRemoval?.abort();
+    this.mountRemoval = undefined;
     this.viewContext = undefined;
     const { handle, root } = this;
     this.handle = undefined;

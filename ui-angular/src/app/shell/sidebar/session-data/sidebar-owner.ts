@@ -57,6 +57,7 @@ export class SidebarOwner extends AppSidebarSessionNavigationElement {
   readonly catalogMenu: CatalogMenuState;
   readonly people = new SidebarPeoplePreferences(() => this.invalidate());
   peopleView?: Pick<SidebarPeople, "directory" | "dismiss">;
+  pageView?: { restored(): void };
   readonly snapshot = createSidebarSnapshot(this);
   readonly scroll = new SidebarScroll(this);
   readonly narrationLoader = createSidebarNarrationLoader(() =>
@@ -402,6 +403,7 @@ export class SidebarOwner extends AppSidebarSessionNavigationElement {
     this.people.statusFilter = model.peopleStatusFilter;
     this.people.presenceFilter = model.peoplePresenceFilter;
     sidebarOnlineOrder(this).restore(model.onlineUsers, new Map(model.onlineCounts));
+    this.pageView?.restored();
   }
 
   /** Goes over to the live sidebar with the pins and the pages that the saved one showed. */

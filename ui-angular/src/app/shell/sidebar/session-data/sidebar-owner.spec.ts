@@ -95,6 +95,15 @@ it("shows the sidebar of the last visit until the live one is ready and nobody p
   expect(labels(sidebar.list().rows)).toEqual(["c"]);
 });
 
+it("shows the view of the open page, not the one that the last visit saved", async () => {
+  const { sidebar } = await startSidebar({ rows: () => [row("a")] });
+  const { owner } = sidebar;
+  const model = owner.captureSidebarSnapshot();
+  expect(model?.navigationView).toBe("sessions");
+  owner.restoreSidebarSnapshot({ ...model!, navigationView: "online" });
+  expect(owner.navigationView).toBe("sessions");
+});
+
 it("lists the sessions of all agents in roster mode, each with its own page", async () => {
   const agents = ["main", "work"];
   const { settle, sidebar } = await startSidebar({
